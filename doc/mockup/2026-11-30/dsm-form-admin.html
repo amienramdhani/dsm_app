@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSM · Mockup form Admin standar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#F3F6FA;color:#15303F;font-size:13px}
+.wrap{max-width:1150px;margin:auto;padding:14px}h1{font-size:15px}
+.note{background:#EEF3F9;border-left:4px solid #2E6E9E;padding:8px 10px;border-radius:6px;margin:0 0 12px;font-size:12px;line-height:1.5}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.04em;margin-bottom:8px;display:inline-block;padding:3px 8px;border-radius:6px}.now{background:#FDECEC;color:#B42318}.new{background:#E3F4EE;color:#0E7C6B}
+.box{margin-bottom:14px}
+/* sekarang */
+.old{background:#fff;border:1px solid #DDE4EC;border-radius:14px;overflow:hidden}
+.old .h{background:#EAF2FB;padding:10px 14px;font-size:13px}.old .b{padding:12px}
+.old .intro{border:1px solid #DFE6EE;border-radius:12px;padding:10px;margin-bottom:8px}.old .intro b{display:block}.old .intro small{color:#3B6BA5;font-size:11px}
+.old .row{display:flex;gap:8px;align-items:flex-end}.old .c1{flex:1}.old .c2{flex:1}
+.old .t{font-size:9.5px;font-weight:800;color:#5A6B7B;text-transform:uppercase;margin:4px 0}
+.old .sel{border:1px solid #DFE6EE;border-radius:10px;height:24px;padding:4px 8px;font-size:11px;background:#fff}
+.old .big{border:1px solid #DFE6EE;border-radius:10px;height:46px;padding:12px;font-weight:800;color:#8A97A5;margin-top:2px}
+.old .sel2{border:1px solid #CBD5E0;border-radius:8px;height:32px;padding:7px 10px;font-size:12px}
+.old .btn{background:#1E5FB8;color:#fff;border-radius:999px;padding:7px 12px;font-weight:800;font-size:10.5px;white-space:nowrap}
+/* usulan */
+.pan{background:#fff;border:1px solid #DFE6EE;border-radius:12px;overflow:hidden}
+.pan .h{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #EEF1F5}
+.pan .h b{font-size:13px;text-transform:uppercase;letter-spacing:.02em}.pan .h small{display:block;font-size:11px;color:#5A6B7B;font-weight:400;text-transform:none;margin-top:2px}
+.pan .b{padding:12px 14px}
+.grid{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;align-items:end}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.f label{display:block;font-size:10px;font-weight:800;letter-spacing:.04em;color:#5A6B7B;margin-bottom:4px}
+.in{height:34px;border:1px solid #CBD5E0;border-radius:8px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;font-size:12px;background:#fff}
+.in .ph{color:#8A97A5}.in i{font-style:normal;color:#5A6B7B}
+.pp{height:34px;border:1px solid #CBD5E0;border-radius:8px;padding:0 10px;display:flex;align-items:center;gap:8px;font-size:12px;background:#fff}
+.pp .av{width:22px;height:22px;border-radius:6px;background:#E8F0FB;color:#1E5FB8;font-weight:800;font-size:10px;display:grid;place-items:center}
+.bt{height:34px;border-radius:8px;padding:0 14px;font-weight:800;font-size:11.5px;display:inline-flex;align-items:center;gap:6px;background:#1E5FB8;color:#fff;white-space:nowrap}
+.hint{font-size:11px;color:#5A6B7B;margin:8px 0 0}
+.steps{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.steps span{font-size:10.5px;padding:3px 8px;border-radius:6px;background:#F3F6FA;border:1px solid #DFE6EE;color:#5A6B7B}.steps span b{color:#10394E}
+ul{margin:6px 0 0 18px;line-height:1.7;font-size:12px}
+</style></head><body><div class="wrap">
+<h1>DSM · Standar form di menu Admin (contoh: Transfer Sales)</h1>
+<p class="note">Satu pola untuk semua form Admin: judul panel KAPITAL + keterangan kecil di bawahnya (tidak ada kotak "intro" terpisah), label kecil KAPITAL di atas kolom, semua kolom tinggi sama 34px, kolom dijajarkan dalam grid, tombol aksi kotak di kanan sejajar kolom. Pemilih orang tampil satu baris (tidak dobel).</p>
+<div class="box"><span class="lbl now">SEKARANG</span>
+<div class="old"><div class="h">Akun pengguna Transfer Sales</div><div class="b"><div class="intro"><b>Transfer Sales / Alihkan Portofolio</b><small>Dealer, target aktif/future, dan aktual MTD diproses sebagai satu alur.</small></div>
+<div class="row"><div class="c1"><div class="t">Sales sumber</div><div class="sel">Pilih Sales...</div><div class="big">PILIH SALES...</div></div><div class="c2"><div class="t">Alasan</div><div class="sel2">Resign</div></div><span class="btn">MULAI TRANSFER →</span></div></div></div></div>
+
+<div class="box"><span class="lbl new">USULAN</span>
+<div class="pan"><div class="h"><div><b>TRANSFER SALES / ALIHKAN PORTOFOLIO</b><small>Dealer, target aktif/future, dan aktual MTD diproses sebagai satu alur.</small></div></div>
+<div class="b"><div class="grid">
+<div class="f"><label>SALES SUMBER</label><div class="pp"><span class="av">?</span><span class="ph" style="color:#8A97A5;flex:1">Pilih Sales sumber…</span><i style="font-style:normal;color:#5A6B7B">▾</i></div></div>
+<div class="f"><label>ALASAN</label><div class="in"><span>Resign</span><i>▾</i></div></div>
+<span class="bt">MULAI TRANSFER →</span></div>
+<div class="steps"><span><b>1</b> Pilih Sales</span><span><b>2</b> Cek dealer &amp; target</span><span><b>3</b> Pilih penerima</span><span><b>4</b> Konfirmasi</span></div>
+</div></div></div>
+
+<div class="box"><div class="pan"><div class="b"><b>Yang diterapkan ke semua form Admin</b><ul>
+<li>Judul panel KAPITAL, keterangan 11px abu di bawah judul (kotak intro dihapus)</li>
+<li>Label kolom 10px KAPITAL abu, di atas kolom</li>
+<li>Semua input / dropdown / pemilih orang tinggi 34px, radius 8px, huruf 12px</li>
+<li>Kolom disusun grid sejajar; tombol aksi di ujung kanan sejajar dasar kolom (HP: menumpuk penuh)</li>
+<li>Tombol KAPITAL, kotak radius 8px (aturan global yang sudah ada)</li></ul></div></div></div>
+</div></body></html>

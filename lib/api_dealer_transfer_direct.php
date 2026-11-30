@@ -288,14 +288,24 @@ function apiDealerTransferDirectStage($token,$sourceNik,$items,$date,$reason,$op
             $srcP=PortalCore::person($db['meta']['people'],(string)$r['source_nik']);
             if (!$srcP || !dtdPersonOk_($reqP,$db,$srcP)) fail_('Sales sumber kini di luar kewenangan pemohon.');
             foreach ($its as $it) { $dP=PortalCore::person($db['meta']['people'],text_($it['newNik']??null)); if (!$dP || !dtdPersonOk_($reqP,$db,$dP)) fail_('Sales tujuan kini di luar kewenangan pemohon.'); }
-            $stg=dtdBuildStage_($db,$u,(string)$r['source_nik'],$its,(string)$r['effective_date'],(string)$r['reason'],true);
-            // Deteksi stale: isi eksekusi harus sama dengan pratinjau saat diajukan.
-            $sig=function($rows){$o=[];foreach((array)$rows as $x){$b=(array)($x['brands']??[]);sort($b);$o[]=($x['dealer']??'').'|'.($x['oldNik']??'').'|'.($x['newNik']??'').'|'.implode(',',$b);}sort($o);return $o;};
-            $saved=json_decode((string)$r['preview_json'],true);
-            if (is_array($saved) && $sig($saved)!==$sig($stg['rows'])) fail_('Kepemilikan dealer/brand berubah sejak pengajuan dibuat. Pengajuan ditandai gagal; minta pemohon mengajukan ulang.');
+            // Longgar: dealer/brand yang kepemilikannya berubah sejak diajukan DILEWATI (bukan menggagalkan seluruh pengajuan); sisanya tetap diproses.
+            $primary=dbaPrimaryBrands_(); $idx=dbaIndex_(); $dateA=(string)$r['effective_date']; $skipped=[]; $ok=[];
+            foreach ($its as $it) {
+                $dl=text_($it['dealer']??null); $own=dtdOwnedBrands_($db,$dl,(string)$r['source_nik'],$dateA,$idx,$primary);
+                if (!$own) { $skipped[]=$dl; continue; }
+                if (array_key_exists('brands',$it) && is_array($it['brands'])) {
+                    $pick=array_values(array_filter(array_unique(array_map(fn($b)=>js_upper(text_($b)),$it['brands'])),fn($b)=>in_array($b,$own,true)));
+                    if (!$pick) { $skipped[]=$dl; continue; }
+                    $it['brands']=$pick;
+                }
+                $ok[]=$it;
+            }
+            if (!$ok) fail_('Semua dealer di pengajuan ini sudah tidak dipegang Sales sumber (kepemilikan berubah sejak diajukan). Minta pemohon mengajukan ulang.');
+            $stg=dtdBuildStage_($db,$u,(string)$r['source_nik'],$ok,$dateA,(string)$r['reason'],true);
+            $skipNote=$skipped?(' · '.count($skipped).' dealer dilewati karena kepemilikan berubah: '.implode(', ',array_slice($skipped,0,20)).(count($skipped)>20?' …':'')):'';
             $res=apiCommitDealerTransfer($token,$stg['id'],'Approval '.$id.' · '.(string)$r['reason']);
-            db_()->prepare("UPDATE _dealer_transfer_requests SET status='APPROVED',reviewed_by=?,reviewed_ms=?,review_note=?,result_json=? WHERE id=? AND status='PROCESSING'")->execute([$u['nik'],now_ms(),text_($op['note']??'Disetujui'),json_encode($res,JSON_UNESCAPED_UNICODE),$id]);
-            audit_($u['nik'],'TRANSFER_DEALER_APPROVE',$id);return ['id'=>$id,'status'=>'APPROVED','result'=>$res];
+            db_()->prepare("UPDATE _dealer_transfer_requests SET status='APPROVED',reviewed_by=?,reviewed_ms=?,review_note=?,result_json=? WHERE id=? AND status='PROCESSING'")->execute([$u['nik'],now_ms(),text_($op['note']??'Disetujui').$skipNote,json_encode((is_array($res)?$res:['hasil'=>$res])+['dilewati'=>$skipped],JSON_UNESCAPED_UNICODE),$id]);
+            audit_($u['nik'],'TRANSFER_DEALER_APPROVE',$id.$skipNote);return ['id'=>$id,'status'=>'APPROVED','result'=>$res,'dilewati'=>$skipped];
         } catch (Throwable $e) {
             db_()->prepare("UPDATE _dealer_transfer_requests SET status='FAILED',reviewed_by=?,reviewed_ms=?,review_note=? WHERE id=? AND status='PROCESSING'")->execute([$u['nik'],now_ms(),$e->getMessage(),$id]);
             throw $e;

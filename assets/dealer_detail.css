@@ -77,7 +77,7 @@
  html body #mask .modal.ddX #mbody #detailTransactions table.tpT tr.tpTot>td{position:sticky!important;bottom:-18px;z-index:3}
  html body #mask .modal.ddX #mbody #detailTransactions .table-scroll{overflow:visible!important;max-height:none!important}
  /* Stok: semua judul sama (teal), tanpa kolom berwarna khusus */
- html body #mask .modal.ddX #mbody #dealerTabExtra table thead th.tpH{background:#0E5A63!important;color:#fff!important;border-top:0!important;border-bottom:0!important;border-left:0!important}
+ html body #mask .modal.ddX #mbody #dealerTabExtra table thead th.tpH{background:#E6EBF1!important;color:#10394E!important;border-top:0!important;border-bottom:2px solid #15303F!important;border-left:0!important}
  html body #mask .modal.ddX #mbody #dealerTabExtra table thead th.tpH::before,html body #mask .modal.ddX #mbody #dealerTabExtra table thead th.tpH .tpLbl::before{display:none!important}
  html body #mask .modal.ddX #mbody #dealerTabExtra table tbody td.tpC{background-color:#fff!important;color:inherit!important;border-left:0!important}
  html body #mask .modal.ddX #mbody #dealerTabExtra table tr.tpTot>td.tpC{background:#DCEBEC!important;color:#0E5A63!important;border-top:3px solid #0E5A63!important}
@@ -94,11 +94,14 @@
  .modal.ddX .ddTfT{font-size:12.5px;font-weight:800;color:#B4332E;margin-bottom:8px}
  .modal.ddX .ddTf .v6tf{display:grid;gap:8px;background:none!important;border:0!important;padding:0!important;margin:0!important}.modal.ddX .ddTf .v6tf label{font-size:11px;font-weight:700;color:#46586A}
  .modal.ddX .ddTf .v6tf .fi{display:block;width:100%;margin-top:3px;box-sizing:border-box}.modal.ddX .ddTf .v6tf textarea.fi{height:54px;resize:none}
+ .modal.ddX .ddTf .v6tnote{font-size:11px;color:#5A6B7B;background:#F3F6FA;border-radius:6px;padding:6px 8px;line-height:1.4}
+ .modal.ddX .ddTf .v6tbt{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}.modal.ddX .ddTf .v6tbt .ddB,.modal.ddX .ddTf .v6tbt .v6tsend{height:32px!important;padding:0 14px!important;font-size:12px!important;font-weight:800!important;border-radius:8px!important}
+ .modal.ddX .ddTf .v6tbt .v6tsend{background:#C0392B!important;color:#fff!important;border:1px solid #C0392B!important}
  .modal.ddX .ddTfF{display:flex;justify-content:flex-end;margin-top:8px}.modal.ddX .ddTfF .ddB{height:30px}
 
  /* tab KONTAK: tabel rapat (K3) */
  .modal.ddX .ddK3t{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #D5DCE4;border-radius:12px;overflow:hidden;margin:0 0 12px}
- .modal.ddX .ddK3t thead th{background:#0E5A63;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.3px;padding:6px 10px;text-align:left}
+ .modal.ddX .ddK3t thead th{background:#E6EBF1;color:#10394E;border-bottom:2px solid #15303F;font-size:9.5px;font-weight:800;letter-spacing:.3px;padding:6px 10px;text-align:left}
  html body #mask .modal.ddX .ddK3t td{padding:6px 10px;font-size:12px!important;letter-spacing:0!important;font-variant-numeric:normal;font-weight:500;border-top:1px solid #E7EBF0;text-align:left;vertical-align:middle}
  .modal.ddX .ddK3t td.kl{width:140px;background:#F4F7FA;font-size:10.5px;font-weight:800;letter-spacing:.4px;color:#46586A}
  .modal.ddX .ddK3t .e{color:#9AA7B3;font-style:italic}

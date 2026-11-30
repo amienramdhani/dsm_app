@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSM · Panel Admin setelah standar form</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#BFD7F5;color:#10394E;font-size:12px}
+.wrap{max-width:1150px;margin:auto;padding:14px;display:grid;gap:12px}
+.note{background:#fff;border-left:4px solid #2E6E9E;padding:8px 10px;border-radius:6px;font-size:12px;line-height:1.5}
+.pan{background:#fff;border:1px solid #DFE6EE;border-radius:12px;overflow:hidden}
+.h{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #EEF1F5;background:#F6F9FC}
+.h b{font-size:13px;text-transform:uppercase}.h small{margin-left:auto;font-size:11px;color:#5A6B7B}
+.i{width:16px;height:16px;border-radius:50%;border:1.5px solid #1E5FB8;color:#1E5FB8;font-size:10px;display:grid;place-items:center;font-weight:800}
+.b{padding:12px 14px}
+.grid{display:grid;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:800;letter-spacing:.04em;color:#5A6B7B;text-transform:uppercase}
+.in{height:34px;border:1px solid #CBD5E0;border-radius:8px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;font-size:12px;background:#fff;color:#10394E;font-weight:400;text-transform:none;letter-spacing:0}
+.in .ph{color:#8A97A5}
+.bt{height:32px;border-radius:8px;padding:0 12px;font-weight:800;font-size:11px;display:inline-flex;align-items:center;justify-content:center;background:#1E5FB8;color:#fff;white-space:nowrap;text-transform:uppercase;border:1px solid #1E5FB8}
+.bt.o{background:#fff;color:#1E5FB8}.bt.g{background:#fff;color:#10394E;border-color:#CBD5E0}
+.warn{background:#FFF5DD;border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.st{display:flex;align-items:center;gap:10px}
+.pp{height:34px;border:1px solid #CBD5E0;border-radius:8px;padding:0 10px 0 6px;display:flex;align-items:center;gap:8px;font-size:12px;background:#fff;font-weight:400;color:#10394E;text-transform:none;letter-spacing:0}
+.av{width:24px;height:24px;border-radius:6px;background:#E8F0FB;color:#1E5FB8;font-weight:800;font-size:10px;display:grid;place-items:center}
+.pp small{color:#5A6B7B;font-size:10.5px}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th{background:#E6EBF1;color:#10394E;font:800 9.5px Inter,system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;text-align:left;padding:5px 8px;border-bottom:2px solid #15303F;border-right:1px solid #D5DDE6}
+td{padding:3px 8px;border-top:1px solid #E3E9EF;border-right:1px solid #EEF1F5;font-size:11.5px}
+.tg{width:26px;height:14px;border-radius:8px;background:#12866A;display:inline-block;position:relative}.tg::after{content:'';position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#fff}
+.ya{font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:4px;background:#E3F4EE;color:#0E7C6B}.tdk{font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:4px;background:#EEF1F6;color:#5A6785}
+.chk{display:flex;gap:8px;flex-wrap:wrap}.chk span{border:1px solid #CBD5E0;border-radius:8px;padding:6px 10px;font-size:12px;text-transform:none;font-weight:400;color:#10394E;letter-spacing:0}
+.tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:6px;background:#E8F0FB;color:#1E5FB8}
+</style></head><body><div class="wrap">
+<div class="note"><b>Tampilan panel Admin setelah standar form diterapkan</b> (commit 82ccf45). Ini gambaran hasil kode yang sudah di-push; kalau ada yang belum cocok, bilang nomor panelnya.</div>
+
+<div class="pan"><div class="h"><b>Autobackup</b><span class="i">i</span></div><div class="b">
+<div class="warn">Backup lengkap terakhir: 17 Nov 2026 07:17 · Perlu diperiksa (lebih dari 36 jam / belum pernah).</div>
+<div>Proses terakhir: LENGKAP Selesai 25 MB</div><div style="margin-top:4px">Cadangan Admin 2: Belum dihubungkan</div>
+<div style="margin-top:8px"><span class="bt">MULAI BACKUP SEKARANG</span></div>
+<div class="grid" style="grid-template-columns:1fr 1fr auto;margin-top:12px"><label>SIMPAN BACKUP HARIAN TERAKHIR<span class="in">14</span></label><label>ID FILE STATUS ADMIN 2<span class="in"><span class="ph">Kosong jika belum dipasang</span></span></label><span class="bt g">SIMPAN PENGATURAN BACKUP</span></div></div></div>
+
+<div class="pan"><div class="h"><b>Alat ukur performa</b><span class="i">i</span></div><div class="b"><div class="st"><b>Status: MATI</b><span class="bt">NYALAKAN</span></div></div></div>
+
+<div class="pan"><div class="h"><b>Wilayah tambahan</b><small>Sales/ASM yang memegang lebih dari satu region. Penjualannya di region tambahan tidak dihitung "luar area".</small></div><div class="b">
+<table><tr><th>NAMA</th><th>WILAYAH TAMBAHAN</th><th>BERLAKU DARI</th><th>SAMPAI</th><th>ALASAN</th><th>DIATUR OLEH</th><th></th></tr><tr><td colspan="7" style="color:#6B7C8C">Belum ada wilayah tambahan.</td></tr></table>
+<div class="grid" style="grid-template-columns:repeat(4,1fr) auto;margin-top:10px"><label>SALES / ASM<span class="pp"><span class="av">?</span><span class="ph" style="color:#8A97A5;flex:1">Pilih orang…</span>▾</span></label><label>REGION TAMBAHAN<span class="in"><span class="ph">Pilih region…</span>▾</span></label><label>BERLAKU DARI<span class="in">30/11/2026</span></label><label>ALASAN<span class="in"><span class="ph">Mis. pegang dealer Sulsel</span></span></label><span class="bt">+ TAMBAH WILAYAH</span></div></div></div>
+
+<div class="pan"><div class="h"><b>Hak export pengguna · Super Admin</b><span class="i">i</span></div><div class="b">
+<div class="grid" style="grid-template-columns:320px"><label>PENGGUNA<span class="pp"><span class="av">AM</span><span style="flex:1"><b style="font-size:12px">ADRI MIFTAHULL FATH</b> <small>SALES · BIG CISUKA</small></span>▾</span></label></div>
+<div class="chk" style="margin-top:10px"><span>☐ Ringkasan</span><span>☐ Brand</span><span>☐ KPI</span><span>☐ DOS</span><span>☐ Dealer</span></div>
+<div style="margin-top:8px;color:#5A6B7B">Akun ini tidak memiliki kewenangan mengatur hak export.</div><div style="margin-top:8px"><span class="bt" style="opacity:.5">SIMPAN HAK EXPORT</span></div></div></div>
+
+<div class="pan"><div class="h"><b>Download &amp; Upload Master</b></div><div class="b">
+<div class="grid" style="grid-template-columns:240px"><label>JENIS MASTER<span class="in">Master Dealer ▾</span></label></div>
+<div class="warn" style="background:#EEF4FB;margin-top:10px"><b>Master Dealer</b> ada di sini. Upload-nya diteruskan ke proses <b>Upload Massal Dealer</b>.</div>
+<span class="bt o">DOWNLOAD DATA DEALER</span> <span class="bt">BUKA UPLOAD MASSAL DEALER</span></div></div>
+
+<div class="pan"><div class="h"><b>Brand &amp; Klasifikasi</b><span class="i">i</span><small>Admin</small></div><div class="b">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span class="bt">+ TAMBAH KLASIFIKASI</span><span style="color:#5A6B7B">Status: <span class="ya" style="background:#FFF1DE;color:#B26A00">AKTIF</span></span></div>
+<table><tr><th>KLASIFIKASI</th><th>BRAND INDUK</th><th>KATEGORI DEFAULT</th><th>HITUNG QTY DEVICE</th><th style="text-align:right">PRODUK</th><th>TAMPIL DI BERANDA</th><th>CATATAN</th><th></th></tr>
+<tr><td>ACC MOTOPAD</td><td>MOTOPAD</td><td>ACC</td><td><span class="tdk">TIDAK</span></td><td style="text-align:right">1</td><td><span class="tg"></span></td><td></td><td><span class="bt g" style="height:22px;font-size:10px">EDIT</span></td></tr>
+<tr><td>IPHONE</td><td>IPHONE</td><td>HP</td><td><span class="ya">YA</span></td><td style="text-align:right">19</td><td><span class="tg"></span></td><td></td><td><span class="bt g" style="height:22px;font-size:10px">EDIT</span></td></tr>
+<tr><td>TECNO</td><td>TECNO</td><td>HP</td><td><span class="ya">YA</span></td><td style="text-align:right">56</td><td><span class="tg"></span></td><td>Rule utama dibuat otomatis saat migrasi</td><td><span class="bt g" style="height:22px;font-size:10px">EDIT</span></td></tr></table>
+<p style="color:#5A6B7B;font-size:11px;margin:6px 0 0">Catatan: tabel ini (baris pendek, nama tidak tebal, toggle kecil) <b>belum</b> dikoding — perlu persetujuan.</p></div></div>
+
+<div class="pan"><div class="h"><b>Cari &amp; edit dealer</b><span class="i">i</span></div><div class="b">
+<div class="grid" style="grid-template-columns:1fr auto auto"><label>CARI<span class="in">agres</span></label><span class="bt">CARI</span><span style="color:#5A6B7B;align-self:center">3 hasil · klik baris untuk edit</span></div>
+<div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:14px">PT.AGRES INFO TEKNOLOGI</b><div style="color:#5A6B7B;font-size:11px">KODE_UNIQ_CUSTOMER 317.811 · tidak bisa diubah</div></div><span class="tag">440 transaksi toko · 567 induk</span></div>
+<div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px"><label>ALIAS<span class="in">BENNY SUSANTO SANTOSO</span></label><label>NAMA CUSTOMER<span class="in">PT.AGRES INFO TEKNOLOGI</span></label><label>REGION<span class="in">JABODETABEK</span></label><label>SUB REGION<span class="in">JAKARTA</span></label><label>REGION DEFAULT<span class="in">JABODETABEK ▾</span></label></div>
+<p style="color:#5A6B7B;font-size:11px;margin:6px 0 0">"Big Region default" jadi "Region default". Label "440 transaksi" kotak (belum dikoding — label, bukan tombol).</p></div></div>
+</div></body></html>

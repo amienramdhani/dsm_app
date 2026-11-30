@@ -741,3 +741,34 @@ Mockup: `doc/mockup/2026-11-26/dsm-edit-target-gaya-pencapaian.html` (opsi USULA
 
 ## 2026-11-27 Validasi Region Dealer
 - Panel Admin > Region "Validasi Region Dealer" (Super Admin): apiDealerRegionValidate di lib/bulk.php, v6RegionValidPanel di assets/dsm.js. Tanda curiga = wilayah sales beda dengan Big Region sekarang. Belum: popup dari kartu Beranda (opsi A), kolom Aktual. Hanya dites sintaks, belum di server.
+
+## 2026-11-27 Cek Dealer (status)
+- Admin > Brand > Aturan Status Dealer: tab CEK DEALER (Super Admin) + apiDealerStatusDiag (lib/dealer_status.php). Menampilkan qty per bulan per brand, hitung ulang vs status tersimpan. Dibuat untuk menelusuri anomali ITEL/MOTOPAD (PASSIVE padahal order 3 bulan). Penyebab belum ditemukan. Hanya dites sintaks.
+
+## 2026-11-28 Riwayat sales dealer (dipilih B, belum dikoding)
+- Mockup doc/mockup/2026-11-27/dsm-dealer-riwayat-sales.html. Pilihan Bro Ary: opsi B (batang per brand, warna = sales, tab SALES di popup dealer, ketuk segmen untuk tanggal/alasan/pemindah). Menunggu "gas".
+- Transfer dealer: approval tetap Admin; pengajuan tidak gagal total bila kepemilikan berubah (5949f32). Banyak tujuan per pengajuan: mockup dsm-transfer-banyak-tujuan.html belum dipilih.
+
+## 2026-11-28 Daftar bug dari Bro Ary (dicatat, belum dikerjakan)
+1. Telemarketing > popup dealer > tab STATUS: status dealer cuma tampil 3 bulan (AGU, SEP, OKT). Contoh CV. ERA MOBILE ABADI (003.001), status dikunci 1 Nov. Jumlah bulan yang seharusnya tampil belum dikonfirmasi ke Bro Ary.
+2. Form Order > tabel Barang Pesanan tidak senada: header QTY dan SUBTOTAL berlatar terang/biru muda (beda dari header lain yang teal gelap), header SUBTOTAL rata kanan dengan garis bawah biru, kolom QTY dan SUBTOTAL juga beda warna latar di baris data.
+3. [Permintaan fitur] Form Order: tombol "Pratinjau Foto" di samping Pratinjau PDF. Order dirender jadi gambar, tampil pratinjau, lalu bisa langsung dibagikan (share sheet HP, mis. ke WA). Foto tidak disimpan ke server. Belum mockup, menunggu konfirmasi pemahaman.
+4. Popup Ajukan Dealer Tutup: tampilan kurang rapi (tombol "Kirim pengajuan" kecil dan sejajar teks "Menunggu persetujuan admin wilayah" yang terbungkus, Kirim dan BATAL tidak sebaris, judul dan label tidak seragam). Juga kadang pengajuan tidak masuk ke ADMIN maupun SUPERADMIN (perlu telusuri alur simpan dan query daftar approval).
+   - Penyebab (ditemukan 28 Nov): role TELEMARKETING lewat whitelist di lib/api_telemarketing.php tmBeginRequest_() yang tidak memuat apiDealerTutupAjukan, jadi server menolak ("Menu ini tidak tersedia untuk Telemarketing") dan tidak ada baris yang tersimpan. Rencana fix: tambahkan apiDealerTutupAjukan ke $allowed (cakupan dealer sudah dicek lewat allowed_ -> tmAllowedIds_). Di assets/dsm.js baris 1010 tombol Kirim tetap disabled kalau rpc gagal, perlu dipulihkan.
+   - Catatan Bro Ary: banyak fitur di Telemarketing belum mengikuti update yang sudah ada di Sales; perlu audit menyeluruh Telemarketing vs Sales.
+5. Edit kontak & alamat dari Telemarketing (dicek 28 Nov, belum dikerjakan): jalur pengajuan sudah diizinkan (apiDealerContact & apiSubmitDealerContact ada di whitelist TM, contactCanSubmit_ cek pasangan TM), masuk ke Approval admin wilayah pemilik dealer. Masalah: form tetap menampilkan Nama PIC bisa diedit, tapi server (lib/api_contact.php apiSubmitDealerContact) diam-diam membuang perubahan PIC dari TM; kalau TM hanya ubah PIC muncul "Belum ada perubahan", kalau ubah PIC+HP/alamat PIC-nya hilang tanpa pemberitahuan. Pesan error "Hanya Sales pemegang dealer" juga tidak cocok untuk TM. Perlu keputusan Bro Ary: TM boleh ubah PIC atau tidak.
+6. [Permintaan fitur] Invoice/PDF Form Order: tampilkan nomor rekening per badan usaha. Master badan usaha sudah ada (tabel _tm_business: name, logo, active; disimpan lewat apiTMBusinessSave di lib/api_telemarketing.php), rencana tambah daftar rekening (bank, no rekening, atas nama, bisa lebih dari 1) yang diatur admin, lalu tampil di PDF dan foto order. Belum mockup.
+   - Keputusan Bro Ary 28 Nov: rekening diinput lewat menu SUPER ADMIN (bukan admin biasa); rekening tetap tampil di invoice walau "Cantumkan harga" tidak dicentang.
+   - Keputusan Bro Ary 28 Nov (dealer tutup): kalau dealer berstatus tutup tapi masih ada order, order tetap dihitung ke KPI sales.
+7. Telemarketing > Aktivitas > tab Prioritas Follow Up: tabel kurang rapi dan boros tempat (Sales/Sub Region dua baris untuk sebagian dealer, kode/nama/sub region dealer pakai pemisah "–" tidak rapi, kolom kosong lebar). Ingin rapi dan padat seperti tabel di halaman Sales. Perlu mockup.
+- Status 28 Nov (sesudah "gas"): #1 #2 #3 #4 #6 #7 SUDAH dikoding (lihat CHANGELOG_AI 2026-11-28), perlu dites Bro Ary di server. Masih menunggu: #5 keputusan TM boleh ubah PIC; audit lanjutan dealer tutup (target sales, stok/DOS, notifikasi admin); audit menyeluruh Telemarketing vs Sales.
+- #5 SUDAH dikoding 28 Nov: TM boleh ubah PIC (lib/api_contact.php), pesan error disesuaikan.
+- Wilayah tambahan: keputusan dicatat di DECISIONS 28 Nov, mockup doc/mockup/2026-11-28/dsm-wilayah-tambahan.html, menunggu persetujuan + "gas".
+8. [Permintaan fitur 28 Nov] Form Order: Credit Note bisa lebih dari 1 baris, tiap baris ada keterangan (mis. CN program, CN retur). Perlu mockup dulu.
+- Wilayah tambahan: tahap 1 SUDAH dikoding 28 Nov (admin + chip kartu). BELUM: tab 4 mockup (Ridha tampil di tabel tim RGM/ASM Sulsel khusus dealer Sulsel) dan rincian aktual per region di KPI (tab 3). KPI gabungan sudah otomatis karena dealer atas nama Ridha.
+- #8 Credit Note multi SUDAH dikoding 28 Nov (mockup dsm-credit-note-multi.html).
+- Wilayah tambahan tahap 2 sebagian (apiTeam). Early Warning / tim_v2 belum.
+- [Lanjut Senin] Bro Ary: bahas lagi wilayah tambahan tahap 2 (tabel Early Warning / tim_v2 belum memuat sales wilayah tambahan; tanya halaman mana yang dipakai RGM/ASM). Masih antre: audit dealer tutup (target, stok/DOS, notif admin), audit Telemarketing vs Sales, tes server semua paket 28 Nov.
+- 2026-11-30 Audit tabel: ±48 tabel pakai "tabel default" table_dense.css (header gradasi biru, 34px, sub-teks strip). Usulan ganti ke gaya Tim (tvT) lewat satu aturan; mockup doc/mockup/2026-11-30/dsm-tabel-default-clean.html, menunggu gas. Catatan: CSS #7 (.tmQ) kalah spesifisitas dari aturan default, ikut dibereskan di paket ini.
+- 2026-11-30 Kartu Ringkasan popup dealer: DIPILIH opsi B (satu strip ringkas bersekat, aksen kotak warna kecil, angka gelap seragam) dengan latar MINT muda (mockup doc/mockup/2026-11-30/dsm-popup-kartu-ringkasan.html). Catat dulu, belum dikoding, tunggu "gas".
+- 2026-11-30 Audit header teal/petrol + teks keterangan nempel di atas tabel: mockup doc/mockup/2026-11-30/dsm-header-teal-dan-keterangan.html, menunggu gas.

@@ -104,7 +104,7 @@ function apiDashboard($token, $period, $selection) {
 
     foreach ($result['customers'] as &$c) {
         $owner = dealerOwner_($db, $c['id'], $c['nik']);
-        $c['bigRegion'] = js_or($owner['region'], ''); $c['subRegion'] = js_or($owner['subregion'], js_or($c['region'], '')); $c['sales'] = js_or($owner['sales'], ''); $c['asm'] = js_or($owner['asm'], '');
+        $c['bigRegion'] = js_or($owner['region'], ''); $c['subRegion'] = js_or($owner['subregion'], js_or($c['region'], '')); $c['sales'] = js_or($owner['sales'], ''); $c['asm'] = js_or($owner['asm'], ''); $c['rgm'] = function_exists('dealerRgmName_') ? dealerRgmName_($db, js_or($owner['nik'] ?? null, $c['nik'])) : ''; /* 2026-11-30 filter RGM Daftar Dealer */
         $c['brandOwners'] = [];
         // Keep this map sparse: only explicit overrides travel to the browser; fallback fields above cover the rest.
         foreach ($primaryBrands as $brandName) {

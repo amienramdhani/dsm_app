@@ -57,7 +57,7 @@
   function toggleTf() {
     const tf = document.querySelector('#mask .ddTf'); if (!tf) return; if (tf.classList.contains('on')) { tf.classList.remove('on'); return; }
     let f = tf.querySelector('.v6tform');
-    if (!f) { const b = document.querySelector('#mbody [data-v6t="form"]'); const src = b && b.parentElement.querySelector('.v6tform'); if (!src) return; if (!src.innerHTML) b.click(); tf.querySelector('.ddTfB').appendChild(src); f = src; }
+    if (!f) { const b = document.querySelector('#mbody [data-v6t="form"]'); const src = b && b.parentElement.querySelector('.v6tform'); if (!src) return; if (!src.innerHTML) b.click(); tf.querySelector('.ddTfB').appendChild(src); f = src; const bt = src.querySelector('.v6tbt'), x = tf.querySelector('[data-ddtfx]'); if (bt && x) { bt.prepend(x); tf.querySelector('.ddTfF').style.display = 'none'; } }
     f.hidden = false; tf.classList.add('on');
   }
   /* tab KONTAK desktop: tabel rapat (mockup K3). Elemen asli (tombol edit, tautan telepon/WA, riwayat) dipindah, bukan dibuat ulang, jadi handler tetap jalan. */

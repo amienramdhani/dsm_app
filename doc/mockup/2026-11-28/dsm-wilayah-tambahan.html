@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSM · Mockup wilayah tambahan</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#F3F6FA;color:#15303F;font-size:13px}
+.top{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid #DDE4EC;padding:10px 14px}.top h1{font-size:15px;margin:0 0 8px}
+.tabs{display:flex;gap:6px;overflow-x:auto}.tabs button{border:1px solid #CBD5E0;background:#fff;border-radius:8px;padding:7px 11px;font-weight:700;font-size:12px;white-space:nowrap;cursor:pointer;color:#15303F}.tabs button.on{background:#10394E;color:#fff;border-color:#10394E}
+.pg{display:none;padding:14px;max-width:1150px;margin:auto}.pg.on{display:block}
+.note{background:#EEF3F9;border-left:4px solid #2E6E9E;padding:8px 10px;border-radius:6px;margin:0 0 12px;font-size:12px;line-height:1.5}
+.box{background:#fff;border:1px solid #DDE4EC;border-radius:12px;padding:12px;box-shadow:0 2px 6px rgba(16,57,78,.06);overflow-x:auto;margin-bottom:12px}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.04em;margin-bottom:8px;display:inline-block;padding:3px 8px;border-radius:6px}.now{background:#FDECEC;color:#B42318}.new{background:#E3F4EE;color:#0E7C6B}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.cmp{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:11px}th{background:#E6EBF1;padding:6px 8px;text-align:left;border:1px solid #D3DBE5;white-space:nowrap}td{padding:4px 8px;border:1px solid #E5EAF0;white-space:nowrap}
+.r{text-align:right}.in{border:1px solid #CBD5E0;border-radius:6px;padding:5px 7px;font-size:11.5px;background:#fff;display:inline-block;min-width:120px}
+.btn{border:1px solid #CBD5E0;background:#fff;border-radius:8px;padding:6px 11px;font-weight:700;font-size:11.5px}.btn.pri{background:#1E5FB8;color:#fff;border-color:#1E5FB8}
+.tag{font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:4px;background:#E8F0FB;color:#1E5FB8}.tag.g{background:#E3F4EE;color:#0E7C6B}.tag.o{background:#FFF1DE;color:#B26A00}
+.card{background:#F4F8FD;border:1px solid #D6E3F3;border-radius:12px;padding:12px 14px}
+.card h3{margin:0;font-size:14px}.card .who{font-size:10px;font-weight:700;color:#5A6B7B}.bar{height:8px;border-radius:5px;background:#E4EAF1;margin:10px 0;overflow:hidden}.bar i{display:block;height:100%}
+.k{display:grid;grid-template-columns:repeat(5,1fr);font-size:10px;text-align:center}.k b{display:block;font-size:13px}
+.chip{display:inline-block;margin-top:9px;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:999px}
+.chip.o{background:#FFF1DE;color:#B26A00;border:1px solid #F4C98A}.chip.b{background:#E8F0FB;color:#1E5FB8;border:1px solid #BCD3EE}
+</style></head><body>
+<div class="top"><h1>DSM · Wilayah tambahan per orang (mockup)</h1><div class="tabs"><button class="on" data-p="a">1 · ADMIN: ATUR WILAYAH</button><button data-p="b">2 · KARTU REGION</button><button data-p="c">3 · KPI &amp; TARGET</button><button data-p="d">4 · TAMPILAN ASM/RGM SULSEL</button></div></div>
+
+<section class="pg on" id="a"><p class="note">Di <b>Admin › Pengguna &amp; Akses</b>, profil orang dapat bagian <b>Wilayah tambahan</b>. Bisa diatur Admin &amp; Super Admin, wajib tanggal berlaku + alasan, ada riwayat. Wilayah utama &amp; atasan TIDAK berubah.</p>
+<div class="box"><span class="lbl new">USULAN</span>
+<div style="font-weight:800;margin-bottom:6px">RIDHA ADHARI <span class="tag">SALES</span> · Wilayah utama: <b>JAWA TENGAH</b> · Atasan: HENDRA SETIA PERMANA</div>
+<table><tr><th>WILAYAH TAMBAHAN</th><th>BERLAKU DARI</th><th>SAMPAI</th><th>ALASAN</th><th>DIATUR OLEH</th><th></th></tr>
+<tr><td><b>SULAWESI SELATAN</b></td><td>01 Nov 2026</td><td>— (masih berlaku)</td><td>Pegang dealer Sulsel sementara vacant</td><td>Admin · 28 Nov 2026</td><td><span class="btn">Akhiri</span></td></tr></table>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="in">Pilih region ▾</span><span class="in">Berlaku dari 📅</span><span class="in" style="min-width:220px">Alasan…</span><span class="btn pri">＋ TAMBAH WILAYAH</span></div>
+<p style="font-size:11px;color:#5A6B7B;margin:8px 0 0">Dealer Sulsel tetap harus atas nama Ridha di master dealer-brand (sudah). Wilayah tambahan hanya mengatur "luar area" dan siapa yang boleh melihat.</p></div></section>
+
+<section class="pg" id="b"><p class="note">Angka kartu TIDAK berubah (sudah masuk region sesuai lokasi dealer). Yang berubah: penjualan Ridha di Sulsel <b>tidak lagi dihitung "luar area"</b>, diganti chip biru "dari sales wilayah tambahan" supaya ASM/RGM tetap tahu sumbernya.</p>
+<div class="cmp"><div class="box"><span class="lbl now">SEKARANG</span><div class="card"><div style="display:flex;justify-content:space-between"><div><h3>SULAWESI SELATAN</h3><div class="who">HENDRA SETIA PERMANA</div></div><div style="text-align:right;font-weight:800;color:#C0392B">41,8% proyeksi<div style="color:#15303F">38,6% aktual</div></div></div><div class="bar"><i style="width:38.6%;background:#E05252"></i></div><div class="k"><span>TARGET<b>407</b></span><span>MTD<b>157</b></span><span>TODAY<b>7</b></span><span>LMTD<b>131</b></span><span>GROWTH<b style="color:#0E7C6B;font-size:11px">▲ +19,8%</b></span></div><span class="chip o">ⓘ termasuk 68 unit dijual sales luar area ›</span></div></div>
+<div class="box"><span class="lbl new">USULAN</span><div class="card"><div style="display:flex;justify-content:space-between"><div><h3>SULAWESI SELATAN</h3><div class="who">HENDRA SETIA PERMANA</div></div><div style="text-align:right;font-weight:800;color:#C0392B">41,8% proyeksi<div style="color:#15303F">38,6% aktual</div></div></div><div class="bar"><i style="width:38.6%;background:#E05252"></i></div><div class="k"><span>TARGET<b>407</b></span><span>MTD<b>157</b></span><span>TODAY<b>7</b></span><span>LMTD<b>131</b></span><span>GROWTH<b style="color:#0E7C6B;font-size:11px">▲ +19,8%</b></span></div><span class="chip b">ⓘ termasuk 68 unit dari sales wilayah tambahan ›</span></div>
+<p style="font-size:11px;color:#5A6B7B">Chip oren "luar area" tetap muncul untuk sales yang memang TIDAK memegang region ini.</p></div></div>
+<div class="box"><span class="lbl new">USULAN · rincian saat chip diklik</span><table><tr><th>SALES</th><th>STATUS DI REGION INI</th><th>WILAYAH UTAMA</th><th class="r">QTY</th><th class="r">DEALER</th></tr>
+<tr><td><b>RIDHA ADHARI</b></td><td><span class="tag">WILAYAH TAMBAHAN</span></td><td>JAWA TENGAH</td><td class="r">68</td><td class="r">9</td></tr>
+<tr><td>CONTOH SALES LAIN</td><td><span class="tag o">LUAR AREA</span></td><td>JAWA TIMUR</td><td class="r">3</td><td class="r">1</td></tr></table></div></section>
+
+<section class="pg" id="c"><p class="note">KPI Ridha = gabungan dealer miliknya di Jateng + Sulsel. Target <b>satu angka gabungan</b> (tidak dipecah per region).</p>
+<div class="box"><span class="lbl new">USULAN · KPI RIDHA ADHARI</span><table><tr><th>INDIKATOR</th><th class="r">TARGET (GABUNGAN)</th><th class="r">AKTUAL</th><th>RINCIAN AKTUAL</th><th class="r">CAPAIAN</th></tr>
+<tr><td>ST (qty)</td><td class="r">300</td><td class="r">243</td><td>JAWA TENGAH 175 · <span class="tag">SULSEL 68</span></td><td class="r">81,0%</td></tr>
+<tr><td>Dealer aktif</td><td class="r">40</td><td class="r">33</td><td>JAWA TENGAH 24 · <span class="tag">SULSEL 9</span></td><td class="r">82,5%</td></tr></table>
+<p style="font-size:11px;color:#5A6B7B;margin:8px 0 0">Angka contoh. Target region (kartu Jateng / Sulsel) tetap target region masing-masing seperti sekarang.</p></div></section>
+
+<section class="pg" id="d"><p class="note">ASM/RGM Sulsel bisa melihat Ridha di timnya dengan label <b>WILAYAH TAMBAHAN</b>, hanya untuk data dealer Sulsel. Data Jateng Ridha tidak terlihat oleh ASM/RGM Sulsel.</p>
+<div class="box"><span class="lbl new">USULAN · Pencapaian Tim (login RGM Sulsel)</span><table><tr><th>SALES</th><th class="r">TARGET</th><th class="r">MTD</th><th class="r">% ACH</th><th>KETERANGAN</th></tr>
+<tr><td>SALES SULSEL A</td><td class="r">150</td><td class="r">52</td><td class="r">34,7%</td><td></td></tr>
+<tr><td>SALES SULSEL B</td><td class="r">120</td><td class="r">37</td><td class="r">30,8%</td><td></td></tr>
+<tr><td><b>RIDHA ADHARI</b></td><td class="r">—</td><td class="r">68</td><td class="r">—</td><td><span class="tag">WILAYAH TAMBAHAN</span> target gabungan di atasan utama</td></tr></table></div></section>
+<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pg').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')})</script>
+</body></html>

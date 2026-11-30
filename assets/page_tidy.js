@@ -79,7 +79,6 @@
   }
 
   var OTHER = [
-    ['csubregion', 'Sub Region', function () { return customerFilter.subRegion; }],
     ['cprom', 'Promotor', function () { return customerFilter.prom; }],
     ['cgrade', 'Grade', function () { return customerFilter.grade; }],
     ['ccity', 'Kota', function () { return customerFilter.city; }]
@@ -89,7 +88,7 @@
     var grid = $q('.customerFilterGrid', card); if (!grid) return;
     var lab = function (id) { var el = document.getElementById(id); return el ? el.closest('label') : null; };
     var bar = document.createElement('div'); bar.className = 'ptFb';
-    ['cq', 'cregion', 'cbrand', 'corder'].forEach(function (id) {
+    ['cq', 'cregion', 'csubregion', 'crgm', 'casm', 'csales', 'cbrand', 'corder'].forEach(function (id) {
       var l = lab(id); if (l) { l.classList.add('ptFi', 'pt-' + id); bar.appendChild(l); var el = document.getElementById(id); if (el && !el.getAttribute('aria-label')) el.setAttribute('aria-label', l.textContent.trim()); }
     });
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ptMore'; btn.setAttribute('aria-expanded', 'false');

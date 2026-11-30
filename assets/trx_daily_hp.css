@@ -2,14 +2,14 @@
 .v8dly .v8w{border:1px solid #d5dde8;border-radius:10px;overflow-x:auto;background:#fff}
 .v8dly table{border-collapse:collapse;width:max-content;min-width:100%;font-size:11.5px;font-family:inherit}
 .v8dly th,.v8dly td{padding:0 8px;white-space:nowrap;border-bottom:1px solid #e8edf3;font-family:inherit}
-.v8dly th{background:#0E5A63;color:#fff;font-weight:700;text-align:left;font-size:10.5px;height:34px;line-height:1.15;white-space:normal;text-transform:uppercase}
+.v8dly th{background:#E6EBF1;color:#10394E;border-bottom:2px solid #15303F;font-weight:800;text-align:left;font-size:10.5px;height:34px;line-height:1.15;white-space:normal;text-transform:uppercase}
 .v8dly th small{display:block;font-weight:400;font-size:9.5px;color:#cfe3e6;text-transform:none}
 .v8dly .v8n{text-align:right;min-width:62px}
 .v8dly tbody td{height:30px;font-variant-numeric:tabular-nums}
 .v8dly tbody tr:nth-child(even) td:not(.v8n){background:#f8fafc}
 .v8dly .v8s{position:sticky;left:0;z-index:2;background:#fff;box-shadow:2px 0 0 #e1e7ef;min-width:104px}
 .v8dly tbody tr:nth-child(even) .v8s{background:#f8fafc}
-.v8dly th.v8s{background:#0E5A63;z-index:3}
+.v8dly th.v8s{background:#E6EBF1;z-index:3}
 .v8dly tfoot td{background:#e6ebf1;font-weight:700;border-top:2px solid #15303F;padding:6px 8px}
 .v8dly tfoot small{display:block;font-weight:400;color:#64748b;font-size:9.5px}
 .v8dly .v6heat{display:inline-block;min-width:40px;text-align:center;padding:3px 6px;border-radius:7px;font-weight:700}

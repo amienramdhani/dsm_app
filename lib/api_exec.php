@@ -155,8 +155,10 @@ function apiExec($token, $period, $selection = null) {
     };
     // Penjualan oleh sales dari luar area (untuk chip di kartu region): [region][brand][penjual] = ['q','d'=>[dealer=>q]]
     $extAcc = [];
-    $addExt = function (string $big, string $brand, string $seller, string $dealer, int $q) use (&$extAcc) {
+    $addExt = function (string $big, string $brand, string $seller, string $dealer, int $q, string $date = '') use (&$extAcc, $cut) {
         if ($q <= 0) return; $x = &$extAcc[$big][$brand][$seller]; $x['q'] = ($x['q'] ?? 0) + $q; $x['d'][$dealer] = ($x['d'][$dealer] ?? 0) + $q;
+        // 2026-11-28: penjual yang memegang region ini sebagai wilayah tambahan -> bukan "luar area" (chip biru)
+        if (!isset($x['xr'])) $x['xr'] = function_exists('xrHas_') && xrHas_($seller, $big, $date !== '' ? $date : (string) $cut);
     };
     // Pembanding apple-to-apple
     $covKeys = js_sort_default(js_keys($db['coverage'] ?? [])); $latestP = js_last($covKeys); $cmpOn = $period === $latestP;
@@ -178,8 +180,8 @@ function apiExec($token, $period, $selection = null) {
                     if ($dev && $r['q'] > 0 && !isset($onl[(string) $r['nik']])) { $pk = $r['customer'] . '|' . $r['brand']; $x['p'][$sd][$pk] = ($x['p'][$sd][$pk] ?? 0) + $r['q']; }
                 });
             }
-            if ($side === 0 && $dev && $r['q'] > 0 && ($ow = $pemOwner($r)) !== '') { $ob = $bigOf($ow); if ($ob !== $bigOf($r['nik'])) $addExt($ob, (string) $r['brand'], (string) $r['nik'], (string) $r['customer'], (int) $r['q']); }
-            if ($side === 0 && $dev && $r['q'] > 0 && $pemOwner($r) === '' && ($lb = $locBig($r)) !== '' && $lb !== js_str($bigOf($r['nik']))) $addExt($lb, (string) $r['brand'], (string) $r['nik'], (string) $r['customer'], (int) $r['q']);
+            if ($side === 0 && $dev && $r['q'] > 0 && ($ow = $pemOwner($r)) !== '') { $ob = $bigOf($ow); if ($ob !== $bigOf($r['nik'])) $addExt($ob, (string) $r['brand'], (string) $r['nik'], (string) $r['customer'], (int) $r['q'], (string) ($r['date'] ?? '')); }
+            if ($side === 0 && $dev && $r['q'] > 0 && $pemOwner($r) === '' && ($lb = $locBig($r)) !== '' && $lb !== js_str($bigOf($r['nik']))) $addExt($lb, (string) $r['brand'], (string) $r['nik'], (string) $r['customer'], (int) $r['q'], (string) ($r['date'] ?? ''));
             if ($side === 0 && $dev && truthy($r['q'])) foreach (js_filter($rowKeys($r), $fullOK) as $k) { $daily[$k][$r['date']][$r['brand']] = ($daily[$k][$r['date']][$r['brand']] ?? 0) + $r['q']; }
         }
     };
@@ -288,7 +290,7 @@ function apiExec($token, $period, $selection = null) {
         if (empty($extAcc[$big])) return null; $out = []; $all = [];
         foreach ($extAcc[$big] as $brand => $sellers) foreach ($sellers as $nik => $v) {
             foreach ([$brand, 'ALL'] as $bk) {
-                if ($bk === 'ALL') { $all[$nik]['q'] = ($all[$nik]['q'] ?? 0) + $v['q']; foreach ($v['d'] as $d => $q) $all[$nik]['d'][$d] = ($all[$nik]['d'][$d] ?? 0) + $q; }
+                if ($bk === 'ALL') { $all[$nik]['xr'] = !empty($all[$nik]['xr']) || !empty($v['xr']); $all[$nik]['q'] = ($all[$nik]['q'] ?? 0) + $v['q']; foreach ($v['d'] as $d => $q) $all[$nik]['d'][$d] = ($all[$nik]['d'][$d] ?? 0) + $q; }
                 else { $out[$brand][$nik] = $v; }
             }
         }
@@ -298,7 +300,7 @@ function apiExec($token, $period, $selection = null) {
             foreach ($sellers as $nik => $v) {
                 $pp = $P[(string) $nik] ?? null; $dl = [];
                 if ($withDealers) { arsort($v['d']); foreach ($v['d'] as $dc => $q) $dl[] = ['c' => (string) $dc, 'n' => text_($meta['customers'][$dc]['nama'] ?? ''), 'q' => $q]; }
-                $list[] = ['nik' => (string) $nik, 'nama' => $pp ? text_($pp['nama'] ?? '') : (string) $nik, 'role' => $pp ? text_($pp['role'] ?? '') : '', 'area' => $bigOf($nik), 'q' => (int) $v['q'], 'dealers' => $dl];
+                $list[] = ['nik' => (string) $nik, 'nama' => $pp ? text_($pp['nama'] ?? '') : (string) $nik, 'role' => $pp ? text_($pp['role'] ?? '') : '', 'area' => $bigOf($nik), 'q' => (int) $v['q'], 'xr' => !empty($v['xr']), 'dealers' => $dl];
             }
             usort($list, fn($a, $b) => $b['q'] <=> $a['q']); $res[$bk] = $list;
         }

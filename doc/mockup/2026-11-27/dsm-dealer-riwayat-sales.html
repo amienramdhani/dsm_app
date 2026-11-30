@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup riwayat sales dealer</title>
+<style>*{box-sizing:border-box}body{margin:0;font:12px Inter,Segoe UI,sans-serif;background:#f4f6f9;color:#0f172a;padding:12px}
+.modal{background:#fff;border:1px solid #cbd5e1;border-radius:14px;overflow:hidden;max-width:760px;margin:auto}.top{padding:12px 14px;border-bottom:1px solid #e5e7eb}.top b{font-size:14px}
+.seg{display:flex;gap:4px;background:#CBD5E0;border-radius:10px;padding:4px;margin:10px 12px}.seg span{flex:1;text-align:center;padding:7px 2px;border-radius:7px;font-size:10px;font-weight:700;color:#334155}.seg span.on{background:#fff;color:#0f172a}
+.body{padding:0 12px 12px}.f{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.f span{border:1px solid #cbd5e1;border-radius:99px;padding:3px 10px;font-size:10px;font-weight:700}.f span.on{background:#E6EBF1;border-color:#15303F}
+.tl{position:relative;margin:6px 0 4px 8px;padding-left:16px;border-left:3px solid #CBD5E0}.it{position:relative;margin-bottom:12px}.it:before{content:"";position:absolute;left:-23px;top:3px;width:11px;height:11px;border-radius:50%;background:#94a3b8;border:2px solid #fff}
+.it.now:before{background:#12866A}.it .p{font-weight:700}.it .s{display:inline-block;margin-left:6px;font-size:9px;font-weight:700;padding:1px 6px;border-radius:5px;background:#e3f6ee;color:#12866A}.it small{display:block;color:#64748b;margin-top:2px}
+.hd{font-weight:700;font-size:10px;text-transform:uppercase;color:#475569;margin:10px 0 4px}table{width:100%;border-collapse:collapse}th{background:#E6EBF1;text-align:left;padding:6px;font-size:9.5px;text-transform:uppercase}td{padding:6px;border-bottom:1px solid #eef2f7}
+.ot{display:flex;gap:6px;margin-bottom:10px;max-width:760px;margin-left:auto;margin-right:auto}.ot button{flex:1;padding:8px;border:1px solid #cbd5e1;background:#fff;border-radius:8px;font-weight:700;font-size:11px}.ot button.on{background:#0E5A63;color:#fff;border-color:#0E5A63}.opt{display:none}.opt.on{display:block}
+.g{margin:6px 0 12px}.g .nm{font-weight:700;font-size:11px;margin-bottom:4px}.gb{display:flex;height:26px;border-radius:7px;overflow:hidden;background:#eef2f7}.gb div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden}
+.ax{display:flex;justify-content:space-between;font-size:9px;color:#64748b;margin-top:2px}.lg span{display:inline-flex;align-items:center;gap:4px;margin-right:10px;font-size:10px}.lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.bar4{border-left:4px solid #12866A;padding:6px 8px;background:#f8fafc;border-radius:6px;margin-bottom:6px}.bar4 b{font-size:12px}.bar4 small{display:block;color:#64748b}
+</style></head><body>
+<div class="ot"><button class="on" onclick="q('A',this)">A · Garis waktu</button><button onclick="q('B',this)">B · Batang per brand</button><button onclick="q('C',this)">C · Ringkas di Ringkasan</button></div>
+<div class="opt on" id="A">
+<div class="modal"><div class="top"><b>PT. Agres Info Teknologi</b> <small style="color:#64748b">· 317.811</small></div>
+<div class="seg"><span>RINGKASAN</span><span>STATUS</span><span>STOK</span><span>TRANSAKSI</span><span class="on">SALES</span><span>KONTAK</span></div>
+<div class="body"><div class="f"><span class="on">SEMUA BRAND</span><span>ITEL</span><span>MOTOPAD</span><span>REALME</span></div>
+<div class="hd">Riwayat pemegang · semua brand</div>
+<div class="tl">
+<div class="it now"><div class="p">15 Nov 2026 → sekarang <span class="s">SEKARANG</span></div><div>Citra Dewi · JABAR 1</div><small>Dipindah dari Budi Santoso · alasan: rotasi area · oleh ASM Rahmat</small></div>
+<div class="it"><div class="p">10 Nov – 14 Nov 2026 (5 hari)</div><div>Budi Santoso · JABAR 1</div><small>Dipindah dari Andi Pratama · alasan: Andi cuti · oleh Admin</small></div>
+<div class="it"><div class="p">5 Nov – 9 Nov 2026 (5 hari)</div><div>Andi Pratama · JABAR 1</div><small>Dipindah dari Zaki · alasan: dealer pindah area · oleh Admin</small></div>
+<div class="it"><div class="p">Sebelum 5 Nov 2026</div><div>Zaki · JABAR 2</div><small>Pemegang awal</small></div></div>
+<div class="hd">Penjualan per periode pemegang (unit)</div>
+<table><thead><tr><th>Periode</th><th>Sales</th><th style="text-align:right">Unit</th></tr></thead><tbody>
+<tr><td>15 Nov – sekarang</td><td>Citra Dewi</td><td style="text-align:right">140</td></tr><tr><td>10–14 Nov</td><td>Budi Santoso</td><td style="text-align:right">50</td></tr><tr><td>5–9 Nov</td><td>Andi Pratama</td><td style="text-align:right">50</td></tr><tr><td>1–4 Nov</td><td>Zaki</td><td style="text-align:right">40</td></tr></tbody></table>
+<p style="color:#64748b;font-size:11px">Pilih brand di atas kalau tiap brand punya pemegang berbeda. Baca saja, tidak bisa diubah dari sini.</p></div></div>
+</div>
+<div class="opt" id="B"><div class="modal"><div class="top"><b>PT. Agres Info Teknologi</b> <small style="color:#64748b">· 317.811</small></div>
+<div class="seg"><span>RINGKASAN</span><span>STATUS</span><span>STOK</span><span>TRANSAKSI</span><span class="on">SALES</span><span>KONTAK</span></div>
+<div class="body"><p style="color:#475569;margin:0 0 8px"><b>Opsi B:</b> satu batang per brand, warna = sales. Kelihatan sekilas siapa pegang kapan, dan brand mana yang pemegangnya beda.</p>
+<div class="lg"><span><i style="background:#64748b"></i>Zaki</span><span><i style="background:#0B5CAD"></i>Andi</span><span><i style="background:#C25A12"></i>Budi</span><span><i style="background:#12866A"></i>Citra</span></div>
+<div class="g"><div class="nm">ITEL</div><div class="gb"><div style="background:#64748b;flex:4">Zaki</div><div style="background:#0B5CAD;flex:5">Andi</div><div style="background:#C25A12;flex:5">Budi</div><div style="background:#12866A;flex:16">Citra</div></div><div class="ax"><span>1 Nov</span><span>5</span><span>10</span><span>15</span><span>30 Nov</span></div></div>
+<div class="g"><div class="nm">MOTOPAD</div><div class="gb"><div style="background:#64748b;flex:14">Zaki</div><div style="background:#12866A;flex:16">Citra</div></div><div class="ax"><span>1 Nov</span><span>15</span><span>30 Nov</span></div></div>
+<div class="g"><div class="nm">REALME</div><div class="gb"><div style="background:#64748b;flex:30">Zaki (belum pernah dipindah)</div></div></div>
+<p style="color:#64748b;font-size:11px">Ketuk satu segmen: muncul tanggal persis, alasan, dan yang memindahkan.</p></div></div></div>
+<div class="opt" id="C"><div class="modal"><div class="top"><b>PT. Agres Info Teknologi</b> <small style="color:#64748b">· 317.811</small></div>
+<div class="seg"><span class="on">RINGKASAN</span><span>STATUS</span><span>STOK</span><span>TRANSAKSI</span><span>KONTAK</span></div>
+<div class="body"><p style="color:#475569;margin:0 0 8px"><b>Opsi C:</b> tanpa tab baru. Di Ringkasan ada kartu "Pemegang" yang bisa dibuka. Paling ringan, tapi detail lebih sedikit.</p>
+<div class="bar4"><b>Citra Dewi · JABAR 1</b><small>Pemegang sekarang sejak 15 Nov 2026</small></div>
+<div class="bar4" style="border-color:#94a3b8"><b>3 kali pindah dalam 30 hari terakhir</b><small>Zaki → Andi (5 Nov) → Budi (10 Nov) → Citra (15 Nov)</small></div>
+<span style="display:inline-block;border:1px solid #cbd5e1;border-radius:99px;padding:4px 12px;font-size:10px;font-weight:700">LIHAT RIWAYAT LENGKAP ›</span></div></div></div>
+<script>function q(k,b){document.querySelectorAll('.opt').forEach(e=>e.classList.toggle('on',e.id===k));document.querySelectorAll('.ot button').forEach(e=>e.classList.toggle('on',e===b))}</script></body></html>

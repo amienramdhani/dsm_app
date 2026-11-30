@@ -209,3 +209,24 @@ Rincian lengkap: `doc/ai/BRIEF_2026-11-16_PAKET_REVISI.md`. Mockup: `doc/mockup/
   - Tenggat balik nota = tanggal pulang + masa tenggang (pc_grace_days, sama dengan petty cash).
   - Lewat tenggat = pengajuan klaim baru pemohon diblokir sampai nota dibawa balik (data Demo dan Produksi terpisah).
   - Sisa dana disetor pemohon lalu dikonfirmasi Finance Transfer; kelebihan pemakaian otomatis jadi klaim reimburse.
+
+- 2026-11-28: Telemarketing boleh mengajukan perubahan nama PIC dealer (tetap lewat approval admin wilayah).
+
+## Wilayah tambahan per orang (keputusan Bro Ary 2026-11-28)
+- Satu Sales/ASM boleh memegang beberapa region lewat "wilayah tambahan"; wilayah utama dan atasan tidak berubah.
+- Penjualan masuk region sesuai lokasi dealer (seperti sekarang); penjualan di wilayah tambahan tidak dihitung "luar area".
+- KPI orang tsb = gabungan dealer miliknya di semua region; target SATU angka gabungan.
+- ASM/RGM region tambahan boleh melihat data orang tsb (khusus dealer di region itu).
+- Yang boleh mengatur: Admin dan Super Admin.
+
+## Aturan UI global (keputusan Bro Ary 2026-11-30)
+- Judul tab dan semua tombol KAPITAL.
+- Tombol tidak boleh bentuk kapsul; kotak dengan ujung membulat (8px).
+- Tabel "default" memakai gaya tabel Tim (tvT): header abu muda #E6EBF1 + garis bawah 2px #15303F, baris padat, sub-teks di bawah (bukan strip).
+
+- 2026-11-30: header tabel standar (table_head.css) dan tema popup (table_theme.css) diganti abu muda gaya Tim; menggantikan keputusan header teal 18 Nov dan tema petrol popup 19 Nov. Warna khusus brand/indikator/skor tetap.
+- Teks keterangan langsung di atas tabel: kecil, abu, berjarak.
+- Semua tabel: TOTAL freeze di bawah, tidak boleh overlap (keputusan Bro Ary 2026-11-30).
+- Dropdown panjang di DSM harus bisa diketik untuk mencari (nilai tetap dari daftar) (keputusan Bro Ary 2026-11-30).
+- Form di menu Admin mengikuti standar mockup dsm-form-admin.html (keputusan Bro Ary 2026-11-30).
+- Semua dropdown DSM: gaya dropdown standar (blok abu + panah) dan bisa diketik untuk mencari (keputusan Bro Ary 2026-11-30).

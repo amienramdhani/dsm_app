@@ -1,0 +1,94 @@
+/* DSM aturan UI global (keputusan Bro Ary 2026-11-30):
+   1. Judul tab dan tombol SEMUA KAPITAL.
+   2. Tombol tidak boleh berbentuk kapsul: kotak dengan ujung membulat (lihat ui_rules.js untuk kapsul yang radius-nya dari aturan lama). */
+html body :is(#app,#mask,.modal,#dsmUpd) :is(button,.chip,[role="tab"],.btn,input[type="button"],input[type="submit"]):not(.textlink,[data-customer],.dsmNoCaps,.ss-list *,.ppSheet *,.ppField,.ppField *){text-transform:uppercase!important}
+html body :is(#app,#mask,.modal) :is([role="tab"],.tabs>*,.tm-tabs>*,.admTabs button){text-transform:uppercase!important}
+/* 3. Teks keterangan yang langsung di atas tabel: kecil, abu, berjarak (tidak nempel ke tabel / tepi). */
+html body :is(#app,#mask) :is(p,.hint,small,div.hint,div.banner,div.tm-rank-position):has(+ .table-scroll){display:block;margin:6px 2px 8px!important;font-size:11px!important;color:#5A6B7B!important;line-height:1.45!important}
+html body :is(#app,#mask) .dsmMeta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+html body :is(#app,#mask) .dsmMeta>span{font-size:10.5px;color:#5A6B7B;background:#fff;border:1px solid #DFE6EE;border-radius:6px;padding:3px 8px}
+html body :is(#app,#mask) .dsmMeta b{color:#10394E;font-weight:700}
+/* 4. Popup "Penjualan <tanggal>" (kalender harian): tabel clean gaya Tim, sel heat ringkas, kartu ringkas (2026-11-30). */
+html body #mask .modal .v6dailyTable table{border-collapse:separate;border-spacing:0}
+html body #mask .modal .v6dailyTable.v6dailyTable table thead th{background:#E6EBF1!important;background-image:none!important;color:#10394E!important;font:800 9.5px Inter,system-ui,sans-serif!important;letter-spacing:.4px;text-transform:uppercase;padding:5px 8px!important;height:auto!important;border:0!important;border-bottom:2px solid #15303F!important;border-right:1px solid #D5DDE6!important;box-shadow:none!important}
+html body #mask .modal .v6dailyTable.v6dailyTable table tbody td{padding:3px 8px!important;height:auto!important;font-size:11.5px!important;font-weight:400!important;line-height:1.25!important;color:#10394E!important;border:0!important;border-top:1px solid #E3E9EF!important;border-right:1px solid #EEF1F5!important}
+html body #mask .modal .v6dailyTable.v6dailyTable table tbody td small.cellsub{display:block!important;margin:0!important;font-size:9.5px!important;color:#6B7C8C!important}
+html body #mask .modal .v6dailyTable.v6dailyTable table tbody td small.cellsub::before{content:none!important}
+html body #mask .modal .v6dailyTable.v6dailyTable table tbody tr:last-child td{background:#E6EBF1!important;font-weight:800!important;border-top:2px solid #15303F!important}
+html body #mask .modal .v6dailyTable.v6dailyTable .v6heat{min-width:28px!important;padding:1px 6px!important;border-radius:4px!important;font-size:10.5px!important;font-weight:700!important;line-height:1.35!important;box-shadow:none!important;transform:none!important}
+html body #mask .modal .v6popHead .v6stat{background:#fff!important;border:1px solid #DFE6EE!important;border-top:1px solid #DFE6EE!important;border-radius:8px!important;box-shadow:none!important;transform:none!important}
+html body #mask .modal .v6popHead .v6stat .l{font-size:9.5px!important;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#5A6B7B!important}
+html body #mask .modal .v6popHead .v6stat .v{color:#10394E!important}
+/* 5. TOTAL selalu terlihat (freeze di bawah) untuk semua tabel yang punya baris Total (2026-11-30).
+   Wadah tabel dibatasi tinggi supaya baris judul (atas) dan TOTAL (bawah) menempel; sel menempel diberi latar padat dan z-index agar tidak saling menimpa. */
+html body :is(#app,#mask) .table-scroll:has(> table tbody tr.totalRow, > table tfoot){max-height:72vh;overflow:auto!important}
+html body :is(#app,#mask) .table-scroll:has(> table tbody tr.totalRow, > table tfoot) > table:not(:has(thead tr + tr)) thead th{position:sticky!important;top:0;z-index:4}
+html body :is(#app,#mask) .table-scroll > table tbody tr.totalRow:last-child td,html body :is(#app,#mask) .table-scroll > table tfoot td,html body :is(#app,#mask) .v6dailyTable table tbody tr:last-child td{position:sticky!important;bottom:0;z-index:3;background-color:#E6EBF1!important;box-shadow:0 -1px 0 #15303F}
+html body :is(#app,#mask) :is(.table-scroll,.v6dailyTable) > table :is(thead th,tbody tr.totalRow td,tfoot td):first-child{z-index:5}
+/* 6. Popup penjualan harian: baris lebih padat */
+html body #mask .modal .v6dailyTable.v6dailyTable table tbody td{padding:2px 8px!important;line-height:1.15!important}
+html body #mask .modal .v6dailyTable.v6dailyTable table tbody td small.cellsub{line-height:1.1!important}
+/* 7. Grup tombol segmen (wadah + tombol) tidak kapsul */
+html body :is(#app,#mask) :is(.v6seg,.seg,.v6seg .v6segBtn,.toolbar .chip){border-radius:8px!important}
+/* 8. Teks keterangan panel (p.hint / small.hint) di atas toolbar/tombol/tabel: kecil, abu, berjarak, tidak nempel. */
+html body :is(#app,#mask) :is(#view,#mbody,.panel,.pb) > p.hint,html body :is(#app,#mask) :is(#view,#mbody,.panel,.pb) p.hint:has(+ :is(.toolbar,.table-scroll,div,table)){display:block;margin:6px 2px 8px!important;font-size:11px!important;color:#5A6B7B!important;line-height:1.45!important}
+/* sel tambahan untuk melengkapi baris TOTAL */
+html body :is(#app,#mask) table td.uiPad{background:#E6EBF1!important}
+/* header menempel: latar padat & garis tegas agar baris yang lewat di bawahnya tidak terlihat tembus */
+html body :is(#app,#mask) .table-scroll:has(> table tbody tr.totalRow, > table tfoot) > table thead th{background-clip:padding-box}
+/* 9. Daftar Dealer: bar filter berisi REGION, SUB REGION, RGM, ASM, SALES, Brand, Order (boleh 2 baris, tidak saling menimpa) */
+html body #app .ptFb{flex-wrap:wrap!important}
+html body #app .ptFb :is(.pt-cregion,.pt-csubregion,.pt-crgm,.pt-casm,.pt-csales,.pt-cbrand,.pt-corder){flex:1 1 150px!important;max-width:220px}
+html body #app .ptFb :is(.pt-cregion,.pt-csubregion,.pt-crgm,.pt-casm,.pt-csales,.pt-cbrand,.pt-corder) :is(select,.ss){width:100%;min-width:0}
+html body #app .ptFb .pt-cq{flex:1 1 200px;max-width:260px}
+/* 10. Dropdown yang bisa diketik = gaya dropdown standar DSM (dropdown_std.css): blok abu kanan + garis pemisah + chevron */
+html body .ss>input.ss-in,html body input.ss-in{-webkit-appearance:none;appearance:none;min-height:32px!important;border:1px solid #d9e0e8!important;border-radius:8px!important;background-color:#fff!important;box-shadow:0 1px 3px rgba(15,23,42,.1)!important;padding-left:12px!important;padding-right:42px!important;font-family:Inter,"Segoe UI",system-ui,sans-serif!important;font-weight:500!important;color:#334155!important;text-transform:none!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='40' viewBox='0 0 32 40' preserveAspectRatio='none'%3E%3Crect width='32' height='40' fill='%23F1F5F9'/%3E%3Crect width='1' height='40' fill='%23E2E8F0'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat,no-repeat!important;background-position:right 11px center,right top!important;background-size:10px 6px,32px 100%!important}
+html body input.ss-in:focus{outline:0!important;border-color:#0B5CAD!important;box-shadow:0 0 0 3px rgba(11,92,173,.15)!important}
+html body .ss::after{content:none!important}
+/* 11. Daftar pilihan dropdown-ketik: huruf normal, tidak tebal, padat */
+html body .ss-list :is(button,div,li){text-transform:none!important;font-weight:500!important;font-size:12px!important;line-height:1.3!important;padding:6px 10px!important;min-height:0!important}
+html body .ss-list :is(button,div,li).on,html body .ss-list [aria-selected=true]{font-weight:700!important}
+
+/* 12. STANDAR FORM ADMIN (mockup dsm-form-admin.html, 2026-11-30) */
+html body #app .admWrap .pb{font-size:12px;line-height:1.5;color:#10394E}
+html body #app .admWrap .pb :is(p,div):not([class*=grid]):not(.table-scroll):not(.toolbar)+:is(button,.chip){margin-top:8px}
+html body #app .admWrap .pb > :is(p,div,small)+:is(p,div,small){margin-top:4px}
+html body #app .admWrap .pb label:not(.confirm):not(:has(input[type=checkbox],input[type=radio])){display:flex;flex-direction:column;gap:4px;font-size:10px!important;font-weight:800!important;letter-spacing:.04em;color:#5A6B7B!important;text-transform:uppercase}
+html body #app .admWrap .pb label :is(input:not([type=checkbox]):not([type=radio]),select:not(.ss-native):not(.pp-native),textarea,.ss-in){text-transform:none;letter-spacing:0;font-weight:400}
+html body #app .admWrap .pb :is(input.fi:not([type=checkbox]):not([type=radio]),input[type=text],input[type=search],input[type=number],input[type=date]):not(.ss-in){height:34px!important;min-height:34px!important;font-size:12px!important;border:1px solid #CBD5E0!important;border-radius:8px!important;padding:0 10px!important;background:#fff;text-transform:none!important;box-shadow:none!important}
+html body #app .admWrap .pb select:not(.ss-native):not(.pp-native){height:34px!important;min-height:34px!important;font-size:12px!important}
+html body #app .admWrap .pb textarea{font-size:12px!important;border:1px solid #CBD5E0!important;border-radius:8px!important}
+html body #app .admWrap .pb .ppField{min-height:34px!important;height:34px;border-radius:8px!important;border:1px solid #CBD5E0!important;padding:2px 10px 2px 6px!important}
+html body #app .admWrap .pb .ppField :is(b,small){font-size:12px!important;line-height:1.2}
+html body #app .admWrap .pb :is(button,.chip):not(.textlink):not([data-customer]){min-height:32px;height:auto;padding:0 12px!important;font-size:11px!important;border-radius:8px!important;box-shadow:none!important;align-self:end;vertical-align:middle}
+html body #app .admWrap .pb :is(.row,.toolbar,.formRow,.dtdSalesForm,.xrF,form > div):has(> label){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
+html body #app .admWrap .pb .dtdSalesForm{grid-template-columns:2fr 1fr auto!important}
+html body #app .admWrap .pb .dtdSalesIntro{border:0!important;background:none!important;padding:0!important;margin:0 0 10px!important}
+html body #app .admWrap .pb .dtdSalesIntro b{display:block;font-size:12px;text-transform:uppercase}
+html body #app .admWrap .pb .dtdSalesIntro small{font-size:11px;color:#5A6B7B}
+html body #app .admWrap .pb :is(.banner,.warn,.note){border-radius:8px;padding:8px 10px;font-size:12px;margin:0 0 8px}
+html body #app .admWrap .pb :is(span,div).pill,html body #app .admWrap .pb .badge{border-radius:6px!important}
+/* baris "Status: ... [TOMBOL]" sejajar */
+html body #app .admWrap .pb :is(p,div):has(> b:first-child + :is(button,.chip)),html body #app .admWrap .pb :is(p,div):has(> strong:first-child + :is(button,.chip)){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:700px){html body #app .admWrap .pb .dtdSalesForm{grid-template-columns:1fr!important}}
+/* 13. Admin Brand & Klasifikasi: baris pendek, nama tidak tebal, toggle kecil (mockup dsm-admin-panel-setelah.html) */
+html body #app .v6brT.v6brT tbody td{padding:3px 8px!important;font-size:11.5px!important;height:auto!important;line-height:1.25!important;vertical-align:middle!important}
+html body #app .v6brT.v6brT tbody td:first-child,html body #app .v6brT.v6brT tbody td:first-child *{font-weight:600!important;font-size:11.5px!important}
+html body #app .v6brT.v6brT :is(.switch,.tgl,.toggle,label:has(input[type=checkbox])){transform:scale(.75);transform-origin:left center}
+html body #app .v6brT.v6brT td :is(button,.chip){height:22px!important;min-height:0!important;padding:0 8px!important;font-size:10px!important}
+/* 14. Label info (pill) jadi kotak bukan kapsul */
+html body :is(#app,#mask) :is(.v6pill,.pill,.badge){border-radius:6px!important}
+
+/* 15. Admin: label + dropdown di luar .pb (mis. Download & Upload Master) ikut standar */
+html body #app .admWrap :is(label,.lbl):has(> :is(select,.ss,input)){display:flex;flex-direction:column;gap:4px;font-size:10px!important;font-weight:800!important;letter-spacing:.04em;color:#5A6B7B!important;text-transform:uppercase}
+html body #app .admWrap :is(select:not(.ss-native):not(.pp-native),.ss-in){height:34px!important;min-height:34px!important;font-size:12px!important}
+html body #app .admWrap .ss{max-width:320px}
+
+/* select asli yang sudah diganti komponen (dropdown-ketik / pemilih orang) tetap tersembunyi */
+html body :is(#app,#mask) select:is(.ss-native,.pp-native){position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;opacity:0!important;pointer-events:none!important;padding:0!important;border:0!important}
+/* 16. Daftar Dealer: judul kecil KAPITAL di atas tiap filter (mockup dsm-dealer-filter-judul.html) */
+html body #app .ptFb:has(.pt-cregion) .ptFi{display:flex!important;flex-direction:column;gap:3px;font-size:9.5px!important;font-weight:800!important;letter-spacing:.04em;color:#5A6B7B!important;text-transform:uppercase;line-height:1.1}
+html body #app .ptFb:has(.pt-cregion) .ptFi :is(select,input,.ss,.ss-in){font-size:12px;letter-spacing:0;text-transform:none;font-weight:500}
+html body #app .ptFb:has(.pt-cregion){align-items:flex-end!important}

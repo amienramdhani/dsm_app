@@ -85,7 +85,9 @@ function apiDealerP12($token, $period = null, $selection = null, $customer = nul
     $known = $source['meta']['customers'][$cust] ?? null;
     $ok = ($known && in_set(js_set($ids), $known['nik'] ?? null)) || ($u['role'] === 'TELEMARKETING' && tmHasDealer_(tmLivePairs_($u['nik']), $cust));
     if (!$ok) { $d = apiDealerDetail($token, $period, $selection, $customer); return $d['ds']['p12'] ?? null; }
-    $x = dsP12_($source, $period, $cust); $x['brand'] = js_obj($x['brand']); return $x;
+    $x = dsP12_($source, $period, $cust);
+    if ($u['role'] === 'TELEMARKETING' && is_array($x['brand'] ?? null)) { $pb = []; foreach (tmLivePairs_($u['nik']) as $p) if ((string) $p['dealer'] === $cust) $pb[(string) $p['brand']] = 1; $x['brand'] = array_filter($x['brand'], fn($k) => isset($pb[(string) $k]), ARRAY_FILTER_USE_KEY); }
+    $x['brand'] = js_obj($x['brand']); return $x;
 }
 function apiDealerDetail($token, $period = null, $selection = null, $customer = null) {
     $source = snapshot_(); $u = guard_($token, false, false, $source); $ids = allowed_($source, $u, $selection);
@@ -163,10 +165,28 @@ function apiTeam($token, $period = null, $level = null, $brand = null, $selectio
         $output[] = ['nik' => $p['nik'], 'nama' => $p['nama'], 'region' => $p['region'], 'role' => $p['role'], 'boss' => $p['boss'], 'bossRole' => $p['bossRole'], 'acting' => $p['acting'], 'total' => $curr, 'previous' => $previous, 'previousAvailable' => $cmp['available'],
             'target' => teamTarget_($db['meta'], $period, $team, $brand, 'QTY'), 'targetDA' => teamTarget_($db['meta'], $period, $team, $brand, 'DA'), 'targetNOO' => teamTarget_($db['meta'], $period, $team, $brand, 'NOO')];
     }
+    /* 2026-11-28 Wilayah tambahan tahap 2: RGM/ASM region X melihat sales yang memegang X sebagai wilayah tambahan,
+       hanya penjualan ke dealer yang berlokasi di X. Target kosong (target gabungan ada di atasan utama). */
+    $xrExtra = []; $xrPrev = [];
+    if ($level === 'SALES' && function_exists('xrPeopleFor_') && in_array($u['role'], ['RGM', 'ASM'], true) && $me && truthy($me['wilayah'] ?? null) && ($big === 'ALL' || $big === $me['wilayah']) && $region === 'ALL' && $sub === 'ALL') {
+        $xb = (string) $me['wilayah'];
+        foreach (xrPeopleFor_($xb, (string) $period) as $xn) {
+            if (in_set($salesSet, $xn)) continue; $xp = js_find($source['meta']['people'], fn($x) => $x['nik'] === $xn); if (!$xp) continue;
+            try {
+                [$rows, $xv] = xrRowsIn_($source, (string) $period, (string) $xn, $xb);
+                [$prow, $pv] = xrRowsIn_($source, (string) $cmp['period'], (string) $xn, $xb, $cmp['cutoff']);
+            } catch (Throwable $e) { continue; }
+            $xrExtra[] = $rows; $xrPrev[] = $prow;
+            $bossX = js_find($source['meta']['people'], fn($x) => $x['nik'] === ($xp['atasan'] ?? null));
+            $output[] = ['nik' => $xn, 'nama' => $xp['nama'], 'region' => $xb, 'role' => $xp['role'], 'boss' => $bossX ? $bossX['nama'] : '—', 'bossRole' => $bossX ? $bossX['role'] : '', 'acting' => false,
+                'total' => PortalCore::metrics($rows, $xv, (string) $period, $brand), 'previous' => PortalCore::metrics($prow, $pv, (string) $cmp['period'], $brand), 'previousAvailable' => $cmp['available'],
+                'target' => null, 'targetDA' => null, 'targetNOO' => null, 'xr' => true, 'xrMain' => (string) ($xp['wilayah'] ?? '')];
+        }
+    }
     $un = []; foreach ($groups as $p) foreach ($p['team'] as $id) $un[] = $id; $union = uniq($un);
-    $total = PortalCore::metrics(PortalCore::slice($db, $period, $union), $db, $period, $brand); $total['sellout'] = StockCore::monthly($db, $period, $union, null, $brand === 'ALL' ? null : $brand)['qty'];
+    $total = PortalCore::metrics(array_merge(PortalCore::slice($db, $period, $union), ...$xrExtra), $db, $period, $brand); $total['sellout'] = StockCore::monthly($db, $period, $union, null, $brand === 'ALL' ? null : $brand)['qty'];
     $output[] = ['nik' => '', 'nama' => 'Total', 'region' => 'Seluruh hasil tabel', 'boss' => '', 'bossRole' => '', 'total' => $total,
-        'previous' => PortalCore::metrics(PortalCore::sliceCmp($db, $cmp['period'], $union, $cmp['cutoff'], $period), $db, $cmp['period'], $brand), 'previousAvailable' => $cmp['available'],
+        'previous' => PortalCore::metrics(array_merge(PortalCore::sliceCmp($db, $cmp['period'], $union, $cmp['cutoff'], $period), ...$xrPrev), $db, $cmp['period'], $brand), 'previousAvailable' => $cmp['available'],
         'target' => teamTarget_($db['meta'], $period, $union, $brand, 'QTY'), 'targetDA' => teamTarget_($db['meta'], $period, $union, $brand, 'DA'), 'targetNOO' => teamTarget_($db['meta'], $period, $union, $brand, 'NOO')];
     return $output;
 }

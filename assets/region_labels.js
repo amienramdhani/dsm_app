@@ -11,7 +11,9 @@
  function text(n){if(n.nodeType!==3)return;const d=n.data;if(done.get(n)===d||!RT.test(d))return;const p=n.parentElement;if(!p||p.closest(SKIP))return;const o=conv(d);done.set(n,o);if(o!==d)n.data=o;}
  const ATTR=['title','placeholder','aria-label','data-v6tip'];
  function attrs(el){if(el.nodeType!==1||el.closest('[data-nolabel]'))return;ATTR.forEach(a=>{const v=el.getAttribute&&el.getAttribute(a);if(!v||!/region/i.test(v)||el.dataset&&el.dataset.rlc===a+v)return;const o=conv(v);el.setAttribute(a,o);if(el.dataset)el.dataset.rlc=a+o;});}
- function walk(root){if(adminNow())return;if(root.nodeType===3){text(root);return;}if(root.nodeType!==1)return;if(root.matches&&root.matches(SKIP))return;attrs(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(n.nodeType===3)text(n);else{if(n.matches(SKIP)){continue;}attrs(n);}}}
+ function walk(root){if(adminNow()){adminBig(root);return;}if(root.nodeType===3){text(root);return;}if(root.nodeType!==1)return;if(root.matches&&root.matches(SKIP))return;attrs(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(n.nodeType===3)text(n);else{if(n.matches(SKIP)){continue;}attrs(n);}}}
+ /* 2026-11-30: di Admin hanya "Big Region" -> "Region" (selalu berarti level teratas); petunjuk Import (panel dengan input file) tetap. */
+ function adminBig(root){const el=root.nodeType===1?root:root.parentElement;if(!el)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const p=n.parentElement;if(!p||p.closest(SKIP)||p.closest('details:has(input[type=file]),.panel:has(input[type=file])'))continue;if(/big region/i.test(n.data))n.data=n.data.replace(/big region/gi,m=>m===m.toUpperCase()?'REGION':'Region');}}
  let q=new Set(),sch=false;
  function flush(){sch=false;const a=[...q];q=new Set();a.forEach(walk);}
  function enqueue(n){q.add(n);if(!sch){sch=true;requestAnimationFrame(flush);}}

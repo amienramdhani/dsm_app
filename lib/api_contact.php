@@ -28,12 +28,12 @@ function apiSubmitDealerContact($token, $input = null) {
     return with_lock_named_('dsm_contact', function () use ($token, $input) {
         demoAssertWritable_($token);
         $db = snapshot_(); $u = guard_($token, false, false, $db); $c = $db['meta']['customers'][js_str($input['dealer'] ?? null)] ?? null;
-        if (!contactCanSubmit_($u, $c)) fail_('Hanya Sales pemegang dealer yang dapat mengajukan.');
+        if (!contactCanSubmit_($u, $c)) fail_('Hanya Sales pemegang dealer atau Telemarketing yang ditugaskan yang dapat mengajukan.');
         $state = contactState_();
         foreach ($state['requests'] as $r) if ($r['dealer'] === $c['id'] && $r['status'] === 'PENDING') fail_('Dealer masih memiliki pengajuan menunggu persetujuan.');
         $before = contactValues_($c);
         if (!contactSame_($before, $input['before'] ?? null)) fail_('Kontak berubah. Buka ulang detail dealer.');
-        $after = ['pic' => $u['role'] === 'TELEMARKETING' ? $before['pic'] : text_($input['pic'] ?? null), 'hp' => text_($input['hp'] ?? null), 'alamat' => text_($input['alamat'] ?? null)]; $reason = text_($input['reason'] ?? null);
+        $after = ['pic' => text_($input['pic'] ?? null), /* 2026-11-28: Telemarketing boleh ubah PIC (keputusan Bro Ary) */ 'hp' => text_($input['hp'] ?? null), 'alamat' => text_($input['alamat'] ?? null)]; $reason = text_($input['reason'] ?? null);
         if (mb_strlen($after['pic']) > 120 || mb_strlen($after['alamat']) > 1000 || $after['alamat'] === '' || ($after['pic'] === '' && $u['role'] !== 'TELEMARKETING')) fail_('Isi nama PIC (maks.120) dan alamat (maks.1000).');
         $dg = strlen(contactPlain_($after['hp']));
         if (!contactHpOk_($after['hp']) || $dg < 8 || $dg > 15) fail_('Nomor HP harus 8–15 digit.');

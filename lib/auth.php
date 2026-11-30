@@ -227,11 +227,15 @@ function issue_(array $a, string $deviceId = '', ?string $deviceName = null): st
     return $token;
 }
 function authSession_($token): array {
-    if (!is_string($token) || strlen($token) < 30 || strlen($token) > 200) fail_('SESI: Silakan masuk kembali.');
+    /* 2026-11-30: kode alasan (S1-S6) ditambahkan di pesan supaya penyebab sesi gagal bisa dilacak. Pesan utama tetap sama. */
+    if (!is_string($token) || strlen($token) < 30 || strlen($token) > 200) fail_('SESI: Silakan masuk kembali. (S1)');
     $key = 'SESSION_' . hash_($token); $s = session_get_($key);
-    if (!$s) fail_('SESI: Silakan masuk kembali.');
+    if (!$s) fail_('SESI: Silakan masuk kembali. (S2)');
     $a = account_((string) $s['nik']);
-    if (!$a || (int) $s['until'] < now_ms() || !PortalCore::active($a['AKTIF']) || (int) num_($a['VERSI']) !== (int) $s['version']) fail_('SESI: Silakan masuk kembali.');
+    if (!$a) fail_('SESI: Silakan masuk kembali. (S3)');
+    if ((int) $s['until'] < now_ms()) fail_('SESI: Silakan masuk kembali. (S4)');
+    if (!PortalCore::active($a['AKTIF'])) fail_('SESI: Silakan masuk kembali. (S5)');
+    if ((int) num_($a['VERSI']) !== (int) $s['version']) fail_('SESI: Silakan masuk kembali. (S6)');
     // Sesi berjalan (sliding): selama masih aktif, batas waktu digeser maju. Ditahan maks tiap 10 menit biar hemat query.
     $now = now_ms();
     if (!isset($s['touched']) || $now - (int) $s['touched'] > DEVICE_TOUCH_MS) {

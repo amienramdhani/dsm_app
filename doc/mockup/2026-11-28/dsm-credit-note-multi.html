@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSM · Mockup Credit Note lebih dari 1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#F3F6FA;color:#15303F;font-size:13px}
+.top{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid #DDE4EC;padding:10px 14px}.top h1{font-size:15px;margin:0 0 8px}
+.tabs{display:flex;gap:6px;overflow-x:auto}.tabs button{border:1px solid #CBD5E0;background:#fff;border-radius:8px;padding:7px 11px;font-weight:700;font-size:12px;white-space:nowrap;cursor:pointer;color:#15303F}.tabs button.on{background:#10394E;color:#fff;border-color:#10394E}
+.pg{display:none;padding:14px;max-width:1150px;margin:auto}.pg.on{display:block}
+.note{background:#EEF3F9;border-left:4px solid #2E6E9E;padding:8px 10px;border-radius:6px;margin:0 0 12px;font-size:12px;line-height:1.5}
+.box{background:#fff;border:1px solid #DDE4EC;border-radius:12px;padding:12px;box-shadow:0 2px 6px rgba(16,57,78,.06);margin-bottom:12px;overflow-x:auto}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.04em;margin-bottom:8px;display:inline-block;padding:3px 8px;border-radius:6px}.now{background:#FDECEC;color:#B42318}.new{background:#E3F4EE;color:#0E7C6B}
+.cn{background:#EAF3FC;border:1px solid #CFE0F3;border-radius:10px;padding:14px 18px;display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+@media(max-width:760px){.cn{grid-template-columns:1fr}}
+.in{border:1px solid #CBD5E0;border-radius:6px;padding:6px 8px;font-size:12px;background:#fff;display:inline-block}
+h4{margin:0 0 8px;font-size:12px}small.h{display:block;color:#5A6B7B;font-size:10.5px;margin-top:6px}
+.cnT{width:100%;border-collapse:collapse;font-size:12px}.cnT th{font-size:10px;color:#5A6B7B;text-align:left;padding:0 4px 4px;font-weight:700}.cnT td{padding:3px 4px}
+.x{width:26px;height:26px;border-radius:6px;border:1px solid #F1C0C0;background:#FFF5F5;color:#C0392B;display:grid;place-items:center;font-size:11px}
+.btn{border:1px solid #CBD5E0;background:#fff;border-radius:8px;padding:6px 11px;font-weight:700;font-size:11.5px;display:inline-block;margin-top:6px}
+.sum div{display:flex;justify-content:space-between;font-size:12px;padding:3px 0}.sum .cnl{color:#9A6400}.sum .tot{border-top:1px solid #CFE0F3;margin-top:6px;padding-top:8px}
+.sum .big{font-size:22px;font-weight:800;color:#1E5FB8}
+.r{text-align:right}
+.inv{background:#fff;border:1px solid #DDE4EC;padding:18px;max-width:560px;font-size:11px}
+.inv .tb{width:100%;border-collapse:collapse}.inv .tb th{background:#1E5FB8;color:#fff;padding:7px;font-size:10px;text-align:left}.inv .tb td{padding:7px;border-bottom:1px solid #E5EAF0}
+.ps{background:#EEF4FB;padding:10px}.ps div{display:flex;justify-content:space-between;margin:4px 0}.ps .cnl{color:#9A6400}
+</style></head><body>
+<div class="top"><h1>DSM · Credit Note lebih dari 1 (mockup)</h1><div class="tabs"><button class="on" data-p="a">1 · FORM ORDER</button><button data-p="b">2 · PDF / FOTO</button><button data-p="c">3 · HP</button></div></div>
+
+<section class="pg on" id="a"><p class="note">Credit Note jadi daftar baris. Tiap baris: <b>Keterangan</b> (wajib), jenis <b>Nominal / %</b>, dan nilainya. Tombol <b>＋ TAMBAH CREDIT NOTE</b>, maksimal 10 baris. Persen dihitung dari subtotal barang (bukan bertingkat). Total potongan tidak boleh melebihi subtotal.</p>
+<div class="box"><span class="lbl now">SEKARANG</span><div class="cn"><div><h4>Credit Note · potongan order</h4><span class="in">Nominal ▾</span> <span class="in" style="width:160px;text-align:right">0</span><small class="h">Potongan dihitung dari subtotal barang.</small></div>
+<div class="sum"><div>Total unit<b>3 unit</b></div><div>Subtotal<b>Rp 600.000</b></div><div class="cnl">Credit Note<b>– Rp 0</b></div><div class="tot" style="display:block;text-align:right"><small style="font-size:10px;color:#5A6B7B">TOTAL SETELAH CREDIT NOTE</small><div class="big">Rp 600.000</div></div></div></div></div>
+<div class="box"><span class="lbl new">USULAN</span><div class="cn"><div><h4>Credit Note · potongan order</h4>
+<table class="cnT"><tr><th style="width:44%">KETERANGAN</th><th style="width:22%">JENIS</th><th class="r">NILAI</th><th class="r">POTONGAN</th><th></th></tr>
+<tr><td><span class="in" style="width:100%">CN program akhir tahun</span></td><td><span class="in" style="width:100%">Nominal ▾</span></td><td><span class="in r" style="width:110px">50.000</span></td><td class="r"><b>Rp 50.000</b></td><td><span class="x">✕</span></td></tr>
+<tr><td><span class="in" style="width:100%">CN retur barang rusak</span></td><td><span class="in" style="width:100%">% ▾</span></td><td><span class="in r" style="width:110px">2</span></td><td class="r"><b>Rp 12.000</b></td><td><span class="x">✕</span></td></tr></table>
+<span class="btn">＋ TAMBAH CREDIT NOTE</span><small class="h">% dihitung dari subtotal barang. Keterangan wajib diisi supaya jelas di PDF.</small></div>
+<div class="sum"><div>Total unit<b>3 unit</b></div><div>Subtotal<b>Rp 600.000</b></div><div class="cnl">CN program akhir tahun<b>– Rp 50.000</b></div><div class="cnl">CN retur barang rusak (2%)<b>– Rp 12.000</b></div><div class="tot" style="display:block;text-align:right"><small style="font-size:10px;color:#5A6B7B">TOTAL SETELAH CREDIT NOTE</small><div class="big">Rp 538.000</div></div></div></div></div></section>
+
+<section class="pg" id="b"><p class="note">Di PDF dan Pratinjau Foto, kotak ringkasan merinci tiap CN dengan keterangannya, lalu TOTAL. Order lama (1 CN tanpa keterangan) tetap tampil seperti sekarang: "CREDIT NOTE".</p>
+<div class="box"><span class="lbl new">USULAN · bagian bawah invoice</span><div class="inv">
+<table class="tb"><tr><th>NO</th><th>BARANG / BRAND</th><th>WARNA</th><th class="r">QTY</th><th class="r">HARGA</th><th class="r">SUBTOTAL</th></tr><tr><td>1</td><td><b>Spark 30</b><br><small>TECNO</small></td><td>Hitam</td><td class="r"><b>3</b></td><td class="r">200.000</td><td class="r"><b>600.000</b></td></tr></table>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px"><div style="font-size:10px;color:#5A6B7B"><b>PEMBAYARAN KE</b><br>BCA · 123 456 7890</div>
+<div class="ps"><div>TOTAL UNIT<b>3 unit</b></div><div>SUBTOTAL<span>Rp 600.000</span></div><div class="cnl">CN · CN program akhir tahun<span>– Rp 50.000</span></div><div class="cnl">CN · CN retur barang rusak 2%<span>– Rp 12.000</span></div><div style="color:#1E5FB8;border-top:1px solid #CFE0F3;padding-top:5px"><b>TOTAL</b><b>Rp 538.000</b></div></div></div></div></div></section>
+
+<section class="pg" id="c"><p class="note">Di HP tiap CN jadi kartu kecil 2 baris: keterangan di atas, jenis + nilai + hapus di bawah.</p>
+<div class="box" style="max-width:380px"><span class="lbl new">USULAN · HP</span>
+<div style="background:#EAF3FC;border:1px solid #CFE0F3;border-radius:10px;padding:10px"><h4>Credit Note · potongan order</h4>
+<div style="background:#fff;border:1px solid #DCE6F2;border-radius:8px;padding:8px;margin-bottom:6px"><span class="in" style="width:100%">CN program akhir tahun</span><div style="display:flex;gap:6px;margin-top:6px;align-items:center"><span class="in">Nominal ▾</span><span class="in r" style="flex:1">50.000</span><span class="x">✕</span></div></div>
+<div style="background:#fff;border:1px solid #DCE6F2;border-radius:8px;padding:8px;margin-bottom:6px"><span class="in" style="width:100%">CN retur barang rusak</span><div style="display:flex;gap:6px;margin-top:6px;align-items:center"><span class="in">% ▾</span><span class="in r" style="flex:1">2</span><span class="x">✕</span></div></div>
+<span class="btn" style="width:100%;text-align:center">＋ TAMBAH CREDIT NOTE</span></div></div></section>
+<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pg').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')})</script>
+</body></html>

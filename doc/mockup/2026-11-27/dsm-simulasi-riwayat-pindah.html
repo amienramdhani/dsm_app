@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simulasi riwayat pindah dealer</title>
+<style>*{box-sizing:border-box}body{margin:0;font:13px Inter,Segoe UI,sans-serif;background:#f4f6f9;color:#0f172a;padding:12px}
+.card{background:#fff;border:1px solid #e3eaf7;border-radius:12px;padding:12px;margin-bottom:10px}.hd{font-weight:700;font-size:11px;text-transform:uppercase;color:#475569;margin-bottom:8px}
+.r{display:flex;gap:6px;align-items:center;margin-bottom:6px}.r input,.r select{border:1px solid #cbd5e1;border-radius:8px;padding:7px;font-size:13px;background:#fff}.r input[type=number]{width:64px}
+button{border:0;background:#0E5A63;color:#fff;border-radius:8px;padding:8px 12px;font-weight:700;font-size:12px}button.g{background:#E6EBF1;color:#0f172a}
+.bar{display:flex;height:34px;border-radius:8px;overflow:hidden;margin-top:6px}.bar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:12px}th{background:#E6EBF1;text-align:left;padding:6px;font-size:10px;text-transform:uppercase}td{padding:6px;border-bottom:1px solid #eef2f7}.n{text-align:right}.hint{color:#64748b;font-size:11px;margin:4px 0}.err{color:#b91c1c;font-weight:700;font-size:12px}
+.days{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.d{border-radius:6px;padding:4px 0;text-align:center;font-size:10px;color:#fff;font-weight:700}.d small{display:block;font-weight:400;opacity:.9}</style></head><body>
+<div class="card"><div class="hd">Dealer: Mitra Gadget (C-00457)</div><p class="hint">Pemilik awal: <b>Zaki</b>. Transaksi tiap hari: 10 unit (hari 1–20). Ubah tanggal/sales, lihat siapa dapat berapa.</p></div>
+<div class="card"><div class="hd">Riwayat pindah (tanggal berlaku mulai)</div><div id="rows"></div><div class="r"><button class="g" onclick="add()">+ TAMBAH PINDAH</button></div><div id="err" class="err"></div></div>
+<div class="card"><div class="hd">Siapa pemilik tiap tanggal</div><div class="days" id="days"></div><div class="bar" id="bar"></div></div>
+<div class="card"><div class="hd">Hasil per sales</div><table><thead><tr><th>Sales</th><th class="n">Hari</th><th class="n">Unit</th></tr></thead><tbody id="res"></tbody></table><p class="hint">Aturan: pemilik pada suatu tanggal = pindahan terakhir yang tanggalnya ≤ tanggal itu. Transaksi lama tidak ditulis ulang; ownership dihitung dari riwayat.</p></div>
+<script>
+const SALES=['Zaki','Andi','Budi','Citra'],COL={Zaki:'#64748b',Andi:'#0B5CAD',Budi:'#C25A12',Citra:'#12866A'};
+let R=[{d:5,s:'Andi'},{d:10,s:'Budi'},{d:15,s:'Citra'}];
+function add(){R.push({d:20,s:'Andi'});draw()}function del(i){R.splice(i,1);draw()}
+function draw(){document.getElementById('rows').innerHTML=R.map((x,i)=>`<div class="r">tgl <input type="number" min="1" max="20" value="${x.d}" onchange="R[${i}].d=+this.value;draw()"> ke <select onchange="R[${i}].s=this.value;draw()">${SALES.slice(1).map(s=>`<option ${s===x.s?'selected':''}>${s}</option>`).join('')}</select><button class="g" onclick="del(${i})">HAPUS</button></div>`).join('');
+ const L=R.slice().sort((a,b)=>a.d-b.d);let err='';for(let i=1;i<L.length;i++){if(L[i].d===L[i-1].d)err='Dua pindahan di tanggal yang sama ('+L[i].d+'). Salah satu harus diganti.';if(L[i].s===L[i-1].s)err='Pindah ke sales yang sama berturut-turut ('+L[i].s+'): ditolak, "sales tujuan sama dengan PIC saat ini".';}
+ document.getElementById('err').textContent=err;
+ const own=[];let tot={};for(let day=1;day<=20;day++){let o='Zaki';L.forEach(x=>{if(x.d<=day)o=x.s});own.push(o);tot[o]=(tot[o]||0)+1}
+ document.getElementById('days').innerHTML=own.map((o,i)=>`<div class="d" style="background:${COL[o]}">${i+1}<small>${o.slice(0,3)}</small></div>`).join('');
+ document.getElementById('bar').innerHTML=Object.keys(tot).map(o=>`<div style="background:${COL[o]};flex:${tot[o]}">${o} · ${tot[o]} hr</div>`).join('');
+ document.getElementById('res').innerHTML=Object.keys(tot).map(o=>`<tr><td><b>${o}</b></td><td class="n">${tot[o]}</td><td class="n">${tot[o]*10}</td></tr>`).join('')}
+draw();</script></body></html>

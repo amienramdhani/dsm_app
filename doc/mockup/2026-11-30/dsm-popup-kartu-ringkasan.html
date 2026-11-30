@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSM · Mockup kartu Ringkasan popup dealer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#F3F6FA;color:#15303F;font-size:13px}
+.top{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid #DDE4EC;padding:10px 14px}.top h1{font-size:15px;margin:0 0 8px}
+.tabs{display:flex;gap:6px;overflow-x:auto}.tabs button{border:1px solid #CBD5E0;background:#fff;border-radius:8px;padding:7px 11px;font-weight:700;font-size:12px;white-space:nowrap;cursor:pointer;color:#15303F;text-transform:uppercase}.tabs button.on{background:#10394E;color:#fff;border-color:#10394E}
+.pg{display:none;padding:14px;max-width:1100px;margin:auto}.pg.on{display:block}
+.note{background:#EEF3F9;border-left:4px solid #2E6E9E;padding:8px 10px;border-radius:6px;margin:0 0 12px;font-size:12px;line-height:1.5}
+.box{background:#F6F8FB;border:1px solid #DDE4EC;border-radius:12px;padding:12px;margin-bottom:12px}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.04em;margin-bottom:8px;display:inline-block;padding:3px 8px;border-radius:6px}.now{background:#FDECEC;color:#B42318}.new{background:#E3F4EE;color:#0E7C6B}
+.g{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}@media(max-width:700px){.g{grid-template-columns:repeat(2,1fr)}}
+/* sekarang */
+.o{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(16,57,78,.08);padding:14px;display:flex;gap:10px;border-left:4px solid var(--c)}
+.o i{width:38px;height:58px;border-radius:10px;background:var(--b);display:grid;place-items:center;color:var(--c);font-style:normal;font-weight:800;flex:none}
+.o small{display:block;font-size:10.5px;font-weight:700;color:#5A6B7B}.o b{display:block;font-size:20px;color:var(--c);margin:2px 0}.o span{font-size:10px;color:#5A6B7B}
+/* A: kartu putih polos, garis tipis atas */
+.a{background:#fff;border:1px solid #DFE6EE;border-radius:10px;padding:10px 12px;border-top:3px solid var(--c)}
+.a small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.04em;color:#5A6B7B}.a b{display:block;font-size:17px;color:#10394E;margin:3px 0 1px;font-weight:800}.a span{font-size:10px;color:#7A8796}
+/* B: satu strip ringkas bersekat */
+.strip{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border:1px solid #DFE6EE;border-radius:10px;overflow:hidden}@media(max-width:700px){.strip{grid-template-columns:repeat(2,1fr)}}
+.strip>div{padding:9px 12px;border-right:1px solid #EEF1F5}.strip>div:last-child{border-right:0}
+.strip small{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:.04em;color:#5A6B7B}.strip small i{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.strip b{display:block;font-size:16px;color:#10394E;margin:3px 0 1px}.strip span{font-size:10px;color:#7A8796}
+/* C: tengah mint muda (preferensi kartu KPI DSM) */
+.c{background:#fff;border:1px solid #DFE6EE;border-radius:10px;padding:8px;text-align:center}
+.c small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.04em;color:#5A6B7B;margin-bottom:5px}
+.c div{background:#E8F7F1;border-radius:7px;padding:7px 4px}.c b{display:block;font-size:17px;color:#10394E}.c span{display:block;font-size:10px;color:#7A8796;margin-top:5px}
+</style></head><body>
+<div class="top"><h1>DSM · Kartu Ringkasan di popup dealer (mockup)</h1><div class="tabs"><button class="on" data-p="all">LIHAT SEMUA</button></div></div>
+<section class="pg on" id="all">
+<p class="note">Isi kartu sama (Omzet, Unit Device, NOO, Sell Out, Jeda), hanya tampilannya. Semua opsi: tanpa kotak ikon besar, angka warna gelap seragam (bukan warna-warni), warna indikator cuma aksen kecil. Pilih A, B, atau C.</p>
+<div class="box"><span class="lbl now">SEKARANG</span><div class="g">
+<div class="o" style="--c:#9A6400;--b:#E6F6EF"><i style="color:#0E7C6B">RP</i><div><small>OMZET PERIODE</small><b>RP 3,28 M</b><span>SEPTEMBER 2026</span></div></div>
+<div class="o" style="--c:#1E5FB8;--b:#E8F0FB"><i>●</i><div><small>UNIT DEVICE</small><b>1.647</b><span>SELURUH BRAND PERANGKAT</span></div></div>
+<div class="o" style="--c:#6D3FD8;--b:#FFF1DE"><i style="color:#E0A020">★</i><div><small>NOO</small><b>0</b><span>SEPTEMBER 2026</span></div></div>
+<div class="o" style="--c:#C25A12;--b:#FDECEC"><i style="color:#C0392B">↑</i><div><small>SELL OUT</small><b>3.683</b><span>S.D. 28 SEP 2026</span></div></div>
+<div class="o" style="--c:#475569;--b:#EEE8FB"><i style="color:#6D3FD8">●</i><div><small>JEDA</small><b>6 HARI</b><span>DARI CUTOFF DATA</span></div></div></div></div>
+
+<div class="box"><span class="lbl new">OPSI A · kartu putih, garis warna tipis di atas</span><div class="g">
+<div class="a" style="--c:#9A6400"><small>OMZET PERIODE</small><b>Rp 3,28 M</b><span>September 2026</span></div>
+<div class="a" style="--c:#1E5FB8"><small>UNIT DEVICE</small><b>1.647</b><span>Seluruh brand perangkat</span></div>
+<div class="a" style="--c:#6D3FD8"><small>NOO</small><b>0</b><span>September 2026</span></div>
+<div class="a" style="--c:#C25A12"><small>SELL OUT</small><b>3.683</b><span>s.d. 28 Sep 2026</span></div>
+<div class="a" style="--c:#64748B"><small>JEDA</small><b>6 hari</b><span>dari cutoff data</span></div></div></div>
+
+<div class="box"><span class="lbl new">OPSI B · satu strip ringkas bersekat (paling padat)</span><div class="strip">
+<div style="--c:#9A6400"><small><i></i>OMZET PERIODE</small><b>Rp 3,28 M</b><span>September 2026</span></div>
+<div style="--c:#1E5FB8"><small><i></i>UNIT DEVICE</small><b>1.647</b><span>Seluruh brand perangkat</span></div>
+<div style="--c:#6D3FD8"><small><i></i>NOO</small><b>0</b><span>September 2026</span></div>
+<div style="--c:#C25A12"><small><i></i>SELL OUT</small><b>3.683</b><span>s.d. 28 Sep 2026</span></div>
+<div style="--c:#64748B"><small><i></i>JEDA</small><b>6 hari</b><span>dari cutoff data</span></div></div></div>
+
+<div class="box"><span class="lbl new">OPSI C · tengah mint muda (gaya kartu KPI DSM)</span><div class="g">
+<div class="c"><small>OMZET PERIODE</small><div><b>Rp 3,28 M</b></div><span>September 2026</span></div>
+<div class="c"><small>UNIT DEVICE</small><div><b>1.647</b></div><span>Seluruh brand perangkat</span></div>
+<div class="c"><small>NOO</small><div><b>0</b></div><span>September 2026</span></div>
+<div class="c"><small>SELL OUT</small><div><b>3.683</b></div><span>s.d. 28 Sep 2026</span></div>
+<div class="c"><small>JEDA</small><div><b>6 hari</b></div><span>dari cutoff data</span></div></div></div>
+<p style="font-size:11px;color:#5A6B7B">Rekomendasi: <b>B</b> paling padat dan clean, cocok di popup yang ruangnya terbatas. Di HP jadi 2 kolom.</p>
+</section></body></html>

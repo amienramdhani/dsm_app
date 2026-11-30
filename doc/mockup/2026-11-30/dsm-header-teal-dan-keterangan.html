@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSM · Mockup header teal & keterangan tabel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#F3F6FA;color:#15303F;font-size:13px}
+.wrap{max-width:1050px;margin:auto;padding:14px}h1{font-size:15px}
+.note{background:#EEF3F9;border-left:4px solid #2E6E9E;padding:8px 10px;border-radius:6px;margin:0 0 12px;font-size:12px;line-height:1.5}
+.box{background:#F6F8FB;border:1px solid #DDE4EC;border-radius:12px;padding:12px;margin-bottom:12px;overflow-x:auto}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.04em;margin-bottom:8px;display:inline-block;padding:3px 8px;border-radius:6px}.now{background:#FDECEC;color:#B42318}.new{background:#E3F4EE;color:#0E7C6B}
+table{border-collapse:separate;border-spacing:0;width:100%;background:#fff}
+.t th{background:#0E5A63;color:#fff;font-size:10.5px;font-weight:800;padding:8px 10px;text-align:left}.t td{padding:6px 10px;font-size:12px;border-bottom:1px solid #EEF0F5}
+.n{text-align:right}.br{color:#0E5A63;font-weight:800}.br::before{content:'';display:inline-block;width:7px;height:7px;background:#0E5A63;margin-right:6px}
+.s{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:4px}.ok{background:#E3F4EE;color:#0E7C6B}.hi{background:#E8EEFB;color:#3B4FB8}.na{background:#EEF1F6;color:#5A6785}
+.u th{background:#E6EBF1;color:#10394E;font:800 9.5px Inter,system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;text-align:left;padding:5px 8px;border-bottom:2px solid #15303F;border-right:1px solid #D5DDE6}
+.u td{padding:3px 8px;border-top:1px solid #E3E9EF;border-right:1px solid #EEF1F5;font-size:11.5px;color:#10394E}.u tr:nth-child(even) td{background:#FAFBFD}
+.raw{margin:0;font-size:13px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.meta span{font-size:10.5px;color:#5A6B7B;background:#fff;border:1px solid #DFE6EE;border-radius:6px;padding:3px 8px}.meta b{color:#10394E;font-weight:700}
+ul{margin:6px 0 0 18px;line-height:1.7;font-size:12px}
+</style></head><body><div class="wrap">
+<h1>DSM · Header teal jadi abu &amp; teks keterangan tabel dirapikan (mockup)</h1>
+<p class="note"><b>1. Header:</b> semua header teal (#0E5A63) dan petrol di popup diganti gaya tabel Tim: abu muda + garis bawah tebal. Warna brand / indikator tetap jadi kotak kecil. <b>2. Teks keterangan</b> yang nempel di atas tabel (contoh "ST 28 Sep 2026 · SO 28 Sep 2026 · Posisi 28 Sep 2026") jadi label kecil yang rapi dengan jarak.</p>
+<div class="box"><span class="lbl now">SEKARANG · popup dealer › STOK</span>
+<p class="raw">ST 28 Sep 2026 · SO 28 Sep 2026 · Posisi 28 Sep 2026</p>
+<table class="t"><tr><th>BRAND</th><th>TYPE</th><th class="n">EST. STOK</th><th class="n">SO 30 HARI</th><th class="n">DOS</th><th>STATUS</th></tr>
+<tr><td class="br">ITEL</td><td>ITEL A100C 3GB 32GB</td><td class="n">160</td><td class="n">120</td><td class="n">40</td><td><span class="s ok">CUKUP</span></td></tr>
+<tr><td class="br">ITEL</td><td>ITEL A100C 4GB 64GB</td><td class="n">906</td><td class="n">227</td><td class="n">119,7</td><td><span class="s hi">STOK TINGGI</span></td></tr>
+<tr><td class="br">ITEL</td><td>ITEL A90 4GB 256GB</td><td class="n">-</td><td class="n">-</td><td class="n">—</td><td><span class="s na">TIDAK AKTIF</span></td></tr></table></div>
+<div class="box"><span class="lbl new">USULAN</span>
+<div class="meta"><span>ST s.d. <b>28 Sep 2026</b></span><span>SO s.d. <b>28 Sep 2026</b></span><span>Posisi stok <b>28 Sep 2026</b></span></div>
+<table class="u"><tr><th>BRAND</th><th>TYPE</th><th class="n">EST. STOK</th><th class="n">SO 30 HARI</th><th class="n">DOS</th><th>STATUS</th></tr>
+<tr><td class="br">ITEL</td><td>ITEL A100C 3GB 32GB</td><td class="n">160</td><td class="n">120</td><td class="n">40</td><td><span class="s ok">CUKUP</span></td></tr>
+<tr><td class="br">ITEL</td><td>ITEL A100C 4GB 64GB</td><td class="n">906</td><td class="n">227</td><td class="n">119,7</td><td><span class="s hi">STOK TINGGI</span></td></tr>
+<tr><td class="br">ITEL</td><td>ITEL A90 4GB 256GB</td><td class="n">-</td><td class="n">-</td><td class="n">—</td><td><span class="s na">TIDAK AKTIF</span></td></tr></table></div>
+<div class="box"><b>Hasil cek kode</b><ul>
+<li><b>Header teal</b> berasal dari satu aturan standar (table_head.css, 18 Nov) yang berlaku ke semua tabel tanpa gaya sendiri, termasuk semua tabel di popup. Popup dealer (History, Transaksi, Status) juga pakai tema petrol (table_theme.css, 19 Nov).</li>
+<li>Usulan: header standar &amp; tema popup diganti abu muda. Header berwarna khusus brand/indikator (ST biru, SO oranye, dst.) <b>tetap</b> (kamu butuh sebagai pembeda), cuma tidak ada lagi pita teal/petrol penuh.</li>
+<li><b>Teks keterangan nempel</b>: ketemu 5 tempat di kode yang menaruh paragraf polos langsung di atas tabel (Stok popup, PIC per brand, Master produk, Override lokasi, Reset PIN). Usulan: semua paragraf yang langsung di atas tabel otomatis dapat jarak + ukuran kecil abu; khusus Stok popup jadi label tanggal seperti di atas.</li>
+<li>Catatan: keputusan lama (header teal 18 Nov &amp; tema petrol popup 19 Nov) akan diganti keputusan ini.</li></ul></div>
+</div></body></html>

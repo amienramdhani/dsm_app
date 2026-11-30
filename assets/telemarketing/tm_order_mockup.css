@@ -111,3 +111,24 @@
  html body #tmOrderForm .tmx-items-table input.fi,html body #tmOrderForm .tmx-items-table select.fi{width:100%!important;max-width:none!important}
 }
 @media(max-width:1180px){html body #tmOrderForm#tmOrderForm#tmOrderForm .tmx-items-table tbody tr td{background:transparent!important;box-shadow:none!important;border-left:0!important}}
+
+/* 2026-11-28 #2: header tabel Barang Pesanan senada (semua teal, termasuk QTY & SUBTOTAL) */
+html body #tmOrderForm#tmOrderForm .tmx-items-table thead th,html body #tmOrderForm#tmOrderForm .tmx-items-table thead th:is(.totalGeneric,.totalST,.totalSO,.sortableHeader,:hover,:focus){background:#E6EBF1!important;color:#10394E!important;border-bottom:2px solid #15303F!important;box-shadow:none!important;filter:none!important;outline:0}
+html body #tmOrderForm#tmOrderForm .tmx-items-table thead th:nth-child(n+5):nth-child(-n+7){text-align:right!important}
+html body #tmOrderForm#tmOrderForm .tmx-items-table thead th::after{content:none!important}
+html body #tmOrderForm#tmOrderForm .tmx-items-table tbody td:is(.totalGeneric,.totalST,.totalSO,:focus-within){background:transparent!important;color:inherit;box-shadow:none!important}
+
+/* 2026-11-28 #3 Pratinjau Foto */
+html body #mask .tmPhWrap{max-height:68vh;overflow:auto;background:#E3E8EE;border-radius:8px;padding:8px;text-align:center}
+html body #mask .tmPhWrap img{width:100%;max-width:640px;display:block;margin:auto;box-shadow:0 2px 8px rgba(16,57,78,.15)}
+html body #mask .tmPhLoad{padding:30px 10px;color:#5A6B7B;font-size:12px}
+html body #mask .tmPhAct{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
+
+/* 2026-11-28 #8 Credit Note lebih dari 1 */
+#tmOrderForm .tmCnRow{display:grid;grid-template-columns:minmax(0,1.6fr) 92px minmax(0,1fr) 110px 30px;gap:6px;align-items:center;margin:6px 0}
+#tmOrderForm .tmCnRow .fi{width:100%;min-width:0;height:36px}#tmOrderForm .tmCnV{text-align:right}
+#tmOrderForm .tmCnA{text-align:right;font-size:12px;white-space:nowrap}
+#tmOrderForm .tmCnX{width:28px;height:28px;border-radius:6px;border:1px solid #F1C0C0;background:#FFF5F5;color:#C0392B;cursor:pointer}
+#tmOrderForm .tmCnEmpty{font-size:11px;color:#6B7C8C;margin:6px 0}
+#tmOrderForm #tmCnAdd{margin:4px 0 2px}
+@media(max-width:760px){#tmOrderForm .tmCnRow{grid-template-columns:1fr 84px 30px;background:#fff;border:1px solid #DCE6F2;border-radius:8px;padding:8px}#tmOrderForm .tmCnL{grid-column:1/-1}#tmOrderForm .tmCnA{display:none}#tmOrderForm .tmCnM{order:2}#tmOrderForm .tmCnV{order:1}#tmOrderForm .tmCnX{order:3}#tmOrderForm #tmCnAdd{width:100%}}

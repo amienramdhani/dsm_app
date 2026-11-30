@@ -241,3 +241,6 @@ html body #app#app#app .adm-search .adm-bar{display:flex;gap:8px;align-items:cen
 html body #app#app#app .adm-search .adm-bar #admQ{flex:0 0 380px!important;width:380px!important;max-width:380px}
 html body #app#app#app .adm-search .adm-bar #admRole{flex:0 0 auto!important;width:auto!important;min-width:150px}
 }
+/* 2026-11-28 #6 rekening badan usaha (Super Admin) */
+.tmBankEd{margin:10px 0;padding:10px;border:1px solid #DCE6F2;border-left:4px solid #0E7C6B;border-radius:8px;background:#fff}.tmBankEd>b{display:block;font-size:11px;letter-spacing:.03em}.tmBankEd>small{display:block;color:#5A6B7B;font-size:10.5px;margin-bottom:6px}
+.tmBankT{width:100%;border-collapse:collapse;margin-bottom:6px}.tmBankT td{padding:3px 3px!important}.tmBankT .fi{width:100%;min-width:0;height:32px}

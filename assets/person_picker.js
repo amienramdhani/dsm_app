@@ -84,7 +84,7 @@
   }
 
   /* <select> orang -> kolom pemilih. Data per opsi dibaca dari data-nama/role/region/nik, atau dari teks "Nama · ROLE · ..." */
-  function select(sel, o) {
+  function select(sel, o) {const _ss=sel&&sel.parentNode&&sel.parentNode.classList&&sel.parentNode.classList.contains('ss')?sel.parentNode:null;if(_ss){_ss.parentNode.insertBefore(sel,_ss);_ss.remove();sel.classList.remove('ss-native');delete sel.dataset.ss;}
     if (!sel || sel.dataset.pp) return; o = o || {}; addCss(); sel.dataset.pp = '1';
     const wrap = document.createElement('div'); wrap.className = 'ppWrap'; sel.parentNode.insertBefore(wrap, sel); wrap.appendChild(sel); sel.classList.add('pp-native'); sel.tabIndex = -1;
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ppField'; wrap.appendChild(btn);

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSM · Mockup tabel default clean</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#F3F6FA;color:#15303F;font-size:13px}
+.top{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid #DDE4EC;padding:10px 14px}.top h1{font-size:15px;margin:0 0 8px}
+.tabs{display:flex;gap:6px;overflow-x:auto}.tabs button{border:1px solid #CBD5E0;background:#fff;border-radius:8px;padding:7px 11px;font-weight:700;font-size:12px;white-space:nowrap;cursor:pointer;color:#15303F}.tabs button.on{background:#10394E;color:#fff;border-color:#10394E}
+.pg{display:none;padding:14px;max-width:1250px;margin:auto}.pg.on{display:block}
+.note{background:#EEF3F9;border-left:4px solid #2E6E9E;padding:8px 10px;border-radius:6px;margin:0 0 12px;font-size:12px;line-height:1.5}
+.box{background:#fff;border:1px solid #DDE4EC;border-radius:12px;padding:12px;box-shadow:0 2px 6px rgba(16,57,78,.06);margin-bottom:12px;overflow-x:auto}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.04em;margin-bottom:8px;display:inline-block;padding:3px 8px;border-radius:6px}.now{background:#FDECEC;color:#B42318}.new{background:#E3F4EE;color:#0E7C6B}
+table{border-collapse:separate;border-spacing:0;width:100%}
+/* SEKARANG = tabel default (table_dense.css) */
+.old th{background:linear-gradient(90deg,#0B5FC4,#3F4FD6);color:#fff;font-size:11px;font-weight:800;letter-spacing:.4px;padding:0 12px;height:36px;text-align:left;white-space:nowrap}
+.old td{padding:0 12px;height:34px;font-size:12.5px;border-bottom:1px solid #EEF0F5;white-space:nowrap}.old tr:nth-child(even) td{background:#F8FAFD}
+.old .sub{font-size:10px;color:#7A8796}.old .sub::before{content:' – '}.old a{color:#1E5FB8;font-weight:800}
+/* USULAN = gaya tabel Tim (tvT) */
+.neu th{background:#E6EBF1;color:#10394E;font:800 9.5px Inter,system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;text-align:left;padding:5px 8px;border-bottom:2px solid #15303F;border-right:1px solid #D5DDE6;white-space:nowrap}
+.neu td{padding:3px 8px;border-top:1px solid #E3E9EF;border-right:1px solid #EEF1F5;font-size:11.5px;color:#10394E;white-space:nowrap;line-height:1.25}
+.neu tbody tr:nth-child(even) td{background:#FAFBFD}.neu tbody tr:hover td{background:#EEF4FB}
+.neu .sub{display:block;font-size:9.5px;color:#6B7C8C}.neu a{color:#1E5FB8;font-weight:700;text-decoration:none}
+.neu .n{text-align:right}.neu tfoot td{background:#E6EBF1;font-weight:800;border-top:2px solid #15303F}
+.st{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;background:#FFF1DE;color:#B26A00}
+.mini{border:1px solid #CBD5E0;background:#fff;border-radius:5px;padding:2px 7px;font-size:10px;font-weight:700}
+.old .mini{font-size:11px;padding:4px 9px}
+ul{margin:6px 0 0 18px;padding:0;line-height:1.7;font-size:12px}
+</style></head><body>
+<div class="top"><h1>DSM · Tabel "default" jadi clean seperti menu Tim &amp; Dealer</h1><div class="tabs"><button class="on" data-p="a">1 · PRIORITAS FU</button><button data-p="b">2 · RIWAYAT FU</button><button data-p="c">3 · CONTOH LAIN</button><button data-p="d">4 · YANG KENA</button></div></div>
+
+<section class="pg on" id="a"><p class="note"><b>Satu perubahan untuk semua:</b> gaya "tabel default" (header biru gradasi, baris tinggi 34px, sub-teks disambung strip "–") diganti gaya tabel menu Tim: header abu muda + garis bawah tebal, baris padat ±24px, huruf 11,5px, sub-teks turun ke baris kecil di bawahnya. Tabel yang sudah punya gaya sendiri (Tim, Daftar Dealer, History, Early Warning, KPI) TIDAK disentuh.</p>
+<div class="box"><span class="lbl now">SEKARANG</span><table class="old"><tr><th>DEALER</th><th>BRAND</th><th>SALES / SUB REGION</th><th>TERAKHIR FU</th><th>UMUR FU</th><th>JADWAL BERIKUTNYA</th><th>STATUS</th><th>AKSI</th></tr>
+<tr><td>001.333 – <a>STUDIO PHONE BEKASI</a><span class="sub">BEKASI</span></td><td>MOTOROLA</td><td>SANDLY YUSUF<span class="sub">JABODETABEK / BEKASI</span></td><td>Belum pernah</td><td>48 hari</td><td>—</td><td><span class="st">Belum pernah FU</span></td><td><span class="mini">Catat FU</span> <span class="mini">Order</span></td></tr>
+<tr><td>001.361 – <a>MANDIRI JAYA PONSEL</a><span class="sub">SUMATERA BARAT</span></td><td>TECNO</td><td>OKTORIS PEFRIYAN<br>SUMATERA BAG. TENGAH / SUMATERA BARAT</td><td>Belum pernah</td><td>48 hari</td><td>—</td><td><span class="st">Belum pernah FU</span></td><td><span class="mini">Catat FU</span> <span class="mini">Order</span></td></tr>
+<tr><td>002.003 – <a>HAISIANG PHONES</a><span class="sub">KEPULAUAN BANGKA BELITUNG</span></td><td>TECNO</td><td>WANDITO<br>SUMATERA BAG. SELATAN / KEPULAUAN BANGKA BELITUNG</td><td>Belum pernah</td><td>48 hari</td><td>—</td><td><span class="st">Belum pernah FU</span></td><td><span class="mini">Catat FU</span> <span class="mini">Order</span></td></tr></table></div>
+<div class="box"><span class="lbl new">USULAN</span><table class="neu"><thead><tr><th>KODE</th><th>NAMA DEALER</th><th>BRAND</th><th>SALES</th><th>TERAKHIR FU</th><th class="n">UMUR FU</th><th>JADWAL</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody>
+<tr><td>001.333</td><td><a>STUDIO PHONE BEKASI</a><span class="sub">BEKASI</span></td><td>MOTOROLA</td><td>SANDLY YUSUF<span class="sub">JABODETABEK</span></td><td>Belum pernah</td><td class="n">48 hari</td><td>—</td><td><span class="st">Belum pernah FU</span></td><td><span class="mini">Catat FU</span> <span class="mini">Order</span></td></tr>
+<tr><td>001.361</td><td><a>MANDIRI JAYA PONSEL</a><span class="sub">SUMATERA BARAT</span></td><td>TECNO</td><td>OKTORIS PEFRIYAN<span class="sub">SUMATERA BAG. TENGAH</span></td><td>Belum pernah</td><td class="n">48 hari</td><td>—</td><td><span class="st">Belum pernah FU</span></td><td><span class="mini">Catat FU</span> <span class="mini">Order</span></td></tr>
+<tr><td>002.003</td><td><a>HAISIANG PHONES</a><span class="sub">KEPULAUAN BANGKA BELITUNG</span></td><td>TECNO</td><td>WANDITO<span class="sub">SUMATERA BAG. SELATAN</span></td><td>Belum pernah</td><td class="n">48 hari</td><td>—</td><td><span class="st">Belum pernah FU</span></td><td><span class="mini">Catat FU</span> <span class="mini">Order</span></td></tr></tbody></table></div></section>
+
+<section class="pg" id="b"><p class="note">Riwayat FU: kolom DEALER ditambah nama (sekarang cuma kode), kolom kosong lebar tidak lagi makan tempat.</p>
+<div class="box"><span class="lbl now">SEKARANG</span><table class="old"><tr><th>TANGGAL</th><th>DEALER</th><th>BRAND</th><th>METODE</th><th>HASIL</th><th>CATATAN</th><th>FU BERIKUTNYA</th></tr><tr><td>28 Nov 2026</td><td>001.309</td><td>TECNO</td><td>WhatsApp</td><td>Menunggu stok</td><td></td><td>5 Des 2026</td></tr></table></div>
+<div class="box"><span class="lbl new">USULAN</span><table class="neu"><thead><tr><th>TANGGAL</th><th>KODE</th><th>NAMA DEALER</th><th>BRAND</th><th>METODE</th><th>HASIL</th><th>CATATAN</th><th>FU BERIKUTNYA</th></tr></thead><tbody><tr><td>28 Nov 2026</td><td>001.309</td><td><a>ABUN CELL</a><span class="sub">KEPULAUAN BANGKA BELITUNG</span></td><td>TECNO</td><td>WhatsApp</td><td>Menunggu stok</td><td>—</td><td>5 Des 2026</td></tr></tbody></table></div></section>
+
+<section class="pg" id="c"><p class="note">Contoh tabel default lain (Admin › Dealer tutup, Transaksi per tanggal). Baris TOTAL ikut gaya Tim: abu muda + garis atas tebal.</p>
+<div class="box"><span class="lbl now">SEKARANG</span><table class="old"><tr><th>TANGGAL</th><th>HARI</th><th>DEALER PRODUKTIF</th><th>TOTAL SELLTHRU</th></tr><tr><td>27 Nov 2026</td><td>Jumat</td><td>42</td><td>318</td></tr><tr><td>28 Nov 2026</td><td>Sabtu</td><td>37</td><td>276</td></tr><tr><td style="background:#EEF1FF;color:#3340B0;font-weight:800">Total</td><td style="background:#EEF1FF"></td><td style="background:#EEF1FF;color:#3340B0;font-weight:800">79</td><td style="background:#EEF1FF;color:#3340B0;font-weight:800">594</td></tr></table></div>
+<div class="box"><span class="lbl new">USULAN</span><table class="neu"><thead><tr><th>TANGGAL</th><th>HARI</th><th class="n">DEALER PRODUKTIF</th><th class="n">TOTAL SELLTHRU</th></tr></thead><tbody><tr><td>27 Nov 2026</td><td>Jumat</td><td class="n">42</td><td class="n">318</td></tr><tr><td>28 Nov 2026</td><td>Sabtu</td><td class="n">37</td><td class="n">276</td></tr></tbody><tfoot><tr><td>TOTAL</td><td></td><td class="n">79</td><td class="n">594</td></tr></tfoot></table></div></section>
+
+<section class="pg" id="d"><p class="note">Hasil audit kode: ±48 tabel memakai gaya default. Semua ikut berubah dengan satu aturan CSS (desktop &amp; HP). Isi, urutan kolom, dan fitur tidak berubah, kecuali 2 tabel Telemarketing yang kolomnya dirapikan (tab 1 &amp; 2).</p>
+<div class="box"><b>Telemarketing (role TELEMARKETING, Admin)</b><ul><li>Aktivitas: Prioritas Follow Up, Riwayat FU, Form Order</li><li>KPI Telemarketing: ringkasan, rincian indikator, peringkat</li><li>Admin badan usaha (+ rekening)</li></ul>
+<b>Sales / ASM / RGM</b><ul><li>Dealer baru per sales, Order lagi, Dealer tidak order (jeda)</li><li>Transaksi: per tanggal, Nomor SJ, outlet per minggu</li><li>Stok/DOS per type, Peringkat, Brand vs target</li><li>Dealer tutup: daftar pengajuan &amp; status</li><li>KPI khusus: daftar orang &amp; dealer</li></ul>
+<b>Admin / Super Admin</b><ul><li>Pengguna &amp; PIN, kunci periode, status data lengkap, pemulihan cutoff</li><li>Master dealer/produk, transfer PIC, penjual dominan, approval</li><li>Hari libur, upload massal dealer tutup</li></ul>
+<b>TIDAK disentuh (sudah punya gaya sendiri):</b><ul><li>Tim (tvT), Daftar Dealer, History Dealer, Early Warning, Pencapaian per Indikator, KPI compare, Heatmap, Weekly, popup dealer, Form Order barang</li></ul></div></section>
+<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pg').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')})</script>
+</body></html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSM · Mockup paket 28 Nov</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#F3F6FA;color:#15303F;font-size:13px}
+.top{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid #DDE4EC;padding:10px 14px}
+.top h1{font-size:15px;margin:0 0 8px}.tabs{display:flex;gap:6px;overflow-x:auto}
+.tabs button{border:1px solid #CBD5E0;background:#fff;border-radius:8px;padding:7px 11px;font-weight:700;font-size:12px;white-space:nowrap;cursor:pointer;color:#15303F}
+.tabs button.on{background:#10394E;color:#fff;border-color:#10394E}
+.pg{display:none;padding:14px;max-width:1200px;margin:auto}.pg.on{display:block}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.cmp{grid-template-columns:1fr}}
+.box{background:#fff;border:1px solid #DDE4EC;border-radius:12px;padding:12px;box-shadow:0 2px 6px rgba(16,57,78,.06);overflow-x:auto}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.04em;margin-bottom:8px;display:inline-block;padding:3px 8px;border-radius:6px}
+.now{background:#FDECEC;color:#B42318}.new{background:#E3F4EE;color:#0E7C6B}
+.note{background:#EEF3F9;border-left:4px solid #2E6E9E;padding:8px 10px;border-radius:6px;margin:0 0 12px;font-size:12px;line-height:1.5}
+table{border-collapse:collapse;width:100%;font-size:11.5px}
+th{text-align:left;font-weight:700;white-space:nowrap}td{white-space:nowrap}
+/* form order */
+.fo th{background:#0E5A63;color:#fff;padding:8px;font-size:11px}.fo td{padding:6px 8px;border-bottom:1px solid #E5EAF0}
+.fo .bad1{background:#E3EEF9!important;color:#1E5FB8!important;border-bottom:3px solid #1E5FB8}.fo .bad2{background:#F2F6FA!important;color:#10394E!important;text-align:right;border-bottom:3px solid #1E5FB8}
+.fo td.bq{background:#F2F7FC}.in{border:1px solid #CBD5E0;border-radius:6px;padding:5px 7px;font-size:11.5px;background:#fff;width:100%}
+.r{text-align:right}.b{font-weight:700}
+/* buttons */
+.btn{border:1px solid #CBD5E0;background:#fff;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12px;color:#15303F}
+.btn.pri{background:#1E5FB8;color:#fff;border-color:#1E5FB8}.btn.grn{background:#0E7C6B;color:#fff;border-color:#0E7C6B}.btn.red{background:#C0392B;color:#fff;border-color:#C0392B}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+/* popup */
+.pop{width:330px;background:#fff;border:1px solid #DDE4EC;border-radius:12px;box-shadow:0 8px 24px rgba(16,57,78,.15);padding:14px}
+.pop h4{margin:0 0 10px;color:#C0392B;font-size:13px}.pop label{display:block;font-size:10.5px;font-weight:700;color:#5A6B7B;margin:8px 0 4px;text-transform:uppercase}
+.hint{font-size:11px;color:#5A6B7B;background:#F3F6FA;border-radius:6px;padding:6px 8px;margin-top:10px}
+/* invoice */
+.inv{background:#fff;border:1px solid #DDE4EC;padding:18px;max-width:560px}
+.inv .tb th{background:#1E5FB8;color:#fff;padding:7px;font-size:10.5px}.inv .tb td{padding:7px;border-bottom:1px solid #E5EAF0}
+.bank{border:1px solid #DCE6F2;border-left:4px solid #0E7C6B;border-radius:6px;padding:8px 10px;font-size:11px}
+.bank b{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.adm th{background:#E6EBF1;color:#15303F;padding:7px;border:1px solid #D3DBE5}.adm td{padding:6px 7px;border:1px solid #E5EAF0}
+/* aktivitas */
+.ak th{background:#0E5A63;color:#fff;padding:6px 8px;font-size:10.5px}.ak td{padding:3px 8px;border-bottom:1px solid #E5EAF0;font-size:11px;line-height:1.25}
+.ak small{display:block;color:#6B7C8C;font-size:9.5px}
+.akold th{background:#2563EB;color:#fff;padding:10px;font-size:10.5px}.akold td{padding:9px 10px;border-bottom:1px solid #E5EAF0;font-size:12px}
+.st{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;background:#FFF1DE;color:#B26A00}
+.mini{border:1px solid #CBD5E0;background:#fff;border-radius:5px;padding:2px 7px;font-size:10px;font-weight:700}
+/* foto */
+.phone{width:300px;border:8px solid #15303F;border-radius:26px;background:#F3F6FA;padding:10px;margin:auto}
+.img{background:#fff;border:1px solid #DDE4EC;border-radius:6px;padding:10px;font-size:9.5px}
+.sheet{background:#fff;border-radius:14px 14px 0 0;margin:10px -10px -10px;padding:10px;box-shadow:0 -4px 12px rgba(0,0,0,.08)}
+.apps{display:flex;gap:10px;justify-content:space-around;font-size:9.5px;text-align:center}.apps i{display:block;width:34px;height:34px;border-radius:10px;margin:0 auto 3px;background:#25D366}
+</style></head><body>
+<div class="top"><h1>DSM · Mockup paket 28 Nov 2026</h1>
+<div class="tabs"><button class="on" data-p="p2">#2 TABEL FORM ORDER</button><button data-p="p3">#3 PRATINJAU FOTO</button><button data-p="p4">#4 AJUKAN TUTUP</button><button data-p="p6">#6 REKENING</button><button data-p="p7">#7 AKTIVITAS TELE</button></div></div>
+
+<!-- #2 -->
+<section class="pg on" id="p2"><p class="note">Header QTY & SUBTOTAL disamakan teal gelap seperti kolom lain. Latar kolom QTY di baris data dihapus. SUBTOTAL tetap rata kanan dan tebal (angka), cuma header-nya yang diseragamkan.</p>
+<div class="box"><span class="lbl now">SEKARANG</span><table class="fo"><tr><th>#</th><th>BRAND</th><th>NAMA BARANG / TYPE</th><th>WARNA</th><th class="bad1">QTY</th><th>HARGA / UNIT</th><th class="bad2">SUBTOTAL</th><th></th></tr>
+<tr><td>1</td><td><div class="in">TECNO ▾</div></td><td><div class="in">asdas</div></td><td><div class="in">Hitam</div></td><td class="bq"><div class="in r">3</div></td><td><div class="in r">200000</div></td><td class="r b">Rp 600.000</td><td>✕</td></tr></table></div><br>
+<div class="box"><span class="lbl new">USULAN</span><table class="fo"><tr><th>#</th><th>BRAND</th><th>NAMA BARANG / TYPE</th><th>WARNA</th><th class="r">QTY</th><th class="r">HARGA / UNIT</th><th class="r">SUBTOTAL</th><th></th></tr>
+<tr><td>1</td><td><div class="in">TECNO ▾</div></td><td><div class="in">asdas</div></td><td><div class="in">Hitam</div></td><td><div class="in r">3</div></td><td><div class="in r">200000</div></td><td class="r b">Rp 600.000</td><td>✕</td></tr></table></div></section>
+
+<!-- #3 -->
+<section class="pg" id="p3"><p class="note">Tombol baru <b>Pratinjau Foto</b> di sebelah Pratinjau PDF. Isi gambar = sama persis dengan PDF (ikut centang "Cantumkan harga", ikut rekening). Gambar dibuat di HP saat itu, tidak disimpan ke server. Desktop: Salin gambar + Download.</p>
+<div class="box"><span class="lbl now">SEKARANG</span><div class="row"><span class="btn">Simpan draft</span><span class="btn">Format teks</span><span class="btn">Pratinjau PDF</span><span class="btn">↓ Download PDF</span><span class="btn pri">Simpan order</span></div></div><br>
+<div class="box"><span class="lbl new">USULAN · tombol</span><div class="row"><span class="btn">Simpan draft</span><span class="btn">Format teks</span><span class="btn">Pratinjau PDF</span><span class="btn">🖼 Pratinjau Foto</span><span class="btn">↓ Download PDF</span><span class="btn pri">Simpan order</span></div></div><br>
+<div class="cmp"><div class="box"><span class="lbl new">USULAN · HP</span>
+<div class="phone"><b style="font-size:11px">PRATINJAU FOTO</b><span style="float:right">✕</span>
+<div class="img" style="margin-top:8px"><b style="font-size:11px">PT. MEDIA SELULAR INDONESIA</b><br>FORM ORDER · CBD · 28 Nov 2026<div style="background:#0E7C6B;color:#fff;padding:4px 6px;margin:6px 0;border-radius:3px"><b>CBD</b></div>Dealer: <b>ABUN CELL</b> (001.309)<br>Sales: WANDITO<table class="tb" style="margin-top:6px;font-size:9px"><tr style="background:#1E5FB8;color:#fff"><th style="padding:3px">BARANG</th><th>QTY</th><th>SUBTOTAL</th></tr><tr><td style="padding:3px">wadsads</td><td>1</td><td>20.000</td></tr></table><div style="text-align:right;margin-top:4px"><b>TOTAL Rp 20.000</b></div><div class="bank" style="margin-top:6px;font-size:9px">PEMBAYARAN KE · BCA <b style="font-size:9.5px">123 456 7890</b> a.n. PT MSI</div></div>
+<div class="sheet"><div class="apps"><span><i></i>WhatsApp</span><span><i style="background:#2AABEE"></i>Telegram</span><span><i style="background:#CBD5E0"></i>Salin</span><span><i style="background:#CBD5E0"></i>Lainnya</span></div></div></div>
+</div><div class="box"><span class="lbl new">USULAN · DESKTOP</span><div class="img" style="font-size:11px;padding:16px">[ gambar order sama seperti PDF ]</div><div class="row" style="margin-top:10px;justify-content:flex-end"><span class="btn">Tutup</span><span class="btn">⧉ Salin gambar</span><span class="btn grn">↓ Download JPG</span><span class="btn pri">↗ Bagikan</span></div><p class="hint">Tombol Bagikan hanya muncul kalau browser mendukung (umumnya HP).</p></div></div></section>
+
+<!-- #4 -->
+<section class="pg" id="p4"><p class="note">Keterangan dipindah ke atas tombol sebagai catatan kecil. BATAL dan KIRIM PENGAJUAN sejajar kanan bawah, ukuran sama. Tombol Kirim merah (sesuai aksi tutup). Kalau gagal kirim, pesan error tampil di dalam popup dan tombol aktif lagi.</p>
+<div class="cmp"><div class="box"><span class="lbl now">SEKARANG</span>
+<div class="pop"><h4>⛔ AJUKAN DEALER TUTUP</h4><label>Tanggal tutup</label><div class="in" style="width:200px">28 / 11 / 2026 📅</div><label>Alasan</label><div class="in" style="height:50px;color:#8a97a5">Contoh: toko tutup permanen, pindah usaha</div>
+<div style="margin-top:10px"><span class="btn pri" style="font-size:10px;padding:4px 8px">Kirim pengajuan</span> Menunggu persetujuan admin wilayah.</div><div style="text-align:right;margin-top:8px"><span class="btn">BATAL</span></div></div></div>
+<div class="box"><span class="lbl new">USULAN</span>
+<div class="pop"><h4>⛔ AJUKAN DEALER TUTUP</h4><label>Tanggal tutup</label><div class="in">28 / 11 / 2026 📅</div><label>Alasan</label><div class="in" style="height:56px;color:#8a97a5">Contoh: toko tutup permanen, pindah usaha</div>
+<div class="hint">ⓘ Pengajuan dicek admin wilayah. Order setelah tanggal tutup tetap dihitung ke KPI.</div>
+<div class="row" style="justify-content:flex-end;margin-top:12px"><span class="btn">BATAL</span><span class="btn red">KIRIM PENGAJUAN</span></div></div></div></div></section>
+
+<!-- #6 -->
+<section class="pg" id="p6"><p class="note">Rekening diinput di <b>Super Admin</b>, menempel di master badan usaha (yang sudah ada nama + logo). Satu badan usaha bisa beberapa rekening. Di invoice muncul kotak <b>PEMBAYARAN KE</b> di kiri bawah, sejajar kotak TOTAL, tetap tampil walau harga tidak dicantumkan.</p>
+<div class="cmp"><div class="box"><span class="lbl new">USULAN · SUPER ADMIN › Master badan usaha</span>
+<div style="font-weight:800;margin:4px 0 8px">PT. MEDIA SELULAR INDONESIA <span class="st" style="background:#E3F4EE;color:#0E7C6B">AKTIF</span></div>
+<table class="adm"><tr><th>BANK</th><th>NO. REKENING</th><th>ATAS NAMA</th><th>TAMPIL</th><th></th></tr>
+<tr><td>BCA</td><td>123 456 7890</td><td>PT MEDIA SELULAR INDONESIA</td><td>✔</td><td>✎ 🗑</td></tr>
+<tr><td>MANDIRI</td><td>140 00 1234567 8</td><td>PT MEDIA SELULAR INDONESIA</td><td>✔</td><td>✎ 🗑</td></tr></table>
+<div class="row" style="margin-top:8px"><span class="btn">＋ TAMBAH REKENING</span><span class="btn pri" style="margin-left:auto">SIMPAN</span></div>
+<p class="hint">Panel ini hanya terlihat oleh Super Admin. Nomor contoh, bukan data asli.</p></div>
+<div class="box"><span class="lbl new">USULAN · INVOICE (bagian bawah)</span><div class="inv">
+<table class="tb"><tr><th>NO</th><th>BARANG / BRAND</th><th>WARNA</th><th class="r">QTY</th><th class="r">HARGA</th><th class="r">SUBTOTAL</th></tr><tr><td>1</td><td><b>wadsads</b><br><small>REALME</small></td><td>Hitam</td><td class="r b">1</td><td class="r">20.000</td><td class="r b">20.000</td></tr></table>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px">
+<div><div style="font-size:10px;font-weight:800;color:#5A6B7B;margin-bottom:5px">PEMBAYARAN KE</div>
+<div class="bank">BCA<br><b>123 456 7890</b><br>a.n. PT MEDIA SELULAR INDONESIA</div><div class="bank" style="margin-top:5px">MANDIRI<br><b>140 00 1234567 8</b><br>a.n. PT MEDIA SELULAR INDONESIA</div></div>
+<div style="background:#EEF4FB;padding:10px;font-size:11px;align-self:start"><div class="row" style="justify-content:space-between">TOTAL UNIT<b>1 unit</b></div><div class="row" style="justify-content:space-between;margin-top:5px">SUBTOTAL<span>Rp 20.000</span></div><div class="row" style="justify-content:space-between;margin-top:5px">CREDIT NOTE<span>Rp 0</span></div><div class="row" style="justify-content:space-between;margin-top:7px;color:#1E5FB8"><b>TOTAL</b><b>Rp 20.000</b></div></div></div></div></div></div></section>
+
+<!-- #7 -->
+<section class="pg" id="p7"><p class="note">Pola Daftar Dealer padat: 2 baris per sel (nama tebal + kode/sub region kecil), padding 3px 9px, huruf 11px. SALES di baris 1, region di baris 2 (tidak lagi pecah tak beraturan). Header teal standar app, bukan biru gradasi. Kolom JADWAL dipersempit.</p>
+<div class="box"><span class="lbl now">SEKARANG</span><table class="akold"><tr><th>DEALER</th><th>BRAND</th><th>SALES / SUB REGION</th><th>TERAKHIR FU</th><th>UMUR FU</th><th>JADWAL BERIKUTNYA</th><th>STATUS</th><th>AKSI</th></tr>
+<tr><td>003.010 – <b style="color:#1E5FB8">GARUDA MAS TELEKOMUNIKA</b> – <small>KEPULAUAN BANGKA BELITUNG</small></td><td>TECNO</td><td>WANDITO<br>SUMATERA BAG. SELATAN / KEPULAUAN BANGKA BELITUNG</td><td>Belum pernah</td><td>46 hari</td><td>—</td><td><span class="st">Belum pernah FU</span></td><td><span class="mini">Catat FU</span> <span class="mini">Order</span></td></tr>
+<tr><td>005.005 – <b style="color:#1E5FB8">CV. CAESARINDO PRATAMA JAYA</b> – <small>BOGOR-DEPOK</small></td><td>MOTOROLA</td><td>IMAM FAISAL – <small>JABODETABEK / BOGOR-DEPOK</small></td><td>Belum pernah</td><td>46 hari</td><td>—</td><td><span class="st">Belum pernah FU</span></td><td><span class="mini">Catat FU</span> <span class="mini">Order</span></td></tr></table></div><br>
+<div class="box"><span class="lbl new">USULAN</span><table class="ak"><tr><th>KODE</th><th>NAMA DEALER</th><th>BRAND</th><th>SALES</th><th>TERAKHIR FU</th><th class="r">UMUR FU</th><th>JADWAL</th><th>STATUS</th><th>AKSI</th></tr>
+<tr><td>003.010</td><td><b style="color:#1E5FB8">GARUDA MAS TELEKOMUNIKA</b><small>KEPULAUAN BANGKA BELITUNG</small></td><td>TECNO</td><td>WANDITO<small>SUMATERA BAG. SELATAN</small></td><td>Belum pernah</td><td class="r">46 hari</td><td>—</td><td><span class="st">Belum pernah FU</span></td><td><span class="mini">Catat FU</span> <span class="mini">Order</span></td></tr>
+<tr><td>003.012</td><td><b style="color:#1E5FB8">003.012</b><small>KEPULAUAN BANGKA BELITUNG</small></td><td>TECNO</td><td>WANDITO<small>SUMATERA BAG. SELATAN</small></td><td>Belum pernah</td><td class="r">46 hari</td><td>—</td><td><span class="st">Belum pernah FU</span></td><td><span class="mini">Catat FU</span> <span class="mini">Order</span></td></tr>
+<tr><td>005.005</td><td><b style="color:#1E5FB8">CV. CAESARINDO PRATAMA JAYA</b><small>BOGOR-DEPOK</small></td><td>MOTOROLA</td><td>IMAM FAISAL<small>JABODETABEK</small></td><td>Belum pernah</td><td class="r">46 hari</td><td>—</td><td><span class="st">Belum pernah FU</span></td><td><span class="mini">Catat FU</span> <span class="mini">Order</span></td></tr>
+<tr><td>005.007</td><td><b style="color:#1E5FB8">METRO EDDY</b><small>JAKARTA</small></td><td>MOTOROLA</td><td>MOHAMMAD NOVRIAN<small>JABODETABEK</small></td><td>Belum pernah</td><td class="r">46 hari</td><td>—</td><td><span class="st">Belum pernah FU</span></td><td><span class="mini">Catat FU</span> <span class="mini">Order</span></td></tr></table>
+<p class="hint">Sub region cukup sekali di bawah nama dealer; di bawah sales cukup region induk, biar tidak dobel.</p></div></section>
+<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pg').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')})</script>
+</body></html>

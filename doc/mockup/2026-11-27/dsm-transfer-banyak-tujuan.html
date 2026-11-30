@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup transfer dealer banyak tujuan</title>
+<style>*{box-sizing:border-box}body{margin:0;font:12px Inter,Segoe UI,sans-serif;background:#f4f6f9;color:#0f172a;padding:12px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;padding:8px;border:1px solid #cbd5e1;background:#fff;border-radius:8px;font-weight:700;font-size:11px}.tabs button.on{background:#0E5A63;color:#fff;border-color:#0E5A63}
+.card{background:#fff;border:1px solid #e3eaf7;border-radius:12px;padding:10px 12px;margin-bottom:8px}.hd{font-weight:700;font-size:10px;text-transform:uppercase;color:#475569;margin-bottom:6px}
+.row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eef2f7}.row:last-child{border:0}.row .n{flex:1}.row small{color:#64748b;display:block}
+.sel{border:1px solid #cbd5e1;border-radius:8px;padding:5px 8px;background:#fff;font-size:11px;min-width:120px}.sel.def{background:#E6EBF1}.sel.chg{border-color:#0B5CAD;color:#0B5CAD;font-weight:700}
+.btn{display:inline-block;background:#0E5A63;color:#fff;border-radius:8px;padding:7px 12px;font-weight:700;font-size:11px}.note{font-size:11px;color:#475569;margin:6px 0}.opt{display:none}.opt.on{display:block}
+.chip{display:inline-block;border:1px solid #cbd5e1;border-radius:99px;padding:3px 9px;font-size:10px;font-weight:700;margin:2px 4px 2px 0;background:#fff}.sum{display:flex;gap:6px;flex-wrap:wrap}.sum span{background:#E6EBF1;border-radius:8px;padding:4px 9px;font-weight:700;font-size:10.5px}</style></head><body>
+<div class="tabs"><button class="on" onclick="p('A',this)">A · Tujuan per dealer</button><button onclick="p('B',this)">B · Kelompok tujuan</button></div>
+<div class="opt on" id="A"><p class="note"><b>Sekarang:</b> satu Sales tujuan untuk semua dealer yang dicentang. <b>Usulan A:</b> tujuan utama tetap, tapi tiap dealer punya dropdown "Tujuan" yang bisa diganti.</p>
+<div class="card"><div class="hd">Tujuan utama (default)</div><span class="sel def">Andi Pratama ▾</span></div>
+<div class="card"><div class="hd">Dealer dipilih · 4</div>
+<div class="row"><div class="n"><b>C-00123</b> Cahaya Seluler<small>ITEL, MOTOPAD</small></div><span class="sel def">Andi Pratama ▾</span></div>
+<div class="row"><div class="n"><b>C-00457</b> Mitra Gadget<small>ITEL</small></div><span class="sel chg">Budi Santoso ▾</span></div>
+<div class="row"><div class="n"><b>C-00811</b> Surya Phone<small>ITEL, REALME</small></div><span class="sel def">Andi Pratama ▾</span></div>
+<div class="row"><div class="n"><b>C-00990</b> Berkah Cell<small>MOTOPAD</small></div><span class="sel chg">Citra Dewi ▾</span></div></div>
+<div class="card"><div class="hd">Ringkasan</div><div class="sum"><span>4 dealer</span><span>3 sales tujuan</span></div><p class="note">Satu pengajuan, Admin menyetujui sekali untuk semuanya.</p><span class="btn">LANJUT KE PREVIEW</span></div></div>
+<div class="opt" id="B"><p class="note"><b>Usulan B:</b> pilih dealer lalu "Pindah ke…" per kelompok. Cocok kalau banyak dealer ke tujuan sama.</p>
+<div class="card"><div class="hd">Kelompok tujuan</div>
+<div class="row"><div class="n"><b>Andi Pratama</b><small>2 dealer · Cahaya Seluler, Surya Phone</small></div><span class="chip">UBAH</span></div>
+<div class="row"><div class="n"><b>Budi Santoso</b><small>1 dealer · Mitra Gadget</small></div><span class="chip">UBAH</span></div>
+<div class="row"><div class="n"><b>Citra Dewi</b><small>1 dealer · Berkah Cell</small></div><span class="chip">UBAH</span></div>
+<span class="chip">+ TAMBAH TUJUAN LAIN</span></div>
+<div class="card"><span class="btn">LANJUT KE PREVIEW</span></div></div>
+<script>function p(k,b){document.querySelectorAll('.opt').forEach(e=>e.classList.toggle('on',e.id===k));document.querySelectorAll('.tabs button').forEach(e=>e.classList.toggle('on',e===b))}</script></body></html>
