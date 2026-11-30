@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>DSM · Daftar Order + Brand & Nominal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#F3F6FA;color:#10394E;font-size:12px}
+.wrap{max-width:1300px;margin:auto;padding:14px}.note{background:#EEF3F9;border-left:4px solid #2E6E9E;padding:8px 10px;border-radius:6px;margin:0 0 12px}
+.lbl{font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;display:inline-block;margin-bottom:6px}.now{background:#FDECEC;color:#B42318}.new{background:#E3F4EE;color:#0E7C6B}
+.box{background:#fff;border:1px solid #DDE4EC;border-radius:12px;padding:12px;margin-bottom:12px;overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th{background:#E6EBF1;color:#10394E;font:800 9.5px Inter,system-ui,sans-serif;letter-spacing:.4px;text-align:left;padding:5px 8px;border-bottom:2px solid #15303F;border-right:1px solid #D5DDE6;white-space:nowrap}
+td{padding:3px 8px;border-top:1px solid #E3E9EF;border-right:1px solid #EEF1F5;font-size:11.5px;white-space:nowrap}
+td small{display:block;font-size:9.5px;color:#6B7C8C}.r{text-align:right}
+.b{border:1px solid #CBD5E0;border-radius:8px;padding:2px 8px;font-size:10px;font-weight:800;display:inline-block}
+.new td.nom{font-weight:700}
+</style></head><body><div class="wrap">
+<p class="note">Kolom baru <b>BRAND</b> dan <b>NOMINAL</b> setelah DEALER. Nominal = total setelah Credit Note (rata kanan), di bawahnya jumlah unit. Sudah di-push (commit be0f14e); mockup ini untuk dicek urutan &amp; tampilannya.</p>
+<div class="box"><span class="lbl now">SEKARANG</span><table><tr><th>NOMOR / TANGGAL</th><th>DEALER</th><th>SALES PERSON</th><th>SUB REGION / REFNOTE</th><th>STATUS</th><th>DOKUMEN</th></tr>
+<tr><td>TM-20261130-6C70B18F<small>30 Nov 2026</small></td><td>CV. ERA MOBILE ABADI</td><td>WANDITO</td><td>KEPULAUAN BANGKA BELITUNG<small>-</small></td><td>SAVED</td><td><span class="b">PDF / TEKS</span> <span class="b">EDIT</span></td></tr></table></div>
+<div class="box new"><span class="lbl new">USULAN</span><table><tr><th>NOMOR / TANGGAL</th><th>DEALER</th><th>BRAND</th><th class="r">NOMINAL</th><th>SALES PERSON</th><th>SUB REGION / REFNOTE</th><th>STATUS</th><th>DOKUMEN</th></tr>
+<tr><td>TM-20261130-6C70B18F<small>30 Nov 2026</small></td><td>CV. ERA MOBILE ABADI</td><td>TECNO, MOTOPAD</td><td class="r nom">Rp 7.898.000<small>3 unit</small></td><td>WANDITO</td><td>KEPULAUAN BANGKA BELITUNG<small>-</small></td><td>SAVED</td><td><span class="b">PDF / TEKS</span> <span class="b">EDIT</span></td></tr>
+<tr><td>TM-20261128-8BD5FE1F<small>28 Nov 2026</small></td><td>PT. PADANG GADGET INDONESIA</td><td>ITEL</td><td class="r nom">Rp 12.450.000<small>10 unit</small></td><td>HENDRA LAKSMANA</td><td>SUMATERA BARAT<small>-</small></td><td>SAVED</td><td><span class="b">PDF / TEKS</span> <span class="b">EDIT</span></td></tr>
+<tr><td>TM-20261128-2E39291D<small>28 Nov 2026</small></td><td>PT ARDASH SUMBAR INDONESIA</td><td>REALME</td><td class="r nom">Rp 4.000.000<small>2 unit · harga belum lengkap</small></td><td>HENDRA LAKSMANA</td><td>SUMATERA BARAT<small>-</small></td><td>SAVED</td><td><span class="b">PDF / TEKS</span> <span class="b">EDIT</span></td></tr></table></div>
+</div></body></html>

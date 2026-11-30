@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSM · Mockup Upload Regional</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#BFD7F5;color:#10394E;font-size:12px}
+.wrap{max-width:1250px;margin:auto;padding:14px}
+.note{background:#fff;border-left:4px solid #2E6E9E;padding:8px 10px;border-radius:6px;margin:0 0 12px;line-height:1.5}
+.lbl{font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;display:inline-block;margin:0 0 6px}.now{background:#FDECEC;color:#B42318}.new{background:#E3F4EE;color:#0E7C6B}
+.pan{background:#fff;border:1px solid #DFE6EE;border-radius:12px;overflow:hidden;margin-bottom:14px}
+.h{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #EEF1F5;background:#F6F9FC}.h b{font-size:13px}
+.i{width:16px;height:16px;border-radius:50%;border:1.5px solid #1E5FB8;color:#1E5FB8;font-size:10px;display:grid;place-items:center;font-weight:800}
+.b{padding:12px 14px}
+.info{font-size:11px;color:#5A6B7B;margin:0 0 12px}
+.sec{border:1px solid #E3E9EF;border-radius:10px;margin-bottom:10px}
+.sh{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #EEF1F5}
+.n{width:20px;height:20px;border-radius:6px;background:#10394E;color:#fff;font-weight:800;font-size:11px;display:grid;place-items:center}
+.sh b{font-size:11px;letter-spacing:.04em}.sh small{color:#5A6B7B;font-size:11px}.sh .act{margin-left:auto;display:flex;gap:10px}.sh .act a{color:#1E5FB8;font-weight:700;font-size:11px;text-decoration:none}
+.sb{padding:10px 12px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:800;letter-spacing:.04em;color:#5A6B7B}
+.dd{height:34px;border:1px solid #d9e0e8;border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding-left:10px;color:#334155;font-weight:500;font-size:12px;letter-spacing:0;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.1)}
+.dd i{width:30px;height:100%;background:#F1F5F9;border-left:1px solid #E2E8F0;display:grid;place-items:center;font-style:normal;color:#64748b}
+.in{height:34px;border:1px solid #d9e0e8;border-radius:8px;display:flex;align-items:center;padding:0 10px;color:#334155;font-weight:500;font-size:12px;letter-spacing:0}
+.in.ph{color:#94A3B8}.file{display:flex;align-items:center;gap:8px}.file span{border:1px solid #CBD5E0;border-radius:6px;padding:3px 8px;font-weight:800;color:#1E5FB8;font-size:11px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.c{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid #D5DDE6;border-radius:8px;font-size:11px;font-weight:700;background:#fff}
+.c i{width:13px;height:13px;border:1.5px solid #94A3B8;border-radius:3px;display:inline-block}
+.c.on{background:#E8F0FB;border-color:#1E5FB8;color:#1E5FB8}.c.on i{background:#1E5FB8;border-color:#1E5FB8;box-shadow:inset 0 0 0 2px #fff}
+.foot{display:flex;align-items:center;gap:8px;padding-top:4px}
+.bt{height:32px;border-radius:8px;padding:0 14px;font-weight:800;font-size:11px;display:inline-flex;align-items:center;border:1px solid #CBD5E0;background:#fff;color:#1E5FB8}
+.bt.p{background:#1E5FB8;color:#fff;border-color:#1E5FB8}
+.sum{margin-left:auto;color:#5A6B7B;font-size:11px}
+/* sekarang (ringkas) */
+.oldtile{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}.oldtile div{background:#F1F5F7;border-radius:8px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px;font-size:9.5px;font-weight:800;color:#3B4A59}
+.oldtile div i{width:13px;height:13px;border:1.5px solid #94A3B8;border-radius:3px}
+</style></head><body><div class="wrap">
+<p class="note">Form dibagi 3 langkah bernomor. Kolom isian satu baris rapi, pilihan Region &amp; Brand jadi <b>chip kecil dengan centang di kiri</b> (bukan kotak besar dengan centang di atas), ada <b>PILIH SEMUA / KOSONGKAN</b>. Tombol DOWNLOAD TEMPLATE pindah ke baris tombol bawah bersama PERIKSA FILE.</p>
+
+<span class="lbl now">SEKARANG (ringkas)</span>
+<div class="pan"><div class="b"><div style="font-size:12px;margin-bottom:6px">Region yang diganti:</div><div class="oldtile"><div><i></i>GROSS NAS</div><div><i></i>JABODETABEK</div><div><i></i>JAWA BARAT</div><div><i></i>JAWA TENGAH</div><div><i></i>JAWA TIMUR</div><div><i></i>KALIMANTAN</div><div><i></i>ONLINE TECNO</div><div><i></i>SULAWESI SELATAN</div></div></div></div>
+
+<span class="lbl new">USULAN</span>
+<div class="pan"><div class="h"><b>UPLOAD REGIONAL · SELL THRU / SELL OUT</b><span class="i">i</span></div><div class="b">
+<p class="info">Semua Admin dapat upload seluruh area. Hanya jenis data, bulan, dan region yang dipilih yang diganti. File wajib berisi semua tanggal 1–cutoff untuk region pilihan.</p>
+
+<div class="sec"><div class="sh"><span class="n">1</span><b>FILE &amp; PERIODE</b></div><div class="sb"><div class="grid">
+<label>DATA<span class="dd">SELL THRU<i>▾</i></span></label>
+<label>MODE<span class="dd">Ganti satu bulan<i>▾</i></span></label>
+<label>DARI BULAN<span class="in ph">—</span></label>
+<label>BULAN<span class="in">2026-11</span></label>
+<label>LENGKAP SAMPAI<span class="in">25/11/2026</span></label>
+<label>XLSX / CSV · MAKS. 20 MB<span class="in file"><span>PILIH FILE</span><em style="font-style:normal;color:#94A3B8">Belum ada file</em></span></label>
+</div></div></div>
+
+<div class="sec"><div class="sh"><span class="n">2</span><b>REGION YANG DIGANTI</b><small>2 dipilih</small><div class="act"><a href="#">PILIH SEMUA</a><a href="#">KOSONGKAN</a></div></div><div class="sb"><div class="chips">
+<span class="c"><i></i>GROSS NAS</span><span class="c on"><i></i>JABODETABEK</span><span class="c"><i></i>JAWA BARAT</span><span class="c"><i></i>JAWA TENGAH</span><span class="c on"><i></i>JAWA TIMUR</span><span class="c"><i></i>KALIMANTAN</span><span class="c"><i></i>ONLINE TECNO</span><span class="c"><i></i>SULAWESI SELATAN</span><span class="c"><i></i>SULAWESI TENGAH</span><span class="c"><i></i>SULAWESI UTARA</span><span class="c"><i></i>SUMATERA BAG. SELATAN</span><span class="c"><i></i>SUMATERA BAG. TENGAH</span><span class="c"><i></i>SUMATERA BAG. UTARA</span></div>
+<details style="margin-top:8px"><summary style="font-size:11px;color:#5A6B7B;cursor:pointer">Region yang memang nol transaksi (wajib dinyatakan jika tidak ada baris)</summary></details></div></div>
+
+<div class="sec"><div class="sh"><span class="n">3</span><b>BRAND YANG DIGANTI</b><small>kosong = semua brand</small><div class="act"><a href="#">PILIH SEMUA</a><a href="#">KOSONGKAN</a></div></div><div class="sb"><div class="chips">
+<span class="c"><i></i>APPLE</span><span class="c"><i></i>HONOR</span><span class="c"><i></i>ITEL</span><span class="c"><i></i>MOTOPAD</span><span class="c"><i></i>MOTOROLA</span><span class="c"><i></i>REALME</span><span class="c"><i></i>SAMSUNG</span><span class="c on"><i></i>TECNO</span><span class="c"><i></i>VILLAON</span></div></div></div>
+
+<div class="foot"><span class="bt">DOWNLOAD TEMPLATE</span><span class="sum">SELL THRU · Nov 2026 · 2 region · 1 brand</span><span class="bt p">1. PERIKSA FILE</span></div>
+</div></div>
+</div></body></html>
