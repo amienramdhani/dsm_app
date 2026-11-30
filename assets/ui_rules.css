@@ -92,3 +92,23 @@ html body :is(#app,#mask) select:is(.ss-native,.pp-native){position:absolute!imp
 html body #app .ptFb:has(.pt-cregion) .ptFi{display:flex!important;flex-direction:column;gap:3px;font-size:9.5px!important;font-weight:800!important;letter-spacing:.04em;color:#5A6B7B!important;text-transform:uppercase;line-height:1.1}
 html body #app .ptFb:has(.pt-cregion) .ptFi :is(select,input,.ss,.ss-in){font-size:12px;letter-spacing:0;text-transform:none;font-weight:500}
 html body #app .ptFb:has(.pt-cregion){align-items:flex-end!important}
+/* 17. Upload regional (mockup dsm-upload-regional.html) */
+html body #app #regionImport .urSec{border:1px solid #E3E9EF;border-radius:10px;margin:0 0 10px;background:#fff}
+html body #app #regionImport .urH{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #EEF1F5;flex-wrap:wrap}
+html body #app #regionImport .urN{width:20px;height:20px;border-radius:6px;background:#10394E;color:#fff;font-weight:800;font-size:11px;display:grid;place-items:center}
+html body #app #regionImport .urH b{font-size:11px;letter-spacing:.04em;color:#10394E}
+html body #app #regionImport .urH small{font-size:11px;color:#5A6B7B}
+html body #app #regionImport .urAct{margin-left:auto;display:flex;gap:12px}
+html body #app #regionImport .urAct a{color:#1E5FB8;font-weight:800;font-size:10.5px;text-decoration:none}
+html body #app #regionImport .urB{padding:10px 12px}
+html body #app #regionImport .urGrid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;background:none!important;border:0!important;padding:0!important;margin:0!important}
+html body #app #regionImport .urChips{display:flex!important;flex-wrap:wrap;gap:6px;grid-template-columns:none!important}
+html body #app #regionImport .urChips>label{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;height:28px;min-height:0!important;padding:0 10px!important;border:1px solid #D5DDE6!important;border-radius:8px!important;background:#fff!important;font-size:11px!important;font-weight:700!important;color:#10394E!important;letter-spacing:0;text-transform:uppercase;width:auto!important;cursor:pointer;box-shadow:none!important}
+html body #app #regionImport .urChips>label input{margin:0!important;width:13px;height:13px;accent-color:#1E5FB8}
+html body #app #regionImport .urChips>label:has(input:checked){background:#E8F0FB!important;border-color:#1E5FB8!important;color:#1E5FB8!important}
+html body #app #regionImport .urNol{margin-top:8px}html body #app #regionImport .urNol summary,#regionImport #mmEmptyWrap summary{font-size:11px;color:#5A6B7B;cursor:pointer}
+html body #app #regionImport .urNol .urChips{margin-top:6px}
+html body #app #regionImport .urFoot{display:flex;align-items:center;gap:8px;padding-top:2px}
+html body #app #regionImport .urSum{margin-left:auto;font-size:11px;color:#5A6B7B}
+html body #app #regionImport input[type=file]{padding:4px 6px!important;height:34px!important}
+html body #app #regionImport input[type=file]::file-selector-button{border:1px solid #CBD5E0;border-radius:6px;background:#fff;color:#1E5FB8;font:800 11px Inter,system-ui,sans-serif;padding:4px 10px;margin-right:8px;cursor:pointer;text-transform:uppercase}

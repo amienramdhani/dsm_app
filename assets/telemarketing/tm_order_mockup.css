@@ -132,3 +132,5 @@ html body #mask .tmPhAct{display:flex;gap:6px;justify-content:flex-end;flex-wrap
 #tmOrderForm .tmCnEmpty{font-size:11px;color:#6B7C8C;margin:6px 0}
 #tmOrderForm #tmCnAdd{margin:4px 0 2px}
 @media(max-width:760px){#tmOrderForm .tmCnRow{grid-template-columns:1fr 84px 30px;background:#fff;border:1px solid #DCE6F2;border-radius:8px;padding:8px}#tmOrderForm .tmCnL{grid-column:1/-1}#tmOrderForm .tmCnA{display:none}#tmOrderForm .tmCnM{order:2}#tmOrderForm .tmCnV{order:1}#tmOrderForm .tmCnX{order:3}#tmOrderForm #tmCnAdd{width:100%}}
+/* Daftar order: nominal rata kanan */
+html body #app td:has(> .tmNom){text-align:right!important}html body #app .tmNom{font-weight:700}
