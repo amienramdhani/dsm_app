@@ -1235,3 +1235,4 @@ Validation:
 - apiDOS WIDE menerima flag `all` (tanpa paging) untuk AI. Router cadangan + label teach + saran pertanyaan ditambah. Glossary DOS diperbarui (basis, Est. Stock, STOK HABIS).
 - (lanjutan) Saran kategori "Stok & DOS" diperluas; glossary EST. STOCK & BASIS; router cadangan: "berapa dealer stok habis", "stok habis tapi SO jalan", "stok terbesar", "dihitung dari mana".
 - 2026-12-01 DOS: brand yang disembunyikan di Beranda (BRAND_HIDE_HOME) tidak tampil & tidak dihitung di halaman DOS (StockCore filter hideHome, dipasang di apiDOS) dan hilang dari dropdown BRAND DOS. Export DOS ikut (dosExportBrands_).
+- 2026-12-01 Fix overlap: baris TOTAL beku (tbody tr.totalRow:last-child / tfoot) z-index 7–9 supaya kolom kiri sticky (History Dealer hxk/hxn/hxb z4) tidak menembus TOTAL.
