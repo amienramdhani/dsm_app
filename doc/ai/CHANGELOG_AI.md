@@ -1238,3 +1238,5 @@ Validation:
 - 2026-12-01 Fix overlap: baris TOTAL beku (tbody tr.totalRow:last-child / tfoot) z-index 7–9 supaya kolom kiri sticky (History Dealer hxk/hxn/hxb z4) tidak menembus TOTAL.
 - 2026-12-01 Editor KPI/KPI RGM: Enter & ubah isian tidak loncat ke atas (bungkus v6KEditor simpan/pulihkan scroll + fokus; Enter = simpan isian).
 - 2026-12-01 KPI RGM: kolom REGION DIHITUNG jadi chip + tombol + REGION LAIN (panel cari 2 kolom, SELESAI), chip region lain bisa dilepas ✕; KEMBALIKAN KE OTOMATIS jadi tombol kotak.
+- 2026-12-01 Editor KPI RGM: isi TARGET tidak menggambar ulang tabel (update di tempat) → tidak geser; Enter pindah ke target baris berikutnya.
+- 2026-12-01 Editor KPI: v6KSums dibungkus kunci posisi isian aktif (pratinjau RGM/ringkasan bobot berubah tinggi → halaman tidak geser; scroll samping tabel dipertahankan).
