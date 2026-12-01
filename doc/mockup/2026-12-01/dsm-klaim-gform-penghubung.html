@@ -1,0 +1,72 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apps Script Penghubung DSM → GForm</title><style>
+*{box-sizing:border-box}body{margin:0;background:#F4F6F9;font-family:Inter,Segoe UI,Arial,sans-serif;color:#15303F;font-size:12px}
+.w{max-width:1180px;margin:0 auto;padding:18px}h1{font-size:16px;margin:0 0 4px}h2{font-size:13px;margin:22px 0 8px}.sub{color:#5B6B7C}
+.card{background:#fff;border:1px solid #DCE3EB;border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(16,57,78,.06)}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #E1E6EC;padding:4px 8px;text-align:left;font-size:11px;vertical-align:top}th{background:#E6EBF1}
+.chip{display:inline-block;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:700}.ok{background:#E3F4EC;color:#0E7C6B}.bad{background:#FDE7E7;color:#C62828}.dup{background:#FFF4DD;color:#9A6400}
+pre{background:#0F2230;color:#D6E4F0;border-radius:8px;padding:10px;font-size:10.5px;overflow:auto;margin:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.steps{display:flex;flex-direction:column;gap:6px}
+.s{border:1px solid #DCE3EB;border-left:4px solid #9A6400;border-radius:7px;padding:6px 10px;background:#fff}.s b{display:block}
+.gs{border:1px solid #CBD5E0;border-radius:6px;overflow:hidden}.gs .bar{background:#F1F3F4;padding:6px 10px;font-weight:700;border-bottom:1px solid #DADCE0}
+.tabs{display:flex;gap:0;border-top:1px solid #DADCE0;background:#F1F3F4}.tabs span{padding:5px 12px;font-size:11px}.tabs .on{background:#fff;color:#188038;font-weight:700;border-bottom:2px solid #188038}
+.note{background:#FFFBEA;border-left:4px solid #F0A400;padding:8px 10px;margin-top:8px;line-height:1.5}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.kpi div{border:1px solid #DCE3EB;border-radius:8px;padding:8px;text-align:center;background:#F2FBF7}.kpi b{display:block;font-size:16px}
+</style></head><body><div class="w">
+<h1>APPS SCRIPT PENGHUBUNG · DSM KLAIM → GOOGLE FORM</h1>
+<div class="sub">USULAN · Skrip ini berjalan di belakang (tanpa layar untuk pengaju). Yang terlihat manusia hanya: pengaturan skrip (IT), tab log di Sheet, dan halaman status kecil. Belum dipasang.</div>
+
+<h2>1 · APA YANG DIKERJAKAN SKRIP TIAP ADA KIRIMAN DARI DSM</h2>
+<div class="card g2"><div class="steps">
+<div class="s"><b>1. Terima kiriman (doPost)</b>DSM kirim data klaim + PDF invoice lewat HTTPS.</div>
+<div class="s"><b>2. Cek kode rahasia</b>Salah → ditolak, dicatat di log.</div>
+<div class="s"><b>3. Cek dobel</b>Nomor klaim + status sama sudah pernah masuk → tidak dikirim lagi, balas "sudah ada".</div>
+<div class="s"><b>4. Simpan PDF ke Drive</b>Folder "DSM Klaim / Invoice / 2026-12", nama file KLM-2612-0012.pdf.</div>
+<div class="s"><b>5. Cek pilihan Reffnote & Bank</b>Reffnote belum ada → ditambahkan ke Form. Bank di luar daftar → LAIN-LAIN.</div>
+<div class="s"><b>6. Isi & submit Form (FormApp)</b>Masuk Responses → skrip approval yang sudah ada jalan sendiri.</div>
+<div class="s"><b>7. Catat log & balas DSM</b>Baris baru di tab DSM_LOG, balas ok + ID respon.</div></div>
+<div><b>Kiriman dari DSM</b><pre>POST https://script.google.com/macros/s/AKfy…/exec
+{
+  "secret": "••••••",
+  "claim_no": "KLM-2612-0012",
+  "status_transfer": "Pengajuan Baru",
+  "email": "triwahyudi@completeselular.com",
+  "nama": "Tri Wahyudi",
+  "wa": "083824992929",
+  "divisi": "CSO",
+  "rek_no": "6038224183",
+  "rek_nama": "Tyas Sulistiawati",
+  "bank": "BCA",
+  "jumlah": 1232337,
+  "keperluan": "BBM · KLM-2612-0012",
+  "reffnote": "T-JAMBI",
+  "pdf_name": "KLM-2612-0012.pdf",
+  "pdf_base64": "JVBERi0xLjQK…"
+}</pre><b style="display:block;margin-top:8px">Balasan ke DSM</b><pre>{ "ok": true, "response_id": "2_ABaOnud…",
+  "invoice_url": "https://drive.google.com/file/d/…",
+  "duplicate": false }
+{ "ok": false, "error": "Kode rahasia salah" }</pre></div></div>
+
+<h2>2 · PENGATURAN SKRIP (diisi IT sekali · Project Settings › Script Properties)</h2>
+<div class="card"><table><tr><th>PROPERTY</th><th>ISI</th><th>KETERANGAN</th></tr>
+<tr><td>DSM_SECRET</td><td>••••••••••••</td><td>sama dengan kode rahasia di Admin DSM</td></tr>
+<tr><td>FORM_ID</td><td>1FAIpQLSc0VRZ… (ID edit Form)</td><td>Form Transfer PT. Media Selular Indonesia</td></tr>
+<tr><td>DRIVE_FOLDER_ID</td><td>1x9K…</td><td>folder "DSM Klaim / Invoice", dibagikan ke Admin Data & Finance Manager</td></tr>
+<tr><td>LOG_SHEET_ID</td><td>(Sheet jawaban Form)</td><td>tab DSM_LOG dibuat otomatis</td></tr>
+<tr><td>AKTIF</td><td>YA</td><td>TIDAK = semua kiriman ditolak sementara (darurat)</td></tr></table>
+<div class="note">Deploy: <b>Deploy › New deployment › Web app</b> · Execute as: <b>Me</b> (akun pemilik Form) · Who has access: <b>Anyone</b>. URL /exec diberikan ke admin DSM. Keamanan lewat kode rahasia, bukan lewat login.</div></div>
+
+<h2>3 · TAB LOG DI SHEET JAWABAN (dibaca IT / Admin Data)</h2>
+<div class="gs"><div class="bar">Form Transfer PT. Media Selular Indonesia (Responses)</div>
+<div style="padding:8px"><table><tr><th>WAKTU</th><th>NOMOR KLAIM</th><th>STATUS TRANSFER</th><th>NAMA</th><th style="text-align:right">JUMLAH</th><th>REFFNOTE</th><th>HASIL</th><th>RESPONSE ID</th><th>INVOICE</th><th>CATATAN</th></tr>
+<tr><td>01/12/2026 10:52</td><td>KLM-2612-0012</td><td>Pengajuan Baru</td><td>Tri Wahyudi</td><td style="text-align:right">1.232.337</td><td>T-JAMBI</td><td><span class="chip ok">TERKIRIM</span></td><td>2_ABaOnud…</td><td>link</td><td></td></tr>
+<tr><td>01/12/2026 11:05</td><td>KLM-2612-0012</td><td>Pengajuan Baru</td><td>Tri Wahyudi</td><td style="text-align:right">1.232.337</td><td>T-JAMBI</td><td><span class="chip dup">DOBEL</span></td><td>2_ABaOnud…</td><td>link</td><td>sudah pernah dikirim, dilewati</td></tr>
+<tr><td>01/12/2026 11:20</td><td>KLM-2612-0013</td><td>Pengajuan Baru</td><td>Rizky</td><td style="text-align:right">85.000</td><td>IT-CIREBON</td><td><span class="chip ok">TERKIRIM</span></td><td>2_ABaPq7…</td><td>link</td><td>Reffnote IT-CIREBON ditambahkan ke Form</td></tr>
+<tr><td>01/12/2026 13:41</td><td>—</td><td>—</td><td>—</td><td></td><td></td><td><span class="chip bad">DITOLAK</span></td><td></td><td></td><td>kode rahasia salah</td></tr></table></div>
+<div class="tabs"><span>Form Responses 1</span><span class="on">DSM_LOG</span></div></div>
+
+<h2>4 · HALAMAN STATUS (buka URL /exec di browser, tanpa kode rahasia tidak menampilkan data pribadi)</h2>
+<div class="card" style="max-width:640px"><b>PENGHUBUNG DSM → GOOGLE FORM</b> <span class="chip ok">AKTIF</span><div class="sub" style="margin:4px 0 10px">versi 1 · cek terakhir 01 Des 2026 13:45</div>
+<div class="kpi"><div><b>42</b>TERKIRIM HARI INI</div><div><b>1</b>DOBEL DILEWATI</div><div style="background:#FFF6F6"><b>1</b>DITOLAK</div><div><b>13:41</b>KIRIMAN TERAKHIR</div></div>
+<table><tr><th>CEK</th><th>HASIL</th></tr><tr><td>Form bisa dibuka skrip</td><td><span class="chip ok">OK</span></td></tr><tr><td>Folder Drive invoice</td><td><span class="chip ok">OK</span></td></tr><tr><td>Pertanyaan "Link Invoice DSM" ada di Form</td><td><span class="chip ok">OK</span></td></tr><tr><td>Semua pertanyaan Form cocok dengan pemetaan</td><td><span class="chip ok">OK</span></td></tr></table>
+<div class="note">Kalau ada pertanyaan Form yang diganti namanya, baris terakhir jadi <span class="chip bad">TIDAK COCOK</span> dan menyebut pertanyaan mana. Kiriman dari DSM ditahan (GAGAL di DSM) sampai diperbaiki, supaya tidak ada respon yang isinya bergeser.</div></div>
+</div></body></html>

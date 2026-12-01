@@ -1229,3 +1229,9 @@ Validation:
 ## 2026-12-01 — DOS wide per TYPE saat filter 1 brand
 - apiDOS WIDE: filter brand tunggal → kolom per TYPE (yang ada aktivitas) + grup "TOTAL <brand>"; field baru `wideBrand`.
 - v7DosWide: judul "RINCIAN DEALER × TYPE <brand>", warna grup ikut brand, TOTAL brand lebih tebal. Mockup: doc/mockup/2026-12-01/dsm-dos-wide-per-type.html.
+
+## 2026-12-01 — AI DSM: tool baru `dos_detail`
+- Pakai apiDOS view WIDE (sama dengan tabel RINCIAN DEALER × BRAND/TYPE). Mode ringkas (per brand / per TYPE bila brand diisi, + jumlah dealer ada stok & STOK HABIS), dealer (rincian satu dealer), urut (DOS terendah/tertinggi, stok habis, stok terbesar). Basis 7/14/30/60 hari atau mtd. Ikut person/region.
+- apiDOS WIDE menerima flag `all` (tanpa paging) untuk AI. Router cadangan + label teach + saran pertanyaan ditambah. Glossary DOS diperbarui (basis, Est. Stock, STOK HABIS).
+- (lanjutan) Saran kategori "Stok & DOS" diperluas; glossary EST. STOCK & BASIS; router cadangan: "berapa dealer stok habis", "stok habis tapi SO jalan", "stok terbesar", "dihitung dari mana".
+- 2026-12-01 DOS: brand yang disembunyikan di Beranda (BRAND_HIDE_HOME) tidak tampil & tidak dihitung di halaman DOS (StockCore filter hideHome, dipasang di apiDOS) dan hilang dari dropdown BRAND DOS. Export DOS ikut (dosExportBrands_).

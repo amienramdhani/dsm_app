@@ -1,0 +1,68 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM Klaim → Google Form</title><style>
+*{box-sizing:border-box}body{margin:0;background:#F4F6F9;font-family:Inter,Segoe UI,Arial,sans-serif;color:#15303F;font-size:12px}
+.w{max-width:1180px;margin:0 auto;padding:18px}h1{font-size:16px;margin:0 0 4px}h2{font-size:13px;margin:22px 0 8px;letter-spacing:.3px}
+.sub{color:#5B6B7C;margin-bottom:10px}.card{background:#fff;border:1px solid #DCE3EB;border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(16,57,78,.06)}
+.flow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.st{border:1px solid #DCE3EB;border-radius:8px;padding:8px 10px;background:#fff;min-width:150px}.st b{display:block;font-size:11px}.st small{color:#5B6B7C}
+.st.dsm{border-left:4px solid #2E6E9E}.st.gf{border-left:4px solid #12866A}.ar{color:#9AA8B8;font-weight:700}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #E1E6EC;padding:4px 8px;text-align:left;font-size:11px}th{background:#E6EBF1;font-weight:700}
+.chip{display:inline-block;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:700}.ok{background:#E3F4EC;color:#0E7C6B}.bad{background:#FDE7E7;color:#C62828}.wait{background:#FFF4DD;color:#9A6400}.off{background:#EEF1F5;color:#5B6B7C}
+.btn{display:inline-block;border:1px solid #0B5CAD;color:#0B5CAD;background:#fff;border-radius:6px;padding:5px 10px;font-weight:700;font-size:11px}.btn.p{background:#0B5CAD;color:#fff}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 10px}.kv span{color:#5B6B7C}
+.box{border:1px solid #DCE3EB;border-radius:8px;padding:10px;margin-top:10px}.box.ok{border-left:4px solid #0E7C6B;background:#F5FBF8}.box.bad{border-left:4px solid #C62828;background:#FFF8F8}
+.note{background:#FFFBEA;border-left:4px solid #F0A400;padding:8px 10px;margin-top:8px;line-height:1.5}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs a{padding:5px 10px;border-radius:6px;background:#E6EBF1;font-weight:700;font-size:11px;cursor:pointer}.tabs a.on{background:#0B5CAD;color:#fff}
+.in{border:1px solid #CBD5E0;border-radius:6px;padding:5px 8px;width:100%;background:#fff}
+</style></head><body><div class="w">
+<h1>DSM KLAIM → GOOGLE FORM TRANSFER PT. MEDIA SELULAR INDONESIA</h1>
+<div class="sub">USULAN · masa transisi: input & approval admin di DSM, approval Finance tetap di Form (Apps Script). Belum dipasang.</div>
+
+<h2>1 · ALUR</h2>
+<div class="card flow">
+<div class="st dsm"><b>PENGAJU</b><small>isi klaim di DSM</small></div><span class="ar">→</span>
+<div class="st dsm"><b>APPROVAL ADMIN</b><small>di DSM Klaim</small></div><span class="ar">→</span>
+<div class="st dsm"><b>DSM KIRIM OTOMATIS</b><small>ke Apps Script penghubung + PDF invoice ke Drive</small></div><span class="ar">→</span>
+<div class="st gf"><b>RESPON GOOGLE FORM</b><small>masuk Responses seperti isi manual</small></div><span class="ar">→</span>
+<div class="st gf"><b>APPROVAL FORM</b><small>Admin Data → Finance Manager</small></div>
+</div>
+
+<h2>2 · PEMETAAN ISIAN</h2>
+<div class="card"><table><tr><th>PERTANYAAN DI FORM</th><th>DIISI DARI DSM KLAIM</th><th>CONTOH</th></tr>
+<tr><td>Email Address</td><td>email akun pengaju</td><td>triwahyudi@completeselular.com</td></tr>
+<tr><td>Nama</td><td>nama pengaju</td><td>Tri Wahyudi</td></tr>
+<tr><td>No WhatsApp</td><td>no HP profil pengaju</td><td>083824992929</td></tr>
+<tr><td>Divisi</td><td>tetap</td><td>CSO</td></tr>
+<tr><td>Nomer Rekening</td><td>rekening tujuan klaim</td><td>6038224183</td></tr>
+<tr><td>Nama Pemilik Rekening</td><td>atas nama rekening</td><td>Tyas Sulistiawati</td></tr>
+<tr><td>Bank</td><td>bank rekening (di luar daftar → LAIN-LAIN)</td><td>BCA</td></tr>
+<tr><td>Jumlah Transfer</td><td>total disetujui admin</td><td>1232337</td></tr>
+<tr><td>Keperluan</td><td>jenis klaim + nomor klaim</td><td>BBM · KLM-2612-0012</td></tr>
+<tr><td>Reffnote</td><td>ref note dari DSM Klaim (pilihan di Form ikut DSM)</td><td>T-JAMBI</td></tr>
+<tr><td>Status Transfer</td><td>kiriman pertama / kiriman setelah revisi</td><td>Pengajuan Baru · Revisi</td></tr>
+<tr><td><b>Link Invoice DSM</b> <span class="chip wait">PERTANYAAN BARU · minta IT</span></td><td>link PDF invoice klaim (lengkap dengan lampiran)</td><td>drive.google.com/…</td></tr>
+<tr><td>Lampiran Invoice / Lampiran Nomer Rekening</td><td>dikosongkan (upload file tidak bisa diisi lewat skrip)</td><td>—</td></tr></table>
+<div class="note">Reffnote: kalau ref note DSM belum ada di pilihan Form, skrip otomatis menambahkan pilihan itu ke Form sebelum mengirim, jadi tidak gagal.</div></div>
+
+<h2>3 · DETAIL KLAIM DI DSM (setelah approval admin)</h2>
+<div class="tabs"><a class="on" onclick="sw(0,this)">TERKIRIM</a><a onclick="sw(1,this)">GAGAL</a><a onclick="sw(2,this)">MENUNGGU</a></div>
+<div class="card g2"><div><div class="kv"><span>Nomor</span><b>KLM-2612-0012</b><span>Pengaju</span>Tri Wahyudi<span>Jenis</span>BBM<span>Ref note</span>T-JAMBI<span>Rekening</span>BCA · 6038224183 · Tyas Sulistiawati<span>Disetujui</span>Rp 1.232.337</div></div>
+<div id="s0"><div class="box ok"><b>GOOGLE FORM</b> <span class="chip ok">TERKIRIM</span><div class="kv" style="margin-top:6px"><span>Waktu kirim</span>01 Des 2026 10:52<span>Status Transfer</span>Pengajuan Baru<span>Invoice</span><a href="#">buka PDF di Drive</a></div><div style="margin-top:8px"><span class="btn">KIRIM ULANG SEBAGAI REVISI</span></div></div></div>
+<div id="s1" style="display:none"><div class="box bad"><b>GOOGLE FORM</b> <span class="chip bad">GAGAL</span><div style="margin:6px 0">Penghubung tidak merespon (dicoba 3 kali). Klaim tetap aman di DSM.</div><span class="btn p">KIRIM ULANG</span></div></div>
+<div id="s2" style="display:none"><div class="box"><b>GOOGLE FORM</b> <span class="chip wait">MENUNGGU KIRIM</span><div style="margin-top:6px">Sedang dikirim otomatis…</div></div></div></div>
+
+<h2>4 · DAFTAR KLAIM · kolom baru</h2>
+<div class="card"><table><tr><th>NOMOR</th><th>PENGAJU</th><th>JENIS</th><th>REF NOTE</th><th style="text-align:right">NOMINAL</th><th>STATUS</th><th>GOOGLE FORM</th></tr>
+<tr><td>KLM-2612-0012</td><td>Tri Wahyudi</td><td>BBM</td><td>T-JAMBI</td><td style="text-align:right">1.232.337</td><td>Disetujui</td><td><span class="chip ok">TERKIRIM</span></td></tr>
+<tr><td>KLM-2612-0013</td><td>Rizky</td><td>Tol</td><td>IT-CIREBON</td><td style="text-align:right">85.000</td><td>Disetujui</td><td><span class="chip bad">GAGAL</span></td></tr>
+<tr><td>KLM-2612-0014</td><td>Deni</td><td>Perdin</td><td>M-PALU</td><td style="text-align:right">2.150.000</td><td>Menunggu admin</td><td><span class="chip off">BELUM</span></td></tr></table>
+<div style="margin-top:6px">Filter tambahan: GOOGLE FORM = Semua / Terkirim / Gagal / Belum.</div></div>
+
+<h2>5 · ADMIN › PENGHUBUNG GOOGLE FORM (Super Admin)</h2>
+<div class="card" style="max-width:620px"><div class="kv" style="grid-template-columns:170px 1fr;align-items:center">
+<span>Aktif</span><div><span class="chip ok">AKTIF</span></div>
+<span>URL Apps Script</span><input class="in" value="https://script.google.com/macros/s/AKfy…/exec">
+<span>Kode rahasia</span><input class="in" value="••••••••••••">
+<span>Folder Drive invoice</span><input class="in" value="DSM Klaim / Invoice 2026">
+<span>Kirim sejak tanggal</span><input class="in" value="01 Des 2026">
+</div><div style="margin-top:10px;display:flex;gap:6px"><span class="btn p">SIMPAN</span><span class="btn">TES KIRIM (DATA UJI)</span><span class="btn">KIRIM ULANG SEMUA YANG GAGAL</span></div>
+<div class="note">Klaim mode demo tidak pernah dikirim ke Form.</div></div>
+</div><script>function sw(i,a){[0,1,2].forEach(k=>document.getElementById('s'+k).style.display=k===i?'':'none');document.querySelectorAll('.tabs a').forEach(x=>x.classList.toggle('on',x===a));}</script></body></html>
