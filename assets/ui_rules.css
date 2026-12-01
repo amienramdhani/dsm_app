@@ -112,3 +112,56 @@ html body #app #regionImport .urFoot{display:flex;align-items:center;gap:8px;pad
 html body #app #regionImport .urSum{margin-left:auto;font-size:11px;color:#5A6B7B}
 html body #app #regionImport input[type=file]{padding:4px 6px!important;height:34px!important}
 html body #app #regionImport input[type=file]::file-selector-button{border:1px solid #CBD5E0;border-radius:6px;background:#fff;color:#1E5FB8;font:800 11px Inter,system-ui,sans-serif;padding:4px 10px;margin-right:8px;cursor:pointer;text-transform:uppercase}
+/* 18. DOS DEALER × BRAND (lebar) */
+html body #app .dwWrap{overflow:auto!important;max-height:72vh}
+html body #app table.dwT2 th,html body #app table.dwT2 td{white-space:nowrap;text-align:right}
+html body #app table.dwT2 :is(th,td).l{text-align:left}
+html body #app table.dwT2 thead tr.dwG th{background:#fff!important;border-bottom:0!important;padding:4px 8px!important}
+html body #app table.dwT2 thead th.dwB{text-align:center!important;background:color-mix(in srgb,var(--c) 14%,#fff)!important;color:var(--c)!important;border-top:3px solid var(--c)!important;font-weight:800}
+html body #app table.dwT2 thead th.dwB.dwBT{background:color-mix(in srgb,var(--c) 26%,#fff)!important}
+html body #app table.dwT2 thead tr:not(.dwG) th:not(.id){background:color-mix(in srgb,var(--c) 7%,#F4F6F9)!important}
+html body #app#app table.dwT2 :is(th,td).dwS,html body #app#app table.dwT2 thead th.dwB{border-left:2px solid #8A9AAD!important}
+html body #app#app#app table.dwT2 thead tr th.dwB,html body #app#app#app table.dwT2 thead tr th.dwS{box-shadow:inset 2px 0 0 #8A9AAD!important}
+html body #app table.dwT2 tbody tr.dwT td{background:#F1F4F8!important;font-weight:700}
+html body #app table.dwT2 td.k{color:#A3B0BD}
+html body #app table.dwT2 thead th{position:sticky;z-index:3}html body #app table.dwT2 thead tr.dwG th{top:0}html body #app table.dwT2 thead tr:not(.dwG) th{top:26px}
+/* 19. Kartu DOS Dealer · KPI Khusus bisa dilipat (bawaan tertutup) */
+html body #app .kkCard h3.kkFold{cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none}
+html body #app .kkCard .kkChev{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#EEF2F7;color:#10394E;font-size:11px}
+html body #app .kkCard .kkFoldHint{margin-left:auto;font-size:10px;font-weight:800;color:#1E5FB8;letter-spacing:.04em}
+html body #app .kkCard.kkClosed{padding-bottom:10px!important}
+/* 18b. DOS lebar: kolom KODE · DEALER · SALES PERSON menempel di kiri saat digeser */
+html body #app table.dwT2{table-layout:auto}
+html body #app table.dwT2 thead tr:not(.dwG) th:nth-child(-n+3),html body #app table.dwT2 tbody tr:not(.dwT) td:nth-child(-n+3),html body #app table.dwT2 .dwF{position:sticky!important;z-index:2;background:#fff}
+html body #app table.dwT2 thead tr:not(.dwG) th:nth-child(1),html body #app table.dwT2 tbody tr:not(.dwT) td:nth-child(1){left:0;min-width:84px;max-width:84px;width:84px}
+html body #app table.dwT2 thead tr:not(.dwG) th:nth-child(2),html body #app table.dwT2 tbody tr:not(.dwT) td:nth-child(2){left:84px;min-width:210px;max-width:210px;width:210px;overflow:hidden;text-overflow:ellipsis}
+html body #app table.dwT2 thead tr:not(.dwG) th:nth-child(3),html body #app table.dwT2 tbody tr:not(.dwT) td:nth-child(3){left:294px;min-width:180px;max-width:180px;width:180px;overflow:hidden;text-overflow:ellipsis;box-shadow:inset -2px 0 0 #C9D3DE}
+html body #app table.dwT2 .dwF{left:0;box-shadow:inset -2px 0 0 #C9D3DE}
+html body #app table.dwT2 thead th:nth-child(-n+3),html body #app table.dwT2 thead .dwF{z-index:5!important;background:#E6EBF1!important}
+html body #app table.dwT2 thead tr.dwG .dwF{background:#fff!important}
+html body #app table.dwT2 tbody tr.dwT .dwF{background:#F1F4F8!important}
+html body #app table.dwT2 tbody tr:not(.dwT):nth-child(even) td:nth-child(-n+3){background:#FAFBFD}
+/* 18c. DOS lebar (mockup dsm-dos-lebar-freeze.html): header tetap warna brand; DATA kolom DOS berlatar mint; menempel di atas sampai DEALER AKTIF */
+html body #app#app#app table.dwT2.dwT2 tbody td.dwD{background:#EAF7F1!important;border-left:1px solid #CFE6DD!important}
+html body #app#app#app table.dwT2.dwT2 tbody tr:nth-child(even) td.dwD{background:#E1F2EA!important}
+html body #app#app#app table.dwT2.dwT2 tbody tr.dwT td.dwD{background:#D5EEE4!important}
+html body #app#app#app table.dwT2.dwT2 thead tr.dwG th{top:0!important;height:26px}
+html body #app#app#app table.dwT2.dwT2 thead tr:not(.dwG):not(.dwT) th{top:26px!important;height:28px}
+html body #app#app#app table.dwT2.dwT2 tbody tr.dwT td{position:sticky!important;z-index:3;background:#F1F4F8!important;font-weight:700;height:24px;text-align:right}
+html body #app#app#app table.dwT2.dwT2 tbody tr.dwT td{top:auto!important}
+html body #app#app#app table.dwT2.dwT2 tbody tr.dwT:nth-last-of-type(2) td{bottom:24px!important;border-top:2px solid #15303F!important}
+html body #app#app#app table.dwT2.dwT2 tbody tr.dwT:last-of-type td{bottom:0!important}
+html body #app#app#app table.dwT2.dwT2 tbody tr.dwT td.dwF{left:0;z-index:6!important;text-align:left;box-shadow:inset -2px 0 0 #C9D3DE}
+html body #app#app#app table.dwT2.dwT2 thead tr:not(.dwT) th:nth-child(-n+3),html body #app#app#app table.dwT2.dwT2 thead tr.dwG .dwF{z-index:6!important}
+/* 18d. DOS lebar: 3 kolom kiri (semua baris, termasuk TOTAL/DEALER AKTIF & baris brand) pakai sel sendiri dengan lebar & posisi sama -> tidak ada yang tembus saat digeser */
+html body #app#app#app table.dwT2.dwT2 :is(.dwC1,.dwC2,.dwC3){position:sticky!important;z-index:6!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #app#app#app table.dwT2.dwT2 .dwC1{left:0!important;min-width:84px;max-width:84px;width:84px}
+html body #app#app#app table.dwT2.dwT2 .dwC2{left:84px!important;min-width:210px;max-width:210px;width:210px}
+html body #app#app#app table.dwT2.dwT2 .dwC3{left:294px!important;min-width:180px;max-width:180px;width:180px;box-shadow:inset -2px 0 0 #C9D3DE}
+html body #app#app#app table.dwT2.dwT2 thead tr.dwG :is(.dwC1,.dwC2,.dwC3){background:#fff!important}
+html body #app#app#app table.dwT2.dwT2 tbody tr.dwT :is(.dwC1,.dwC2,.dwC3){background:#F1F4F8!important;text-align:left;z-index:7!important;overflow:visible!important}
+html body #app#app#app table.dwT2.dwT2 thead tr:not(.dwG):not(.dwT) th:nth-child(-n+3){position:sticky!important;z-index:6!important;background:#E6EBF1!important}
+html body #app#app#app table.dwT2.dwT2 tbody tr:not(.dwT) td:nth-child(-n+3){position:sticky!important;z-index:2!important}
+html body #app#app#app table.dwT2.dwT2 tbody tr td:nth-child(-n+3):not([style*=background]){background-color:#fff}
+html body #app#app#app table.dwT2.dwT2 tbody tr.dwT td b{font-size:11.5px!important;display:inline!important;white-space:nowrap}
+html body #app .v7wkbar .v6seg button[hidden]{display:none!important}

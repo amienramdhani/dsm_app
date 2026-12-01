@@ -417,6 +417,13 @@
     const h = $('kkHost'); if (!h || !V) return;
     h.innerHTML = `<section class="kkCard">${render()}</section>`;
     const c = h.querySelector('.kkCard');
+    /* 2026-12-01: kartu bisa dilipat, bawaan TERTUTUP; pilihan buka/tutup diingat per perangkat */
+    { let open = false; try { open = localStorage.getItem('kkDosOpen') === '1'; } catch (e) {}
+      const hd = c.querySelector('h3'), sub = c.querySelector('.kkSub'), body = document.createElement('div'); body.className = 'kkBody';
+      [...c.children].forEach(n => { if (n !== hd && n !== sub) body.appendChild(n); }); c.appendChild(body);
+      if (hd) { hd.classList.add('kkFold'); hd.innerHTML = `<span class="kkChev">${open ? '▾' : '▸'}</span> ` + hd.innerHTML + `<small class="kkFoldHint">${open ? 'TUTUP' : 'TAMPILKAN'}</small>`;
+        hd.onclick = ev => { ev.stopPropagation(); try { localStorage.setItem('kkDosOpen', open ? '0' : '1'); } catch (e) {} paint(); }; }
+      body.hidden = !open; c.classList.toggle('kkClosed', !open); }
     c.onclick = e => {
       const t = e.target.closest('[data-kkm],[data-kkc],[data-kkgo],[data-kksort]'); if (!t) return;
       if (t.dataset.kkm) { M.mode = t.dataset.kkm; M.path = []; }

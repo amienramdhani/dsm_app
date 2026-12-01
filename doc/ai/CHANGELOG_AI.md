@@ -1223,3 +1223,9 @@ Validation:
 - 2026-11-30 Upload regional ST/SO (dsm.js admin(), ui_rules.css 17): 3 langkah bernomor, chip region/brand dengan centang kiri, PILIH SEMUA/KOSONGKAN + jumlah dipilih (urBind), tombol Download template pindah ke baris bawah, ringkasan pilihan, tombol file seragam. Nama field & alur upload tidak berubah.
 - 2026-11-30 Pratinjau Foto: tombol SALIN NO. REKENING (teks bank, nomor, a.n.), teks rekening ikut sebagai caption saat Bagikan (Web Share) dan sebagai text/plain di Salin gambar.
 - 2026-11-30 Daftar order (Form Order): kolom BRAND (brand unik dari barang) dan NOMINAL (total setelah CN + jumlah unit, tanda harga belum lengkap) — override tmOrdersTable di tm_order_mockup.js.
+- 2026-12-01 DOS: tab baru DEALER × BRAND (format lebar) jadi tab pertama/default desktop. apiDOS view WIDE (lib/api_export2.php) per dealer × brand: ST & SO kumulatif sejak StockCore::BASE (StockCore::calculate kini membawa cumST/cumSO), Est. Stock, SO basis, DOS hari + status; baris TOTAL & DEALER AKTIF per brand; paging per dealer; ikut semua filter (Region, Sub Region, Brand, Type, Kondisi, Cari) & basis. Frontend v7DosWide (dsm.js), CSS ui_rules.css 18. HP tetap tab TYPE.
+- 2026-12-01 DOS desktop: tab DEALER + TYPE & DEALER + BRAND disembunyikan (hidden, kode tetap), dosMode dipaksa WIDE di desktop sehingga server hanya menghitung view lebar. Baris TOTAL/DEALER AKTIF dipindah ke tbody (sticky top) karena di thead label terpotong.
+
+## 2026-12-01 — DOS wide per TYPE saat filter 1 brand
+- apiDOS WIDE: filter brand tunggal → kolom per TYPE (yang ada aktivitas) + grup "TOTAL <brand>"; field baru `wideBrand`.
+- v7DosWide: judul "RINCIAN DEALER × TYPE <brand>", warna grup ikut brand, TOTAL brand lebih tebal. Mockup: doc/mockup/2026-12-01/dsm-dos-wide-per-type.html.

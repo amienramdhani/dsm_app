@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><title>DOS WIDE per TYPE</title><style>
+body{font-family:Inter,Segoe UI,Arial,sans-serif;background:#F4F6F9;margin:0;padding:18px;color:#15303F;font-size:11px}
+h2{font-size:14px;margin:18px 0 6px}.note{background:#fff;border-left:4px solid #0E7C6B;padding:8px 12px;margin:6px 0 10px;font-size:11.5px;line-height:1.5}
+.wrap{background:#fff;border:1px solid #D7DEE7;border-radius:8px;overflow:auto;max-width:1300px}
+table{border-collapse:collapse;white-space:nowrap}th,td{border:1px solid #E1E6EC;padding:3px 7px;text-align:right}
+th{background:#E6EBF1;font-weight:700;font-size:10.5px}td.l,th.l{text-align:left}
+.g th{color:#C2410C;background:#FBEDE6;border-top:3px solid #C2410C}.g th.l{background:#E6EBF1;color:#15303F;border-top:3px solid #9AA8B8}
+td.d{background:#E7F6F0}tr.t td{background:#E6EBF1;font-weight:700;border-top:2px solid #15303F}
+.tag{display:inline-block;background:#C2410C;color:#fff;border-radius:4px;padding:1px 6px;font-size:10px;margin-left:6px}
+</style></head><body>
+<h2>SEKARANG — filter BRAND = MOTOPAD, header tetap per brand</h2>
+<div class="wrap"><table><tr class="g"><th class="l" colspan="3">DEALER</th><th colspan="5">MOTOPAD</th></tr>
+<tr><th class="l">KODE</th><th class="l">DEALER</th><th class="l">SALES PERSON</th><th>ST</th><th>SO</th><th>EST. STOCK</th><th>SO 30 HARI</th><th>DOS</th></tr>
+<tr><td class="l">D0012</td><td class="l">MAJU CELL</td><td class="l">RIZKY</td><td>24</td><td>18</td><td>6</td><td>9</td><td class="d">20</td></tr>
+<tr class="t"><td class="l" colspan="3">TOTAL</td><td>24</td><td>18</td><td>6</td><td>9</td><td class="d">20</td></tr></table></div>
+<h2>USULAN — filter 1 BRAND → header pecah per TYPE di brand itu <span class="tag">MOTOPAD</span></h2>
+<div class="note">• Pilih BRAND = Semua → tampilan tetap per brand (seperti sekarang).<br>• Pilih 1 brand → grup kolom jadi per TYPE (type yang punya ST/SO/stok di periode itu saja), plus grup <b>TOTAL MOTOPAD</b> paling kanan.<br>• Filter TYPE ikut berlaku: kalau pilih 1 type, cuma kolom type itu yang muncul.<br>• Warna grup ikut warna brand, freeze kiri & TOTAL/DEALER AKTIF bawah tetap.</div>
+<div class="wrap"><table><tr class="g"><th class="l" colspan="3">DEALER</th><th colspan="5">MOTOPAD 10</th><th colspan="5">MOTOPAD 60 NEO</th><th colspan="5">MOTOPAD 60 PRO</th><th colspan="5" style="background:#F3D9CC">TOTAL MOTOPAD</th></tr>
+<tr><th class="l">KODE</th><th class="l">DEALER</th><th class="l">SALES PERSON</th>
+<th>ST</th><th>SO</th><th>EST. STOCK</th><th>SO 30 HARI</th><th>DOS</th><th>ST</th><th>SO</th><th>EST. STOCK</th><th>SO 30 HARI</th><th>DOS</th><th>ST</th><th>SO</th><th>EST. STOCK</th><th>SO 30 HARI</th><th>DOS</th><th>ST</th><th>SO</th><th>EST. STOCK</th><th>SO 30 HARI</th><th>DOS</th></tr>
+<tr><td class="l">D0012</td><td class="l">MAJU CELL</td><td class="l">RIZKY</td><td>10</td><td>8</td><td>2</td><td>4</td><td class="d">15</td><td>9</td><td>7</td><td>2</td><td>3</td><td class="d">20</td><td>5</td><td>3</td><td>2</td><td>2</td><td class="d">30</td><td>24</td><td>18</td><td>6</td><td>9</td><td class="d">20</td></tr>
+<tr><td class="l">D0031</td><td class="l">SINAR PONSEL</td><td class="l">DENI</td><td>6</td><td>6</td><td>0</td><td>5</td><td class="d">0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="d">-</td><td>4</td><td>1</td><td>3</td><td>1</td><td class="d">90</td><td>10</td><td>7</td><td>3</td><td>6</td><td class="d">15</td></tr>
+<tr class="t"><td class="l" colspan="3">TOTAL</td><td>16</td><td>14</td><td>2</td><td>9</td><td class="d">7</td><td>9</td><td>7</td><td>2</td><td>3</td><td class="d">20</td><td>9</td><td>4</td><td>5</td><td>3</td><td class="d">50</td><td>34</td><td>25</td><td>9</td><td>15</td><td class="d">18</td></tr></table></div>
+</body></html>

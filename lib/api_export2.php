@@ -446,6 +446,35 @@ function apiDOS($token, $period = null, $selection = null, $filter = null, $page
     $r = StockCore::calculate($db, $period, $ids, $f); $r['regionStatus'] = $db['regionStatus'] ?? [];
     if ($top && truthy($r['ready'] ?? null)) $r['regions'] = aggregateBigDOS_($r);
     if (!truthy($r['ready'] ?? null)) return $r;
+    /* 2026-12-01 DOS format lebar (mockup dsm-dos-per-brand-lebar.html): 1 baris per dealer, per brand ST/SO kumulatif sejak BASE, Est. Stock, SO basis, DOS hari. Ikut semua filter & basis. */
+    if (($f['view'] ?? null) === 'WIDE') {
+        $soD = max(1, (int) ($r['soDays'] ?? 30)); $wr = truthy($r['windowReady'] ?? null); $cov = truthy($r['covered'] ?? null);
+        $dl = []; $bset = [];
+        /* 2026-12-01 filter 1 brand -> grup kolom per TYPE + TOTAL <brand> (mockup dsm-dos-wide-per-type.html) */
+        $oneB = truthy($f['brand'] ?? null) && $f['brand'] !== 'ALL' ? (string) $f['brand'] : null; $totK = $oneB !== null ? 'TOTAL ' . $oneB : null;
+        foreach ($r['rows'] as $x) { foreach ($oneB !== null ? [(string) $x['type'], $totK] : [(string) $x['brand']] as $b) {
+            $c = (string) $x['customer']; $bset[$b] = 1;
+            if (!isset($dl[$c])) { $pr = PortalCore::person($source['meta']['people'], (string) ($x['nik'] ?? '')); $boss = $pr ? PortalCore::person($source['meta']['people'], (string) ($pr['atasan'] ?? '')) : null;
+                $dl[$c] = ['customer' => $c, 'nama' => $x['nama'], 'sales' => $x['sales'], 'asm' => $boss && ($boss['role'] ?? '') === 'ASM' ? $boss['nama'] : ($boss['nama'] ?? '—'), 'region' => $x['region'], 'big' => $x['big'], 'b' => []]; }
+            if (!isset($dl[$c]['b'][$b])) $dl[$c]['b'][$b] = ['st' => 0, 'so' => 0, 'stock' => 0, 'sellout' => 0, 'ok' => 0, 'okSo' => 0, 'bad' => false];
+            $a = &$dl[$c]['b'][$b]; $a['st'] += $x['cumST'] ?? 0; $a['so'] += $x['cumSO'] ?? 0; $a['stock'] += $x['stock']; $a['sellout'] += $x['sellout'];
+            if (($x['status'] ?? '') === 'PERLU CEK DATA') $a['bad'] = true; else { $a['ok'] += $x['stock']; $a['okSo'] += $x['sellout']; } unset($a);
+        } }
+        $brands = array_keys($bset); sort($brands, SORT_STRING);
+        if ($oneB !== null) { $act = []; foreach ($dl as $d) foreach ($d['b'] as $k => $a) if ($a['st'] || $a['so'] || $a['stock'] || $a['sellout']) $act[$k] = 1;
+            $brands = array_values(array_filter($brands, fn($k) => $k !== $totK && isset($act[$k]))); $brands[] = $totK;
+            foreach ($dl as &$d) foreach (array_keys($d['b']) as $k) if ($k !== $totK && !isset($act[$k])) unset($d['b'][$k]); unset($d); }
+        $tot = []; foreach ($brands as $b) $tot[$b] = ['st' => 0, 'so' => 0, 'stock' => 0, 'sellout' => 0, 'ok' => 0, 'okSo' => 0, 'nST' => 0, 'nSO' => 0, 'nStock' => 0, 'nSell' => 0];
+        $cell = function (array $a, string $big) use ($source, $soD, $wr, $cov) { $avg = $wr ? $a['sellout'] / $soD : null; $okAvg = $wr ? $a['okSo'] / $soD : null; $dos = $cov && $okAvg > 0 ? $a['ok'] / $okAvg : null;
+            $lim = StockCore::rule($source, $big); $st = $a['bad'] ? 'PERLU CEK DATA' : ($a['stock'] == 0 ? ($a['sellout'] > 0 ? 'HABIS' : 'TIDAK AKTIF') : ($a['sellout'] == 0 ? 'BELUM BERGERAK' : ($dos !== null && $dos < $lim['min'] ? 'MENIPIS' : ($dos !== null && $dos > $lim['max'] ? 'STOK TINGGI' : 'CUKUP'))));
+            return ['st' => $a['st'], 'so' => $a['so'], 'stock' => $a['stock'], 'sellout' => $a['sellout'], 'avg' => $avg, 'dos' => $dos, 'status' => $st]; };
+        foreach ($dl as &$d) { foreach ($d['b'] as $b => $a) { $t = &$tot[$b]; foreach (['st', 'so', 'stock', 'sellout', 'ok', 'okSo'] as $k) $t[$k] += $a[$k]; if ($a['st'] > 0) $t['nST']++; if ($a['so'] > 0) $t['nSO']++; if ($a['stock'] > 0) $t['nStock']++; if ($a['sellout'] > 0) $t['nSell']++; unset($t); $d['b'][$b] = $cell($a, (string) $d['big']); } $d['b'] = js_obj($d['b']); } unset($d);
+        $dl = array_values($dl); usort($dl, fn($a, $b) => strcmp((string) $a['nama'], (string) $b['nama']));
+        $totOut = []; foreach ($tot as $b => $t) { $okAvg = $wr ? $t['okSo'] / $soD : null; $totOut[$b] = ['st' => $t['st'], 'so' => $t['so'], 'stock' => $t['stock'], 'sellout' => $t['sellout'], 'dos' => $cov && $okAvg > 0 ? $t['ok'] / $okAvg : null, 'nST' => $t['nST'], 'nSO' => $t['nSO'], 'nStock' => $t['nStock'], 'nSell' => $t['nSell']]; }
+        $count = count($dl); $n = pageIdx_($page, $count, $size);
+        return ['ready' => true, 'view' => 'WIDE', 'asof' => $r['asof'], 'from' => $r['from'], 'stCut' => $r['stCut'], 'soCut' => $r['soCut'], 'soDays' => $soD, 'basis' => $r['basis'], 'base' => StockCore::BASE, 'total' => $r['total'], 'regions' => $r['regions'] ?? [], 'regionBrands' => js_obj([]),
+            'wideBrands' => $brands, 'wideBrand' => $oneB, 'wideTotal' => js_obj($totOut), 'wide' => array_slice($dl, $n * $size, $size), 'count' => $count, 'page' => $n, 'pageSize' => $size, 'rows' => [], 'brands' => $r['brands'], 'statusCount' => js_obj([]), 'covered' => $cov, 'windowReady' => $wr, 'zeroAssumed' => $r['zeroAssumed'] ?? false, 'regionStatus' => $r['regionStatus'] ?? []];
+    }
     if (($f['view'] ?? null) === 'BRAND') { $r['brands'] = sortRecords_($r['brands'], $f['sort'] ?? null, [fn($t) => $t['nama'], fn($t) => $t['brand'], fn($t) => $t['stock'], fn($t) => $t['sellout'], fn($t) => $t['avg'], fn($t) => $t['dos'], fn($t) => $t['low']]); $count = count($r['brands']); }
     else { $r['rows'] = sortRecords_($r['rows'], $f['sort'] ?? null, [fn($t) => $t['nama'], fn($t) => $t['sales'], fn($t) => $t['brand'], fn($t) => $t['type'], fn($t) => $t['stock'], fn($t) => $t['sellout'], fn($t) => $t['avg'], fn($t) => $t['dos'], fn($t) => $t['status']]); $count = count($r['rows']); }
     /* v7 DOS HP: rincian per brand untuk tiap wilayah di tab WILAYAH (kunci = nama yang tampil di r.regions) */

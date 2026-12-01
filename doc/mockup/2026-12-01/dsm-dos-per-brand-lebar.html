@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>DSM · DOS dealer x brand (format lebar)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#F3F6FA;color:#10394E;font-size:12px}
+.wrap{max-width:1500px;margin:auto;padding:14px}.note{background:#EEF3F9;border-left:4px solid #2E6E9E;padding:8px 10px;border-radius:6px;margin:0 0 12px;line-height:1.5}
+.box{background:#fff;border:1px solid #DDE4EC;border-radius:12px;padding:12px;overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;white-space:nowrap}
+th,td{padding:3px 8px;font-size:11.5px;border-right:1px solid #EEF1F5;border-top:1px solid #E3E9EF}
+thead th{background:#E6EBF1;font:800 9.5px Inter,system-ui,sans-serif;letter-spacing:.4px;text-align:left}
+thead tr.g th{border-bottom:0}thead tr.s th{border-bottom:2px solid #15303F}
+th.it{background:#F3E3F4;color:#7A2E80;border-top:3px solid #B455BA;text-align:center}th.tc{background:#E2EFFA;color:#1E5FB8;border-top:3px solid #1E5FB8;text-align:center}
+th.its{background:#FAF1FA}th.tcs{background:#F0F6FC}
+.r{text-align:right}.sum td{background:#F6F8FB;font-weight:800}.sum td.l{font-size:10px;letter-spacing:.04em;color:#5A6B7B}
+.d{font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;display:inline-block;min-width:34px;text-align:center}
+.ok{background:#E3F4EE;color:#0E7C6B}.hi{background:#E8EEFB;color:#3B4FB8}.vh{background:#FDECEC;color:#B42318}.na{background:#EEF1F6;color:#8A97A5}
+.k{color:#5A6B7B}.sep{border-left:2px solid #C9D3DE}
+</style></head><body><div class="wrap">
+<p class="note"><b>DOS format lebar seperti Excel:</b> 1 baris per dealer, kolom identitas (KODE · DEALER · SALES · ASM · SUB REGION), lalu per brand grup kolom <b>ST · SO · EST. STOCK · SO [basis] · DOS</b>. Kolom SO ikut <b>BASIS SELL OUT</b> (Bulan berjalan / 7 / 14 / 30 / 60 hari) dan judulnya berubah sesuai basis; DOS dalam <b>hari</b> = Est. Stock ÷ rata-rata SO per hari pada basis itu. Di atas tabel: baris <b>TOTAL</b> dan <b>DEALER AKTIF</b> per brand. DOS diberi warna kondisi (cukup / stok tinggi / sangat tinggi). Kolom identitas &amp; judul menempel saat digeser. Pilihan brand yang tampil lewat tombol KOLOM.</p>
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="font-size:10px;letter-spacing:.04em;color:#5A6B7B">BASIS SELL OUT</b><span style="display:inline-flex;background:#E6EBF1;border-radius:8px;padding:3px;gap:2px"><span style="padding:4px 10px;border-radius:6px;font-weight:800;font-size:11px;color:#10394E">BULAN BERJALAN</span><span style="padding:4px 10px;border-radius:6px;font-weight:800;font-size:11px;color:#10394E">7 HARI</span><span style="padding:4px 10px;border-radius:6px;font-weight:800;font-size:11px;color:#10394E">14 HARI</span><span style="padding:4px 10px;border-radius:6px;font-weight:800;font-size:11px;background:#fff;color:#1E5FB8">30 HARI</span><span style="padding:4px 10px;border-radius:6px;font-weight:800;font-size:11px;color:#10394E">60 HARI</span></span></div><div class="box"><table>
+<thead><tr class="g"><th colspan="5"></th><th colspan="5" class="it sep">ITEL</th><th colspan="5" class="tc sep">TECNO</th></tr>
+<tr class="s"><th>KODE</th><th>DEALER</th><th>SALES PERSON</th><th>ASM</th><th>SUB REGION</th>
+<th class="its r sep">ST</th><th class="its r">SO</th><th class="its r">EST. STOCK</th><th class="its r">SO 30 HARI</th><th class="its r">DOS</th>
+<th class="tcs r sep">ST</th><th class="tcs r">SO</th><th class="tcs r">EST. STOCK</th><th class="tcs r">SO 30 HARI</th><th class="tcs r">DOS</th></tr></thead>
+<tbody>
+<tr class="sum"><td class="l" colspan="5">TOTAL</td><td class="r sep">105</td><td class="r">37</td><td class="r">68</td><td class="r">7</td><td class="r"><span class="d vh">136 hari</span></td><td class="r sep">—</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr>
+<tr class="sum"><td class="l" colspan="5">DEALER AKTIF</td><td class="r sep">7</td><td class="r">7</td><td class="r">7</td><td class="r">7</td><td></td><td class="r sep">—</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td></td></tr>
+<tr><td>319.130</td><td>ALIBABA STORE</td><td>ABDURACHIM NR</td><td>SURYO DANU KUSUMA</td><td>JAWA TIMUR 2</td><td class="r sep">50</td><td class="r">1</td><td class="r">49</td><td class="r">1</td><td class="r"><span class="d vh">686 hari</span></td><td class="r sep k">—</td><td class="r k">—</td><td class="r k">—</td><td class="r k">—</td><td class="r"><span class="d na">—</span></td></tr>
+<tr><td>319.203</td><td>CAVARO CELL</td><td>R. ADI PUTRO</td><td>SURYO DANU KUSUMA</td><td>JAWA TIMUR 2</td><td class="r sep">7</td><td class="r">3</td><td class="r">4</td><td class="r">1</td><td class="r"><span class="d hi">56 hari</span></td><td class="r sep k">—</td><td class="r k">—</td><td class="r k">—</td><td class="r k">—</td><td class="r"><span class="d na">—</span></td></tr>
+<tr><td>319.666</td><td>NAGA CELL</td><td>M RIZKI ZAINUR ROZIKIN</td><td>SURYO DANU KUSUMA</td><td>JAWA TIMUR 2</td><td class="r sep">4</td><td class="r">1</td><td class="r">3</td><td class="r">1</td><td class="r"><span class="d hi">42 hari</span></td><td class="r sep k">—</td><td class="r k">—</td><td class="r k">—</td><td class="r k">—</td><td class="r"><span class="d na">—</span></td></tr>
+<tr><td>320.797</td><td>MARCO CELL LUMAJANG</td><td>M RIZKI ZAINUR ROZIKIN</td><td>SURYO DANU KUSUMA</td><td>JAWA TIMUR 2</td><td class="r sep">8</td><td class="r">6</td><td class="r">2</td><td class="r">1</td><td class="r"><span class="d ok">28 hari</span></td><td class="r sep k">—</td><td class="r k">—</td><td class="r k">—</td><td class="r k">—</td><td class="r"><span class="d na">—</span></td></tr>
+</tbody></table></div>
+<p style="font-size:11px;color:#5A6B7B">Angka contoh diambil dari screenshot Excel.</p>
+</div></body></html>
