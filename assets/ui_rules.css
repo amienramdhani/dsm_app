@@ -169,3 +169,14 @@ html body #app .v7wkbar .v6seg button[hidden]{display:none!important}
 html body :is(#app,#mask) .table-scroll > table tbody tr.totalRow:last-child td,html body :is(#app,#mask) .table-scroll > table tfoot td,html body :is(#app,#mask) .table-scroll > table tfoot th{z-index:7!important}
 html body :is(#app,#mask) .table-scroll > table tbody tr.totalRow:last-child td:first-child,html body :is(#app,#mask) .table-scroll > table tfoot :is(td,th):first-child{z-index:8!important}
 html body #app #dealerHistoryRows .table-scroll > table tbody tr.totalRow td:is(.hxk,.hxn,.hxb,.hxo){z-index:9!important}
+/* 2026-12-01 KPI RGM: region dihitung jadi chip (mockup dsm-kpi-rgm-region.html) */
+html body #app#app td.v6kBigs2{min-width:240px;max-width:360px;white-space:normal}
+html body #app#app td.v6kBigs2 .v6kRc{display:inline-flex!important;align-items:center;gap:5px;margin:0 4px 4px 0;padding:3px 8px;border:1px solid #CBD5E0;border-radius:6px;background:#fff;font-size:11px!important;font-weight:600;text-transform:uppercase;white-space:nowrap;color:#15303F}
+html body #app#app td.v6kBigs2 .v6kRc.own{border-color:#0B5CAD;background:#EAF2FC;color:#0B5CAD;font-weight:700}
+html body #app#app td.v6kBigs2 .v6kRc input{display:inline-block!important;margin:0!important;width:13px;height:13px}
+html body #app#app td.v6kBigs2 .v6kRc button{border:0;background:none;color:#8A9AAD;padding:0 0 0 2px;cursor:pointer;font-size:11px;min-height:0}
+html body #app#app td.v6kBigs2 .v6kMore{display:inline-block;border:1px dashed #8A9AAD;border-radius:6px;padding:3px 8px;background:#fff;color:#35506A;font-weight:700;font-size:11px;cursor:pointer;min-height:0}
+html body .v6kRgPop{width:350px}html body .v6kRgPop .v6kRgList{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;max-height:240px;overflow:auto;margin:6px 0}
+html body .v6kRgPop .v6kRgList label{display:flex!important;align-items:center;gap:6px;font-size:11px;text-transform:uppercase;font-weight:600;padding:2px 0}
+html body .v6kRgPop .v6kRgList input{display:inline-block!important;margin:0!important}
+html body #app#app .v6kTg .v6kRev{display:inline-block;margin-top:4px;border:1px solid #0B5CAD;border-radius:6px;background:#fff;color:#0B5CAD;padding:3px 8px;font-weight:700;font-size:10.5px;text-transform:uppercase}

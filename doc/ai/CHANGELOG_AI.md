@@ -1236,3 +1236,5 @@ Validation:
 - (lanjutan) Saran kategori "Stok & DOS" diperluas; glossary EST. STOCK & BASIS; router cadangan: "berapa dealer stok habis", "stok habis tapi SO jalan", "stok terbesar", "dihitung dari mana".
 - 2026-12-01 DOS: brand yang disembunyikan di Beranda (BRAND_HIDE_HOME) tidak tampil & tidak dihitung di halaman DOS (StockCore filter hideHome, dipasang di apiDOS) dan hilang dari dropdown BRAND DOS. Export DOS ikut (dosExportBrands_).
 - 2026-12-01 Fix overlap: baris TOTAL beku (tbody tr.totalRow:last-child / tfoot) z-index 7–9 supaya kolom kiri sticky (History Dealer hxk/hxn/hxb z4) tidak menembus TOTAL.
+- 2026-12-01 Editor KPI/KPI RGM: Enter & ubah isian tidak loncat ke atas (bungkus v6KEditor simpan/pulihkan scroll + fokus; Enter = simpan isian).
+- 2026-12-01 KPI RGM: kolom REGION DIHITUNG jadi chip + tombol + REGION LAIN (panel cari 2 kolom, SELESAI), chip region lain bisa dilepas ✕; KEMBALIKAN KE OTOMATIS jadi tombol kotak.
