@@ -68,6 +68,33 @@ function apiDealerRegionFixSave($token, $a, $reason) {
     if ((new ReflectionFunction('validateConfigChange_'))->getNumberOfParameters() < 3) fail_('Server belum lengkap: lib/publish.php masih versi lama (validateConfigChange_ belum menerima izin mapping mundur). Pasang lib/publish.php terbaru.');
     $reason = text_($reason); if (mb_strlen($reason) < 5) fail_('Isi alasan minimal 5 karakter.');
     @ini_set('memory_limit', '2560M');
+    /* 2026-12-02 proses berat (baca semua partisi + publish penuh) bisa > batas waktu nginx (504).
+     * Cek cepat dulu, balas "diproses", lalu kerjakan di belakang layar; UI memantau lewat apiDealerRegionFixStatus. */
+    $c0 = drSuper_($token); $a = is_array($a) ? $a : [];
+    $job = json_decode((string) (prop_get_('REGION_FIX_JOB') ?? ''), true);
+    if (is_array($job) && ($job['state'] ?? '') === 'RUN' && (time() - (int) ($job['at'] ?? 0)) < 1200) fail_('Masih ada koreksi region yang sedang diproses (' . ($job['dealer'] ?? '') . '). Tunggu selesai dulu.');
+    rfLocked_(); // gagal baca kunci periode → batal sebelum mulai
+    $jobId = uuid_();
+    prop_set_('REGION_FIX_JOB', json_encode(['id' => $jobId, 'state' => 'RUN', 'dealer' => text_($a['dealer'] ?? ''), 'by' => $c0['u']['nik'], 'at' => time(), 'msg' => 'Sedang diproses…']));
+    if (function_exists('fastcgi_finish_request')) {
+        echo json_encode(['ok' => true, 'result' => ['ok' => true, 'background' => true, 'job' => $jobId, 'msg' => 'Koreksi sedang diproses di server (bisa 1–5 menit).']]);
+        @session_write_close(); fastcgi_finish_request();
+    }
+    ignore_user_abort(true); @set_time_limit(1800);
+    try { $r = rfDoSave_($token, $a, $reason); prop_set_('REGION_FIX_JOB', json_encode(['id' => $jobId, 'state' => 'DONE', 'dealer' => text_($a['dealer'] ?? ''), 'at' => time(), 'msg' => $r['msg'] . (!empty($r['queued']) ? ' · publish dalam antrean' : '')])); return $r; }
+    catch (Throwable $e) { prop_set_('REGION_FIX_JOB', json_encode(['id' => $jobId, 'state' => 'FAIL', 'dealer' => text_($a['dealer'] ?? ''), 'at' => time(), 'msg' => $e->getMessage()])); throw $e; }
+}
+
+/** Status proses koreksi region di belakang layar. */
+function apiDealerRegionFixStatus($token, $id = null) {
+    drSuper_($token);
+    $job = json_decode((string) (prop_get_('REGION_FIX_JOB') ?? ''), true);
+    if (!is_array($job) || ($id && ($job['id'] ?? '') !== $id)) return ['state' => 'NONE'];
+    if (($job['state'] ?? '') === 'RUN' && time() - (int) ($job['at'] ?? 0) > 1200) $job['state'] = 'STALE';
+    return $job;
+}
+
+function rfDoSave_($token, $a, $reason) {
     return with_lock_(function () use ($token, $a, $reason) {
         $c = drSuper_($token); $db = $c['db']; $a = is_array($a) ? $a : [];
         $pl = rfPlan_($db, $a); $big = $pl['big']; $match = $pl['match'];

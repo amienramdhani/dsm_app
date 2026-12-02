@@ -1259,3 +1259,4 @@ Validation:
 - 2026-12-02 Agent API (bot IT): resource baru dos_brand (DOS per brand / per TYPE bila brand diisi, basis 7/14/30/60/mtd) memakai apiDOS view WIDE; dokumen doc/agent-api/API_UNTUK_IT.md diperbarui.
 - 2026-12-02 Agent API: resource baru dos_dealer (urut rendah/tinggi/habis/stok, cari, per type), kpi_rgm, dealer_status_12bln, wilayah_tambahan; agent_api.php memuat extra_region.php.
 - 2026-12-02 Beranda/Eksekutif: total nasional per brand (target ST & DA) ikut target Big Region manual — selisih manual vs jumlah target sales ditambahkan ke node N, jadi total = jumlah kartu region.
+- 2026-12-02 Koreksi region: simpan dijalankan di belakang layar (fastcgi_finish_request) karena publish penuh bisa > batas waktu nginx (504). Status via apiDealerRegionFixStatus (prop REGION_FIX_JOB), UI memantau tiap 5 detik; hanya 1 koreksi berjalan sekaligus.
