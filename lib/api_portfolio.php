@@ -38,7 +38,7 @@ function ptCandidates_(array $db,array $u,array $src): array {
         /* 2026-12-02 akun VACANT area sumber selalu boleh jadi penerima walau penulisan wilayahnya beda (mis. VACANT SUMATERA UTARA vs SUMATERA BAG. UTARA) — dulu tersaring sehingga commit gagal "Assignment dealer tidak valid". */
         /* VACANT milik sumber = akun yang persis dikirim UI: hasil ptFindVacant_ (area sama) atau NIK deterministik ptVacantNik_(area sumber) dari apiPortfolioEnsureVacant. Tidak bergantung pada penulisan wilayah. */
         static $vacFor = []; $sk = (string) $src['nik']; if (!array_key_exists($sk, $vacFor)) { $fv = ptFindVacant_($db, $src); $vacFor[$sk] = array_filter([$fv['nik'] ?? null, ptArea_($src) !== '' ? ptVacantNik_(ptArea_($src)) : null]); }
-        $vacOwn = ptIsVac_($p) && !ptIsVac_($src) && in_array((string) $p['nik'], $vacFor[$sk], true);
+        $vacOwn = ptIsVac_($p) && !ptIsVac_($src) && (in_array((string) $p['nik'], $vacFor[$sk], true) || (ptAreaKey_($src) !== '' && ptAreaKey_($p) === ptAreaKey_($src)));
         if (!$vacOwn && js_upper(text_($p['wilayah']??''))!==js_upper(text_($src['wilayah']??''))) continue;
         $a=account_($p['nik']); if($a && !PortalCore::active($a['AKTIF']??null)) continue;
         if($u['role']!=='SUPER ADMIN' && !canManageUser_($u,$p)) continue;
@@ -100,9 +100,16 @@ const PT_REASONS = ['Resign','Mutasi','Berhenti rangkap Sales','Cuti panjang','L
 function ptIsVac_(array $p): bool { return (bool)(preg_match('/^VAC/i',(string)($p['nik']??'')) || preg_match('/^VACANT\b/i',trim((string)($p['nama']??'')))); }
 function ptArea_(array $p): string { return js_upper(text_(($p['portfolio']??'')!==''?$p['portfolio']:($p['region']??''))); }
 function ptVacantNik_(string $area): string { $s=trim(preg_replace('/[^A-Z0-9]+/','-',js_upper($area)),'-'); return 'VAC-'.($s!==''?$s:'AREA'); }
+/* 2026-12-02 pembanding area kanonis lewat Region_Map (REGION → WILAYAH_KPI); penulisan berbeda yang dipetakan ke wilayah sama dianggap satu area. */
+function ptAreaKey_(array $p): string {
+    static $map = null;
+    $area = js_upper(trim(ptArea_($p))); if ($area === '') return '';
+    if ($map === null) { $map = []; try { foreach (settings_()['regions'] ?? [] as $r) { $k = js_upper(text_($r['REGION'] ?? '')); $w = js_upper(text_($r['WILAYAH_KPI'] ?? '')); if ($k !== '' && $w !== '') $map[$k] = $w; } } catch (Throwable $e) { $map = []; } }
+    return $map[$area] ?? $area;
+}
 function ptFindVacant_(array $db,array $src): ?array {
-    $area=ptArea_($src); if($area==='')return null;
-    foreach($db['meta']['people'] as $p){ if(($p['role']??'')!=='SALES'||!ptIsVac_($p)||$p['nik']===$src['nik'])continue; if(ptArea_($p)===$area)return $p; }
+    $area=ptAreaKey_($src); if($area==='')return null;
+    foreach($db['meta']['people'] as $p){ if(($p['role']??'')!=='SALES'||!ptIsVac_($p)||$p['nik']===$src['nik'])continue; if(ptAreaKey_($p)===$area)return $p; }
     return null;
 }
 function apiPortfolioEnsureVacant($token,$sourceNik){
