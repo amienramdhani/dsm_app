@@ -376,7 +376,7 @@ function rgmRuleCheck_(array $oldMeta, array $meta): void {
 
 const KPI_CFG_HEADS = ['PERIODE', 'WILAYAH_KPI', 'KELOMPOK_KPI', 'METRIK', 'BRAND', 'BOBOT', 'BATAS_SKOR', 'INDIKATOR_ID', 'LABEL', 'TYPE_FILTER', 'MIN_QTY_DA', 'AKTIF', 'TYPE_WAJIB', 'MIN_QTY_PER_PROMOTOR'];
 const KPI_RGM_HEADS = ['PERIODE', 'NIK', 'NAMA', 'KELOMPOK_KPI', 'INDIKATOR_ID', 'LABEL', 'METRIK', 'BRAND', 'TYPE_FILTER', 'BIG_REGIONS', 'BOBOT', 'BATAS_SKOR', 'TARGET', 'MIN_QTY_DA'];
-const KPI_METRIC_COL = ['QTY' => 'ST', 'DA' => 'DA', 'NOO' => 'NOO', 'IDDLE' => 'IDDLE', 'OMZET' => 'OMZET'];
+const KPI_METRIC_COL = ['QTY' => 'ST', 'DA' => 'DA', 'MOD' => 'MOD', 'NOO' => 'NOO', 'IDDLE' => 'IDDLE', 'OMZET' => 'OMZET', 'RECOVERY' => 'RECOVERY', 'REACTIVATION' => 'REACTIVATION', 'ACTIVATION' => 'ACTIVATION', 'RETENTION' => 'RETENTION'];
 
 function kpiMonth_($v): string {
     $t = text_($v);
@@ -419,7 +419,7 @@ function rgmPolicies_(array $meta): array {
         $p = js_find($meta['people'], fn($x) => $x['nik'] === $c['nik']);
         if (!$p || $p['role'] !== 'RGM') fail_($line . 'NIK ' . $c['nik'] . ' bukan RGM.');
         if ($c['group'] === '') fail_($line . 'KELOMPOK_KPI kosong.');
-        if (!in_array($c['metric'], ['QTY', 'DA', 'NOO', 'IDDLE', 'OMZET'], true)) fail_($line . 'METRIK harus QTY/DA/NOO/IDDLE/OMZET.');
+        if (!in_array($c['metric'], ['QTY', 'DA', 'MOD', 'NOO', 'IDDLE', 'OMZET', 'RECOVERY', 'REACTIVATION', 'ACTIVATION', 'RETENTION'], true)) fail_($line . 'METRIK harus QTY/DA/MOD/NOO/IDDLE/OMZET/RECOVERY/REACTIVATION/ACTIVATION/RETENTION.');
         $gt0 = fn($x) => $x !== null && !(is_float($x) && is_nan($x)) && $x > 0;
         if (!$gt0($c['weight']) || !$gt0($c['cap'])) fail_($line . 'BOBOT dan BATAS_SKOR harus > 0.');
         if ($c['target'] !== null && ((is_float($c['target']) && is_nan($c['target'])) || $c['target'] < 0)) fail_($line . 'TARGET tidak valid.');
@@ -443,7 +443,7 @@ function rgmPolicies_(array $meta): array {
 
 const TARGET_INPUT = 'Target_Input';
 const TARGET_INPUT_FIXED = ['PERIODE TARGET', 'NIK SALES', 'NAMA SALES'];
-const TARGET_INPUT_METRIC = ['ST' => 'QTY', 'DA' => 'DA', 'NOO' => 'NOO', 'IDDLE' => 'IDDLE', 'OMZET' => 'OMZET', 'SO' => 'SO'];
+const TARGET_INPUT_METRIC = ['ST' => 'QTY', 'DA' => 'DA', 'MOD' => 'MOD', 'NOO' => 'NOO', 'IDDLE' => 'IDDLE', 'OMZET' => 'OMZET', 'SO' => 'SO', 'RECOVERY' => 'RECOVERY', 'REACTIVATION' => 'REACTIVATION', 'ACTIVATION' => 'ACTIVATION', 'RETENTION' => 'RETENTION'];
 
 function targetInputCols_(array $heads): array {
     $seen = []; $cols = [];

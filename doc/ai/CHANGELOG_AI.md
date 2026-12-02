@@ -1260,3 +1260,14 @@ Validation:
 - 2026-12-02 Agent API: resource baru dos_dealer (urut rendah/tinggi/habis/stok, cari, per type), kpi_rgm, dealer_status_12bln, wilayah_tambahan; agent_api.php memuat extra_region.php.
 - 2026-12-02 Beranda/Eksekutif: total nasional per brand (target ST & DA) ikut target Big Region manual — selisih manual vs jumlah target sales ditambahkan ke node N, jadi total = jumlah kartu region.
 - 2026-12-02 Koreksi region: simpan dijalankan di belakang layar (fastcgi_finish_request) karena publish penuh bisa > batas waktu nginx (504). Status via apiDealerRegionFixStatus (prop REGION_FIX_JOB), UI memantau tiap 5 detik; hanya 1 koreksi berjalan sekaligus.
+- 2026-12-02 Heatmap region/big region: baris SALES LUAR AREA (SELL THRU) dari node.ext supaya rincian = TOTAL; klik → rincian penjual per brand (keep_seller.js open(key,brand)).
+- 2026-12-02 ANALISA: tab baru REAKTIVASI DEALER (pertama) — perpindahan status bulan berjalan (anaMove_ di apiAnalisa: status cut off tgl 1 via dsLocked_ + ST periode → RECOVERY/REACTIVATION/ACTIVATION/RETENTION, BELUM), filter tambahan Brand/Status awal/Status bulan berjalan, 5 kartu, tabel per brand & daftar dealer (header & TOTAL freeze). Tab lama "Reaktivasi Dealer" → PRIORITAS HUBUNGI.
+- 2026-12-02 DOWNLOAD STATUS DEALER: apiDealerStatusExport (hak export baru STATUS), periode cut off tgl 1, brand & status, Excel bentuk A/B/C + RINGKASAN (status, aktual ST bulan cut off, perpindahan).
+- 2026-12-02 KPI: metrik baru RECOVERY / REACTIVATION / ACTIVATION / RETENTION (PortalCore::dealerMove: jumlah dealer ber-ST net>0 di periode dengan status brand cut off tgl 1 sesuai metrik), di KPI sales/ASM (policies) & KPI RGM (editor KPI sama), target lewat Edit target / Target_Input / Excel KPI (KPI_METRIC_COL, TARGET_INPUT_METRIC). KPI Khusus (model ST/DA sendiri) BELUM ikut.
+- 2026-12-02 KPI: metrik MOD (istilah lain Dealer Aktif min 2 transaksi; dihitung sama dengan DA, target & label sendiri). Kartu 'Berhasil aktif lagi' di PRIORITAS HUBUNGI dihapus.
+
+## 2026-12-02 · Validasi KPI indikator baru
+- kpiValidationCompute_: MOD diperlakukan seperti DA; RECOVERY/REACTIVATION/ACTIVATION/RETENTION pakai status cut off (dsLocked_), kolom STATUS 1 <BULAN>, alasan "Status awal X → masuk Y".
+
+## 2026-12-02 · Download Status: MATRIX + ASM
+- Sheet MATRIX (satu tabel REGION | SUB REGION | ASM × status/perpindahan/ST per brand, TOTAL). Kolom ASM di sheet dealer. apiDealerStatusExport isi asm (rantai atasan, VACANT bila tidak ada).

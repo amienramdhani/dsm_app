@@ -214,3 +214,36 @@ html body #app#app#app #v6deFixHint,html body #app#app#app .v6deFixPrev,html bod
 html body #app#app#app #v6deFixHint{font-weight:400!important;color:#5B6B7C!important;font-size:10.5px!important}
 html body #app#app#app .v6deFixAck{display:flex!important;flex-direction:row!important;gap:6px;align-items:center;font-size:11px!important;font-weight:600!important;text-transform:none!important}
 html body #app#app#app .v6deFixAck input{display:inline-block!important;width:14px!important;height:14px!important;margin:0!important}
+/* 2026-12-02 heatmap: baris SALES LUAR AREA */
+html body .v6xheat .rn.hext{color:#B45309!important;font-weight:800}html body .v6xheat .rn.hext small{display:block;font-size:9.5px;font-weight:600;color:#9A6400;text-transform:none}
+html body .v6xheat .hc.hextc{background:#FFF1E2!important;color:#B45309!important;border:1px dashed #F0B37A!important;cursor:pointer;text-align:center;display:flex;flex-direction:column;justify-content:center}
+html body .v6xheat .hc.hextc b{font-size:12px}html body .v6xheat .hc.hextc span{font-size:9.5px;font-weight:600}
+/* 2026-12-02 ANALISA › REAKTIVASI DEALER (mockup dsm-analisa-reaktivasi.html) */
+html body #app .v6mvK{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:10px 0}
+html body #app .v6mvC{all:unset;box-sizing:border-box;background:#fff;border:1px solid #DCE3EB;border-radius:10px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:5px}
+html body #app .v6mvC.on{box-shadow:inset 0 0 0 2px #0B5CAD}
+html body #app .v6mvC b{font-size:12px;color:#C2410C;text-transform:none}html body #app .v6mvC.dn b{color:#B42318}
+html body #app .v6mvC .f{display:flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;color:#E8590C;flex-wrap:wrap}html body #app .v6mvC .f i{font-style:normal;background:#EEF1F5;color:#15303F;border-radius:4px;padding:2px 5px}html body #app .v6mvC .f i.t{background:#FDEBDD}
+html body #app .v6mvC .v{display:flex;flex-direction:column;align-items:center;background:#E7F6F0;border-radius:8px;padding:6px 4px}html body #app .v6mvC.dn .v{background:#FDE7E7}
+html body #app .v6mvC .v strong{font-size:22px;line-height:1.1;color:#15303F}html body #app .v6mvC .v small{font-size:10px;color:#5B6B7C}
+html body #app .v6mvG{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:12px;align-items:start}
+html body #app .v6mvS{max-height:420px;overflow:auto}
+html body #app table.v6mvT{width:100%;border-collapse:separate;border-spacing:0}
+html body #app table.v6mvT th,html body #app table.v6mvT td{padding:5px 8px;font-size:11px;text-align:right;border-bottom:1px solid #E6EBF1;white-space:nowrap}
+html body #app table.v6mvT .l{text-align:left}
+html body #app table.v6mvT thead th{position:sticky;top:0;z-index:3;background:#E6EBF1;border-bottom:2px solid #15303F;font-weight:800}
+html body #app table.v6mvT tr.totalRow td{position:sticky;bottom:0;z-index:3;background:#E6EBF1;font-weight:800;border-top:2px solid #15303F}
+html body #app table.v6mvT tr.clickable{cursor:pointer}html body #app table.v6mvT tr.clickable:hover td{background:#F5F9FF}
+html body #app .v6mvSt{display:inline-block;border-radius:4px;padding:0 5px;font-size:9.5px;font-weight:800}
+html body #app .v6mvSt.ACTIVE{background:#E3F4EC;color:#0E7C6B}html body #app .v6mvSt.PASSIVE{background:#FFF1E2;color:#B45309}html body #app .v6mvSt.IDLE{background:#EFE7FB;color:#6D3FD8}html body #app .v6mvSt.INACTIVE{background:#FDE7E7;color:#B42318}html body #app .v6mvSt.PROSPECT{background:#E8F0FB;color:#1E5FB8}
+html body #app .v6mvM{font-weight:800;font-size:10px}html body #app .v6mvM.RECOVERY{color:#C2410C}html body #app .v6mvM.REACTIVATION{color:#6D3FD8}html body #app .v6mvM.ACTIVATION{color:#B45309}html body #app .v6mvM.RETENTION{color:#0E7C6B}html body #app .v6mvM.BELUM{color:#B42318}
+html body #app .v6mvNote{font-size:10.5px;margin-top:8px}
+@media (max-width:900px){html body #app .v6mvK{grid-template-columns:repeat(2,minmax(0,1fr))}html body #app .v6mvG{grid-template-columns:1fr}}
+html body .v6sdl label{display:block;font-size:10.5px;font-weight:800;margin:6px 0}html body .v6sdl .lab{font-size:10.5px;font-weight:800;margin:10px 0 4px}
+html body .v6sdlC{display:flex;flex-wrap:wrap;gap:6px 12px}html body .v6sdlC label{display:inline-flex!important;gap:4px;align-items:center;margin:0!important;font-weight:700}
+html body .v6sdlC input,html body .v6sdlO input{display:inline-block!important;width:auto!important;margin:0!important}
+html body .v6sdlO{display:flex!important;gap:6px;align-items:center;border:1px solid #DCE3EB;border-radius:8px;padding:7px 9px;font-weight:400!important;text-transform:none!important}
+/* Validasi KPI perpindahan status (2026-12-02) */
+.tmMvS{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600;background:#EEF2F6;color:#15303F}
+.tmMvACTIVE{background:#DDF3EC;color:#0E7C6B}.tmMvPASSIVE{background:#E3ECF8;color:#1E5FB8}.tmMvIDLE{background:#FCEBD9;color:#C25A12}.tmMvINACTIVE{background:#F8DEDD;color:#B33A35}.tmMvPROSPECT{background:#ECE5FB;color:#6D3FD8}
+.tmMvNote{background:#F3FAF7;border-left:4px solid #0E7C6B;padding:6px 10px;border-radius:4px;color:#15303F}

@@ -9,7 +9,7 @@ const TARGET_XL_FIXED = ['NIK', 'NAMA SALES', 'SUB REGION'];
 /** Kolom target yang tampil di grid (aturan sama dengan layar Edit target) dengan judul Excel yang unik. */
 function targetXlCols_(array $T): array {
     $need = []; foreach ($T['rows'] as $r) foreach ($r['need'] as $k) $need[$k] = 1;
-    $lbl = ['QTY' => 'ST', 'DA' => 'DA', 'NOO' => 'NOO', 'IDDLE' => 'Dealer IDDLE', 'OMZET' => 'OMZET'];
+    $lbl = ['QTY' => 'ST', 'DA' => 'DA', 'MOD' => 'MOD', 'NOO' => 'NOO', 'IDDLE' => 'Dealer IDDLE', 'OMZET' => 'OMZET', 'RECOVERY' => 'Dealer Recovery', 'REACTIVATION' => 'Dealer Reactivation', 'ACTIVATION' => 'Dealer Activation', 'RETENTION' => 'Dealer Retention'];
     $out = []; $used = [];
     foreach ($T['cols'] as $c) {
         if (!(isset($need[$c['key']]) || (!$need && empty($c['free'])))) continue;

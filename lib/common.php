@@ -78,7 +78,7 @@ function promotorAttach_(array &$customers): void {
 // Export access (ExportAccess.gs)
 // ------------------------------------------------------------------
 
-function exportAccessTypeIds_(): array { return ['SUMMARY', 'BRAND', 'KPI', 'DOS', 'DEALER']; }
+function exportAccessTypeIds_(): array { return ['SUMMARY', 'BRAND', 'KPI', 'DOS', 'DEALER', 'STATUS']; }
 function exportAccessRows_(): array {
     $known = exportAccessTypeIds_(); $out = [];
     foreach (optionalTable_('Export_Access') as $r) {

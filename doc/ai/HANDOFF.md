@@ -786,3 +786,7 @@ Mockup: `doc/mockup/2026-11-26/dsm-edit-target-gaya-pencapaian.html` (opsi USULA
 - File & cara render ulang: `doc/panduan/video-authenticator/README.md`.
 - Belum dicek di HP asli: dialog "Tambahkan kode?" dan label menu Google Authenticator (di video berupa ilustrasi).
 - Teks "Masukkan kunci setelan" di index.php beda dengan PDF/video ("penyiapan"). Keputusan user: dibiarkan.
+
+## 2026-12-02 · Reaktivasi Dealer & KPI perpindahan status — status
+- Sudah: tab ANALISA › REAKTIVASI DEALER (+ PRIORITAS HUBUNGI), Download status dealer (hak export STATUS), metrik KPI RECOVERY/REACTIVATION/ACTIVATION/RETENTION di editor KPI & KPI RGM + target.
+- Belum: KPI Khusus belum punya 4 metrik ini; AI DSM & Agent API belum membaca perpindahan status; kartu "BERHASIL AKTIF LAGI" di PRIORITAS HUBUNGI belum disamakan (menunggu keputusan). Belum dites dengan data asli.

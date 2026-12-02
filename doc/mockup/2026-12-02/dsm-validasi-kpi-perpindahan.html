@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup · Validasi KPI Perpindahan Status & MOD</title>
+<style>
+body{margin:0;background:#EEF3F7;font:12px/1.4 Inter,system-ui,sans-serif;color:#15303F}
+.wrap{max-width:1000px;margin:20px auto;padding:0 12px}
+h1{font-size:16px;margin:0 0 4px}.sub{color:#5B6B78;margin:0 0 14px}
+.pick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+button{font:600 11px Inter,system-ui;text-transform:uppercase;border:1px solid #C9D3DD;background:#fff;color:#15303F;border-radius:6px;padding:6px 10px;cursor:pointer}
+button.on{background:#10394E;color:#fff;border-color:#10394E}
+.modal{background:#fff;border-radius:10px;box-shadow:0 6px 24px rgba(16,57,78,.12);overflow:hidden}
+.mh{padding:12px 14px;border-bottom:1px solid #E3E9EF;font-weight:700;font-size:13px}
+.mb{padding:12px 14px}
+.rule{background:#F3FAF7;border-left:4px solid #0E7C6B;padding:8px 10px;margin-bottom:10px;border-radius:4px}
+.rule b{display:block;margin-bottom:2px}
+.bar{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.bar input{flex:1;max-width:260px;border:1px solid #C9D3DD;border-radius:6px;padding:6px 8px;font:12px Inter}
+.tw{max-height:300px;overflow:auto;border:1px solid #DDE4EA}
+table{border-collapse:collapse;width:100%;font-size:11px}
+th,td{border:1px solid #E3E9EF;padding:4px 8px;text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:#E6EBF1;font-weight:700}
+td.n,th.n{text-align:right;font-family:ui-monospace,monospace}
+.st{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600}
+.ACTIVE{background:#DDF3EC;color:#0E7C6B}.PASSIVE{background:#E3ECF8;color:#1E5FB8}.IDLE{background:#FCEBD9;color:#C25A12}.INACTIVE{background:#F8DEDD;color:#B33A35}.PROSPECT{background:#ECE5FB;color:#6D3FD8}
+.why{color:#B33A35}.ok{color:#0E7C6B}
+.note{margin-top:14px;background:#fff;border-radius:8px;padding:10px 14px;border:1px solid #E3E9EF}
+.note li{margin:3px 0}
+</style></head><body><div class="wrap">
+<h1>Validasi KPI · indikator baru</h1>
+<p class="sub">Popup yang muncul saat klik indikator di KPI (Sales / ASM / RGM / TM). Pilih contoh indikator:</p>
+<div class="pick" id="pick"></div>
+<div class="modal"><div class="mh" id="title"></div><div class="mb">
+<div class="rule" id="rule"></div>
+<div class="bar"><button id="tC" class="on"></button><button id="tF"></button><input id="q" placeholder="Cari dealer / sales"></div>
+<div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+</div></div>
+<div class="note"><b>Catatan</b><ul>
+<li>Kolom <b>STATUS 1 DES</b> = status cut off (3 bulan penuh sebelumnya), sama dengan tab REAKTIVASI DEALER.</li>
+<li><b>BELUM MEMENUHI</b> hanya dealer yang sudah ada ST bulan ini tapi status awalnya bukan syarat indikator → kelihatan "masuk ke indikator mana".</li>
+<li>Dealer yang belum order sama sekali tidak dimasukkan (sama seperti validasi DA sekarang).</li>
+<li>MOD tampil persis seperti DA min 2 (syarat qty ≥ minimum).</li>
+</ul></div>
+</div>
+<script>
+const D=[["C0112","CV MAJU JAYA CELL","JABAR 1","ANDI","ACTIVE",8],["C0208","SINAR PONSEL","JABAR 1","ANDI","IDLE",3],["C0310","TOKO BERKAH HP","JABAR 2","BUDI","PASSIVE",1],["C0415","GALAXY CELL","JABAR 2","BUDI","INACTIVE",2],["C0520","NEW STAR PHONE","JABAR 1","ANDI","PROSPECT",4],["C0611","ANUGRAH CELL","JABAR 2","BUDI","ACTIVE",1],["C0702","RIZKY PONSEL","JABAR 1","ANDI","IDLE",6]];
+const M={RETENTION:{l:"Dealer Retention ITEL",from:["ACTIVE"],r:"Dealer berstatus ACTIVE per 1 Des dan ada ST bulan ini."},RECOVERY:{l:"Dealer Recovery ITEL",from:["PROSPECT","INACTIVE"],r:"Dealer PROSPECT / INACTIVE per 1 Des dan ada ST bulan ini."},REACTIVATION:{l:"Dealer Reactivation ITEL",from:["IDLE"],r:"Dealer IDLE per 1 Des dan ada ST bulan ini."},ACTIVATION:{l:"Dealer Activation ITEL",from:["PASSIVE"],r:"Dealer PASSIVE per 1 Des dan ada ST bulan ini."},MOD:{l:"MOD ITEL (min 2)",mod:2,r:"Dealer dengan ST bulan ini minimal 2 unit (sama dengan DA min 2)."}};
+const MAP={ACTIVE:"RETENTION",IDLE:"REACTIVATION",PASSIVE:"ACTIVATION",INACTIVE:"RECOVERY",PROSPECT:"RECOVERY"};
+let cur="RETENTION",tab="C";
+pick.innerHTML=Object.keys(M).map(k=>`<button data-k="${k}">${k}</button>`).join("");
+pick.onclick=e=>{if(e.target.dataset.k){cur=e.target.dataset.k;tab="C";draw()}};
+tC.onclick=()=>{tab="C";draw()};tF.onclick=()=>{tab="F";draw()};q.oninput=draw;
+function draw(){const m=M[cur];[...pick.children].forEach(b=>b.classList.toggle("on",b.dataset.k===cur));
+title.textContent="Validasi KPI · "+m.l;rule.innerHTML="<b>Syarat dihitung</b>"+m.r;
+const ok=r=>m.mod?r[5]>=m.mod:m.from.includes(r[4]);
+const c=D.filter(ok),f=D.filter(r=>!ok(r));
+tC.textContent="TERHITUNG · "+c.length;tF.textContent="BELUM MEMENUHI · "+f.length;tC.className=tab=="C"?"on":"";tF.className=tab=="F"?"on":"";
+const s=q.value.toLowerCase();const rows=(tab=="C"?c:f).filter(r=>!s||(r[1]+r[3]).toLowerCase().includes(s));
+const mod=!!m.mod;
+th.innerHTML=`<tr><th>KODE</th><th>NAMA DEALER</th><th>REGION</th><th>SALES</th>${mod?"":"<th>STATUS 1 DES</th>"}<th class="n">ST BULAN INI</th><th>KETERANGAN</th></tr>`;
+tb.innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td>${mod?"":`<td><span class="st ${r[4]}">${r[4]}</span></td>`}<td class="n">${r[5]}</td><td class="${tab=="C"?"ok":"why"}">${tab=="C"?"Terhitung":mod?"ST kurang dari "+m.mod:"Status awal "+r[4]+" → masuk "+MAP[r[4]]}</td></tr>`).join("")||`<tr><td colspan="7">Tidak ada data</td></tr>`;}
+draw();
+</script></body></html>

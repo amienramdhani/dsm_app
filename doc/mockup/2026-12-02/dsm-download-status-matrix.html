@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup · Download Status · Matrix ASM / Region / Sub Region</title>
+<style>
+body{margin:0;background:#EEF3F7;font:12px/1.4 Inter,system-ui,sans-serif;color:#15303F}.w{max-width:1150px;margin:20px auto;padding:0 12px}
+h1{font-size:16px;margin:0 0 4px}.sub{color:#5B6B78;margin:0 0 12px}
+.tabs{display:flex;gap:4px;margin-bottom:-1px}.tabs button{font:600 11px Inter;text-transform:uppercase;border:1px solid #C9D3DD;border-bottom:0;background:#F4F6F9;border-radius:6px 6px 0 0;padding:6px 12px;cursor:pointer}.tabs button.on{background:#fff;color:#10394E}
+.card{background:#fff;border:1px solid #C9D3DD;border-radius:0 8px 8px 8px;padding:12px;overflow:auto}
+table{border-collapse:collapse;font-size:11px;width:100%}th,td{border:1px solid #DDE4EA;padding:4px 8px;white-space:nowrap}
+th{background:#E6EBF1;font-weight:700;text-align:left}th.g{background:#E3F4EC}th.o{background:#FDEBDD}th.b{background:#E8F0FB}td.n,th.n{text-align:right;font-family:ui-monospace,monospace}
+tr.tot td{background:#E6EBF1;font-weight:700;border-top:2px solid #15303F}.new{background:#FFF4D6;border-radius:4px;padding:1px 5px;font-size:10px;font-weight:700;color:#9A6400;margin-left:4px}
+.note{margin-top:12px;background:#fff;border:1px solid #E3E9EF;border-radius:8px;padding:10px 14px}.note li{margin:3px 0}
+</style></head><body><div class="w">
+<h1>Download Status Dealer · tambahan matrix</h1><p class="sub">Tab di bawah = sheet di file Excel. Yang berlabel BARU adalah tambahan.</p>
+<div class="tabs" id="tabs"></div><div class="card" id="c"></div>
+<div class="note"><b>Catatan</b><ul>
+<li>Sheet DEALER / per brand: kolom identitas jadi KODE | NAMA DEALER | REGION | SUB REGION | <b>ASM</b> | SALES.</li>
+<li>Sheet MATRIX: SATU tabel, kolom REGION | SUB REGION | ASM lalu jumlah dealer per STATUS 1 DES, per PERPINDAHAN, dan ST unit (1 blok per brand).</li>
+<li>Label dealer tanpa ST bulan ini = <b>BELUM ORDER</b> (bukan TURUN).</li>
+<li>Baris TOTAL di bawah tiap matrix.</li>
+</ul></div></div>
+<script>
+const ST=['ACTIVE','PASSIVE','IDLE','INACTIVE'],MV=['RECOVERY','REACTIVATION','ACTIVATION','RETENTION','BELUM ORDER'];
+const data={REGION:[['JABAR',120,64,38,52,21,18,30,96,73,812],['JATENG',98,51,29,47,17,12,26,80,60,655]],
+'SUB REGION':[['JABAR · CIREBON',62,30,20,25,11,9,15,50,38,420],['JABAR · BANDUNG',58,34,18,27,10,9,15,46,35,392],['JATENG · SEMARANG',98,51,29,47,17,12,26,80,60,655]],
+ASM:[['DEDI S. (JABAR · CIREBON)',62,30,20,25,11,9,15,50,38,420],['RINA P. (JABAR · BANDUNG)',58,34,18,27,10,9,15,46,35,392],['HENDRA W. (JATENG · SEMARANG)',98,51,29,47,17,12,26,80,60,655]]};
+const tabs=['RINGKASAN','MATRIX','DEALER'];let cur='MATRIX';
+function mat(k){const rows=data[k];const t=rows[0].slice(1).map((_,i)=>rows.reduce((a,r)=>a+r[i+1],0));
+return `<table><thead><tr><th rowspan=2>${k}</th><th class="g" colspan=4>STATUS 1 DES · ITEL</th><th class="o" colspan=5>PERPINDAHAN · ITEL</th><th class="b n" rowspan=2>ST DES (UNIT)</th></tr><tr>${ST.map(x=>`<th class="g n">${x}</th>`).join('')}${MV.map(x=>`<th class="o n">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="n">${v}</td>`).join('')}</tr>`).join('')}<tr class="tot"><td>TOTAL</td>${t.map(v=>`<td class="n">${v}</td>`).join('')}</tr></tbody></table>`;}
+function mat1(){const R=[['JABAR','CIREBON','DEDI S.',62,30,20,25,11,9,15,50,38,420],['JABAR','BANDUNG','RINA P.',58,34,18,27,10,9,15,46,35,392],['JATENG','SEMARANG','HENDRA W.',60,31,17,29,10,7,16,49,37,401],['JATENG','SOLO','VACANT',38,20,12,18,7,5,10,31,23,254]];const t=R[0].slice(3).map((_,i)=>R.reduce((a,r)=>a+r[i+3],0));
+return `<table><thead><tr><th rowspan=2>REGION</th><th rowspan=2>SUB REGION</th><th rowspan=2>ASM</th><th class="g" colspan=4>STATUS 1 DES · ITEL</th><th class="o" colspan=5>PERPINDAHAN · ITEL</th><th class="b n" rowspan=2>ST DES (UNIT)</th></tr><tr>${ST.map(x=>`<th class="g n">${x}</th>`).join('')}${MV.map(x=>`<th class="o n">${x}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>${r.slice(3).map(v=>`<td class="n">${v}</td>`).join('')}</tr>`).join('')}<tr class="tot"><td colspan=3>TOTAL</td>${t.map(v=>`<td class="n">${v}</td>`).join('')}</tr></tbody></table><p style="color:#5B6B78;margin:8px 0 0">Satu tabel, satu baris per kombinasi REGION · SUB REGION · ASM. Bisa difilter / pivot langsung di Excel (autofilter aktif). Brand lain = blok kolom berikutnya ke kanan.</p>`;}
+function draw(){tabs_();const c=document.getElementById('c');
+if(cur==='MATRIX')c.innerHTML=mat1();
+else if(cur==='DEALER')c.innerHTML=`<table><thead><tr><th>KODE</th><th>NAMA DEALER</th><th>REGION</th><th>SUB REGION</th><th>ASM <span class="new">BARU</span></th><th>SALES</th><th class="g">STATUS 1 DES ITEL</th><th class="b n">ST DES ITEL</th><th class="o">PERPINDAHAN ITEL</th></tr></thead><tbody><tr><td>319.452</td><td>ADI PONSEL KULIM</td><td>JABAR</td><td>CIREBON</td><td>DEDI S.</td><td>ANGGIE W.</td><td>ACTIVE</td><td class="n">12</td><td>RETENTION</td></tr><tr><td>022.181</td><td>AL-DIWAN SHOP</td><td>JABAR</td><td>CIREBON</td><td>DEDI S.</td><td>MHD IQBAL K.</td><td>PASSIVE</td><td class="n">0</td><td>BELUM ORDER</td></tr></tbody></table>`;
+else c.innerHTML='<p>Sheet RINGKASAN tetap seperti sekarang (per brand).</p>';}
+function tabs_(){document.getElementById('tabs').innerHTML=tabs.map(t=>`<button class="${t===cur?'on':''}" data-t="${t}">${t}${t==='MATRIX'?'<span class="new">BARU</span>':''}</button>`).join('');}
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(b){cur=b.dataset.t;draw();}};draw();
+</script></body></html>

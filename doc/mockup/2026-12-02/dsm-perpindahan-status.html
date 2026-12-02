@@ -1,0 +1,38 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Perpindahan status dealer bulan berjalan</title><style>
+*{box-sizing:border-box}body{margin:0;background:#F4F6F9;font-family:Inter,Segoe UI,Arial,sans-serif;color:#15303F;font-size:12px}.w{max-width:1180px;margin:0 auto;padding:18px}
+h2{font-size:13px;margin:18px 0 8px}.card{background:#fff;border:1px solid #DCE3EB;border-radius:12px;padding:14px}.note{background:#fff;border-left:4px solid #0E7C6B;padding:8px 12px;line-height:1.55}
+.k4{display:grid;grid-template-columns:repeat(4,1fr) 1fr;gap:10px}.k{border:1px solid #DCE3EB;border-radius:10px;padding:10px;background:#fff;cursor:pointer}.k.on{box-shadow:inset 0 0 0 2px #0B5CAD}
+.k b{display:block;font-size:12px;color:#C2410C}.k .f{display:flex;align-items:center;gap:4px;margin:6px 0;font-size:10px;font-weight:800}.k .f span{background:#EEF1F5;border-radius:4px;padding:2px 5px}.k .f i{color:#E8590C;font-style:normal}.k .f span.t{background:#FDEBDD}
+.k .v{display:flex;align-items:baseline;gap:6px}.k .v strong{font-size:22px;background:#E7F6F0;border-radius:6px;padding:0 6px}.k small{color:#5B6B7C}.k.dn b{color:#B42318}.k.dn .v strong{background:#FDE7E7}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #E1E6EC;padding:4px 8px;font-size:11px;text-align:right}th{background:#E6EBF1;font-size:10.5px}td.l,th.l{text-align:left}tr.t td{font-weight:700;background:#E6EBF1;border-top:2px solid #15303F}
+.st{display:inline-block;border-radius:4px;padding:0 5px;font-size:9.5px;font-weight:800}.A{background:#E3F4EC;color:#0E7C6B}.P{background:#FFF1E2;color:#B45309}.I{background:#FFF7DB;color:#9A6400}.N{background:#FDE7E7;color:#B42318}.R{background:#E8F0FB;color:#1E5FB8}
+.mv{font-weight:800;font-size:10px}.m1{color:#C2410C}.m4{color:#0E7C6B}.m5{color:#B42318}.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs a{padding:5px 10px;border-radius:6px;background:#E6EBF1;font-weight:700;font-size:11px}.tabs a.on{background:#0B5CAD;color:#fff}
+.xl{border:1px solid #CBD5E0;border-radius:8px;overflow:hidden}.hint{color:#5B6B7C;font-size:10.5px}
+</style></head><body><div class="w">
+<div class="note"><b>USULAN v2 · tab baru di ANALISA:</b> REAKTIVASI DEALER | <b>PERPINDAHAN STATUS</b> | DEALER BARU. Ikut filter Region/Sub region/RGM/ASM/Sales di atas & hak akses.<br><b>Aturan (keputusan Bro Ary):</b> hanya dealer yang <b>ada transaksi (ST) di bulan berjalan</b>. Kategori dari status per <b>cut off 1 Des 2026</b>: PROSPECT/INACTIVE → <b>Recovery</b> · IDLE → <b>Reactivation</b> · PASSIVE → <b>Activation</b> · ACTIVE → <b>Retention</b>. Dealer yang belum order bulan ini masuk kartu <b>BELUM ORDER</b> (daftar kejar).</div>
+
+<h2>1 · ANALISA › tab PERPINDAHAN STATUS · contoh semua brand</h2>
+<div class="card" style="margin-bottom:10px;display:flex;gap:8px;align-items:center"><span style="background:#fff;border:1px solid #DCE3EB;border-radius:6px;padding:6px 12px;font-weight:800;color:#0B5CAD">REAKTIVASI DEALER</span><span style="background:#0B5CAD;color:#fff;border-radius:6px;padding:6px 12px;font-weight:800">PERPINDAHAN STATUS</span><span style="background:#fff;border:1px solid #DCE3EB;border-radius:6px;padding:6px 12px;font-weight:800;color:#0B5CAD">DEALER BARU</span><span class="hint" style="margin-left:auto">filter REGION · SUB REGION · RGM · ASM · SALES sama dengan tab lain</span></div>
+<div class="card"><div class="tabs"><a class="on">SEMUA BRAND</a><a>ITEL</a><a>TECNO</a><a>VILLAON</a><a>MOTOPAD</a></div>
+<div class="k4">
+<div class="k on"><b>Dealer Recovery</b><div class="f"><span>PROSPECT / INACTIVE</span><i>▶</i><span class="t">PASSIVE</span></div><div class="v"><strong>38</strong><small>dari 412 dealer</small></div></div>
+<div class="k"><b>Dealer Reactivation</b><div class="f"><span>IDLE</span><i>▶</i><span class="t">PASSIVE</span></div><div class="v"><strong>21</strong><small>dari 156 dealer</small></div></div>
+<div class="k"><b>Dealer Activation</b><div class="f"><span>PASSIVE</span><i>▶</i><span class="t">ACTIVE</span></div><div class="v"><strong>64</strong><small>dari 380 dealer</small></div></div>
+<div class="k"><b>Dealer Retention</b><div class="f"><span>ACTIVE</span><i>▶</i><span class="t">ACTIVE</span></div><div class="v"><strong>702</strong><small>dari 853 dealer · 82%</small></div></div>
+<div class="k dn"><b>Belum order bulan ini</b><div class="f"><span>semua status</span><i>▶</i><span>belum ada ST Des</span></div><div class="v"><strong>1.120</strong><small>daftar kejar</small></div></div></div>
+<p class="hint">Klik kartu → daftar dealer di bawah. "dari N dealer" = jumlah dealer berstatus asal per 1 Des. Retention = ACTIVE yang order lagi bulan ini (wajib ada order).</p>
+<table><tr><th class="l">KODE</th><th class="l">NAMA DEALER</th><th class="l">SALES</th><th class="l">BRAND</th><th class="l">STATUS 1 DES</th><th class="l">BERJALAN</th><th>ST DES (MTD)</th><th class="l">PERPINDAHAN</th></tr>
+<tr><td class="l">319.452</td><td class="l">ADI PONSEL KULIM</td><td class="l">ANGGIE W.</td><td class="l">TECNO</td><td class="l"><span class="st N">INACTIVE</span></td><td class="l"><span class="st P">PASSIVE</span></td><td>4</td><td class="l mv m1">RECOVERY</td></tr>
+<tr><td class="l">022.181</td><td class="l">AL-DIWAN SHOP</td><td class="l">MHD IQBAL K.</td><td class="l">ITEL</td><td class="l"><span class="st R">PROSPECT</span></td><td class="l"><span class="st P">PASSIVE</span></td><td>2</td><td class="l mv m1">RECOVERY</td></tr></table></div>
+
+<h2>2 · TABEL PER BRAND (di bawah kartu)</h2>
+<div class="card"><table><tr><th class="l">BRAND</th><th>RECOVERY</th><th>REACTIVATION</th><th>ACTIVATION</th><th>RETENTION</th><th>BELUM ORDER</th></tr>
+<tr><td class="l">ITEL</td><td>14</td><td>8</td><td>25</td><td>302</td><td>410</td></tr><tr><td class="l">TECNO</td><td>9</td><td>5</td><td>12</td><td>118</td><td>298</td></tr><tr><td class="l">VILLAON</td><td>15</td><td>8</td><td>27</td><td>282</td><td>412</td></tr>
+<tr class="t"><td class="l">TOTAL</td><td>38</td><td>21</td><td>64</td><td>702</td><td>1.120</td></tr></table></div>
+
+<h2>3 · DI FILE DOWNLOAD STATUS (bentuk A) · cut off 1 Des 2026</h2>
+<div class="card xl"><table><tr><th rowspan="2" class="l">KODE</th><th rowspan="2" class="l">NAMA DEALER</th><th rowspan="2" class="l">SALES</th><th colspan="2" style="background:#E3F4EC">STATUS 1 DES</th><th colspan="2" style="background:#E8F0FB">AKTUAL ST DES (UNIT)</th><th colspan="2" style="background:#FDEBDD">PERPINDAHAN</th></tr><tr><th>ITEL</th><th>TECNO</th><th>ITEL</th><th>TECNO</th><th>ITEL</th><th>TECNO</th></tr>
+<tr><td class="l">319.452</td><td class="l">ADI PONSEL KULIM</td><td class="l">ANGGIE W.</td><td><span class="st A">ACTIVE</span></td><td><span class="st N">INACTIVE</span></td><td>12</td><td>4</td><td class="mv m4">RETENTION</td><td class="mv m1">RECOVERY</td></tr>
+<tr><td class="l">022.181</td><td class="l">AL-DIWAN SHOP</td><td class="l">MHD IQBAL K.</td><td><span class="st P">PASSIVE</span></td><td><span class="st A">ACTIVE</span></td><td>0</td><td>7</td><td class="mv m5">BELUM ORDER</td><td class="mv m4">RETENTION</td></tr></table>
+<p class="hint" style="padding:6px">Sheet RINGKASAN: jumlah per brand × perpindahan (seperti tabel nomor 2). Untuk cut off bulan lalu (mis. 1 Nov) perpindahan memakai status akhir bulan itu (final).</p></div>
+</div></body></html>

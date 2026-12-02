@@ -237,7 +237,7 @@ function apiRegionImportTemplate($token, $kind = null) {
 // Admin.gs / Auth.gs / ExportAccess.gs
 // ------------------------------------------------------------------
 
-function exportAccessTypes_(): array { return [['id' => 'SUMMARY', 'label' => 'Ringkasan'], ['id' => 'BRAND', 'label' => 'Brand'], ['id' => 'KPI', 'label' => 'KPI'], ['id' => 'DOS', 'label' => 'DOS'], ['id' => 'DEALER', 'label' => 'Dealer']]; }
+function exportAccessTypes_(): array { return [['id' => 'SUMMARY', 'label' => 'Ringkasan'], ['id' => 'BRAND', 'label' => 'Brand'], ['id' => 'KPI', 'label' => 'KPI'], ['id' => 'DOS', 'label' => 'DOS'], ['id' => 'DEALER', 'label' => 'Dealer'], ['id' => 'STATUS', 'label' => 'Status dealer']]; }
 function exportAccessCanManage_($u, ?array $rows = null): bool {
     $role = preg_replace('/\s+/', ' ', js_upper(text_($u['role'] ?? ''))); $access = exportAccessForUser_($u, $rows);
     return $role === 'SUPER ADMIN' && !in_array(false, $access, true);

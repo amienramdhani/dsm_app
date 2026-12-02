@@ -103,7 +103,7 @@ function kpiCleanRows_($rows): array {
             'bigs' => array_values(array_filter(array_map('text_', is_array($x['bigs'] ?? null) ? $x['bigs'] : []), fn($v) => $v !== '')), 'target' => kpiNum_($x['target'] ?? null)];
         $line = 'Indikator ' . ($i + 1) . ': ';
         if ($r['group'] === '') fail_($line . 'kelompok kosong.');
-        if (!in_array($r['metric'], ['QTY', 'DA', 'NOO', 'IDDLE', 'OMZET'], true)) fail_($line . 'pilih metrik.');
+        if (!in_array($r['metric'], ['QTY', 'DA', 'MOD', 'NOO', 'IDDLE', 'OMZET', 'RECOVERY', 'REACTIVATION', 'ACTIVATION', 'RETENTION'], true)) fail_($line . 'pilih metrik.');
         if ($r['metric'] === 'IDDLE') {
             if ($r['types']) fail_($line . 'Dealer IDDLE tidak memakai filter TYPE.');
             if ($r['minDA'] != 1) fail_($line . 'Dealer IDDLE memakai minimum 1 unit net.');
@@ -115,7 +115,7 @@ function kpiCleanRows_($rows): array {
         if (($r['must'] || $r['perProm']) && $r['metric'] !== 'DA') fail_($line . 'Type wajib / minimal per promotor hanya untuk metrik DA.');
         if ($r['must'] && $r['perProm']) fail_($line . 'Pilih salah satu: type wajib atau minimal per promotor.');
         if ($r['perProm'] && $r['brand'] === 'ALL') fail_($line . 'Minimal per promotor butuh brand tertentu.');
-        $special = $r['must'] || $r['perProm'] || $r['types'] || ($r['metric'] === 'DA' && $r['minDA'] != 2) || ($r['metric'] === 'NOO' && $r['minDA'] != 1);
+        $special = $r['must'] || $r['perProm'] || $r['types'] || (in_array($r['metric'], ['DA', 'MOD'], true) && $r['minDA'] != 2) || ($r['metric'] === 'NOO' && $r['minDA'] != 1);
         if ($special && $r['indicator'] === '') {
             $base = preg_replace('/[^A-Z0-9_]/', '_', $r['metric'] . '_' . $r['brand'] . ($r['types'] ? '_TYPE' : '') . ($r['perProm'] ? '_PROMOTOR' : ($r['must'] ? '_QUALITY' : ($special && !$r['types'] ? '_MIN' . js_str($r['minDA']) : ''))));
             $k = $base; $n = 2; while (isset($used[$k])) $k = $base . $n++;
@@ -139,7 +139,7 @@ function kpiCommit_(array $u, array $db, array $sheets, string $label, string $r
     }
     audit_($u['nik'], 'KPI_ADMIN', $label . ' · ' . $reason);
 }
-function kpiMinCell_(array $r) { return (($r['metric'] === 'DA' && $r['minDA'] != 2) || ($r['metric'] === 'NOO' && $r['minDA'] != 1)) ? $r['minDA'] : ''; }
+function kpiMinCell_(array $r) { return ((in_array($r['metric'], ['DA', 'MOD'], true) && $r['minDA'] != 2) || ($r['metric'] === 'NOO' && $r['minDA'] != 1)) ? $r['minDA'] : ''; }
 
 function apiKpiSaveRegion($token, $period, $region, $rows, $reason = null) {
     $reason = text_($reason); if (mb_strlen($reason) < 5) fail_('Isi alasan minimal 5 karakter.');
@@ -253,7 +253,7 @@ function apiTargetGet($token, $period = null, $big = null, $sub = null) {
         $k = targetKey_($mt, $bn, '');
         if (!isset($cols[$k])) $cols[$k] = ['key' => $k, 'metric' => $mt, 'brand' => $bn, 'indicator' => '', 'label' => KPI_METRIC_COL[$mt] . ' ' . $bn, 'extra' => true, 'free' => true];
     }
-    $order = ['QTY' => 0, 'DA' => 1, 'NOO' => 2, 'IDDLE' => 3, 'OMZET' => 4];
+    $order = ['QTY' => 0, 'DA' => 1, 'MOD' => 1, 'NOO' => 2, 'IDDLE' => 3, 'OMZET' => 4, 'RECOVERY' => 5, 'REACTIVATION' => 6, 'ACTIVATION' => 7, 'RETENTION' => 8];
     $cl = js_sort(array_values($cols), fn($a, $b) => (truthy($a['indicator']) ? 1 : 0) - (truthy($b['indicator']) ? 1 : 0) ?: $order[$a['metric']] - $order[$b['metric']] ?: ($a['brand'] === 'ALL' ? -1 : ($b['brand'] === 'ALL' ? 1 : lc($a['brand'], $b['brand']))));
     $rows = js_sort($rows, fn($a, $b) => lc($a['sub'], $b['sub']) ?: lc($a['asmNama'], $b['asmNama']) ?: ($a['vac'] ? 1 : 0) - ($b['vac'] ? 1 : 0) ?: lc($a['nama'], $b['nama']));
     $tree = kpiTree_($db);
