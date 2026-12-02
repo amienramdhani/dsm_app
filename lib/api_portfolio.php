@@ -36,7 +36,9 @@ function ptCandidates_(array $db,array $u,array $src): array {
         if ($p['nik']===$src['nik'] || $p['role']!=='SALES' || !truthy($p['sales']??false)) continue;
         if (ptIsVac_($src) && ptIsVac_($p)) continue;
         /* 2026-12-02 akun VACANT area sumber selalu boleh jadi penerima walau penulisan wilayahnya beda (mis. VACANT SUMATERA UTARA vs SUMATERA BAG. UTARA) — dulu tersaring sehingga commit gagal "Assignment dealer tidak valid". */
-        $vacOwn = ptIsVac_($p) && !ptIsVac_($src) && ptArea_($p) === ptArea_($src);
+        /* VACANT milik sumber = akun yang persis dikirim UI: hasil ptFindVacant_ (area sama) atau NIK deterministik ptVacantNik_(area sumber) dari apiPortfolioEnsureVacant. Tidak bergantung pada penulisan wilayah. */
+        static $vacFor = []; $sk = (string) $src['nik']; if (!array_key_exists($sk, $vacFor)) { $fv = ptFindVacant_($db, $src); $vacFor[$sk] = array_filter([$fv['nik'] ?? null, ptArea_($src) !== '' ? ptVacantNik_(ptArea_($src)) : null]); }
+        $vacOwn = ptIsVac_($p) && !ptIsVac_($src) && in_array((string) $p['nik'], $vacFor[$sk], true);
         if (!$vacOwn && js_upper(text_($p['wilayah']??''))!==js_upper(text_($src['wilayah']??''))) continue;
         $a=account_($p['nik']); if($a && !PortalCore::active($a['AKTIF']??null)) continue;
         if($u['role']!=='SUPER ADMIN' && !canManageUser_($u,$p)) continue;

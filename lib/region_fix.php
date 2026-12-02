@@ -8,7 +8,13 @@
 function rfLocked_(): array {
     /* Gagal baca Kunci periode → batalkan (jangan anggap tidak ada bulan terkunci). */
     $o = [];
-    try { $rows = optionalTable_('Period_Locks'); } catch (Throwable $e) { fail_('Kunci periode tidak bisa dibaca, koreksi dibatalkan: ' . $e->getMessage()); }
+    try {
+        $g = readGrid_('Period_Locks');
+        if (!$g) fail_('Tabel Kunci periode (Period_Locks) tidak ditemukan.');
+        $h = array_map('text_', $g[0] ?? []);
+        if (!in_array('PERIODE', $h, true) || !in_array('TERKUNCI', $h, true)) fail_('Struktur Period_Locks tidak valid (kolom PERIODE/TERKUNCI).');
+        $rows = table_('Period_Locks');
+    } catch (Throwable $e) { fail_('Kunci periode tidak bisa dibaca, koreksi dibatalkan: ' . $e->getMessage()); }
     foreach ($rows as $r) if (truthy($r['TERKUNCI'] ?? null) && ($r['TERKUNCI'] ?? null) !== 'FALSE') $o[(string) $r['PERIODE']] = 1;
     return $o;
 }
@@ -98,12 +104,14 @@ function apiDealerRegionFixSave($token, $a, $reason) {
         } catch (Throwable $e) { if ($before) restoreGrid_('Dealer_Region', $before); throw $e; }
         /* Publish di luar blok rollback Dealer_Region: kalau gagal setelah snapshot aktif berganti, tabel tidak dibalik sepihak.
          * Pemulihan lewat titik pemulihan (checkpoint) yang dibuat di atas. */
-        try { publish_($meta, $db['raw'], $db['coverage'], $c['u']['nik'], $msg . ' · ' . $reason, null, $parts); }
+        $res = null;
+        try { $res = publish_($meta, $db['raw'], $db['coverage'], $c['u']['nik'], $msg . ' · ' . $reason, null, $parts); }
         catch (Throwable $e) {
-            $still = true; try { if (function_exists('snapshot_forget_')) snapshot_forget_(); $still = (string) (snapshot_()['id'] ?? '') === (string) ($db['id'] ?? ''); } catch (Throwable $_) {}
-            if ($still && $before) { restoreGrid_('Dealer_Region', $before); throw $e; } // snapshot belum berganti → aman dibalik penuh
+            /* tiga keadaan: TERBUKTI belum berganti → balik penuh; berganti / tidak bisa dipastikan → jangan dibalik sepihak. */
+            $same = null; try { if (function_exists('snapshot_forget_')) snapshot_forget_(); $cur = (string) (snapshot_()['id'] ?? ''); if ($cur !== '' && (string) ($db['id'] ?? '') !== '') $same = $cur === (string) $db['id']; } catch (Throwable $_) { $same = null; }
+            if ($same === true && $before) { restoreGrid_('Dealer_Region', $before); throw $e; }
             fail_('Publish koreksi gagal: ' . $e->getMessage() . ' — pulihkan lewat Admin › Titik pemulihan (checkpoint "' . $msg . '") bila data terlihat setengah jadi.'); }
         audit_($c['u']['nik'], 'DEALER_REGION_FIX', $msg . ' · ' . $reason);
-        return ['ok' => true, 'msg' => $msg];
+        return ['ok' => true, 'msg' => $msg, 'queued' => is_array($res) && !empty($res['queued'])];
     });
 }
