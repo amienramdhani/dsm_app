@@ -1274,3 +1274,13 @@ Validation:
 
 ## 2026-12-02 · Agent API DOS lengkap
 - r=dos (dengan parameter) / r=dos_lengkap: brand, per dealer/type, basis mtd default, region/sub_region/kondisi/cari/urut, kolom region/sub/asm/sales, total, rentang sellout. r=dos tanpa parameter = format lama.
+
+## 2026-12-02 · Fix xlsx Download Status + tombol filter Analisa
+- xlsx: autoFilter sebelum mergeCells (urutan skema OOXML; Excel minta repair).
+- Tombol RESET/DOWNLOAD STATUS selebar teks, kotak 6px, tinggi ikut dropdown (--v6fh).
+
+## 2026-12-02 · Super Admin otomatis punya semua hak export
+- exportAccessForUser_: SUPER ADMIN = semua jenis true. exportAccessCanManage_: cukup role SUPER ADMIN.
+
+## 2026-12-02 · Reaktivasi Dealer: versi HP + STATUS BULAN INI
+- anaMove_ isi `now` (rumus status sama, jendela P-2..P). Desktop: kolom STATUS BULAN INI + filter. HP: v6MoveMob (kartu mint, tombol kategori, kartu dealer, rincian popup). Warna ikut palet desktop.

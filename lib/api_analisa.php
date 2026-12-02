@@ -447,6 +447,8 @@ function anaMove_(array $db, string $period, array $ids, callable $qtyIn, callab
     $L = function_exists('dsLocked_') ? dsLocked_($db, $period) : ['brand' => [], 'months' => []];
     $hide = function_exists('brandHiddenHome_') ? array_flip(brandHiddenHome_()) : [];
     $brands = array_values(array_filter($brands, fn($b) => !isset($hide[js_upper((string) $b)])));
+    // 2026-12-02 status bulan ini = rumus status yang sama, jendela digeser memasukkan transaksi bulan berjalan (P-2..P).
+    $N = function_exists('dsComputeRaw_') ? PortalCore::memo('anaMoveNow', PortalCore::vid($db) . '|' . $period, fn() => dsComputeRaw_(dsBase_($db), dsPm_(dsMi_($period) + 1))) : ['brand' => []];
     $rows = [];
     foreach ($ids as $id) {
         $id = (string) $id; $closed = $isClosed($id); $cu = null;
@@ -454,7 +456,7 @@ function anaMove_(array $db, string $period, array $ids, callable $qtyIn, callab
             $st = $L['brand'][$id][$b][0] ?? DS_NEVER; $q = max(0, (int) $qtyIn($id, $period, $b));
             if ($q > 0) $cat = ANA_MOVE_MAP[$st] ?? 'RECOVERY'; elseif ($st !== DS_NEVER && !$closed) $cat = 'BELUM'; else continue;
             $cu ??= $cust($id);
-            $rows[] = ['c' => $id, 'n' => $cu['nama'] ?? $id, 'k' => js_or($cu['kota'] ?? null, ''), 'hp' => js_or($cu['hp'] ?? null, ''), 'nik' => (string) $ownerNik($id), 's' => $ownerName($id), 'b' => (string) $b, 'a' => $st, 'q' => $q, 'cat' => $cat];
+            $rows[] = ['c' => $id, 'n' => $cu['nama'] ?? $id, 'k' => js_or($cu['kota'] ?? null, ''), 'hp' => js_or($cu['hp'] ?? null, ''), 'nik' => (string) $ownerNik($id), 's' => $ownerName($id), 'b' => (string) $b, 'a' => $st, 'now' => $N['brand'][$id][$b][0] ?? DS_NEVER, 'q' => $q, 'cat' => $cat];
         }
     }
     return ['period' => $period, 'months' => $L['months'] ?? [], 'brands' => $brands, 'rows' => $rows];

@@ -1,0 +1,97 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Analisa · Reaktivasi Dealer · HP (v2)</title><style>
+*{box-sizing:border-box}body{margin:0;background:#dfe5ee;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#0f172a;font-size:11.5px;display:flex;justify-content:center;padding:14px}
+.ph{width:390px;background:#eef2f9;border-radius:22px;padding:10px;box-shadow:0 10px 30px rgba(15,23,42,.2)}
+.hd{background:#0B5CAB;color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px}.hd b{font-size:17px;font-weight:600;display:block}.hd span{font-size:10px;opacity:.9}
+.tabs{display:flex;gap:6px;background:#fff;border-radius:12px;padding:5px;margin-bottom:8px}.tabs span{flex:1;text-align:center;font-size:10.5px;font-weight:600;color:#0F4C3A;padding:8px 4px;border-radius:8px}.tabs span.on{background:#0B5CAB;color:#fff}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.k{background:#E8F7EF;border:1px solid #CFEBDC;border-radius:10px;padding:7px 10px}.k small{display:block;font-size:9px;font-weight:700;color:#0F4C3A;letter-spacing:.3px}.k b{font-size:17px;font-weight:500;display:block}.k i{font-style:normal;font-size:9.5px;color:#64748b}
+.p{background:#fff;border-radius:12px;padding:11px 12px;margin-bottom:8px}h3{margin:0;font-size:12px;font-weight:600;color:#0F4C3A}.s{font-size:10px;color:#64748b;margin:2px 0 8px}
+.cd{border:1px solid #d6e3fd;background:#f7faff;border-radius:10px;padding:7px 10px;margin-bottom:6px}.cd.cur{background:#f2fbf7;border-color:#bfe8d5}
+.cd h4{margin:0 0 4px;font-size:11.5px;font-weight:600;color:#0A2E57;display:flex;justify-content:space-between}.cd.cur h4{color:#0B6A46}.tg{font-size:9.5px;font-weight:500;background:#E9F8F1;color:#0B7A50;border-radius:999px;padding:1px 7px}
+.r{display:grid;grid-template-columns:78px 1fr 58px;gap:6px;align-items:center;padding:3px 4px;border-radius:6px;border:1px solid transparent}.r.on{background:#fff;border-color:#0F4C3A}
+.r b{font-size:10px;font-weight:600}.bar{height:14px;background:#EEF2F7;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;border-radius:5px}.v{text-align:right;font-weight:600;font-size:11px}.v small{font-weight:400;color:#64748b;font-size:9.5px;margin-left:2px}
+.tw{overflow-x:auto;border:1px solid #e5e9ef;border-radius:8px}table{border-collapse:collapse;width:100%;font-size:10.5px}
+th{background:#E6EBF1;font-size:9px;font-weight:600;letter-spacing:.2px;text-align:left;padding:5px 6px;border:1px solid #d3dbe4;border-bottom:2px solid #15303F}
+td{padding:4px 6px;border:1px solid #eef1f5;vertical-align:middle}.n{text-align:right}
+.c{display:inline-block;font-size:9px;font-weight:600;border-radius:5px;padding:1px 5px;white-space:nowrap}
+.hc{border-radius:5px;padding:3px 4px;text-align:center;font-size:10.5px;font-weight:600;white-space:nowrap;min-width:66px}.hc small{display:block;font-size:8.5px;font-weight:400;opacity:.85}
+.l4{background:#12A86B;color:#fff}.l3{background:#5CC79B;color:#073d29}.l2{background:#A6E0C4;color:#073d29}.l1{background:#D9F2E6;color:#073d29}.run{outline:1.5px dashed #0F4C3A;outline-offset:-2px}
+.cohort td:first-child,.cohort th:first-child{position:sticky;left:0;background:#fff;z-index:1;white-space:nowrap}.cohort th:first-child{background:#E6EBF1}.cohort td:first-child b{display:block;font-weight:600}.cohort td:first-child small{font-size:9px;color:#64748b}
+.ch{display:flex;align-items:center;gap:6px;background:#E9F8F1;border:1px solid #bfe8d5;border-radius:8px;padding:5px 8px;margin-bottom:8px;font-size:10.5px;color:#0B6A46}.ch button{margin-left:auto;border:1px solid #0F4C3A;background:#fff;color:#0F4C3A;border-radius:6px;font-size:9px;font-weight:600;padding:2px 7px}
+.sr{height:30px;border:1px solid #d9e0e8;border-radius:8px;padding:0 10px;width:100%;font-size:11px;margin-bottom:6px}
+.br{display:flex;gap:4px;overflow-x:auto;margin-bottom:8px}.br span{flex:none;border:1px solid #d9e0e8;border-radius:7px;padding:4px 8px;font-size:9.5px;font-weight:600;color:#475569}.br span.on{background:#0F4C3A;color:#fff;border-color:#0F4C3A}
+.dd{border-left:4px solid #C9D3DF}.dd.new{border-left-color:#6D3FD8}.dd b{display:block;font-size:10.5px;font-weight:600}.dd small{font-size:9px;color:#64748b}
+.lg{font-size:9.5px;color:#64748b;margin-top:6px}
+.seg{display:flex;gap:4px;margin-bottom:8px}.seg span{flex:1;text-align:center;font-size:9.5px;font-weight:500;color:#475569;background:#f1f5f9;border-radius:8px;padding:7px 3px}.seg span.on{background:#0F4C3A;color:#fff;font-weight:600}
+.ce{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px}.ce button{border:1px solid color-mix(in srgb,var(--s) 30%,#fff);border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--s) 17%,#fff),color-mix(in srgb,var(--s) 5%,#fff));color:var(--s);padding:6px 2px;font-size:9.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:1px}
+.ce button em{font-style:normal;font-size:17px;font-weight:500}.ce button small{font-size:9.5px;font-weight:400;opacity:.85}
+.ce button.on{background:linear-gradient(160deg,color-mix(in srgb,var(--s) 88%,#fff),color-mix(in srgb,var(--s) 100%,#000 20%));border-color:transparent;color:#fff;box-shadow:0 4px 10px color-mix(in srgb,var(--s) 35%,transparent)}
+.sh{font-size:10.5px;color:#64748b;margin-bottom:6px}.sh b{font-weight:600;color:#0f172a}.sh i{font-style:normal;float:right}
+.dl{display:flex;flex-direction:column;gap:6px}.dc{border:1px solid #e5e9ef;border-left:4px solid #C9D3DF;border-radius:8px;padding:7px 9px;cursor:pointer}.dc.new{border-left-color:#6D3FD8}
+.d1{display:flex;align-items:center;gap:6px}.kd{font-size:9.5px;font-weight:500;background:#f1f5f9;color:#475569;border-radius:5px;padding:1px 5px}.nm{flex:1;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ar{color:#94a3b8;transition:.15s}.dc.open .ar{transform:rotate(180deg)}
+.d2{font-size:10px;color:#64748b;margin-top:2px}.d3{display:flex;align-items:center;gap:4px;margin-top:5px;font-size:10px}.d3 .r{margin-left:auto;color:#64748b;font-size:9px}.d3 .r b{font-size:11px;font-weight:600;color:#0f172a}
+.dx{display:none;border-top:1px dashed #e2e8f0;margin-top:7px;padding-top:7px}.dc.open .dx{display:block}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:10.5px}.dg small{display:block;font-size:9px;font-weight:500;color:#94a3b8;letter-spacing:.3px}
+.dh{font-size:9px;font-weight:600;color:#64748b;letter-spacing:.3px;margin:8px 0 3px}.dr{display:flex;justify-content:space-between;align-items:center;padding:2px 0;font-size:10.5px}.dr b{font-weight:600}
+.ac{display:flex;gap:6px;margin-top:8px}.wa{display:inline-block;font-size:10px;font-weight:600;color:#0B7A50;background:#E9F8F1;border-radius:6px;padding:6px 12px}.op{flex:1;text-align:center;font-size:10px;font-weight:600;color:#fff;background:#0F4C3A;border-radius:6px;padding:6px}
+.bk{position:fixed;inset:0;background:rgba(15,23,42,.35);opacity:0;pointer-events:none;transition:.2s}.bk.on{opacity:1;pointer-events:auto}
+.sh2{position:fixed;left:50%;bottom:0;width:390px;max-width:100%;transform:translate(-50%,100%);background:#fff;border-radius:18px 18px 0 0;padding:8px 16px 18px;box-shadow:0 -8px 24px rgba(15,23,42,.2);transition:.25s;font-size:11.5px}.sh2.on{transform:translate(-50%,0)}
+.gr{width:38px;height:4px;border-radius:2px;background:#cbd5e1;margin:0 auto 10px}.t1{display:flex;align-items:center;gap:8px}.t1 b{font-size:13px;font-weight:600}.t2{font-size:10.5px;color:#6D3FD8;margin:3px 0 10px}
+.dg2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:11px}.dg2 small{display:block;font-size:9px;font-weight:500;color:#94a3b8;letter-spacing:.3px}
+.dr.tot{border-top:1px solid #e5e9ef;margin-top:3px;padding-top:5px}
+.hd2{display:flex;gap:10px;align-items:center;margin-bottom:12px}.av{width:42px;height:42px;border-radius:12px;color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.hx b{display:block;font-size:14px;font-weight:600;line-height:1.2}.hx span{display:flex;gap:6px;align-items:center;margin-top:4px}.hx i{font-style:normal}
+.pl{font-size:9px;font-weight:600;border-radius:999px;padding:2px 8px;letter-spacing:.2px}.pl.n{background:#EFE9FD;color:#6D3FD8}.pl.o{background:#EEF1F5;color:#475569}
+.tl{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;margin-bottom:10px}.tl>div{background:#E8F7EF;border:1px solid #CFEBDC;border-radius:10px;padding:7px 9px}.tl small{display:block;font-size:8.5px;font-weight:700;color:#0F4C3A;letter-spacing:.3px}.tl b{font-size:19px;font-weight:500;display:inline}.tl b.dt{font-size:14px;font-weight:600}.tl i{font-style:normal;font-size:9.5px;color:#64748b;margin-left:3px}
+.lc{display:flex;flex-direction:column;gap:5px;background:#f8fafc;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:11px}.lc small{display:inline-block;width:78px;font-size:9px;font-weight:500;color:#94a3b8;letter-spacing:.3px}
+.br2{display:grid;grid-template-columns:72px 1fr 34px;gap:8px;align-items:center;padding:3px 0}.br2 .bb{height:10px;background:#EEF2F7;border-radius:5px;overflow:hidden}.br2 .bb i{display:block;height:100%;border-radius:5px}.br2 b{text-align:right;font-weight:600;font-size:11.5px}
+.sh2 .ac{margin-top:12px}.sh2 .wa{padding:9px 16px;font-size:11px}.sh2 .op{padding:9px;font-size:10.5px;border-radius:8px}
+.st{display:inline-block;font-size:9px;font-weight:600;border-radius:5px;padding:1px 5px}.ACTIVE{background:#DDF3EC;color:#0E7C6B}.PASSIVE{background:#E3ECF8;color:#1E5FB8}.IDLE{background:#FCEBD9;color:#C25A12}.INACTIVE{background:#F8DEDD;color:#B33A35}.PROSPECT{background:#EFE9FD;color:#6D3FD8}
+.mv{font-size:9.5px;font-weight:700;letter-spacing:.2px}.RECOVERY{color:#6D3FD8}.REACTIVATION{color:#C25A12}.ACTIVATION{color:#1E5FB8}.RETENTION{color:#0E7C6B}.BELUM{color:#64748b}
+.fl{display:flex;align-items:center;gap:4px;margin-top:5px;font-size:9.5px}.fl .r{margin-left:auto;color:#64748b;font-size:9px}.fl .r b{font-size:11px;font-weight:600;color:#0f172a}
+.dc.RECOVERY{border-left-color:#6D3FD8}.dc.REACTIVATION{border-left-color:#C25A12}.dc.ACTIVATION{border-left-color:#1E5FB8}.dc.RETENTION{border-left-color:#0E7C6B}
+.ftb{width:100%;border:0;border-radius:10px;padding:9px 12px;color:#fff;font-weight:700;font-size:11px;background:linear-gradient(90deg,#FFB020,#F07A0C);display:flex;justify-content:space-between;margin-bottom:6px}.ftb i{font-style:normal;background:rgba(255,255,255,.28);border-radius:6px;padding:0 7px}
+.fc{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.fc span{font-size:9.5px;background:#fff;border:1px solid #d9e0e8;border-radius:6px;padding:2px 7px}
+.flow{display:grid;grid-template-columns:1fr 16px 1fr 16px 1fr;align-items:center;gap:4px;background:#f8fafc;border-radius:10px;padding:8px;margin-bottom:8px;text-align:center}.flow small{display:block;font-size:8.5px;font-weight:600;color:#94a3b8;letter-spacing:.3px;margin-bottom:3px}.flow em{font-style:normal;color:#94a3b8}
+.note{width:340px;margin-left:16px;background:#fff;border-radius:14px;padding:12px 16px;align-self:flex-start;font-size:11.5px}.note li{margin:4px 0}
+</style></head><body><div class="ph">
+<div class="hd"><b>ANALISA</b><span>Analisa sell thru, sell out, dan peluang</span></div>
+<div class="tabs"><span class="on">REAKTIVASI DEALER</span><span>PRIORITAS HUBUNGI</span><span>DEALER BARU</span></div>
+<button class="ftb">FILTER <i>2 aktif · <b id="nf"></b> dealer</i></button>
+<div class="fc"><span>Brand: ITEL ✕</span><span>Region: JABAR ✕</span></div>
+<div class="kp"><div class="k"><small>DEALER BERSTATUS 1 DES</small><b id="k1"></b><i>ACTIVE · PASSIVE · IDLE · INACTIVE</i></div><div class="k"><small>SUDAH ORDER DESEMBER</small><b id="k2"></b><i id="k2i"></i></div><div class="k"><small>NAIK STATUS BULAN INI</small><b id="k3"></b><i>status bulan ini > status 1 Des</i></div><div class="k"><small>ST DESEMBER (UNIT)</small><b id="k4"></b><i>dealer di daftar ini</i></div></div>
+<div class="p"><h3>PERPINDAHAN STATUS BULAN BERJALAN</h3><div class="s">Ketuk kategori · daftar dealer langsung berubah di bawahnya</div>
+<div class="ce" id="ce"></div>
+<div class="sh" id="shh"></div>
+<input class="sr" placeholder="Cari kode / nama dealer…">
+<div class="dl" id="dl"></div>
+<div class="lg">Ketuk kartu = rincian naik dari bawah · garis kiri = warna perpindahan.</div></div>
+</div>
+<div class="note"><b>Catatan</b><ul>
+<li>Gaya ikut halaman Analisa HP yang sekarang (font, header biru, tab, kartu mint, tombol kategori gradasi, kartu dealer + bottom sheet).</li>
+<li><b>STATUS BULAN INI</b> ditambah: status dealer per hari ini (ikut ST Desember), tampil di kartu dealer: <i>1 DES → BULAN INI</i>.</li>
+<li>Kartu ringkasan 4 mint + 6 tombol kategori (SEMUA, RECOVERY, REACTIVATION, ACTIVATION, RETENTION, BELUM ORDER) dengan jumlah &amp; persen.</li>
+<li>FILTER oren: Brand, Status awal, Status bulan ini, Region/Sales. DOWNLOAD STATUS di dalam panel filter.</li>
+<li>Desktop: kolom STATUS BULAN INI ikut ditambah di tabel DAFTAR DEALER (setelah STATUS 1 DES).</li></ul></div>
+<div class="bk" id="bk" onclick="cl()"></div><div class="sh2" id="sh2"><div class="gr"></div><div id="shc"></div></div>
+<script>
+const D=[["319.452","ADI PONSEL KULIM","IDLE",6,"PASSIVE","ANGGIE W.","CIREBON"],["022.181","AL-DIWAN SHOP","PASSIVE",0,"PASSIVE","MHD IQBAL K.","CIREBON"],["104.330","BERKAH JAYA CELL","INACTIVE",3,"PASSIVE","ANGGIE W.","CIREBON"],["207.018","CAHAYA PONSEL","ACTIVE",14,"ACTIVE","RUDI H.","KUNINGAN"],["310.775","DUTA SELULAR","PASSIVE",5,"ACTIVE","RUDI H.","KUNINGAN"],["412.009","GALAXY CELL 2","INACTIVE",0,"INACTIVE","MHD IQBAL K.","CIREBON"],["518.220","HANDAL PONSEL","ACTIVE",0,"PASSIVE","ANGGIE W.","CIREBON"],["602.114","INDAH CELL","PROSPECT",2,"PASSIVE","RUDI H.","KUNINGAN"]];
+const MAP={IDLE:"REACTIVATION",INACTIVE:"RECOVERY",PASSIVE:"ACTIVATION",ACTIVE:"RETENTION",PROSPECT:"RECOVERY"},RK={PROSPECT:0,INACTIVE:1,IDLE:2,PASSIVE:3,ACTIVE:4};
+const cat=r=>r[3]>0?MAP[r[2]]:"BELUM";let pick="ALL";
+const C=[["ALL","Semua","#0A2E57"],["RECOVERY","Recovery","#6D3FD8"],["REACTIVATION","Reactivation","#C25A12"],["ACTIVATION","Activation","#1E5FB8"],["RETENTION","Retention","#0E7C6B"],["BELUM","Belum order","#64748b"]];
+const L=c=>c==="BELUM"?"BELUM ORDER":c;
+function draw(){const n=D.length,o=D.filter(r=>r[3]>0).length;
+k1.textContent=n;k2.textContent=o;k2i.textContent=Math.round(o/n*100)+"% dari "+n+" dealer";k3.textContent=D.filter(r=>RK[r[4]]>RK[r[2]]).length;k4.textContent=D.reduce((a,r)=>a+r[3],0);nf.textContent=n;
+ce.innerHTML=C.map(([k,l,c])=>{const m=k==="ALL"?n:D.filter(r=>cat(r)===k).length;return `<button style="--s:${c}" class="${pick===k?'on':''}" data-k="${k}">${l}<em>${m}</em><small>${Math.round(m/n*100)}%</small></button>`}).join("");
+const rows=D.filter(r=>pick==="ALL"||cat(r)===pick);const cc=C.find(x=>x[0]===pick);
+shh.innerHTML=`<b>${cc[1]}</b> · ITEL Desember 2026 <i>${rows.length} dealer</i>`;
+dl.innerHTML=rows.map(r=>{const c=cat(r);return `<article class="dc ${c}" data-k="${r[0]}"><div class="d1"><span class="kd">${r[0]}</span><b class="nm">${r[1]}</b><a class="wa" style="padding:2px 8px">WA</a></div><div class="d2">${r[6]} · ${r[5]}</div><div class="fl"><span class="st ${r[2]}">${r[2]}</span><em style="color:#94a3b8;font-style:normal">→</em><span class="st ${r[4]}">${r[4]}</span><span class="mv ${c}" style="margin-left:6px">${L(c)}</span><span class="r">ST DES <b>${r[3]}</b></span></div></article>`}).join("");
+dl.querySelectorAll(".dc").forEach(el=>el.onclick=e=>{if(e.target.closest(".wa"))return;const r=D.find(x=>x[0]===el.dataset.k),c=cat(r),col=(C.find(x=>x[0]===c)||C[0])[2];
+shc.innerHTML=`<div class="hd2"><div class="av" style="background:${col}">${r[1].slice(0,2)}</div><div class="hx"><b>${r[1]}</b><span><i class="kd">${r[0]}</i><i class="pl o mv ${c}">${L(c)}</i></span></div></div>
+<div class="flow"><div><small>STATUS 1 DES</small><span class="st ${r[2]}">${r[2]}</span></div><em>→</em><div><small>STATUS BULAN INI</small><span class="st ${r[4]}">${r[4]}</span></div><em>=</em><div><small>PERPINDAHAN</small><b class="mv ${c}">${L(c)}</b></div></div>
+<div class="tl"><div><small>ST DESEMBER</small><b>${r[3]}</b><i>unit</i></div><div><small>BRAND</small><b class="dt">ITEL</b></div><div><small>HARI JALAN</small><b class="dt">2</b><i>hari</i></div></div>
+<div class="lc"><div><small>SUB REGION</small>${r[6]}</div><div><small>SALES</small>${r[5]}</div></div>
+<div class="ac"><a class="wa">WA</a><a class="op">BUKA DETAIL LENGKAP DEALER</a></div>`;bk.classList.add("on");sh2.classList.add("on");});}
+ce.onclick=e=>{const b=e.target.closest("button");if(b){pick=b.dataset.k;draw();}};
+function cl(){bk.classList.remove("on");sh2.classList.remove("on");}
+draw();
+</script></body></html>

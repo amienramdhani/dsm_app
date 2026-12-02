@@ -239,8 +239,8 @@ function apiRegionImportTemplate($token, $kind = null) {
 
 function exportAccessTypes_(): array { return [['id' => 'SUMMARY', 'label' => 'Ringkasan'], ['id' => 'BRAND', 'label' => 'Brand'], ['id' => 'KPI', 'label' => 'KPI'], ['id' => 'DOS', 'label' => 'DOS'], ['id' => 'DEALER', 'label' => 'Dealer'], ['id' => 'STATUS', 'label' => 'Status dealer']]; }
 function exportAccessCanManage_($u, ?array $rows = null): bool {
-    $role = preg_replace('/\s+/', ' ', js_upper(text_($u['role'] ?? ''))); $access = exportAccessForUser_($u, $rows);
-    return $role === 'SUPER ADMIN' && !in_array(false, $access, true);
+    $role = preg_replace('/\s+/', ' ', js_upper(text_($u['role'] ?? '')));
+    return $role === 'SUPER ADMIN'; // 2026-12-02: Super Admin selalu boleh mengatur hak export (tidak bergantung baris akses per jenis)
 }
 function exportAccessAdminState_($actor): array {
     $rows = exportAccessRows_(); $grants = []; $configured = [];
