@@ -1284,3 +1284,6 @@ Validation:
 
 ## 2026-12-02 · Reaktivasi Dealer: versi HP + STATUS BULAN INI
 - anaMove_ isi `now` (rumus status sama, jendela P-2..P). Desktop: kolom STATUS BULAN INI + filter. HP: v6MoveMob (kartu mint, tombol kategori, kartu dealer, rincian popup). Warna ikut palet desktop.
+
+## 2026-12-02 · Heatmap: transfer ke pemilik bukan luar area
+- api_exec: penjualan yang credit-nya dialihkan ke pemilik dealer / sales efektif di region itu tidak lagi masuk ext (SALES LUAR AREA); sudah terhitung di baris sub region pemilik. Ext tinggal lokasi dealer beda region tanpa pemilik / kredit tetap.

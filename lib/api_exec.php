@@ -180,7 +180,7 @@ function apiExec($token, $period, $selection = null) {
                     if ($dev && $r['q'] > 0 && !isset($onl[(string) $r['nik']])) { $pk = $r['customer'] . '|' . $r['brand']; $x['p'][$sd][$pk] = ($x['p'][$sd][$pk] ?? 0) + $r['q']; }
                 });
             }
-            if ($side === 0 && $dev && $r['q'] > 0 && ($ow = $pemOwner($r)) !== '') { $ob = $bigOf($ow); if ($ob !== $bigOf($r['nik'])) $addExt($ob, (string) $r['brand'], (string) $r['nik'], (string) $r['customer'], (int) $r['q'], (string) ($r['date'] ?? '')); }
+            // 2026-12-02: credit dialihkan ke pemilik dealer di region ini → sudah masuk baris sub region pemilik, BUKAN luar area (dulu tampil dobel).
             if ($side === 0 && $dev && $r['q'] > 0 && $pemOwner($r) === '' && ($lb = $locBig($r)) !== '' && $lb !== js_str($bigOf($r['nik']))) $addExt($lb, (string) $r['brand'], (string) $r['nik'], (string) $r['customer'], (int) $r['q'], (string) ($r['date'] ?? ''));
             if ($side === 0 && $dev && truthy($r['q'])) foreach (js_filter($rowKeys($r), $fullOK) as $k) { $daily[$k][$r['date']][$r['brand']] = ($daily[$k][$r['date']][$r['brand']] ?? 0) + $r['q']; }
         }
@@ -196,7 +196,7 @@ function apiExec($token, $period, $selection = null) {
             foreach ($qa->fetchAll(PDO::FETCH_ASSOC) as $a) {
                 if (!isset($devSet[$a['brand']]) || !isset($P[(string) $a['eff_nik']])) continue;
                 $eb = $bigOf($a['eff_nik']); $rb = $bigOf($a['raw_nik']);
-                if ($eb !== $rb) $addExt($eb, (string) $a['brand'], (string) $a['raw_nik'], (string) $a['induk'], (int) $a['q']);
+                // 2026-12-02: credit sudah ke sales region ini (eff) → masuk barisnya, bukan luar area. Tidak ditambahkan ke ext.
             }
         }
     } catch (Throwable $e) {}
