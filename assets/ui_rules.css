@@ -200,3 +200,17 @@ html body .v6fxC{display:inline-block;border-radius:5px;padding:1px 6px;font-siz
 html body .v6deFixAck{display:flex!important;gap:6px;align-items:center;font-size:11px;text-transform:none!important}html body .v6deFixAck input{display:inline-block!important;width:auto!important}
 /* 2026-12-02 tombol nonaktif: kursor "dilarang", bukan loading muter (bikin kira lagi proses). Tombol login saat kirim tetap loading. */
 html body button:disabled:not(#login .dl-btn),html body .chip:disabled{cursor:not-allowed!important}
+
+/* 2026-12-02 segmen PINDAH/KOREKSI ikut mockup: 2 kartu berdampingan, judul tebal + keterangan biasa, tanpa gaya tombol global */
+html body #app#app#app .v6deFix{grid-column:1/-1!important;display:block!important;width:100%}
+html body #app#app#app .v6deFixSeg{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+html body #app#app#app .v6deFixSeg button{all:unset;box-sizing:border-box;display:block!important;text-align:left!important;border:1px solid #CBD5E0!important;background:#fff!important;border-radius:8px!important;padding:8px 10px!important;cursor:pointer;min-height:0!important;height:auto!important;box-shadow:none}
+html body #app#app#app .v6deFixSeg button b{display:block!important;font-size:11.5px!important;font-weight:800!important;text-transform:uppercase!important;color:#15303F;margin-bottom:2px}
+html body #app#app#app .v6deFixSeg button span{display:block!important;font-size:10.5px!important;font-weight:400!important;text-transform:none!important;color:#5B6B7C!important;letter-spacing:0!important;line-height:1.35}
+html body #app#app#app .v6deFixSeg button.on{border-color:#0B5CAD!important;background:#EAF2FC!important;box-shadow:inset 0 0 0 1px #0B5CAD!important}
+html body #app#app#app .v6deFixSeg button[data-fm="2"].on{border-color:#C2410C!important;background:#FFF3EC!important;box-shadow:inset 0 0 0 1px #C2410C!important}
+html body #app#app#app #v6deFixBox{display:grid;grid-template-columns:1fr;gap:6px}html body #app#app#app #v6deFixBox[hidden]{display:none!important}
+html body #app#app#app #v6deFixHint,html body #app#app#app .v6deFixPrev,html body #app#app#app .v6deFixPrev *{text-transform:none!important;letter-spacing:0!important}
+html body #app#app#app #v6deFixHint{font-weight:400!important;color:#5B6B7C!important;font-size:10.5px!important}
+html body #app#app#app .v6deFixAck{display:flex!important;flex-direction:row!important;gap:6px;align-items:center;font-size:11px!important;font-weight:600!important;text-transform:none!important}
+html body #app#app#app .v6deFixAck input{display:inline-block!important;width:14px!important;height:14px!important;margin:0!important}
