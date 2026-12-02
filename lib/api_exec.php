@@ -274,17 +274,20 @@ function apiExec($token, $period, $selection = null) {
         }
     }
     // Paket 10: target Big Region manual menggantikan jumlah target sales (hanya QTY & DA, hanya baris Big Region)
+    $natD = [];
     foreach (array_keys($N) as $k) {
         if (strpos((string) $k, 'B|') !== 0 || !isset($N[$k]['ALL']['t'])) continue;
         $bigN = substr((string) $k, 2); $touched = false;
         foreach ($brands as $b) {
             if (!isset($N[$k][$b]['t'])) continue;
             $oq = rbBigTarget_($meta, $period, $bigN, $b, 'QTY'); $od = rbBigTarget_($meta, $period, $bigN, $b, 'DA');
-            if ($oq !== null) { $N[$k][$b]['t']['st'] = $oq; $touched = true; }
-            if ($od !== null) { $N[$k][$b]['t']['da'] = $od; $touched = true; }
+            if ($oq !== null) { $natD[$b]['st'] = ($natD[$b]['st'] ?? 0) + $oq - ($N[$k][$b]['t']['st'] ?? 0); $N[$k][$b]['t']['st'] = $oq; $touched = true; }
+            if ($od !== null) { $natD[$b]['da'] = ($natD[$b]['da'] ?? 0) + $od - ($N[$k][$b]['t']['da'] ?? 0); $N[$k][$b]['t']['da'] = $od; $touched = true; }
         }
         if ($touched) { $sT = 0; $dT = 0; foreach ($brands as $b) { $sT += $N[$k][$b]['t']['st'] ?? 0; $dT += $N[$k][$b]['t']['da'] ?? 0; } $N[$k]['ALL']['t']['st'] = $sT; $N[$k]['ALL']['t']['da'] = $dT; }
     }
+    /* 2026-12-02 total nasional ikut target region manual (keputusan Bro Ary): selisih manual vs jumlah target sales tiap Big Region ditambahkan ke node N. */
+    if ($natD && isset($N['N'])) { foreach ($natD as $b => $d) { if (!isset($N['N'][$b]['t'])) continue; foreach (['st', 'da'] as $m) if (isset($d[$m])) { $N['N'][$b]['t'][$m] = ($N['N'][$b]['t'][$m] ?? 0) + $d[$m]; if (isset($N['N']['ALL']['t'][$m])) $N['N']['ALL']['t'][$m] += $d[$m]; } } }
     // chip "dijual sales luar area": ringkasan penjual selalu; rincian dealer hanya untuk yang berhak melihat detail region itu
     $extOut = function (string $big, bool $withDealers) use (&$extAcc, $P, $meta, $bigOf) {
         if (empty($extAcc[$big])) return null; $out = []; $all = [];

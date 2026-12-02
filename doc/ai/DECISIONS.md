@@ -232,3 +232,5 @@ Rincian lengkap: `doc/ai/BRIEF_2026-11-16_PAKET_REVISI.md`. Mockup: `doc/mockup/
 - Semua dropdown DSM: gaya dropdown standar (blok abu + panah) dan bisa diketik untuk mencari (keputusan Bro Ary 2026-11-30).
 
 - 2026-12-01/02 Region dealer: Super Admin boleh tanggal mundur (sampai data pertama) untuk PINDAH REGION maupun KOREKSI SALAH INPUT; pratinjau dampak wajib; bulan yang dikunci tidak diubah; Admin biasa hanya ke depan. Mockup dsm-koreksi-region-mundur.html v2.
+
+- 2026-12-02 Total target nasional per brand = jumlah target kartu region; region yang punya target manual (Region per brand & target region) memakai target manual.

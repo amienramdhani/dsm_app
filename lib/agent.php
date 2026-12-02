@@ -407,6 +407,11 @@ function agentResource_(string $res, array $link, array $q) {
         case 'perbandingan':   return agentCall_($link, 'apiCompare', [$per(), $sel(), agentP_($q, 'mode') !== '' ? ['mode' => agentP_($q, 'mode')] : null]);
         case 'growth_type':    return agentCall_($link, 'apiGrowthType', [$per(), $sel(), $br(), null]);
         case 'dos':            return agentCall_($link, 'apiDOS', [$per(), $sel(), null, null]);
+        case 'dos_brand':      return agentDosBrand_($link, $q, $per(), $sel(), $br());
+        case 'dos_dealer':     return agentDosDealer_($link, $q, $per(), $sel(), $br());
+        case 'kpi_rgm':        if (!function_exists('apiKpiRgmPanel')) agentFail_(400, 'BAD_PARAM', 'Resource kpi_rgm belum tersedia di server ini.'); return agentCall_($link, 'apiKpiRgmPanel', [$per()]);
+        case 'dealer_status_12bln': { $d = agentP_($q, 'dealer'); if ($d === '') agentFail_(400, 'BAD_PARAM', 'dealer wajib diisi (kode dealer, cari dulu lewat r=dealer_cari).'); return agentCall_($link, 'apiDealerP12', [$per(), $sel(), $d]); }
+        case 'wilayah_tambahan': if (!function_exists('apiExtraRegionBoot')) agentFail_(400, 'BAD_PARAM', 'Resource wilayah_tambahan belum tersedia di server ini.'); $x = agentCall_($link, 'apiExtraRegionBoot', []); return $x['rows'] ?? $x;
         case 'transaksi':      return agentCall_($link, 'apiTransactionGroups', [$per(), $sel(), 1, agentDate_($q, 'dari'), agentDate_($q, 'sampai'), null, AGENT_MAX_LIST]);
         case 'dealer_cari': {
             $cari = mb_strtolower(agentP_($q, 'cari')); if (mb_strlen($cari) < 2) agentFail_(400, 'BAD_PARAM', 'cari minimal 2 huruf (nama atau kode dealer).');
@@ -434,4 +439,41 @@ function agentResource_(string $res, array $link, array $q) {
     }
     agentFail_(400, 'BAD_PARAM', 'Resource "' . $res . '" tidak dikenal. Lihat daftar di dokumen API.');
 }
-const AGENT_RESOURCES = ['orang','ringkasan','eksekutif','kpi','kpi_tim','kpi_orang','peringkat','peringkat_saya','tim','early_warning','potensi','mingguan','perbandingan','growth_type','dos','transaksi','dealer_cari','dealer','dealer_riwayat','dealer_tutup','telemarketing','tm_kpi','tm_peringkat','order','komitmen','hari_libur'];
+const AGENT_RESOURCES = ['dos_brand','dos_dealer','kpi_rgm','dealer_status_12bln','wilayah_tambahan','orang','ringkasan','eksekutif','kpi','kpi_tim','kpi_orang','peringkat','peringkat_saya','tim','early_warning','potensi','mingguan','perbandingan','growth_type','dos','transaksi','dealer_cari','dealer','dealer_riwayat','dealer_tutup','telemarketing','tm_kpi','tm_peringkat','order','komitmen','hari_libur'];
+
+/** 2026-12-02 DOS per brand (atau per TYPE kalau brand diisi) — sama dengan tabel RINCIAN DEALER × BRAND/TYPE di halaman DOS.
+ *  basis: 7/14/30/60 (hari) atau mtd. Brand yang disembunyikan di Beranda tidak ikut. */
+function agentDosBrand_(array $link, array $q, $per, $sel, ?string $brand): array {
+    $b = strtolower(agentP_($q, 'basis', '30'));
+    $f = ['view' => 'WIDE', 'brand' => $brand ?? 'ALL', 'status' => 'ALL', 'region' => 'ALL', 'subRegion' => 'ALL', 'type' => 'ALL', 'query' => '', 'pageSize' => 200, 'all' => true];
+    if ($b === 'mtd') $f['basis'] = 'mtd'; else $f['soDays'] = max(3, min(90, (int) $b ?: 30));
+    $r = agentCall_($link, 'apiDOS', [$per, $sel, $f, 0]);
+    if (empty($r['ready'])) return ['siap' => false, 'pesan' => (string) ($r['message'] ?? 'Data stok belum siap.')];
+    $T = (array) ($r['wideTotal'] ?? []); $days = max(1, (int) ($r['soDays'] ?? 30)); $habis = [];
+    foreach ($r['wide'] ?? [] as $d) foreach ((array) ($d['b'] ?? []) as $k => $a) { $a = (array) $a; if ($a['stock'] <= 0 && $a['dos'] !== null) $habis[$k] = ($habis[$k] ?? 0) + 1; }
+    $out = [];
+    foreach ($r['wideBrands'] ?? [] as $k) { $t = (array) ($T[$k] ?? []); if (!$t) continue;
+        $out[] = [$brand ? 'type' : 'brand' => $k, 'st_kumulatif' => $t['st'], 'so_kumulatif' => $t['so'], 'est_stok' => $t['stock'], 'so_basis' => $t['sellout'], 'rata_harian' => round($t['sellout'] / $days, 1),
+                  'dos_hari' => isset($t['dos']) && $t['dos'] !== null ? round((float) $t['dos'], 1) : null, 'dealer_ada_stok' => $t['nStock'] ?? null, 'dealer_stok_habis' => $habis[$k] ?? 0]; }
+    return ['per' => $brand ? 'TYPE' : 'BRAND', 'brand' => $brand, 'basis' => $b === 'mtd' ? 'bulan berjalan' : ($f['soDays'] . ' hari'), 'stok_sejak' => '2025-12-01', 'jumlah_dealer' => count($r['wide'] ?? []), 'baris' => $out];
+}
+
+/** 2026-12-02 DOS per dealer (diurutkan) — urut: rendah (DOS terendah, default) | tinggi | habis (stok habis tapi SO jalan) | stok (stok terbesar).
+ *  brand diisi → baris per TYPE di brand itu; kosong → per brand. cari = nama/kode dealer. */
+function agentDosDealer_(array $link, array $q, $per, $sel, ?string $brand): array {
+    $b = strtolower(agentP_($q, 'basis', '30')); $urut = strtolower(agentP_($q, 'urut', 'rendah')); $cari = mb_strtoupper(agentP_($q, 'cari'));
+    $f = ['view' => 'WIDE', 'brand' => $brand ?? 'ALL', 'status' => 'ALL', 'region' => 'ALL', 'subRegion' => 'ALL', 'type' => 'ALL', 'query' => '', 'pageSize' => 200, 'all' => true];
+    if ($b === 'mtd') $f['basis'] = 'mtd'; else $f['soDays'] = max(3, min(90, (int) $b ?: 30));
+    $r = agentCall_($link, 'apiDOS', [$per, $sel, $f, 0]);
+    if (empty($r['ready'])) return ['siap' => false, 'pesan' => (string) ($r['message'] ?? 'Data stok belum siap.')];
+    $L = [];
+    foreach ($r['wide'] ?? [] as $d) {
+        if ($cari !== '' && !str_contains(mb_strtoupper(($d['customer'] ?? '') . ' ' . ($d['nama'] ?? '')), $cari)) continue;
+        foreach ((array) ($d['b'] ?? []) as $k => $a) { $a = (array) $a; if ($brand && str_starts_with((string) $k, 'TOTAL ')) continue; if (!$a['st'] && !$a['so'] && !$a['stock']) continue;
+            $L[] = ['kode' => $d['customer'], 'dealer' => $d['nama'], 'sales' => $d['sales'] ?? '', ($brand ? 'type' : 'brand') => $k, 'est_stok' => $a['stock'], 'so_basis' => $a['sellout'],
+                    'dos_hari' => $a['dos'] !== null ? round((float) $a['dos'], 1) : null, 'kondisi' => $a['stock'] <= 0 && $a['dos'] !== null ? 'STOK HABIS' : ($a['status'] ?? '')]; } }
+    if ($urut === 'habis') { $L = array_values(array_filter($L, fn($x) => $x['est_stok'] <= 0 && $x['so_basis'] > 0)); usort($L, fn($p, $q) => $q['so_basis'] <=> $p['so_basis']); }
+    elseif ($urut === 'stok') usort($L, fn($p, $q) => $q['est_stok'] <=> $p['est_stok']);
+    else { $L = array_values(array_filter($L, fn($x) => $x['dos_hari'] !== null)); usort($L, fn($p, $q) => $urut === 'tinggi' ? $q['dos_hari'] <=> $p['dos_hari'] : $p['dos_hari'] <=> $q['dos_hari']); }
+    return $L;
+}

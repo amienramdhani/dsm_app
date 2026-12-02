@@ -65,6 +65,7 @@ function apiDealerRegionFixPreview($token, $a) {
 
 /** Simpan koreksi: pindah baris bulan tidak dikunci + catat Dealer_Region mulai tanggal itu + publish. */
 function apiDealerRegionFixSave($token, $a, $reason) {
+    if ((new ReflectionFunction('validateConfigChange_'))->getNumberOfParameters() < 3) fail_('Server belum lengkap: lib/publish.php masih versi lama (validateConfigChange_ belum menerima izin mapping mundur). Pasang lib/publish.php terbaru.');
     $reason = text_($reason); if (mb_strlen($reason) < 5) fail_('Isi alasan minimal 5 karakter.');
     @ini_set('memory_limit', '2560M');
     return with_lock_(function () use ($token, $a, $reason) {

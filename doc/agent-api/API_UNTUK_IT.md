@@ -162,6 +162,11 @@ Format: `GET /agent_api.php?r=<resource>&<parameter>`
 | `dealer_riwayat` | Ringkasan riwayat dealer | `brand`, `dari`, `sampai`, `cari`, `level`, `nik` |
 | `dealer_tutup` | Daftar pengajuan dealer tutup | - |
 | `dos` | Kondisi stok dealer (7 kondisi DOS) | `periode`, `nik` |
+| `dos_brand` | DOS per brand: ST & SO kumulatif sejak 1 Des 2025, est. stok, SO basis, rata-rata harian, DOS (hari), jumlah dealer ada stok & stok habis. Isi `brand` → per TYPE di brand itu | `periode`, `nik`, `brand`, `basis` (7/14/30/60 atau `mtd`, default 30) |
+| `dos_dealer` | Daftar dealer per brand (atau per TYPE kalau `brand` diisi) dengan est. stok, SO basis, DOS, kondisi (termasuk STOK HABIS), diurutkan. Berhalaman | `periode`, `nik`, `brand`, `basis` (7/14/30/60/`mtd`), `urut` (`rendah` default, `tinggi`, `habis`, `stok`), `cari` (nama/kode dealer), `halaman`, `per_halaman` |
+| `kpi_rgm` | Pencapaian KPI semua RGM: total poin, poin per brand, rincian indikator (khusus RGM ke atas) | `periode` |
+| `dealer_status_12bln` | Status dealer 12 bulan per brand (aktif/tidak per bulan) | `dealer` (kode, wajib), `periode` |
+| `wilayah_tambahan` | Daftar sales/ASM yang pegang lebih dari 1 region (khusus Admin) | - |
 | `transaksi` | Ringkasan transaksi per kelompok (bukan baris mentah) | `periode`, `dari`, `sampai` (YYYY-MM-DD), `nik` |
 
 **Telemarketing & lainnya**

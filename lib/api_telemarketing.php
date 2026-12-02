@@ -147,7 +147,8 @@ function apiTMProfileSave($token, $nik, $input) {
 function apiTMAssignmentSave($token, $nik, $input) {
     $u=tmGuardManage_($token,$nik);$input=(array)$input;
     return with_lock_named_('dsm_tm', function()use($u,$nik,$input){
-        $db=snapshot_();$profile=tmProfile_($nik);if((int)($input['revision']??-1)!==(int)$profile['revision'])fail_('Penugasan berubah. Muat ulang dahulu.');
+        @set_time_limit(300);/* 2026-12-02 penugasan besar (ribuan dealer) dulu kehabisan waktu → jawaban server tidak valid */
+        $db=snapshot_();$profile=tmProfile_($nik);if((int)($input['revision']??-1)!==(int)$profile['revision'])fail_('Penugasan berubah. Muat ulang dahulu.');$ownMemo=[];$tmDay=tmToday_();$dbaI=dbaIndex_();$own=function($d,$b)use(&$ownMemo,$db,$tmDay,$dbaI){$k=$d.'|'.$b;return $ownMemo[$k]??($ownMemo[$k]=dealerBrandOwner_($db,(string)$d,$b,$tmDay,$dbaI));};
         $mode=$input['mode']??'SELECTED';if(!in_array($mode,['ALL','SELECTED','MIXED'],true))fail_('Mode penugasan tidak valid.');
         $sales=array_values(array_unique(array_map('text_', (array)($input['sales']??[]))));
         $brands=array_values(array_unique(array_map('js_upper',(array)($input['brands']??[]))));
@@ -161,20 +162,21 @@ function apiTMAssignmentSave($token, $nik, $input) {
                 if(!$region||!in_array($brand,$knownBrands,true)||!$selectedSales||!in_array($selection,['ALL','SELECTED'],true))fail_('Lengkapi region, Sales, brand, dan cakupan dealer.');
                 foreach($selectedSales as $s){$person=person_($db,$s);if(!$person||empty($person['sales'])||($person['wilayah']??'')!==$region)fail_('Sales tidak sesuai wilayah kelompok.');}
                 if($selection==='ALL'){
-                    foreach($db['meta']['customers'] as $id=>$dealer){$owner=dealerBrandOwner_($db,(string)$id,$brand,tmToday_(),dbaIndex_());if(in_array($owner['nik'],$selectedSales,true))$requested[]=['dealer'=>(string)$id,'brand'=>$brand];}
-                }else foreach((array)($g['dealers']??[]) as $id){$id=text_($id);$owner=dealerBrandOwner_($db,$id,$brand,tmToday_(),dbaIndex_());if(!isset($db['meta']['customers'][$id])||!in_array($owner['nik'],$selectedSales,true))fail_('Dealer pilihan harus milik Sales pada wilayah dan brand kelompok.');$requested[]=['dealer'=>$id,'brand'=>$brand];}
+                    foreach($db['meta']['customers'] as $id=>$dealer){$owner=$own((string)$id,$brand);if(in_array($owner['nik'],$selectedSales,true))$requested[]=['dealer'=>(string)$id,'brand'=>$brand];}
+                }else foreach((array)($g['dealers']??[]) as $id){$id=text_($id);$owner=$own($id,$brand);if(!isset($db['meta']['customers'][$id])||!in_array($owner['nik'],$selectedSales,true))fail_('Dealer pilihan harus milik Sales pada wilayah dan brand kelompok.');$requested[]=['dealer'=>$id,'brand'=>$brand];}
             }
             $mode=count($groups)===1&&($groups[0]['mode']??'')==='ALL'?'ALL':'MIXED';
             $sales=array_values(array_unique(array_merge(...array_map(fn($g)=>(array)($g['sales']??[]),$groups))));
         }else{
             if($mode!=='SELECTED'&&(!$sales||!$brands))fail_('Pilih Sales dan brand untuk cakupan seluruh dealer Sales.');
             $requested=$mode==='ALL'?[]:(array)($input['pairs']??[]);
-            if($mode!=='SELECTED')foreach($db['meta']['customers'] as $id=>$dealer)foreach($brands as $brand){$o=dealerBrandOwner_($db,(string)$id,$brand,tmToday_(),dbaIndex_());if(in_array($o['nik'],$sales,true))$requested[]=['dealer'=>(string)$id,'brand'=>$brand];}
+            if($mode!=='SELECTED')foreach($db['meta']['customers'] as $id=>$dealer)foreach($brands as $brand){$o=$own((string)$id,$brand);if(in_array($o['nik'],$sales,true))$requested[]=['dealer'=>(string)$id,'brand'=>$brand];}
         }
         $existing=tmLivePairs_($nik);$old=[];foreach($existing as $x)$old[tmPairKey_($x['dealer'],$x['brand'])]=$x;
-        $pairs=[];foreach($requested as $x){$d=text_($x['dealer']??'');$b=js_upper(text_($x['brand']??''));if(!isset($db['meta']['customers'][$d])||!in_array($b,$knownBrands,true))fail_('Dealer atau brand penugasan tidak dikenal.');$owner=dealerBrandOwner_($db,$d,$b,tmToday_(),dbaIndex_());$key=tmPairKey_($d,$b);$pairs[$key]=['dealer'=>$d,'brand'=>$b,'sales_nik'=>$owner['nik'],'assigned_at'=>$old[$key]['assigned_at']??tmToday_()];}
+        $pairs=[];foreach($requested as $x){$d=text_($x['dealer']??'');$b=js_upper(text_($x['brand']??''));if(!isset($db['meta']['customers'][$d])||!in_array($b,$knownBrands,true))fail_('Dealer atau brand penugasan tidak dikenal.');$owner=$own($d,$b);$key=tmPairKey_($d,$b);$pairs[$key]=['dealer'=>$d,'brand'=>$b,'sales_nik'=>$owner['nik'],'assigned_at'=>$old[$key]['assigned_at']??tmToday_()];}
         $pairs=array_values($pairs);
-        foreach($pairs as $x){$other=tmQuery_('SELECT nik FROM _tm_assignment WHERE dealer=? AND brand=? AND nik<>?',[$x['dealer'],$x['brand'],$nik]);if($other)fail_($x['dealer'].' / '.$x['brand'].' sudah ditangani Telemarketing '.$other[0]['nik'].'. Lepaskan penugasan lama dahulu.');}
+        $taken=[];foreach(tmQuery_('SELECT dealer,brand,nik FROM _tm_assignment WHERE nik<>?',[$nik]) as $t)$taken[tmPairKey_($t['dealer'],js_upper($t['brand']))]=$t['nik'];
+        foreach($pairs as $x){$k2=tmPairKey_($x['dealer'],$x['brand']);$other=isset($taken[$k2])?[['nik'=>$taken[$k2]]]:[];if($other)fail_($x['dealer'].' / '.$x['brand'].' sudah ditangani Telemarketing '.$other[0]['nik'].'. Lepaskan penugasan lama dahulu.');}
         $current=substr(tmToday_(),0,7);$first=!tmQuery_('SELECT nik FROM _tm_scope WHERE nik=? LIMIT 1',[$nik]);
         $correct=!empty($input['correctCurrent']);$reason=text_($input['reason']??'');if(strlen($reason)<5)fail_('Isi alasan perubahan minimal 5 karakter.');
         $effective=($correct||$first)?$current:tmNextPeriod_($current);
@@ -183,7 +185,7 @@ function apiTMAssignmentSave($token, $nik, $input) {
         assertPeriodOpen_($effective);
         $pdo=db_();$pdo->beginTransaction();try{
             tmExec_('DELETE FROM _tm_assignment WHERE nik=?',[$nik]);
-            foreach($pairs as $x)tmExec_('INSERT INTO _tm_assignment (dealer,brand,nik,sales_nik,assigned_at) VALUES (?,?,?,?,?)',[$x['dealer'],$x['brand'],$nik,$x['sales_nik'],$x['assigned_at']]);
+            foreach(array_chunk($pairs,500) as $ch){$v=[];foreach($ch as $x)array_push($v,$x['dealer'],$x['brand'],$nik,$x['sales_nik'],$x['assigned_at']);tmExec_('INSERT INTO _tm_assignment (dealer,brand,nik,sales_nik,assigned_at) VALUES '.implode(',',array_fill(0,count($ch),'(?,?,?,?,?)')),$v);}
             tmExec_('DELETE FROM _tm_scope WHERE nik=? AND period>?',[$nik,$effective]);
             $scope=tmJson_(['pairs'=>$pairs,'mode'=>$mode,'sales'=>$sales,'groups'=>$groups,'reason'=>$reason]);
             tmExec_('INSERT INTO _tm_scope (nik,period,data,actor,updated_at) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE data=VALUES(data),actor=VALUES(actor),updated_at=VALUES(updated_at)',[$nik,$effective,$scope,$u['nik'],iso_now()]);

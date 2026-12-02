@@ -53,6 +53,7 @@ require_once __DIR__ . '/lib/api_telemarketing.php';
 require_once __DIR__ . '/lib/api_push.php';
 require_once __DIR__ . '/lib/api_notif.php';
 require_once __DIR__ . '/lib/api_ai.php';
+if (is_file(__DIR__ . '/lib/extra_region.php')) require_once __DIR__ . '/lib/extra_region.php';
 require_once __DIR__ . '/lib/agent.php';
 
 header('Content-Type: application/json; charset=utf-8');
