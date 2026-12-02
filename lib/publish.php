@@ -318,7 +318,8 @@ function revokeChanged_(array $before, array $after): void {
         db_()->prepare('DELETE FROM _sessions WHERE nik IN (' . implode(',', array_fill(0, count($chunk), '?')) . ')')->execute($chunk);
     }
 }
-function validateConfigChange_(array $old, array $meta): void {
+/** $allowBackdated: callable(row) → true untuk mapping mundur yang sengaja diizinkan (Koreksi region salah input, Super Admin). */
+function validateConfigChange_(array $old, array $meta, ?callable $allowBackdated = null): void {
     rgmRuleCheck_($old['meta'], $meta);
     $activeSuper = js_filter($meta['people'], fn($p) => $p['role'] === 'SUPER ADMIN' && PortalCore::active(account_($p['nik'])['AKTIF'] ?? null));
     if (!$activeSuper) fail_('Harus ada Super Admin aktif.');
@@ -327,7 +328,7 @@ function validateConfigChange_(array $old, array $meta): void {
     $oldDr = array_map('js_json_', $old['meta']['dealerRegions'] ?? []);
     foreach ($meta['dealerRegions'] ?? [] as $r) {
         $existed = in_array(js_json_($r), $oldDr, true);
-        if (!$existed && strcmp((string) $r['from'], js_str($last)) <= 0) fail_('Mapping dealer baru harus efektif setelah cutoff publikasi ' . js_str($last));
+        if (!$existed && strcmp((string) $r['from'], js_str($last)) <= 0 && !($allowBackdated && $allowBackdated($r))) fail_('Mapping dealer baru harus efektif setelah cutoff publikasi ' . js_str($last));
     }
     $newDr = array_map('js_json_', $meta['dealerRegions'] ?? []);
     foreach ($old['meta']['dealerRegions'] ?? [] as $r) if (!in_array(js_json_($r), $newDr, true)) fail_('Riwayat mapping tidak boleh dihapus/diubah; tambahkan tanggal efektif baru.');

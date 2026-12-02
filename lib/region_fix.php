@@ -6,8 +6,10 @@
  * lalu dipublish ulang. Bulan yang dikunci (Period_Locks) tidak disentuh. */
 
 function rfLocked_(): array {
+    /* Gagal baca Kunci periode → batalkan (jangan anggap tidak ada bulan terkunci). */
     $o = [];
-    try { foreach (optionalTable_('Period_Locks') as $r) if (truthy($r['TERKUNCI'] ?? null) && ($r['TERKUNCI'] ?? null) !== 'FALSE') $o[(string) $r['PERIODE']] = 1; } catch (Throwable $e) {}
+    try { $rows = optionalTable_('Period_Locks'); } catch (Throwable $e) { fail_('Kunci periode tidak bisa dibaca, koreksi dibatalkan: ' . $e->getMessage()); }
+    foreach ($rows as $r) if (truthy($r['TERKUNCI'] ?? null) && ($r['TERKUNCI'] ?? null) !== 'FALSE') $o[(string) $r['PERIODE']] = 1;
     return $o;
 }
 
@@ -44,7 +46,8 @@ function rfPlan_(array $db, array $a): array {
     $list = array_values(array_filter($months, fn($m) => $m['st'] || $m['so']));
     foreach ($list as &$m) $m['from'] = array_keys($m['from']); unset($m);
     $now = text_(RegionCore::route($db, ['customer' => $id, 'date' => $date, 'nik' => $db['meta']['customers'][$id]['nik'] ?? ''], 'ST'));
-    return ['dealer' => $id, 'induk' => $cu, 'big' => $big, 'date' => $date, 'now' => $now, 'months' => $list, 'moves' => $moves, 'match' => $match];
+    $toko = []; foreach ($db['meta']['customers'] as $k => $cc) if (custInduk_($db['meta'], (string) $k) === $cu) $toko[] = ['kode' => (string) $k, 'nama' => text_($cc['nama'] ?? $cc['name'] ?? '')];
+    return ['dealer' => $id, 'induk' => $cu, 'toko' => $toko, 'big' => $big, 'date' => $date, 'now' => $now, 'months' => $list, 'moves' => $moves, 'match' => $match];
 }
 
 /** Pratinjau (tanpa menyimpan). */
@@ -65,7 +68,8 @@ function apiDealerRegionFixSave($token, $a, $reason) {
         if ($bigKey === null) fail_('Region ' . $big . ' tidak ada di Region Map.');
         $nMonths = count(array_filter($pl['months'], fn($m) => !$m['locked']));
         $nLocked = count(array_filter($pl['months'], fn($m) => $m['locked']));
-        $msg = 'KOREKSI REGION ' . $pl['dealer'] . ': ' . ($pl['now'] ?: '-') . ' → ' . $big . ' berlaku mundur mulai ' . $pl['date'] . ' (' . $nMonths . ' bulan dihitung ulang' . ($nLocked ? ', ' . $nLocked . ' bulan dikunci tidak diubah' : '') . ')';
+        $kind = js_upper(text_($a['kind'] ?? 'KOREKSI')) === 'PINDAH' ? 'PINDAH REGION (MUNDUR) ' : 'KOREKSI REGION ';
+        $msg = $kind . $pl['dealer'] . ': ' . ($pl['now'] ?: '-') . ' → ' . $big . ' mulai ' . $pl['date'] . ' (' . $nMonths . ' bulan dihitung ulang' . ($nLocked ? ', ' . $nLocked . ' bulan dikunci tidak diubah' : '') . ')';
         checkpoint_($c['u']['nik'], $msg . ' · ' . $reason);
         $before = readGrid_('Dealer_Region');
         try {
@@ -86,13 +90,19 @@ function apiDealerRegionFixSave($token, $a, $reason) {
                 $parts[$kind][$p][$bigKey] = ['file' => partWrite_($kind, (string) $p, (string) $bigKey, array_merge($cur, $moved)), 'cutoff' => $tgt['cutoff'] ?? PortalCore::end($p)];
             }
             // Routing ke depan & bulan baru: Dealer_Region mulai tanggal koreksi (hapus entri lain dealer ini yang lebih baru/sama).
-            $g = dealerRegionGrid_();
-            $g['rows'] = array_values(js_filter($g['rows'], fn($r) => !(text_($r['KODE CUSTOMER'] ?? null) === $pl['dealer'] && strcmp((string) ($r['BERLAKU_MULAI'] ?? ''), $pl['date']) >= 0 && js_upper(text_($r['WILAYAH'] ?? null)) === js_upper($big))));
+            $g = dealerRegionGrid_(); // riwayat lama tidak dihapus (aturan validateConfigChange_), cukup tambah entri koreksi
             $g['rows'][] = ['KODE CUSTOMER' => $pl['dealer'], 'WILAYAH' => $big, 'BERLAKU_MULAI' => $pl['date'], 'CATATAN' => 'KOREKSI · ' . $reason, 'UPDATED_BY' => $c['u']['nik'], 'UPDATED_AT' => iso_now()];
             dealerRegionWrite_($g);
-            $meta = meta_(); validateConfigChange_($db, $meta);
-            publish_($meta, $db['raw'], $db['coverage'], $c['u']['nik'], $msg . ' · ' . $reason, null, $parts);
+            $dealer = $pl['dealer']; $fixDate = $pl['date'];
+            $meta = meta_(); validateConfigChange_($db, $meta, fn($r) => $r['customer'] === $dealer && $r['from'] === $fixDate && js_upper($r['region']) === js_upper($big));
         } catch (Throwable $e) { if ($before) restoreGrid_('Dealer_Region', $before); throw $e; }
+        /* Publish di luar blok rollback Dealer_Region: kalau gagal setelah snapshot aktif berganti, tabel tidak dibalik sepihak.
+         * Pemulihan lewat titik pemulihan (checkpoint) yang dibuat di atas. */
+        try { publish_($meta, $db['raw'], $db['coverage'], $c['u']['nik'], $msg . ' · ' . $reason, null, $parts); }
+        catch (Throwable $e) {
+            $still = true; try { if (function_exists('snapshot_forget_')) snapshot_forget_(); $still = (string) (snapshot_()['id'] ?? '') === (string) ($db['id'] ?? ''); } catch (Throwable $_) {}
+            if ($still && $before) { restoreGrid_('Dealer_Region', $before); throw $e; } // snapshot belum berganti → aman dibalik penuh
+            fail_('Publish koreksi gagal: ' . $e->getMessage() . ' — pulihkan lewat Admin › Titik pemulihan (checkpoint "' . $msg . '") bila data terlihat setengah jadi.'); }
         audit_($c['u']['nik'], 'DEALER_REGION_FIX', $msg . ' · ' . $reason);
         return ['ok' => true, 'msg' => $msg];
     });

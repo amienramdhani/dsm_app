@@ -35,7 +35,9 @@ function ptCandidates_(array $db,array $u,array $src): array {
     foreach ($db['meta']['people'] as $p) {
         if ($p['nik']===$src['nik'] || $p['role']!=='SALES' || !truthy($p['sales']??false)) continue;
         if (ptIsVac_($src) && ptIsVac_($p)) continue;
-        if (js_upper(text_($p['wilayah']??''))!==js_upper(text_($src['wilayah']??''))) continue;
+        /* 2026-12-02 akun VACANT area sumber selalu boleh jadi penerima walau penulisan wilayahnya beda (mis. VACANT SUMATERA UTARA vs SUMATERA BAG. UTARA) — dulu tersaring sehingga commit gagal "Assignment dealer tidak valid". */
+        $vacOwn = ptIsVac_($p) && !ptIsVac_($src) && ptArea_($p) === ptArea_($src);
+        if (!$vacOwn && js_upper(text_($p['wilayah']??''))!==js_upper(text_($src['wilayah']??''))) continue;
         $a=account_($p['nik']); if($a && !PortalCore::active($a['AKTIF']??null)) continue;
         if($u['role']!=='SUPER ADMIN' && !canManageUser_($u,$p)) continue;
         $out[]=['nik'=>$p['nik'],'nama'=>$p['nama'],'region'=>$p['region']??'','wilayah'=>$p['wilayah']??'','vac'=>ptIsVac_($p)];

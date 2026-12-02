@@ -1247,3 +1247,6 @@ Validation:
 - 2026-12-01 Video tutorial login pertama DSM + Google Authenticator (versi HP 9:16 & laptop 16:9) + sumber render di doc/panduan/video-authenticator/. Kode aplikasi tidak diubah.
 - 2026-12-01 Video tutorial Authenticator: ditambah narasi suara perempuan (AI offline) versi HP & laptop.
 - 2026-12-02 Fix Hak export: jenis export baru (tanpa baris) ikut aturan otomatis → Super Admin utama tidak terkunci dari panel Hak export. Kursor tombol nonaktif jadi not-allowed (bukan wait).
+- 2026-12-02 Koreksi region (review AI Amien): validateConfigChange_ terima izin mapping mundur khusus koreksi (sebelumnya selalu gagal); riwayat Dealer_Region tidak dihapus; gagal baca Kunci periode → batal; koreksi dijalankan sebelum apiDealerSave; pratinjau menyebut semua toko di induk; Dealer_Region hanya dibalik bila snapshot belum berganti.
+- 2026-12-02 Fix Alihkan Portofolio ke VACANT: akun VACANT area sumber selalu jadi kandidat penerima (sebelumnya tersaring beda penulisan wilayah → 'Assignment dealer tidak valid').
+- 2026-12-02 Region dealer digabung (mockup v2): Super Admin boleh tanggal mundur untuk PINDAH REGION maupun KOREKSI SALAH INPUT (riwayat beda label); pratinjau dampak + centang muncul otomatis bila tanggal < data terpublikasi; Admin biasa tetap ke depan.
