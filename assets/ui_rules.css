@@ -180,3 +180,23 @@ html body .v6kRgPop{width:350px}html body .v6kRgPop .v6kRgList{display:grid;grid
 html body .v6kRgPop .v6kRgList label{display:flex!important;align-items:center;gap:6px;font-size:11px;text-transform:uppercase;font-weight:600;padding:2px 0}
 html body .v6kRgPop .v6kRgList input{display:inline-block!important;margin:0!important}
 html body #app#app .v6kTg .v6kRev{display:inline-block;margin-top:4px;border:1px solid #0B5CAD;border-radius:6px;background:#fff;color:#0B5CAD;padding:3px 8px;font-weight:700;font-size:10.5px;text-transform:uppercase}
+/* 2026-12-01 kartu KPI RGM: daftar type ringkas "N type ⓘ" (mockup dsm-kpi-rgm-label.html) */
+html body .rgTp{position:relative;cursor:help;display:inline-flex!important;align-items:center;gap:3px}
+html body .rgTp>i{display:inline-flex;width:13px;height:13px;border-radius:50%;border:1px solid #8A9AAD;font-style:normal;font-size:9px;align-items:center;justify-content:center;color:#5B6B7C;background:#fff}
+html body .rgTp.on>i{background:#0B5CAD;color:#fff;border-color:#0B5CAD}
+html body .rgTp .rgTpPop{display:none;position:absolute;left:0;top:16px;z-index:30;width:300px;max-width:80vw;white-space:normal;background:#fff;border:1px solid #DCE3EB;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.14);padding:8px;font-size:10.5px;line-height:1.45;color:#15303F;font-weight:400;text-align:left}
+html body .rgTp:hover .rgTpPop,html body .rgTp.on .rgTpPop,html body .rgTp:focus .rgTpPop{display:block}
+/* 2026-12-01 Koreksi region salah input (mockup dsm-koreksi-region-mundur.html) */
+html body .v6deFix{grid-column:1/-1;margin-top:4px}
+html body .v6deFixSeg{display:flex;gap:6px;margin:2px 0 8px}
+html body .v6deFixSeg button{flex:1;text-align:left;border:1px solid #CBD5E0;background:#fff;border-radius:7px;padding:7px 9px;cursor:pointer;text-transform:none!important}
+html body .v6deFixSeg button b{display:block;font-size:11.5px;text-transform:uppercase}html body .v6deFixSeg button span{font-size:10.5px;color:#5B6B7C;font-weight:400}
+html body .v6deFixSeg button.on{border-color:#0B5CAD;background:#EAF2FC;box-shadow:inset 0 0 0 1px #0B5CAD}
+html body .v6deFixSeg button[data-fm="2"].on{border-color:#C2410C;background:#FFF3EC;box-shadow:inset 0 0 0 1px #C2410C}
+html body .v6deFixPrev{border:1px solid #F3C9A8;border-left:4px solid #C2410C;background:#FFF8F3;border-radius:8px;padding:8px 10px;margin:8px 0}
+html body .v6fxT{border-collapse:collapse;width:100%;margin-top:6px}html body .v6fxT th,html body .v6fxT td{border:1px solid #E1E6EC;padding:3px 7px;text-align:right;font-size:11px}
+html body .v6fxT th{background:#E6EBF1}html body .v6fxT .l{text-align:left}html body .v6fxT tr.t td{font-weight:700;background:#E6EBF1;border-top:2px solid #15303F}html body .v6fxT tr.lk td{color:#8A9AAD}
+html body .v6fxC{display:inline-block;border-radius:5px;padding:1px 6px;font-size:10px;font-weight:700}html body .v6fxC.ok{background:#E3F4EC;color:#0E7C6B}html body .v6fxC.lk{background:#EEF1F5;color:#5B6B7C}
+html body .v6deFixAck{display:flex!important;gap:6px;align-items:center;font-size:11px;text-transform:none!important}html body .v6deFixAck input{display:inline-block!important;width:auto!important}
+/* 2026-12-02 tombol nonaktif: kursor "dilarang", bukan loading muter (bikin kira lagi proses). Tombol login saat kirim tetap loading. */
+html body button:disabled:not(#login .dl-btn),html body .chip:disabled{cursor:not-allowed!important}

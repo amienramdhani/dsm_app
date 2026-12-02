@@ -1,0 +1,37 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Koreksi region salah input (mundur)</title><style>
+*{box-sizing:border-box}body{margin:0;background:#F4F6F9;font-family:Inter,Segoe UI,Arial,sans-serif;color:#15303F;font-size:12px}.w{max-width:1100px;margin:0 auto;padding:18px}
+h2{font-size:13px;margin:18px 0 8px}.card{background:#fff;border:1px solid #DCE3EB;border-radius:10px;padding:14px}.lab{font-size:10.5px;font-weight:700;margin-bottom:4px;text-transform:uppercase}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.dd,.in{border:1px solid #CBD5E0;border-radius:6px;padding:7px 9px;background:#fff;width:100%}.dd{background:#F1F4F8;display:flex;justify-content:space-between}.dd:after{content:"⌄"}
+.hint{font-size:10.5px;color:#5B6B7C;margin-top:4px;line-height:1.45}.seg{display:flex;gap:6px;margin:4px 0 10px}.seg button{flex:1;border:1px solid #CBD5E0;background:#fff;border-radius:7px;padding:8px;text-align:left;cursor:pointer;font:inherit}
+.seg button b{display:block;font-size:11.5px}.seg button.on{border-color:#0B5CAD;background:#EAF2FC;box-shadow:inset 0 0 0 1px #0B5CAD}.seg .w2.on{border-color:#C2410C;background:#FFF3EC;box-shadow:inset 0 0 0 1px #C2410C}
+.warn{border:1px solid #F3C9A8;border-left:4px solid #C2410C;background:#FFF8F3;border-radius:8px;padding:10px;margin-top:10px}
+table{border-collapse:collapse;width:100%;margin-top:6px}th,td{border:1px solid #E1E6EC;padding:4px 8px;text-align:right;font-size:11px}th{background:#E6EBF1}td.l,th.l{text-align:left}tr.t td{font-weight:700;background:#E6EBF1;border-top:2px solid #15303F}
+.chip{display:inline-block;border-radius:5px;padding:1px 6px;font-size:10px;font-weight:700}.lk{background:#EEF1F5;color:#5B6B7C}.ok{background:#E3F4EC;color:#0E7C6B}
+.btn{display:inline-block;border-radius:6px;padding:7px 12px;font-weight:700;font-size:11px;border:1px solid #0B5CAD;background:#0B5CAD;color:#fff}.btn.o{background:#C2410C;border-color:#C2410C}
+.ck{display:flex;gap:6px;align-items:flex-start;margin-top:8px;font-size:11px}.note{background:#fff;border-left:4px solid #0E7C6B;padding:8px 12px;line-height:1.55}
+</style></head><body><div class="w">
+<div class="note"><b>USULAN · khusus SUPER ADMIN.</b> Di Cari &amp; Edit Dealer › REGION DEFAULT ada 2 jenis perubahan. Bawaan tetap <b>PINDAH REGION</b> (mulai setelah data terpublikasi). Pilih <b>KOREKSI SALAH INPUT</b> kalau dari awal regionnya memang salah: boleh mundur sampai data pertama (1 Des 2025), angka bulan lalu ikut pindah. Contoh: GIO CELL · BT01208.</div>
+<h2>REGION DEFAULT · GIO CELL (BT01208)</h2>
+<div class="card">
+<div class="lab">Jenis perubahan</div>
+<div class="seg"><button class="w1" onclick="md(1)"><b>PINDAH REGION</b><span class="hint">Dealer memang pindah. Berlaku mulai 02 Des 2026; bulan lalu tetap di region lama.</span></button>
+<button class="w2 on" onclick="md(2)"><b>KOREKSI SALAH INPUT</b><span class="hint">Dari awal salah region. Boleh mundur; angka bulan lalu ikut pindah.</span></button></div>
+<div class="g2"><div><div class="lab">Region default</div><div class="dd">JAWA TENGAH</div><div class="hint">Sekarang: SUMATERA BAG. SELATAN (sejak data pertama) → JAWA TENGAH mulai 01 Des 2026.</div></div>
+<div><div class="lab">Berlaku mulai</div><input class="in" id="dt" type="date" value="2025-12-01" min="2025-12-01" onchange="calc()"><div class="hint" id="dh">Paling awal 01 Des 2025 (data pertama). Bulan yang sudah DIKUNCI tidak bisa ikut diubah.</div></div></div>
+<div class="warn" id="wr"><b>Yang akan berubah</b> <span class="hint">(ST/SO dealer ini pindah dari SUMATERA BAG. SELATAN ke JAWA TENGAH)</span>
+<table><tr><th class="l">BULAN</th><th>ST (unit)</th><th>SO (unit)</th><th>OMZET</th><th class="l">STATUS</th></tr><tbody id="tb"></tbody></table>
+<div class="hint" style="margin-top:6px">Pencapaian Sumatera Bag. Selatan turun dan Jawa Tengah naik di bulan-bulan itu, termasuk KPI ASM/RGM dan export. Bulan <span class="chip lk">DIKUNCI</span> tidak diubah dan dicatat di riwayat.</div>
+<label class="ck"><input type="checkbox" id="ack" onchange="document.getElementById('go').style.opacity=this.checked?1:.4"> Saya paham angka bulan-bulan di atas akan berubah.</label></div>
+<div style="margin-top:10px"><div class="lab">Alasan (wajib)</div><input class="in" placeholder="Mis. salah input region sejak awal, dealer sebenarnya di Jawa Tengah"></div>
+<div style="margin-top:10px;text-align:right"><span class="btn o" id="go" style="opacity:.4">SIMPAN KOREKSI &amp; PUBLISH</span></div>
+</div>
+<h2>RIWAYAT DEALER (setelah disimpan)</h2>
+<div class="card" style="font-size:11.5px">01/12/2026 19:50 · <b>KOREKSI REGION</b> BT01208: SUMATERA BAG. SELATAN → JAWA TENGAH berlaku mundur mulai 01 Des 2025 (12 bulan dihitung ulang) · salah input region sejak awal · ADMINPUSAT</div>
+</div><script>
+const M=[['Des 2025',3,2,'2.450.000'],['Jan 2026',4,3,'3.100.000'],['Feb 2026',2,2,'1.640.000'],['Mar 2026',5,4,'4.120.000'],['Apr 2026',3,3,'2.380.000'],['Mei 2026',4,2,'3.270.000'],['Jun 2026',2,3,'1.590.000'],['Jul 2026',6,5,'4.880.000'],['Agu 2026',3,2,'2.410.000'],['Sep 2026',4,4,'3.250.000'],['Okt 2026',5,3,'4.010.000'],['Nov 2026',3,3,'2.470.000']];
+let LOCK=['Des 2025','Jan 2026'];
+function calc(){const d=document.getElementById('dt').value||'2025-12-01';const st=new Date(d.slice(0,7)+'-01');let h='',a=0,b=0;M.forEach((m,i)=>{const md=new Date(2025,11+i,1);if(md<st)return;const lk=LOCK.includes(m[0]);if(!lk){a+=m[1];b+=m[2];}h+=`<tr${lk?' style="color:#8A9AAD"':''}><td class="l">${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td><td class="l">${lk?'<span class="chip lk">DIKUNCI · tidak diubah</span>':'<span class="chip ok">dihitung ulang</span>'}</td></tr>`;});h+=`<tr class="t"><td class="l">TOTAL DIPINDAH</td><td>${a}</td><td>${b}</td><td></td><td></td></tr>`;document.getElementById('tb').innerHTML=h;}
+function md(n){document.querySelector('.w1').classList.toggle('on',n===1);document.querySelector('.w2').classList.toggle('on',n===2);const dt=document.getElementById('dt');document.getElementById('wr').style.display=n===2?'':'none';const go=document.getElementById('go');
+if(n===1){dt.min='2026-12-02';dt.value='2026-12-02';document.getElementById('dh').textContent='Paling awal 02 Des 2026 (data sebelumnya sudah dipublikasi dan tetap di region lama).';go.className='btn';go.innerHTML='SIMPAN &amp; PUBLISH';go.style.opacity=1;}
+else{dt.min='2025-12-01';dt.value='2025-12-01';document.getElementById('dh').textContent='Paling awal 01 Des 2025 (data pertama). Bulan yang sudah DIKUNCI tidak bisa ikut diubah.';go.className='btn o';go.innerHTML='SIMPAN KOREKSI &amp; PUBLISH';go.style.opacity=document.getElementById('ack').checked?1:.4;calc();}}
+calc();</script></body></html>

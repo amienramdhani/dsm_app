@@ -781,3 +781,8 @@ Mockup: `doc/mockup/2026-11-26/dsm-edit-target-gaya-pencapaian.html` (opsi USULA
 - Risiko dicek bareng IT: email login respon skrip = pemilik skrip; skrip approval harus pakai pertanyaan "Email Address". Pemicu on-submit harus diuji dengan respon skrip.
 - Dokumen: doc/mockup/2026-12-01/dsm-klaim-kirim-gform.html (layar DSM), dsm-klaim-gform-penghubung.html (Apps Script), DSM-Klaim-ke-GForm-Arsitektur.pdf (untuk IT). Status: user minta akses editor ke IT; belum ada "gas".
 - Belum dibahas: mockup penghubung belum disetujui; PDF belum memuat mockup penghubung; field No WA di profil DSM perlu dicek ada/tidak.
+
+## 2026-12-01 - Video tutorial Authenticator
+- File & cara render ulang: `doc/panduan/video-authenticator/README.md`.
+- Belum dicek di HP asli: dialog "Tambahkan kode?" dan label menu Google Authenticator (di video berupa ilustrasi).
+- Teks "Masukkan kunci setelan" di index.php beda dengan PDF/video ("penyiapan"). Keputusan user: dibiarkan.

@@ -1240,3 +1240,10 @@ Validation:
 - 2026-12-01 KPI RGM: kolom REGION DIHITUNG jadi chip + tombol + REGION LAIN (panel cari 2 kolom, SELESAI), chip region lain bisa dilepas ✕; KEMBALIKAN KE OTOMATIS jadi tombol kotak.
 - 2026-12-01 Editor KPI RGM: isi TARGET tidak menggambar ulang tabel (update di tempat) → tidak geser; Enter pindah ke target baris berikutnya.
 - 2026-12-01 Editor KPI: v6KSums dibungkus kunci posisi isian aktif (pratinjau RGM/ringkasan bobot berubah tinggi → halaman tidak geser; scroll samping tabel dipertahankan).
+- 2026-12-01 Admin: panel Wilayah tambahan dipindah ke tab REGION › WILAYAH (sebelumnya jatuh ke SISTEM › LAINNYA).
+- 2026-12-01 Kartu KPI RGM: nama indikator pakai LABEL dari setelan (fallback nama bawaan); type >2 diringkas 'DAQ · N type ⓘ' dengan pop daftar lengkap.
+- 2026-12-01 Kartu KPI RGM: judul blok brand dengan >1 region diringkas 'N region ⓘ' (pop berisi daftar region + catatan dihitung dari semua penjualan region).
+- 2026-12-01 KOREKSI REGION salah input (Super Admin, Cari & Edit Dealer › Region default): mode PINDAH REGION (lama) vs KOREKSI SALAH INPUT (boleh mundur s.d. 2025-12-01; baris ST/SO dealer bulan tidak dikunci dipindah ke partisi region baru lalu publish; bulan Period_Locks tidak diubah; pratinjau per bulan + centang paham + alasan). lib/region_fix.php (apiDealerRegionFixPreview/Save), audit DEALER_REGION_FIX. Dites unit dengan stub; belum dites dengan data asli.
+- 2026-12-01 Video tutorial login pertama DSM + Google Authenticator (versi HP 9:16 & laptop 16:9) + sumber render di doc/panduan/video-authenticator/. Kode aplikasi tidak diubah.
+- 2026-12-01 Video tutorial Authenticator: ditambah narasi suara perempuan (AI offline) versi HP & laptop.
+- 2026-12-02 Fix Hak export: jenis export baru (tanpa baris) ikut aturan otomatis → Super Admin utama tidak terkunci dari panel Hak export. Kursor tombol nonaktif jadi not-allowed (bukan wait).

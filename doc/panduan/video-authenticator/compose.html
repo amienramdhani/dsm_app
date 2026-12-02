@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
+html,body{overflow:hidden;background:#fff}
+#stage{position:relative;overflow:hidden;background:#F3F7FC;color:#0F1B2D}
+.a{position:absolute}
+.c{display:flex;align-items:center;justify-content:center;text-align:center}
+.hl{position:absolute;border:3px solid #F57C00;border-radius:12px;box-shadow:0 0 0 4px rgba(245,124,0,.25)}
+.tap{position:absolute;border-radius:50%;background:rgba(245,124,0,.38);border:2px solid #F57C00}
+</style></head><body><div id="stage"></div>
+<script src="_shots/meta.js"></script>
+<script>
+let V='hp', W=1080, H=1920;
+const BLUE='#0B5CAD', ORANGE='#F57C00', GB='#1A73E8';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const kf=(t,k)=>{if(t<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++){if(t<=k[i][0]){const p=ease((t-k[i-1][0])/(k[i][0]-k[i-1][0]));return k[i-1][1]+(k[i][1]-k[i-1][1])*p;}}return k[k.length-1][1];};
+const seq=(t,k)=>{let v=k[0][1];for(const [a,b] of k)if(t>=a)v=b;return v;};
+/* urutan screenshot mengetik: n karakter antara t0..t1 */
+const typing=(prefix,n,t0,t1)=>Array.from({length:n},(_,i)=>[t0+(t1-t0)*(i+1)/n,prefix+(i+1)]);
+const box=(x,y,w,h,html='',st='')=>`<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st}">${html}</div>`;
+const txt=(x,y,w,h,html,size,st='')=>box(x,y,w,h,html,`font-size:${size}px;line-height:1.35;${st}`);
+const btn=(x,y,w,h,label,size,st='')=>`<div class="a c" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;font-size:${size}px;font-weight:700;border-radius:10px;${st}">${label}</div>`;
+function hl(t,r,t0,t1=99,pad=5){if(!r||t<t0||t>=t1)return'';const p=clamp((t-t0)/.3,0,1),g=pad+(1-ease(p))*14;
+ return `<div class="hl" style="left:${(r[0]-g).toFixed(1)}px;top:${(r[1]-g).toFixed(1)}px;width:${(r[2]+2*g).toFixed(1)}px;height:${(r[3]+2*g).toFixed(1)}px;opacity:${p.toFixed(2)}"></div>`;}
+function tap(t,r,t0){if(!r||t<t0||t>t0+.5)return'';const p=(t-t0)/.5,d=26+60*ease(p),cx=r[0]+r[2]*.5,cy=r[1]+r[3]*.5;
+ return `<div class="tap" style="left:${(cx-d/2).toFixed(1)}px;top:${(cy-d/2).toFixed(1)}px;width:${d.toFixed(1)}px;height:${d.toFixed(1)}px;opacity:${(1-p).toFixed(2)}"></div>`;}
+const R=(shot,key)=>META[shot][key];
+
+/* ---------- bingkai perangkat ---------- */
+function phone(x,y,sw,sh,content,camY=0,b=14){const s=sw/390;
+ return box(x-b,y-b,sw+2*b,sh+2*b,'','background:#1B2533;border-radius:58px;box-shadow:0 14px 36px rgba(15,27,45,.22)')+
+ box(x,y,sw,sh,`<div class="a" style="width:390px;height:844px;transform-origin:0 0;transform:scale(${s}) translateY(${(-camY).toFixed(2)}px);background:#fff">${content}</div>`,'overflow:hidden;border-radius:44px;background:#fff');}
+function laptop(content,cx,cy,z){const x=46,y=232,sw=1320,sh=790;
+ const vw=sw/z,vh=sh/z,ox=clamp(cx-vw/2,0,1440-vw),oy=clamp(cy-vh/2,0,900-vh);
+ return box(x-14,y-14,sw+28,sh+28,'','background:#1B2533;border-radius:22px;box-shadow:0 14px 36px rgba(15,27,45,.2)')+
+ box(x,y,sw,sh,`<div class="a" style="width:1440px;height:900px;transform-origin:0 0;transform:scale(${z.toFixed(4)}) translate(${(-ox).toFixed(2)}px,${(-oy).toFixed(2)}px)">${content}</div>`,'overflow:hidden;background:#F3F7FC;border-radius:8px')+
+ box(14,y+sh+14,1384,18,'','background:#9AA7B8;border-radius:0 0 18px 18px');}
+const dsm=(shot,w,h)=>`<img class="a" src="_shots/${shot}.png" style="left:0;top:0;width:${w}px;height:${h}px">`;
+
+/* ---------- ilustrasi (bukan screenshot asli) ---------- */
+const status=(t='09.41')=>txt(28,12,120,22,t,14,'font-weight:700')+box(314,17,22,11,'','border:2px solid #333;border-radius:3px')+box(342,17,18,11,'','background:#333;border-radius:3px');
+const appIcon=(x,y,s)=>box(x,y,s,s,`<svg viewBox="0 0 60 60" width="${s}" height="${s}"><rect width="60" height="60" rx="14" fill="#E8F0FE"/><path d="M30 10l16 6v13c0 11-7 18-16 21-9-3-16-10-16-21V16z" fill="#1A73E8"/><circle cx="30" cy="27" r="6" fill="#fff"/><rect x="27.5" y="30" width="5" height="10" fill="#fff"/></svg>`);
+function playStore(t){const q='google authenticator',n=Math.floor(clamp((t-.2)/1.2,0,1)*q.length),found=t>1.6,prog=clamp((t-2.9)/1.1,0,1),done=t>=4.0;
+ let s=status()+txt(24,52,300,30,'Play Store',22,'font-weight:800')+box(20,96,350,50,'','border-radius:12px;background:#EEF2F7')+txt(40,110,320,24,'🔍&nbsp; '+q.slice(0,n)+(n<q.length?'|':''),17,'color:#33465c');
+ if(found){s+=box(20,172,350,210,'','border:1.5px solid #DDE5EE;border-radius:16px')+appIcon(38,192,66)+txt(120,194,240,26,'Google Authenticator',19,'font-weight:800')+txt(120,226,220,26,'Google LLC',18,'color:#1A73E8;font-weight:700')+txt(120,252,220,22,'Alat',14,'color:#667');
+  if(prog>0&&!done)s+=txt(38,288,300,22,'Menginstal… '+Math.round(prog*100)+'%',15,'color:#445')+box(38,324,314,8,'','background:#E3E9F1;border-radius:4px')+box(38,324,314*prog,8,'',`background:${GB};border-radius:4px`);
+  else s+=btn(38,304,314,52,done?'Buka':'Instal',19,`background:${GB};color:#fff`);
+  s+=hl(t,[120,226,100,26],1.9,2.6)+hl(t,[38,304,314,52],2.5,3.0)+tap(t,[38,304,314,52],2.65)+hl(t,[38,304,314,52],4.3);}
+ return s;}
+function appStore(t){const q='google authenticator',n=Math.floor(clamp((t-.2)/1.0,0,1)*q.length),found=t>1.4,loading=t>=2.9&&t<3.8,done=t>=3.8;
+ let s=status()+txt(24,52,300,36,'Cari',30,'font-weight:800')+box(20,106,350,46,'','border-radius:11px;background:#EEEFF2')+txt(38,118,320,24,'🔍&nbsp; '+q.slice(0,n)+(n<q.length?'|':''),17,'color:#333');
+ if(found){s+=appIcon(24,184,78)+txt(116,184,250,24,'Google Authenticator',19,'font-weight:800')+txt(116,214,220,24,'Google LLC',18,'color:#007AFF;font-weight:700');
+  s+=loading?txt(116,252,200,26,'Mengunduh…',15,'color:#667'):btn(116,248,done?100:130,38,done?'Buka':'Dapatkan',16,'background:#EEF2FB;color:#007AFF');
+  s+=box(24,300,342,1,'','background:#DDE')+box(24,324,104,190,'','background:#E8F0FE;border-radius:16px')+box(142,324,104,190,'','background:#EEF2F7;border-radius:16px')+box(260,324,104,190,'','background:#E8F0FE;border-radius:16px');
+  s+=hl(t,[116,214,100,24],1.7,2.4)+hl(t,[116,248,130,38],2.35,2.9)+tap(t,[116,248,130,38],2.6)+hl(t,[116,248,100,38],4.0);}
+ return s;}
+const head=()=>status()+txt(24,52,300,30,'Authenticator',22,'font-weight:700')+box(336,52,30,30,'','border-radius:50%;background:#D7E3F4')+box(0,96,390,1,'','background:#E4E9F0');
+function aStart(t,tp){return status()+appIcon(145,150,100)+txt(40,282,310,30,'Authenticator',25,'font-weight:800;text-align:center')+txt(45,330,300,60,'Amankan akun Anda dengan verifikasi 2 langkah',18,'text-align:center;color:#445')+btn(95,440,200,54,'Mulai',19,`background:${GB};color:#fff`)+hl(t,[95,440,200,54],tp-.9)+tap(t,[95,440,200,54],tp);}
+function aLogin(t){return head()+appIcon(160,138,70)+txt(30,232,330,56,'Cadangkan kode ke<br>Akun Google',19,'font-weight:800;text-align:center')+box(30,314,330,78,'','border:1.5px solid #DDE5EE;border-radius:14px')+box(46,332,42,42,'<div class="c" style="height:42px;color:#fff;font-weight:800">N</div>','background:#7B5EA7;border-radius:50%')+txt(102,330,240,24,'Nama Kamu',17,'font-weight:700')+txt(102,355,240,22,'nama@gmail.com',15,'color:#667')+
+ btn(30,430,330,52,'Lanjutkan sebagai Nama',17,`background:${GB};color:#fff`)+btn(30,500,330,50,'Gunakan tanpa akun',17,`color:${GB};border:1.5px solid #CBD8EA`)+hl(t,[30,430,330,52],.7,3.2)+hl(t,[30,500,330,50],3.4);}
+function aList(rows,o={}){let s=head();
+ if(!rows.length)s+=txt(40,230,310,30,'Belum ada kode',19,'text-align:center;color:#667');
+ rows.forEach((r,i)=>{const y=114+i*138;s+=txt(26,y,300,24,r.name,17,'color:#445;font-weight:600')+txt(26,y+30,300,60,r.code,46,`color:${GB};font-weight:600;letter-spacing:2px`)+
+  box(322,y+40,40,40,'',`border-radius:50%;background:conic-gradient(${GB} ${(clamp(r.left,.06,1)*360).toFixed(0)}deg,#E3E9F1 0)`)+box(0,y+114,390,1,'','background:#E4E9F0');});
+ if(o.menu)s+=box(0,96,390,748,'','background:rgba(15,27,45,.28)')+box(76,400,290,64,'','background:#fff;border-radius:14px')+txt(98,419,260,26,'📷&nbsp; Pindai kode QR',18,'font-weight:700')+box(76,474,290,64,'','background:#fff;border-radius:14px')+txt(98,493,262,26,'⌨️&nbsp; Masukkan kunci penyiapan',16,'font-weight:700');
+ s+=btn(294,560,72,72,o.menu?'✕':'＋',34,'background:#D3E3FD;color:#0B3E87;border-radius:20px');return s;}
+const PLUS=[294,560,72,72], MSCAN=[76,400,290,64], MKEY=[76,474,290,64];
+function aConfirm(t){return aList([])+box(0,0,390,844,'','background:rgba(15,27,45,.45)')+box(40,250,310,220,'','background:#fff;border-radius:24px')+txt(64,274,270,30,'Tambahkan kode?',22,'font-weight:800')+txt(64,318,266,56,'Simpan kode untuk<br><b>DSM: 1234567</b>',17,'color:#445')+btn(92,400,100,46,'Batal',17,`color:${GB}`)+btn(208,400,120,46,'Tambahkan',17,`background:${GB};color:#fff`);}
+function field(y,label,val){return box(24,y,342,66,'','border:2px solid #A9C4EC;border-radius:10px')+txt(38,y-10,label.length*9+16,20,'&nbsp;'+label+'&nbsp;',13,`color:${GB};background:#fff;font-weight:700;white-space:nowrap`)+txt(40,y+20,320,26,val,18,'white-space:nowrap');}
+function aForm(t){const acc='DSM'.slice(0,Math.floor(clamp((t-2.9)/.6,0,1)*3));
+ return status()+txt(24,52,340,30,'← &nbsp;Masukkan detail akun',20,'font-weight:700')+field(128,'Akun',acc)+field(222,'Kunci Anda',t>4.6?'<span style="font-size:11.5px;font-weight:700">CONT OHAA AABB BBCC CCDD DDEE EEFF FF22</span>':'')+field(316,'Jenis kunci','Berbasis waktu &nbsp;▾')+btn(236,418,130,50,'Tambahkan',17,`background:${GB};color:#fff`)+
+ hl(t,[24,128,342,66],2.8,3.9)+hl(t,[24,222,342,66],4.1,5.4)+(t>4.2&&t<4.9?btn(130,190,90,34,'Tempel',15,'background:#222;color:#fff'):'')+hl(t,[24,316,342,66],5.6,6.7)+hl(t,[236,418,130,50],7.0)+tap(t,[236,418,130,50],8.1);}
+function aCamera(t){const q=R('l_s1','qr'),k=250/q[2],lock=t>5.2;
+ return box(0,0,390,844,'','background:#111821')+txt(24,52,300,30,'← &nbsp;Pindai kode QR',20,'font-weight:700;color:#fff')+
+ box(70,190,250,250,`<img class="a" src="_shots/l_s1.png" style="width:${1440*k}px;height:${900*k}px;left:${-q[0]*k}px;top:${-q[1]*k}px">`,`overflow:hidden;border-radius:8px;opacity:${clamp((t-3.6)/.8,0,1).toFixed(2)}`)+
+ box(56,176,278,278,'',`border:5px solid ${lock?'#34A853':'#fff'};border-radius:22px`)+txt(30,490,330,56,lock?'✓ Kode terbaca':'Arahkan ke QR di layar laptop',18,'color:#fff;text-align:center;font-weight:700');}
+function permit(t){return box(0,0,390,844,'','background:#111821')+box(40,260,310,230,'','background:#fff;border-radius:24px')+txt(64,288,262,80,'Izinkan <b>Authenticator</b> mengambil gambar?',19,'text-align:center')+btn(70,382,250,46,'Izinkan',17,`background:${GB};color:#fff`)+btn(70,436,250,36,'Jangan izinkan',15,`color:${GB}`)+hl(t,[70,382,250,46],2.4)+tap(t,[70,382,250,46],3.0);}
+
+/* ---------- kerangka layar ---------- */
+function header(sc){const n=sc.step?`<span style="display:inline-block;background:${BLUE};color:#fff;border-radius:10px;padding:6px 18px;margin-right:16px">${sc.step}/${sc.total}</span>`:'';
+ if(V==='hp')return box(0,0,1080,372,'','background:#fff;border-bottom:3px solid #DCE7F5')+txt(50,34,1000,56,n+`<span style="color:${BLUE}">${sc.chapter}</span>`,30,'font-weight:800')+
+  box(50,106,980,250,`<div style="font-size:54px;line-height:1.24;font-weight:800">${sc.title}</div>${sc.sub?`<div style="font-size:35px;line-height:1.35;margin-top:10px;color:#42536B;font-weight:500">${sc.sub}</div>`:''}`,'display:flex;flex-direction:column;justify-content:center');
+ return box(0,0,1920,204,'','background:#fff;border-bottom:3px solid #DCE7F5')+txt(48,22,1800,48,n+`<span style="color:${BLUE}">${sc.chapter}</span>`,26,'font-weight:800')+
+  box(48,80,1824,112,`<div style="font-size:48px;line-height:1.2;font-weight:800">${sc.title}</div>${sc.sub?`<div style="font-size:34px;margin-top:4px;color:#42536B;font-weight:500">${sc.sub}</div>`:''}`,'display:flex;flex-direction:column;justify-content:center');}
+/* HP: satu ponsel penuh */
+const HPX=120,HPY=404,HPW=840,HPH=1488;
+const hpPhone=(content,camY=0)=>phone(HPX,HPY,HPW,HPH,content,clamp(camY,0,844-HPH/(HPW/390)),16);
+/* Laptop: layar laptop + ponsel kanan */
+const sidePhone=content=>phone(1432,232,442,808,content,0,12);
+/* Laptop bab 1: teks kiri, ponsel besar kanan */
+function installWide(sc,content){const n=`<span style="display:inline-block;background:${BLUE};color:#fff;border-radius:10px;padding:8px 22px;margin-right:18px">${sc.step}/${sc.total}</span>`;
+ return box(90,150,1000,780,`<div style="font-size:34px;font-weight:800;color:${BLUE};margin-bottom:34px">${n}${sc.chapter}</div><div style="font-size:70px;line-height:1.24;font-weight:800">${sc.title}</div>${sc.sub?`<div style="font-size:42px;line-height:1.4;margin-top:30px;color:#42536B">${sc.sub}</div>`:''}`,'display:flex;flex-direction:column;justify-content:center')+
+  phone(1210,45,585,990,content,0,16);}
+const codeChip=(code,label)=>box(30,572,330,84,`<div style="font-size:13px;font-weight:700;color:#42536B">${label}</div><div style="font-size:34px;font-weight:700;color:${GB};letter-spacing:3px">${code}</div>`,`background:#fff;border:3px solid ${ORANGE};border-radius:14px;text-align:center;padding-top:9px;box-shadow:0 8px 24px rgba(0,0,0,.18)`);
+
+/* ---------- layar teks penuh ---------- */
+function cover(){const hp=V==='hp';return box(0,0,W,H,
+ `<img src="../../../assets/dsm-logo-crop.jpg" style="height:${hp?170:140}px;mix-blend-mode:multiply;margin-bottom:${hp?70:36}px"><div style="font-size:${hp?84:80}px;font-weight:800;line-height:1.22;max-width:${hp?940:1500}px">Login Pertama DSM pakai <span style="color:${BLUE}">Google Authenticator</span></div><div style="margin-top:${hp?64:40}px;background:${BLUE};color:#fff;font-size:${hp?56:46}px;font-weight:800;padding:18px 54px;border-radius:16px">Versi ${hp?'HP':'Laptop'}</div><div style="margin-top:30px;background:#FFF1D6;color:#7A4A00;font-size:${hp?40:34}px;font-weight:700;padding:14px 34px;border-radius:14px">Wajib untuk ASM ke atas</div>`,
+ 'background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center');}
+const card=(w,icon,title,body,col)=>`<div style="width:${w}px;background:#fff;border:2px solid #DCE7F5;border-left:14px solid ${col};border-radius:24px;padding:${V==='hp'?'52px 46px':'48px 44px'};text-align:left"><div style="font-size:${V==='hp'?50:46}px;font-weight:800;line-height:1.3">${icon} ${title}</div><div style="font-size:${V==='hp'?42:36}px;line-height:1.5;margin-top:20px;color:#33465c">${body}</div></div>`;
+function tips(){const hp=V==='hp',w=hp?960:880;return box(0,0,W,H,`<div style="font-size:${hp?70:64}px;font-weight:800;color:${BLUE};margin-bottom:54px">Tips kalau ada kendala</div><div style="display:flex;flex-direction:${hp?'column':'row'};gap:40px;align-items:stretch">${card(w,'⏱️','Kode ditolak?','Jam HP harus <b>otomatis</b>.<br>Pastikan yang diketik angka di baris <b>DSM</b>.',ORANGE)}${card(w,'📱','HP hilang / ganti?','Login pakai <b>kode cadangan</b>,<br>atau minta admin <b>reset Authenticator</b>.',BLUE)}</div>`,'display:flex;flex-direction:column;align-items:center;justify-content:center');}
+function ending(){const hp=V==='hp';const li=(i,s)=>`<div style="width:${hp?940:1300}px;background:#fff;border:2px solid #DCE7F5;border-radius:22px;padding:${hp?'46px 40px':'34px 40px'};margin-bottom:30px;font-size:${hp?45:48}px;font-weight:800;display:flex;gap:30px;align-items:center;text-align:left"><span style="font-size:1.2em">${i}</span><span>${s}</span></div>`;
+ return box(0,0,W,H,li('🔐','Simpan kode cadangan baik-baik')+li('🚫','Jangan kirim kode ke siapa pun')+li('💬','Kendala? Hubungi admin DSM'),'display:flex;flex-direction:column;align-items:center;justify-content:center');}
+
+/* ---------- adegan bersama: Bab 1 ---------- */
+const C1='BAB 1 · INSTAL APLIKASI', C2='BAB 2 · LOGIN & AKTIFKAN', C3='LOGIN BERIKUTNYA';
+function install(){return [
+ {dur:6,chapter:C1+' · ANDROID',title:'Cari <span style="color:#0B5CAD">Google Authenticator</span>',sub:'Pastikan buatan <b>Google LLC</b>, tekan <b>Instal</b>',phone:playStore},
+ {dur:5,chapter:C1+' · IPHONE',title:'iPhone: cari di <b>App Store</b>',sub:'Pastikan <b>Google LLC</b>, tekan <b>Dapatkan</b>',phone:appStore},
+ {dur:5,chapter:C1,title:'Tekan <b>Buka</b>, lalu <b>Mulai</b>',sub:'',phone:t=>t<2?status()+appIcon(145,200,100)+txt(40,320,310,28,'Google Authenticator',20,'text-align:center;font-weight:800')+btn(95,390,200,54,'Buka',19,`background:${GB};color:#fff`)+hl(t,[95,390,200,54],.4)+tap(t,[95,390,200,54],1.4):aStart(t,4.1)},
+ {dur:6,chapter:C1,title:'Sebaiknya <b>login akun Google</b>',sub:'Kode ikut pindah kalau ganti HP. Boleh dilewati.<br>Microsoft Authenticator juga bisa.',phone:aLogin}];}
+
+/* ---------- Versi HP ---------- */
+function hpScenes(){const ins=install().map(s=>({...s,draw:t=>hpPhone(s.phone(t))}));
+ const login=(p,t,k)=>{const sh=seq(t,[[0,p+'login0'],...typing(p+'nik',7,k[0],k[1]),...typing(p+'pin',4,k[2],k[3])]);return {sh,html:dsm(sh,390,844)+hl(t,R(sh,'nik'),k[0]-.4,k[2]-.2)+hl(t,R(sh,'pin'),k[2]-.2,k[3]+.2)+hl(t,R(sh,'masuk'),k[3]+.2)+tap(t,R(sh,'masuk'),k[4])};};
+ return [{dur:5,full:cover},...ins,
+ {dur:8,chapter:C2,title:'Buka DSM, isi <b>NIK & PIN</b>',sub:'Lalu tekan <b>Masuk</b>',draw:t=>hpPhone(login('h_',t,[1.0,3.4,3.9,5.4,6.8]).html,kf(t,[[0,0],[.8,150]]))},
+ {dur:4,chapter:C2,title:'Muncul layar <b>Aktifkan Authenticator</b>',sub:'',draw:t=>hpPhone(dsm('h_s1',390,844),kf(t,[[0,0],[1.4,0],[3.4,140]]))},
+ {dur:6,chapter:C2,title:'Tekan <b>BUKA DI AUTHENTICATOR</b>',sub:'Karena DSM dan aplikasinya di HP yang sama',draw:t=>hpPhone(dsm('h_s1',390,844)+hl(t,R('h_s1','open'),.7)+tap(t,R('h_s1','open'),4.2),kf(t,[[0,140],[1,171]]))},
+ {dur:6,chapter:C2,title:'<b>Tambahkan kode?</b>',sub:'Tekan <b>Tambahkan / OK</b>',draw:t=>hpPhone(aConfirm(t)+hl(t,[208,400,120,46],1.2)+tap(t,[208,400,120,46],4.3))},
+ {dur:5,chapter:C2+' · CADANGAN',title:'Nggak kebuka, atau kebuka app lain?',sub:'Tekan <b>Salin kunci</b>',draw:t=>{const sh=t<2.8?'h_s1':'h_s1copied';return hpPhone(dsm(sh,390,844)+hl(t,R(sh,'copy'),.8)+tap(t,R(sh,'copy'),2.5),171);}},
+ {dur:9,chapter:C2+' · CADANGAN',title:'Tekan ＋ → <b>Masukkan kunci penyiapan</b>',sub:'Akun <b>DSM</b> · tempel Kunci · <b>Berbasis waktu</b> · <b>Tambahkan</b>',draw:t=>hpPhone(t<1.1?aList([])+hl(t,PLUS,.2)+tap(t,PLUS,.75):t<2.5?aList([],{menu:true})+hl(t,MKEY,1.3)+tap(t,MKEY,2.05):aForm(t))},
+ {dur:7,chapter:C2,title:'Muncul <b>DSM</b> + 6 angka',sub:'Angkanya ganti tiap 30 detik (di video dipercepat)',draw:t=>{const nw=t>=2.6;return hpPhone(aList([{name:'DSM',code:nw?'482 913':'057 264',left:nw?1-(t-2.6)/7:(2.6-t)/7}])+hl(t,[20,110,350,100],.5));}},
+ {dur:4,chapter:C2,title:'Balik ke DSM, tekan <b>LANJUT, SAYA SUDAH MENAMBAHKAN</b>',sub:'',draw:t=>{const i=Math.round(kf(t,[[.3,0],[1.8,12]])),sh='h_scr'+i;return hpPhone(dsm(sh,390,844)+hl(t,R(sh,'next'),1.9)+tap(t,R(sh,'next'),3.2),171);}},
+ {dur:8,chapter:C2,title:'Ketik <b>6 angka</b> dari baris DSM',sub:'Lalu tekan <b>VERIFIKASI & AKTIFKAN</b>',draw:t=>{const sh=seq(t,[[0,'h_code0'],...typing('h_code',6,1.6,4.2)]);return hpPhone(dsm(sh,390,844)+hl(t,R(sh,'code'),.6,4.8)+hl(t,R(sh,'verify'),5.0)+tap(t,R(sh,'verify'),6.8)+codeChip('482 913','Dari Authenticator · DSM'),120);}},
+ {dur:9,chapter:C2+' · KODE CADANGAN',title:'<b>Unduh / Salin</b> → centang → <b>LANJUTKAN</b>',sub:'Cuma muncul <b>sekali</b>! Simpan di tempat selain HP ini.',draw:t=>{const sh=seq(t,[[0,'h_bk0'],[3.0,'h_bk1'],[5.2,'h_bk2']]);return hpPhone(dsm(sh,390,844)+hl(t,R(sh,'list'),.5,1.8)+hl(t,R(sh,'copy'),1.8,3.8)+hl(t,R(sh,'dl'),1.8,3.8)+tap(t,R(sh,'dl'),2.75)+hl(t,R(sh,'ack'),4.0,6.2)+tap(t,[R(sh,'ack')[0],R(sh,'ack')[1],24,R(sh,'ack')[3]],4.95)+hl(t,R(sh,'go'),6.4)+tap(t,R(sh,'go'),7.9),kf(t,[[0,100],[1.5,100],[2.4,150]]));}},
+ {dur:9,chapter:C3,title:'NIK, PIN, lalu <b>kode 6 digit</b>',sub:'Buka Authenticator, baca baris DSM, tekan <b>MASUK</b>',draw:t=>{if(t<3.4){const l=login('h_v',t,[.4,1.4,1.7,2.4,2.95]);return hpPhone(l.html,150);}
+   const sh=seq(t,[[0,'h_ver0'],...typing('h_ver',6,4.6,6.4)]);return hpPhone(dsm(sh,390,844)+hl(t,R(sh,'code'),3.8,6.7)+hl(t,R(sh,'masuk'),6.9)+tap(t,R(sh,'masuk'),7.9)+codeChip('731 508','Dari Authenticator · DSM'),120);}},
+ {dur:7,full:tips},{dur:5,full:ending}];}
+
+/* ---------- Versi Laptop ---------- */
+function lapScenes(){const ins=install().map(s=>({...s,wide:true,draw:(t,sc)=>installWide(sc,s.phone(t))}));
+ const row=(code,left=.8)=>[{name:'DSM: 1234567',code,left}];
+ const L=(sh,extra='')=>dsm(sh,1440,900)+extra;
+ const cam=(sh,key,z)=>{const r=R(sh,key);return [r[0]+r[2]/2,r[1]+r[3]/2,z];};
+ const login=(p,t,k,phoneHtml)=>{const sh=seq(t,[[0,p+'login0'],...typing(p+'nik',7,k[0],k[1]),...typing(p+'pin',4,k[2],k[3])]);const [cx,cy]=cam(sh,'pin',1);
+  return laptop(L(sh,hl(t,R(sh,'nik'),k[0]-.4,k[2]-.2)+hl(t,R(sh,'pin'),k[2]-.2,k[3]+.2)+hl(t,R(sh,'masuk'),k[3]+.2)+tap(t,R(sh,'masuk'),k[4])),cx,cy,kf(t,[[0,.92],[1.1,2.0]]))+sidePhone(phoneHtml);};
+ return [{dur:5,full:cover},...ins,
+ {dur:9,chapter:C2,title:'Di laptop: isi <b>NIK & PIN</b>, tekan <b>Masuk</b>',sub:'',draw:t=>login('l_',t,[1.4,4.0,4.5,6.0,7.5],aList([]))},
+ {dur:5,chapter:C2,title:'Muncul <b>QR</b> di laptop',sub:'Sekarang ambil HP kamu',draw:t=>laptop(L('l_s1',hl(t,R('l_s1','qr'),1.2)),720,kf(t,[[0,450],[.4,450],[1.8,R('l_s1','qr')[1]+90]]),kf(t,[[0,.95],[.4,.95],[1.8,2.1]]))+sidePhone(aList([])+hl(t,PLUS,3.0))},
+ {dur:6,chapter:C2,title:'Di HP, buka Authenticator, tekan <b>＋</b>',sub:'',draw:t=>laptop(L('l_s1'),720,R('l_s1','qr')[1]+90,2.1)+sidePhone(t<3.4?aList([])+hl(t,PLUS,.6)+tap(t,PLUS,2.7):aList([],{menu:true})+hl(t,MSCAN,3.9))},
+ {dur:10,chapter:C2,title:'<b>Pindai kode QR</b> → izinkan kamera',sub:'Arahkan kamera HP ke QR di layar laptop',draw:t=>laptop(L('l_s1',hl(t,R('l_s1','qr'),3.8)),720,R('l_s1','qr')[1]+90,2.1)+
+   sidePhone(t<1.7?aList([],{menu:true})+hl(t,MSCAN,.2)+tap(t,MSCAN,1.15):t<3.5?permit(t):t<7.2?aCamera(t):aList(row('057 264'))+hl(t,[20,110,350,100],7.4))+
+   (t>4.0&&t<7.2?box(1050,625,370,0,'',`border-top:8px dashed ${ORANGE}`)+txt(1385,598,60,60,'▶',40,`color:${ORANGE}`):'')},
+ {dur:8,chapter:C2,title:'Muncul <b>DSM</b> + 6 angka di HP',sub:'Angkanya ganti tiap 30 detik (di video dipercepat)',draw:t=>{const a=t<3.5;return laptop(L('l_s1'),720,R('l_s1','qr')[1]+90,2.1)+sidePhone(aList(row(a?'057 264':'482 913',a?(3.5-t)/8:1-(t-3.5)/8))+hl(t,[20,110,350,100],.4));}},
+ {dur:5,chapter:C2,title:'Klik <b>LANJUT, SAYA SUDAH MENAMBAHKAN</b>',sub:'',draw:t=>{const sh=t<.6?'l_s1':'l_scr12',n=R('l_scr12','next');return laptop(L(sh,sh==='l_scr12'?hl(t,n,1.5)+tap(t,n,3.6):''),720,kf(t,[[0,R('l_s1','qr')[1]+90],[1.4,n[1]]]),kf(t,[[0,2.1],[1.4,1.9]]))+sidePhone(aList(row('482 913',.55)));}},
+ {dur:9,chapter:C2,title:'Lihat angka di HP, ketik di laptop',sub:'Lalu klik <b>VERIFIKASI & AKTIFKAN</b>',draw:t=>{const sh=seq(t,[[0,'l_code0'],...typing('l_code',6,2.0,5.0)]);const [cx,cy]=cam('l_code0','code',1);
+   return laptop(L(sh,hl(t,R(sh,'code'),1.2,5.5)+hl(t,R(sh,'verify'),5.8)+tap(t,R(sh,'verify'),7.7)),cx,cy+10,2.3)+sidePhone(aList(row('482 913',.9-t/20))+hl(t,[20,140,285,66],.4,5.5));}},
+ {dur:10,chapter:C2+' · KODE CADANGAN',title:'<b>Unduh / Salin</b> → centang → <b>LANJUTKAN</b>',sub:'Cuma muncul <b>sekali</b>! Simpan di tempat aman.',draw:t=>{const sh=seq(t,[[0,'l_bk0'],[3.6,'l_bk1'],[6.2,'l_bk2']]),card=R(sh,'card');
+   return laptop(L(sh,hl(t,R(sh,'list'),.8,2.2)+hl(t,R(sh,'copy'),2.2,4.6)+hl(t,R(sh,'dl'),2.2,4.6)+tap(t,R(sh,'dl'),3.35)+hl(t,R(sh,'ack'),4.9,7.2)+tap(t,[R(sh,'ack')[0],R(sh,'ack')[1],24,R(sh,'ack')[3]],5.95)+hl(t,R(sh,'go'),7.4)+tap(t,R(sh,'go'),9.0)),720,kf(t,[[0,R('l_bk0','list')[1]+80],[1.8,R('l_bk0','list')[1]+80],[2.6,R('l_bk0','dl')[1]],[4.2,R('l_bk0','dl')[1]],[5.0,R('l_bk0','go')[1]-40]]),2.0)+sidePhone(aList(row('260 745',.5)));}},
+ {dur:10,chapter:C3,title:'NIK, PIN, lalu <b>kode 6 digit</b> dari HP',sub:'Baca baris DSM di Authenticator, klik <b>MASUK</b>',draw:t=>{const ph=aList(row('731 508',.9-t/20))+hl(t,[20,140,285,66],4.2,7.4);
+   if(t<4.0)return login('l_v',t,[.8,1.9,2.2,2.9,3.4],ph);
+   const sh=seq(t,[[0,'l_ver0'],...typing('l_ver',6,5.2,7.2)]),[cx,cy]=cam('l_ver0','code',1);
+   return laptop(L(sh,hl(t,R(sh,'code'),4.4,7.6)+hl(t,R(sh,'masuk'),7.8)+tap(t,R(sh,'masuk'),8.8)),cx,cy+20,2.3)+sidePhone(ph);}},
+ {dur:7,full:tips},{dur:5,full:ending}];}
+
+let SC=[];
+window.setup=v=>{V=v;W=v==='hp'?1080:1920;H=v==='hp'?1920:1080;const st=document.getElementById('stage');st.style.width=W+'px';st.style.height=H+'px';
+ SC=v==='hp'?hpScenes():lapScenes();const steps=SC.filter(s=>!s.full);steps.forEach((s,i)=>{s.step=i+1;s.total=steps.length;});return SC.map(s=>s.dur);};
+let last='';
+window.frame=async(i,t)=>{const s=SC[i];let h=s.full?s.full(t):s.wide?s.draw(t,s):s.draw(t,s)+header(s);
+ const op=i===0?'1.00':clamp(t/.25,0,1).toFixed(2); /* frame pertama = thumbnail WhatsApp */h=`<div class="a" style="width:${W}px;height:${H}px;opacity:${op}">${h}</div>`;
+ if(h===last)return false;last=h;document.getElementById('stage').innerHTML=h;await Promise.all([...document.images].map(m=>m.decode().catch(()=>{throw Error('gambar hilang: '+m.src)})));return true;};
+</script></body></html>

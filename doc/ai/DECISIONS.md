@@ -230,3 +230,5 @@ Rincian lengkap: `doc/ai/BRIEF_2026-11-16_PAKET_REVISI.md`. Mockup: `doc/mockup/
 - Dropdown panjang di DSM harus bisa diketik untuk mencari (nilai tetap dari daftar) (keputusan Bro Ary 2026-11-30).
 - Form di menu Admin mengikuti standar mockup dsm-form-admin.html (keputusan Bro Ary 2026-11-30).
 - Semua dropdown DSM: gaya dropdown standar (blok abu + panah) dan bisa diketik untuk mencari (keputusan Bro Ary 2026-11-30).
+
+- 2026-12-01 Region dealer: selain PINDAH REGION (berlaku setelah data terpublikasi), Super Admin boleh KOREKSI SALAH INPUT berlaku mundur sampai data pertama; bulan yang dikunci (Kunci periode) tidak ikut diubah. Mockup dsm-koreksi-region-mundur.html.

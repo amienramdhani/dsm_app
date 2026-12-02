@@ -90,8 +90,9 @@ function exportAccessRows_(): array {
 function exportAccessAutomatic_($u): bool { return in_array(preg_replace('/\s+/', ' ', js_upper(text_($u['role'] ?? ''))), ['ADMIN', 'SUPER ADMIN'], true); }
 function exportAccessForUser_(array $u, ?array $rows = null): array {
     $userRows = js_filter($rows ?? exportAccessRows_(), fn($r) => $r['nik'] === $u['nik']);
-    $granted = $userRows ? array_map(fn($r) => $r['type'], js_filter($userRows, fn($r) => $r['active'])) : (exportAccessAutomatic_($u) ? exportAccessTypeIds_() : []);
-    $out = []; foreach (exportAccessTypeIds_() as $t) $out[$t] = in_array($t, $granted, true);
+    /* 2026-12-02 jenis export yang ditambahkan belakangan (mis. DOS/DEALER) belum punya baris untuk akun lama → ikut aturan otomatis, bukan dianggap dicabut. Dulu ini membuat Super Admin utama terkunci dari panel Hak export. */
+    $auto = exportAccessAutomatic_($u); $out = [];
+    foreach (exportAccessTypeIds_() as $t) { $rt = js_filter($userRows, fn($r) => $r['type'] === $t); $out[$t] = $rt ? (bool) array_filter($rt, fn($r) => $r['active']) : $auto; }
     return $out;
 }
 
