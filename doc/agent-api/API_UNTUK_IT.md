@@ -163,6 +163,7 @@ Format: `GET /agent_api.php?r=<resource>&<parameter>`
 | `dealer_tutup` | Daftar pengajuan dealer tutup | - |
 | `dos` | Kondisi stok dealer (7 kondisi DOS) | `periode`, `nik` |
 | `dos_brand` | DOS per brand: ST & SO kumulatif sejak 1 Des 2025, est. stok, SO basis, rata-rata harian, DOS (hari), jumlah dealer ada stok & stok habis. Isi `brand` → per TYPE di brand itu | `periode`, `nik`, `brand`, `basis` (7/14/30/60 atau `mtd`, default 30) |
+| `dos` / `dos_lengkap` | **DOS lengkap (disarankan untuk bot).** `r=dos` tanpa parameter tetap format lama; begitu ada salah satu parameter di kolom kanan, jawabannya format lengkap ini. Isi: `periode, brand, per, basis, sellout_dari, sellout_sampai, jumlah_hari, stok_sejak, arti, total, baris[]`. Tiap baris: `kode, dealer, region, sub_region, asm, sales, brand, (type), st_kumulatif, so_kumulatif, est_stok, sellout, rata_harian, dos_hari, kondisi`. Berhalaman | `periode`, `nik`, `brand`, `per` (`dealer` default = 1 baris per dealer; dengan brand = total brand itu per dealer / `type` = per dealer × TYPE, wajib brand), `basis` (`mtd` default = tgl 1 s/d akhir bulan atau cut off / 7/14/30/60), `region`, `sub_region`, `kondisi` (HABIS, STOK HABIS, MENIPIS, CUKUP, STOK TINGGI, BELUM BERGERAK, TIDAK AKTIF, PERLU CEK DATA), `cari`, `urut` (`nama` default, `rendah`, `tinggi`, `habis`, `stok`), `halaman`, `per_halaman` |
 | `dos_dealer` | Daftar dealer per brand (atau per TYPE kalau `brand` diisi) dengan est. stok, SO basis, DOS, kondisi (termasuk STOK HABIS), diurutkan. Berhalaman | `periode`, `nik`, `brand`, `basis` (7/14/30/60/`mtd`), `urut` (`rendah` default, `tinggi`, `habis`, `stok`), `cari` (nama/kode dealer), `halaman`, `per_halaman` |
 | `kpi_rgm` | Pencapaian KPI semua RGM: total poin, poin per brand, rincian indikator (khusus RGM ke atas) | `periode` |
 | `dealer_status_12bln` | Status dealer 12 bulan per brand (aktif/tidak per bulan) | `dealer` (kode, wajib), `periode` |
@@ -231,3 +232,11 @@ GET /agent_api.php?r=ringkasan&periode=2026-11&nik=SPV-0231
 ## 11. Kontak
 
 Pertanyaan teknis / minta BOT_KEY / cabut akses: Admin DSM.
+
+
+### Contoh DOS lengkap
+```
+GET /agent_api.php?r=dos&periode=2026-11&brand=MOTOPAD&basis=mtd&per_halaman=500&halaman=1
+```
+→ 1 baris per dealer, sell out MOTOPAD 1–30 Nov 2026 (`sellout`), est. stok, DOS, kondisi. `sellout` = unit sell out dealer ke konsumen dalam rentang `sellout_dari` s/d `sellout_sampai`.
+Per TYPE: tambah `&per=type`. Semua brand: hapus `brand` (1 baris per dealer × brand).

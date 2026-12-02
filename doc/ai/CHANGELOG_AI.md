@@ -1271,3 +1271,6 @@ Validation:
 
 ## 2026-12-02 · Download Status: MATRIX + ASM
 - Sheet MATRIX (satu tabel REGION | SUB REGION | ASM × status/perpindahan/ST per brand, TOTAL). Kolom ASM di sheet dealer. apiDealerStatusExport isi asm (rantai atasan, VACANT bila tidak ada).
+
+## 2026-12-02 · Agent API DOS lengkap
+- r=dos (dengan parameter) / r=dos_lengkap: brand, per dealer/type, basis mtd default, region/sub_region/kondisi/cari/urut, kolom region/sub/asm/sales, total, rentang sellout. r=dos tanpa parameter = format lama.
