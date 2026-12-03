@@ -94,7 +94,7 @@ function apiPortfolioTransferPreview($token,$sourceNik,$mode='CURRENT_MONTH'){
     $db=snapshot_();$u=adminGuard_($token,$db);$src=ptSource_($db,$u,text_($sourceNik));$eff=ptEffective_(js_upper(text_($mode)));
     $dealers=ptDealers_($db,$src['nik'],ptPeriods_($eff));$targets=ptTargets_($src['nik'],$eff['period']);$qty=0;$om=0;foreach($dealers as $d){$qty+=$d['qty'];$om+=$d['omzet'];}
     return ['source'=>['nik'=>$src['nik'],'nama'=>$src['nama'],'role'=>$src['role'],'wilayah'=>$src['wilayah']??'','acting'=>$src['role']!=='SALES'&&!empty($src['sales'])],
-        'effective'=>$eff,'candidates'=>ptCandidates_($db,$u,$src),'dealers'=>$dealers,'targets'=>$targets,'summary'=>['dealers'=>count($dealers),'qty'=>$qty,'omzet'=>$om],'canFuture'=>$src['role']!=='SALES','periodOptions'=>array_reverse(ptPeriodOptions_()),'vacant'=>ptIsVac_($src)?null:(($v=ptFindVacant_($db,$src))?['exists'=>true,'nik'=>$v['nik'],'nama'=>$v['nama']]:['exists'=>false,'nik'=>ptVacantNik_(ptArea_($src)),'nama'=>'VACANT '.ptArea_($src)]),'sourceVac'=>ptIsVac_($src),'conflict'=>ptConflicts_($dealers,$eff),'today'=>jkt_date('Y-m-d'),'minDate'=>ptPeriodOptions_()[0].'-01'];
+        'effective'=>$eff,'candidates'=>ptCandidates_($db,$u,$src),'dealers'=>$dealers,'targets'=>$targets,'summary'=>['dealers'=>count($dealers),'qty'=>$qty,'omzet'=>$om],'canFuture'=>$src['role']!=='SALES','periodOptions'=>array_reverse(ptPeriodOptions_()),'vacant'=>ptIsVac_($src)?null:ptVacInfo_($db,$src),'sourceVac'=>ptIsVac_($src),'conflict'=>ptConflicts_($dealers,$eff),'today'=>jkt_date('Y-m-d'),'minDate'=>ptPeriodOptions_()[0].'-01'];
 }
 const PT_REASONS = ['Resign','Mutasi','Berhenti rangkap Sales','Cuti panjang','Lainnya'];
 function ptIsVac_(array $p): bool { return (bool)(preg_match('/^VAC/i',(string)($p['nik']??'')) || preg_match('/^VACANT\b/i',trim((string)($p['nama']??'')))); }
@@ -112,13 +112,28 @@ function ptFindVacant_(array $db,array $src): ?array {
     foreach($db['meta']['people'] as $p){ if(($p['role']??'')!=='SALES'||!ptIsVac_($p)||$p['nik']===$src['nik'])continue; if(ptAreaKey_($p)===$area)return $p; }
     return null;
 }
-function apiPortfolioEnsureVacant($token,$sourceNik){
-    return with_lock_(function()use($token,$sourceNik){
+/* 2026-12-03 VACANT per sales resign (mockup doc/mockup/2026-12-03/dsm-vacant-per-sales.html): bisa pakai VACANT bersama area atau buat VACANT baru khusus. */
+function ptVacList_(array $db,array $src): array { $area=ptAreaKey_($src); $o=[]; if($area==='')return $o; foreach($db['meta']['people'] as $p){ if(($p['role']??'')!=='SALES'||!ptIsVac_($p)||$p['nik']===$src['nik'])continue; if(ptAreaKey_($p)===$area)$o[]=$p; } return $o; }
+function ptVacNextNik_(array $db,string $area): string { $base=ptVacantNik_($area); if(!PortalCore::person($db['meta']['people'],$base))return $base; for($i=2;$i<100;$i++){ $n=$base.'-'.$i; if(!PortalCore::person($db['meta']['people'],$n))return $n; } fail_('Terlalu banyak akun VACANT di area ini.'); }
+function ptVacInfo_(array $db,array $src): array {
+    $area=ptArea_($src); $list=array_map(function($p)use($db){ $a=ptAssets_($db,$p['nik']); return ['nik'=>$p['nik'],'nama'=>$p['nama'],'dealers'=>$a['dealers']]; }, ptVacList_($db,$src));
+    $first=js_upper(trim(explode(' ',trim(text_($src['nama']??'')))[0]??''));
+    return ['exists'=>(bool)$list,'nik'=>$list[0]['nik']??ptVacantNik_($area),'nama'=>$list[0]['nama']??('VACANT '.$area),'list'=>$list,'newNik'=>$area!==''?ptVacNextNik_($db,$area):'','newName'=>'VACANT '.$area.($list?' · EKS '.$first:'')];
+}
+function apiPortfolioEnsureVacant($token,$sourceNik,$mode=null,$name=null){
+    if(js_str($mode)==='new')return ptVacCreate_($token,$sourceNik,text_($name));
+    return ptVacCreate_($token,$sourceNik,null,true);
+}
+function ptVacCreate_($token,$sourceNik,?string $wantName,bool $shareOk=false){
+    return with_lock_(function()use($token,$sourceNik,$wantName,$shareOk){
         $db=snapshot_();$u=adminGuard_($token,$db);$src=ptSource_($db,$u,text_($sourceNik));
         if(ptIsVac_($src))fail_('Sumber sudah akun VACANT.');
-        $ex=ptFindVacant_($db,$src); if($ex)return ['created'=>false,'nik'=>$ex['nik'],'nama'=>$ex['nama']];
+        if($shareOk){ $ex=ptFindVacant_($db,$src); if($ex)return ['created'=>false,'nik'=>$ex['nik'],'nama'=>$ex['nama']]; }
         $area=ptArea_($src); if($area==='')fail_('Region portofolio sumber belum jelas, VACANT tidak dapat dibuat.');
-        $nik=ptVacantNik_($area); $name='VACANT '.$area; $boss=$src['role']==='SALES'?text_($src['atasan']??''):$src['nik'];
+        $nik=ptVacNextNik_($db,$area); $name=js_upper(trim(preg_replace('/\s+/',' ',(string)($wantName??''))));
+        if($name==='')$name='VACANT '.$area.($nik!==ptVacantNik_($area)?' · EKS '.js_upper(explode(' ',trim(text_($src['nama']??'')))[0]??''):'');
+        if(!preg_match('/^VACANT\b/',$name))$name='VACANT '.$name; $name=mb_substr($name,0,80);
+        foreach($db['meta']['people'] as $p) if(js_upper(text_($p['nama']??''))===$name)fail_('Nama '.$name.' sudah dipakai. Ganti nama VACANT.'); $boss=$src['role']==='SALES'?text_($src['atasan']??''):$src['nik'];
         if(PortalCore::person($db['meta']['people'],$nik))fail_('NIK '.$nik.' sudah dipakai akun lain. Hubungi Super Admin.');
         $grid=readGrid_('Master_Sales');$heads=$grid[0];$objects=table_('Master_Sales');
         $objects[]=['NIK KARYAWAN'=>$nik,'SALES'=>$name,'POSISI'=>'SALES','REGION'=>text_(($src['portfolio']??'')!==''?$src['portfolio']:($src['region']??'')),'NIK ATASAN'=>$boss];
