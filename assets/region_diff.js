@@ -1,0 +1,97 @@
+/* 2026-12-03 Tab BEDA REGION di halaman Koreksi (mockup doc/mockup/2026-12-03/dsm-beda-region.html).
+ * Penjualan yang region lokasi dealer ≠ region sales, download Excel, upload koreksi region massal (Super Admin). */
+(function(){
+'use strict';
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=n=>Number(n||0).toLocaleString('id-ID'),RP=n=>'Rp '+Math.round(Number(n||0)).toLocaleString('id-ID');
+const S={period:'',data:null,fd:'',fs:'',q:'',pair:'',busy:false,stage:null,msg:null};
+let el=null,seq=0;
+function css(){if(document.getElementById('rdStyle'))return;const s=document.createElement('style');s.id='rdStyle';s.textContent=`
+.rdW{font-family:inherit}.rdBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #E3E9F2;border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.rdBar select,.rdBar input{height:32px;border:1px solid #C9D3DF;border-radius:6px;padding:0 10px;font:inherit;font-size:12px;background:#fff}.rdBar input{flex:1;min-width:180px}
+.rdB{font:inherit;font-size:11px;font-weight:700;text-transform:uppercase;border:1px solid #C9D3DF;background:#fff;color:#0A2E57;border-radius:6px;padding:7px 12px;cursor:pointer;white-space:nowrap}.rdB.p{background:#0B5CAB;color:#fff;border-color:#0B5CAB}.rdB:disabled{opacity:.5;cursor:not-allowed}.rdB.s{padding:4px 8px;font-size:10px}
+.rdKp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.rdKp div{background:#E8F7EF;border:1px solid #CFEBDC;border-radius:10px;padding:8px 12px}.rdKp small{display:block;font-size:10px;font-weight:700;color:#0F4C3A}.rdKp b{font-size:18px;font-weight:600}.rdKp i{font-style:normal;font-size:10.5px;color:#64748b;display:block}
+.rdP{background:#fff;border:1px solid #E3E9F2;border-radius:12px;margin-bottom:12px;overflow:hidden}.rdPh{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid #EEF2F6}.rdPh h3{margin:0;font-size:12.5px;font-weight:800}.rdPh .h{color:#64748b;font-size:11px}.rdPh .rdB{margin-left:auto}
+.rdSc{max-height:420px;overflow:auto}.rdT{width:100%;border-collapse:collapse;font-size:11.5px}.rdT th{position:sticky;top:0;background:#E6EBF1;text-align:left;padding:6px 10px;font-size:10px;letter-spacing:.3px;border-bottom:2px solid #15303F;z-index:1;white-space:nowrap}.rdT td{padding:5px 10px;border-bottom:1px solid #EEF2F6;vertical-align:top}
+.rdT .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.rdT tfoot td{position:sticky;bottom:0;background:#E6EBF1;font-weight:700;border-top:2px solid #15303F}
+.rdRg{display:inline-block;border-radius:4px;padding:1px 6px;font-size:10.5px;font-weight:600;white-space:nowrap}.rdRg.d{background:#FFF1E2;color:#B45309}.rdRg.s{background:#E8F0FB;color:#1E5FB8}
+.rdPair tbody tr{cursor:pointer}.rdPair tbody tr:hover{background:#F7F9FC}.rdPair tr.on{background:#F3F7FB;box-shadow:inset 3px 0 0 #10394E}.rdWhy{font-size:10.5px;color:#64748b;max-width:320px}
+.rdMsg{border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12px}.rdMsg.ok{background:#E8F7EF;color:#0F4C3A}.rdMsg.bad{background:#FEF2F2;color:#B42318}.rdMsg.warn{background:#FFF7ED;color:#9A3412}
+.rdUp{padding:12px 14px}.rdUp .g{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #EEF2F6;padding-top:10px;margin-top:10px}.rdUp .g input[type=text]{flex:1;min-width:220px;height:32px;border:1px solid #C9D3DF;border-radius:6px;padding:0 10px;font:inherit;font-size:12px}
+.rdErr{color:#B42318;font-weight:700}.rdOk{color:#0E7C6B;font-weight:700}.rdEmpty{text-align:center;color:#64748b;padding:26px!important}
+.rdOv{position:fixed;inset:0;background:rgba(15,23,42,.4);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}.rdDlg{background:#fff;border-radius:14px;width:440px;max-width:100%;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.2)}.rdDlg h3{margin:0 0 4px;font-size:14px}.rdDlg label{display:block;font-size:10px;font-weight:800;color:#475569;margin:10px 0 4px;text-transform:uppercase}.rdDlg select,.rdDlg input{width:100%;height:32px;border:1px solid #C9D3DF;border-radius:6px;padding:0 10px;font:inherit;font-size:12px}.rdDlg .f{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+html body :is(#app,#main) table.rdT th{background:#E6EBF1!important;background-image:none!important;box-shadow:none!important;color:#15303F!important;font-size:10px!important;padding:6px 10px!important;letter-spacing:.3px;border-bottom:2px solid #15303F!important;text-transform:uppercase;font-weight:700!important;position:sticky;top:0}html body :is(#app,#main) table.rdT td{font-size:11.5px!important;padding:5px 10px!important;line-height:1.35!important;color:#0f172a}html body :is(#app,#main) table.rdT td.rdWhy{font-size:10.5px!important;color:#64748b!important;min-width:260px}html body :is(#app,#main) table.rdT tfoot td{background:#E6EBF1!important;font-weight:700!important}html body :is(#app,#main) table.rdT{min-width:100%}html body :is(#app,#main) table.rdT :is(th,td).r{text-align:right!important}.rdT td:nth-child(2){min-width:180px}
+@media(max-width:760px){.rdKp{grid-template-columns:1fr 1fr}}`;document.head.appendChild(s);}
+const rows=()=>{const d=S.data;if(!d)return[];const q=S.q.toLowerCase();return d.rows.filter(r=>(!S.fd||r.rd===S.fd)&&(!S.fs||r.rs===S.fs)&&(!S.pair||r.rd+'|'+r.rs===S.pair)&&(!q||(r.kode+' '+r.nama+' '+r.sales+' '+r.nik).toLowerCase().includes(q)));};
+function draw(){
+ if(!el)return;const d=S.data;
+ if(S.busy&&!d){el.innerHTML='<p class="v6load">Memuat penjualan beda region…</p>';return;}
+ if(!d){el.innerHTML='';return;}
+ const opt=(v,l,cur)=>`<option value="${E(v)}"${v===cur?' selected':''}>${E(l)}</option>`,regs=d.regions||[];
+ const base=d.rows.filter(r=>(!S.fd||r.rd===S.fd)&&(!S.fs||r.rs===S.fs)),list=rows(),pairs={};
+ base.forEach(r=>{const k=r.rd+'|'+r.rs;const p=pairs[k]=pairs[k]||{rd:r.rd,rs:r.rs,d:new Set(),q:0,a:0};p.d.add(r.kode);p.q+=r.q;p.a+=r.a;});
+ const pl=Object.entries(pairs).sort((a,b)=>b[1].q-a[1].q),dealers=new Set(base.map(r=>r.kode));
+ el.innerHTML=`<div class="rdW">${S.msg?`<div class="rdMsg ${S.msg.t}">${E(S.msg.m)}</div>`:''}
+ <div class="rdBar"><select id="rdFd" aria-label="Region dealer">${opt('','Semua region dealer',S.fd)}${regs.map(x=>opt(x,x,S.fd)).join('')}</select><select id="rdFs" aria-label="Region sales">${opt('','Semua region sales',S.fs)}${regs.map(x=>opt(x,x,S.fs)).join('')}</select><input id="rdQ" placeholder="Cari kode / nama dealer / sales…" value="${E(S.q)}"><button type="button" class="rdB p" id="rdDl"${list.length?'':' disabled'}>⬇ DOWNLOAD EXCEL</button>${d.canFix?'<button type="button" class="rdB" id="rdUpB">⬆ UPLOAD KOREKSI</button>':''}</div>
+ <div id="rdUpBox"></div>
+ <div class="rdKp"><div><small>DEALER BEDA REGION</small><b>${N(dealers.size)}</b><i>periode ${E(d.period)}</i></div><div><small>ST TERDAMPAK</small><b>${N(base.reduce((a,r)=>a+r.q,0))} unit</b><i>dihitung ke region dealer</i></div><div><small>OMZET TERDAMPAK</small><b>${RP(base.reduce((a,r)=>a+r.a,0))}</b></div><div><small>PASANGAN REGION</small><b>${N(pl.length)}</b><i>dealer ← sales</i></div></div>
+ <div class="rdP"><div class="rdPh"><h3>RINGKASAN PER PASANGAN REGION</h3><span class="h">klik baris untuk menyaring daftar dealer</span></div><div class="rdSc" style="max-height:240px"><table class="rdT rdPair"><thead><tr><th>REGION DEALER (LOKASI)</th><th>REGION SALES</th><th class="r">DEALER</th><th class="r">ST (UNIT)</th><th class="r">OMZET</th></tr></thead><tbody>${pl.length?pl.map(([k,p])=>`<tr data-rdpair="${E(k)}" class="${S.pair===k?'on':''}"><td><span class="rdRg d">${E(p.rd)}</span></td><td>← <span class="rdRg s">${E(p.rs)}</span></td><td class="r">${N(p.d.size)}</td><td class="r">${N(p.q)}</td><td class="r">${RP(p.a)}</td></tr>`).join(''):'<tr><td colspan="5" class="rdEmpty">Tidak ada penjualan beda region pada filter ini.</td></tr>'}</tbody></table></div></div>
+ <div class="rdP"><div class="rdPh"><h3>DAFTAR DEALER</h3><span class="h">${S.pair?E(S.pair.replace('|',' ← ')):'semua pasangan'}</span>${S.pair?'<button type="button" class="rdB s" id="rdPairX">LEPAS SARINGAN</button>':''}</div><div class="rdSc"><table class="rdT"><thead><tr><th>KODE</th><th>NAMA DEALER</th><th>REGION DEALER</th><th>SALES</th><th>REGION SALES</th><th class="r">ST (UNIT)</th><th class="r">OMZET</th><th>SUMBER REGION DEALER</th>${d.canFix?'<th></th>':''}</tr></thead><tbody>${list.length?list.map((r,i)=>`<tr><td>${E(r.kode)}</td><td>${E(r.nama)}</td><td><span class="rdRg d">${E(r.rd)}</span></td><td>${E(r.sales)}</td><td><span class="rdRg s">${E(r.rs)}</span></td><td class="r">${N(r.q)}</td><td class="r">${RP(r.a)}</td><td class="rdWhy">${E(r.src)}</td>${d.canFix?`<td><button type="button" class="rdB s" data-rdfix="${i}">KOREKSI REGION</button></td>`:''}</tr>`).join(''):`<tr><td colspan="${d.canFix?9:8}" class="rdEmpty">Tidak ada data.</td></tr>`}</tbody><tfoot><tr><td colspan="5">TOTAL · ${N(new Set(list.map(r=>r.kode)).size)} dealer</td><td class="r">${N(list.reduce((a,r)=>a+r.q,0))}</td><td class="r">${RP(list.reduce((a,r)=>a+r.a,0))}</td><td colspan="${d.canFix?2:1}"></td></tr></tfoot></table></div></div></div>`;
+ bind(list);drawUp();
+}
+function bind(list){
+ const $=id=>document.getElementById(id);
+ $('rdFd').onchange=e=>{S.fd=e.target.value;S.pair='';draw();};$('rdFs').onchange=e=>{S.fs=e.target.value;S.pair='';draw();};
+ let t;$('rdQ').oninput=e=>{clearTimeout(t);t=setTimeout(()=>{S.q=e.target.value;const p=e.target.selectionStart;draw();const q=$('rdQ');q.focus();q.setSelectionRange(p,p);},300);};
+ el.querySelectorAll('[data-rdpair]').forEach(x=>x.onclick=()=>{S.pair=S.pair===x.dataset.rdpair?'':x.dataset.rdpair;draw();});
+ if($('rdPairX'))$('rdPairX').onclick=()=>{S.pair='';draw();};
+ $('rdDl').onclick=()=>xlsx(list);
+ if($('rdUpB'))$('rdUpB').onclick=()=>{S.stage=S.stage||{};drawUp();};
+ el.querySelectorAll('[data-rdfix]').forEach(b=>b.onclick=()=>fixOne(list[+b.dataset.rdfix]));
+}
+function xlsx(list){
+ const X=v=>String(v??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),col=n=>{let s='';n++;while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26);}return s;};
+ const cell=(r,c,v,st)=>{const ref=col(c)+r;return v===''||v==null?`<c r="${ref}" s="${st||0}"/>`:typeof v==='number'?`<c r="${ref}" s="${st||0}"><v>${v}</v></c>`:`<c r="${ref}" s="${st||0}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`;};
+ const heads=S.data.heads||['KODE','NAMA DEALER','REGION DEALER','NIK SALES','SALES','REGION SALES','ST (UNIT)','OMZET','SUMBER REGION DEALER','REGION BENAR','BERLAKU MULAI','JENIS'];
+ const data=[heads.map((h,i)=>[h,i>=9?2:1]),...list.map(r=>[r.kode,r.nama,r.rd,r.nik,r.sales,r.rs,r.q,Math.round(r.a),r.src,['',3],['',3],['',3]])];
+ const w=[12,34,22,14,26,22,11,15,52,20,15,11];
+ const sh=`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane xSplit="2" ySplit="1" topLeftCell="C2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols>${w.map((x,i)=>`<col min="${i+1}" max="${i+1}" width="${x}" customWidth="1"/>`).join('')}</cols><sheetData>${data.map((r,i)=>`<row r="${i+1}">${r.map((x,j)=>Array.isArray(x)?cell(i+1,j,x[0],x[1]):cell(i+1,j,x,0)).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${col(heads.length-1)}${data.length}"/></worksheet>`;
+ const info=`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="110" customWidth="1"/></cols><sheetData>${['CARA KOREKSI REGION MASSAL','1. Isi kolom oranye di sheet BEDA REGION: REGION BENAR (persis nama region), BERLAKU MULAI (YYYY-MM-DD), JENIS (KOREKSI atau PINDAH).','   KOREKSI = dari awal salah region · PINDAH = dealer memang pindah di tanggal itu.','2. Baris yang REGION BENAR-nya kosong dibiarkan (tidak diubah).','3. Satu dealer cukup satu baris. Kalau dealer muncul beberapa kali (beda sales), yang dipakai baris pertama yang diisi.','4. Upload di DSM: Koreksi › BEDA REGION › UPLOAD KOREKSI (Super Admin) → cek pratinjau → isi alasan → SIMPAN.','5. Bulan yang dikunci tidak diubah. Semua koreksi di-publish sekali.','',`Periode data: ${S.data.period} · diunduh ${new Date().toLocaleString('id-ID')}`].map((t,i)=>`<row r="${i+1}">${cell(i+1,0,t,i===0?1:0)}</row>`).join('')}</sheetData></worksheet>`;
+ const styles=`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="10"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6EBF1"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFDEBDD"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf fontId="1" fillId="3" applyFont="1" applyFill="1"/><xf fillId="3" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+ xlsxZipDownload_('Beda-Region-'+S.data.period+'.xlsx',['BEDA REGION','CARA ISI'],[sh,info],styles);
+}
+function drawUp(){
+ const box=document.getElementById('rdUpBox');if(!box)return;if(!S.stage){box.innerHTML='';return;}
+ const st=S.stage,res=st.res;
+ box.innerHTML=`<div class="rdP"><div class="rdPh"><h3>UPLOAD KOREKSI REGION (SUPER ADMIN)</h3><span class="h">dari file hasil DOWNLOAD EXCEL</span><button type="button" class="rdB" id="rdUpX">TUTUP</button></div><div class="rdUp">
+ <form id="rdUpF"><input type="hidden" name="token" value="${E(TOKEN)}"><input type="file" name="file" accept=".xlsx" required> <button type="submit" class="rdB p"${st.busy?' disabled':''}>${st.busy?'MEMBACA FILE…':'UPLOAD & PRATINJAU'}</button> <span class="rdWhy">Isi kolom oranye REGION BENAR · BERLAKU MULAI · JENIS. Baris kosong diabaikan.</span></form>
+ ${res?`<div class="rdSc" style="margin-top:10px;max-height:300px"><table class="rdT"><thead><tr><th>BARIS</th><th>KODE</th><th>NAMA DEALER</th><th>PERUBAHAN</th><th>MULAI</th><th>JENIS</th><th>BULAN DIHITUNG ULANG</th><th class="r">ST PINDAH</th><th class="r">SO PINDAH</th><th>CEK</th></tr></thead><tbody>${res.rows.map(x=>`<tr><td>${x.row}</td><td>${E(x.dealer)}</td><td>${E(x.nama)}</td><td>${E(x.now||'—')} → <b>${E(x.big)}</b></td><td>${E(x.date||'')}</td><td>${E(x.kind)}</td><td>${x.months.length?E(x.months[0]+(x.months.length>1?' s/d '+x.months[x.months.length-1]:'')):'—'}${x.locked.length?`<div class="rdWhy">dikunci, tidak diubah: ${E(x.locked.join(', '))}</div>`:''}</td><td class="r">${N(x.st)}</td><td class="r">${N(x.so)}</td><td>${x.err?`<span class="rdErr">${E(x.err)}</span>`:'<span class="rdOk">OK</span>'}</td></tr>`).join('')}</tbody></table></div>
+ <div class="g"><input type="text" id="rdWhy" placeholder="Alasan koreksi (wajib, min. 5 huruf)"><label style="font-size:11px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="rdAck"> Saya paham angka bulan-bulan di atas akan berubah</label><button type="button" class="rdB p" id="rdSave"${res.ok&&!st.saving?'':' disabled'}>${st.saving?'MENYIMPAN…':`SIMPAN ${N(res.ok)} KOREKSI & PUBLISH`}</button></div>${st.prog?`<div class="rdMsg warn" style="margin-top:8px">${E(st.prog)}</div>`:''}`:''}</div></div>`;
+ document.getElementById('rdUpX').onclick=()=>{if(S.stage&&S.stage.saving)return;S.stage=null;drawUp();};
+ document.getElementById('rdUpF').onsubmit=async e=>{e.preventDefault();st.busy=true;st.res=null;drawUp();try{st.res=await rpc('apiRegionDiffStage',e.target);}catch(x){S.msg={t:'bad',m:x.message||String(x)};}st.busy=false;draw();};
+ const sv=document.getElementById('rdSave');if(sv)sv.onclick=async()=>{const why=document.getElementById('rdWhy').value.trim();if(why.length<5){alert('Isi alasan minimal 5 huruf.');return;}if(!document.getElementById('rdAck').checked){alert('Centang dulu "Saya paham…".');return;}
+  st.saving=true;st.prog='Mengirim…';drawUp();
+  try{let r=await rpc('apiRegionDiffCommit',TOKEN,res.id,why);if(r&&r.background){let s=null;for(let i=0;i<360;i++){await new Promise(z=>setTimeout(z,5000));try{s=await rpc('apiDealerRegionFixStatus',TOKEN,r.job);}catch(_){continue;}if(s.state!=='RUN')break;st.prog=r.msg+' ('+((i+1)*5)+' detik) · jangan tutup halaman ini';drawUp();}if(!s||s.state==='FAIL')throw new Error('Koreksi gagal: '+((s&&s.msg)||'tidak ada kabar dari server'));if(s.state!=='DONE')throw new Error('Status belum jelas ('+(s&&s.state)+'). Cek Riwayat dealer sebelum mengulang.');r={msg:s.msg};}
+   S.stage=null;S.msg={t:'ok',m:'✓ '+r.msg};await load();}
+  catch(x){st.saving=false;st.prog='';S.msg={t:'bad',m:x.message||String(x)};draw();}};
+}
+function fixOne(r){
+ const regs=S.data.regions||[],o=document.createElement('div');o.className='rdOv';
+ o.innerHTML=`<div class="rdDlg"><h3>Koreksi region dealer</h3><div class="rdWhy">${E(r.kode)} · ${E(r.nama)} · sekarang <b>${E(r.rd)}</b></div>
+ <label>Region benar</label><select id="rdoB">${regs.map(x=>`<option${x===r.rs?' selected':''}>${E(x)}</option>`).join('')}</select>
+ <label>Berlaku mulai</label><input type="date" id="rdoD" value="${E(S.data.period)}-01">
+ <label>Jenis</label><select id="rdoK"><option value="KOREKSI">KOREKSI · dari awal salah region</option><option value="PINDAH">PINDAH · memang pindah di tanggal itu</option></select>
+ <label>Alasan</label><input id="rdoW" placeholder="Alasan (wajib)"><div id="rdoM" class="rdWhy" style="margin-top:8px"></div>
+ <div class="f"><button type="button" class="rdB" data-x="0">BATAL</button><button type="button" class="rdB p" data-x="1">SIMPAN & PUBLISH</button></div></div>`;
+ document.body.appendChild(o);const m=o.querySelector('#rdoM');
+ o.onclick=async e=>{const x=e.target.dataset&&e.target.dataset.x;if(e.target===o||x==='0'){if(!o.dataset.busy)o.remove();return;}if(x!=='1'||o.dataset.busy)return;
+  const why=o.querySelector('#rdoW').value.trim();if(why.length<5){m.textContent='Isi alasan minimal 5 huruf.';return;}
+  o.dataset.busy='1';e.target.disabled=true;m.textContent='Menyimpan…';
+  try{let rf=await rpc('apiDealerRegionFixSave',TOKEN,{dealer:r.kode,big:o.querySelector('#rdoB').value,date:o.querySelector('#rdoD').value,kind:o.querySelector('#rdoK').value},why);
+   if(rf&&rf.background){let s=null;for(let i=0;i<240;i++){await new Promise(z=>setTimeout(z,5000));try{s=await rpc('apiDealerRegionFixStatus',TOKEN,rf.job);}catch(_){continue;}if(s.state!=='RUN')break;m.textContent=rf.msg+' ('+((i+1)*5)+' detik)';}if(!s||s.state!=='DONE')throw new Error((s&&s.msg)||'Status koreksi belum jelas.');rf={msg:s.msg};}
+   o.remove();S.msg={t:'ok',m:'✓ '+rf.msg};await load();}
+  catch(err){delete o.dataset.busy;e.target.disabled=false;m.innerHTML='<b style="color:#B42318">'+E(err.message||err)+'</b>';}};
+}
+async function load(){const my=++seq;S.busy=true;draw();try{const d=await rpc('apiRegionDiffList',TOKEN,S.period);if(my!==seq)return;S.data=d;}catch(e){if(my!==seq)return;S.data=null;el&&(el.innerHTML=`<div class="rdMsg bad">${E(e.message||e)}</div>`);S.busy=false;return;}S.busy=false;draw();}
+window.dsmRegionDiff={mount(box,period){css();el=box;if(S.period!==period){S.period=period;S.data=null;S.pair='';}S.msg=null;load();}};
+})();

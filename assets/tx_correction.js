@@ -53,13 +53,13 @@ const money=n=>'Rp '+N(n);
 
 function shell(){
  const b=S.boot,r=root();if(!r)return;
- const tabs=[['REVIEW','Perlu Ditinjau'],['CORRECTED','Sudah Dikoreksi'],['KEEP','Kredit Tetap ke Penjual'],['SEARCH','Cari Transaksi']];
+ const tabs=[['REVIEW','Perlu Ditinjau'],['CORRECTED','Sudah Dikoreksi'],['KEEP','Kredit Tetap ke Penjual'],['SEARCH','Cari Transaksi'],['DIFF','Beda Region']];
  r.innerHTML=`<div class="txcWrap">
   <div class="txcHero"><i>✎</i><div><b>Koreksi Sales efektif satu transaksi</b><small>Hanya mengganti Sales penerima transaksi yang dipilih. Data ST mentah, kepemilikan dealer, target, dan transaksi lain tidak berubah. Total company tetap sama.</small></div></div>
   <div id="txcMsg"></div>
   <div id="txcOrph"></div>
   <div class="txcTabs">${tabs.map(t=>`<button type="button" data-tab="${t[0]}" class="${S.tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>
-  <div class="txcTools">
+  <div class="txcTools"${S.tab==='DIFF'?' style="display:none"':''}>
    <select id="txcPeriod" aria-label="Periode">${b.periods.map(p=>`<option value="${E(p)}"${p===S.period?' selected':''}>${E(p)}</option>`).join('')}</select>
    <select id="txcRegion" aria-label="Region"><option value="">Semua region</option>${b.regions.map(x=>`<option value="${E(x)}"${x===S.region?' selected':''}>${E(x)}</option>`).join('')}</select>
    <input id="txcQ" class="grow" placeholder="${S.tab==='SEARCH'?'Invoice, REF_TRANSAKSI, kode/nama dealer, SKU, atau nama Sales (min. 3 huruf)…':'Cari invoice, dealer, SKU, atau Sales…'}" value="${E(S.q)}">
@@ -67,7 +67,7 @@ function shell(){
   </div>
   <div id="txcList"></div>
  </div>`;
- r.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>{S.sel.clear();S.tab=x.dataset.tab;S.page=1;S.items=[];S.data=null;shell();renderOrph();if(S.tab!=='SEARCH')load();else renderList()});
+ r.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>{S.sel.clear();S.tab=x.dataset.tab;S.page=1;S.items=[];S.data=null;shell();renderOrph();if(S.tab==='DIFF')diffMount();else if(S.tab!=='SEARCH')load();else renderList()});
  r.querySelector('#txcPeriod').onchange=e=>{S.period=e.target.value;S.sel.clear();S.page=1;S.tab==='SEARCH'?(S.items=[],renderList()):load()};
  r.querySelector('#txcRegion').onchange=e=>{S.region=e.target.value;S.page=1;S.tab==='SEARCH'?(S.items=[],renderList()):load()};
  const q=r.querySelector('#txcQ');q.oninput=()=>{S.q=q.value;if(S.tab==='SEARCH')return;clearTimeout(timer);timer=setTimeout(()=>{S.page=1;load()},380)};
@@ -76,6 +76,7 @@ function shell(){
  const go=r.querySelector('#txcGo');if(go)go.onclick=()=>{S.q=q.value;search()};
  showMsg();renderOrph();renderList();
 }
+function diffMount(){const b=document.getElementById('txcList');if(!b)return;if(window.dsmRegionDiff)window.dsmRegionDiff.mount(b,S.period);else b.innerHTML='<div class="txcMsg bad">Modul Beda Region belum termuat. Muat ulang halaman.</div>';}
 function showMsg(){const m=document.getElementById('txcMsg');if(!m)return;m.innerHTML=S.msg?`<div class="txcMsg ${E(S.msg.t)}">${E(S.msg.m)}</div>`:''}
 function renderOrph(){
  const box=document.getElementById('txcOrph');if(!box)return;const o=S.boot?.orphans||[];

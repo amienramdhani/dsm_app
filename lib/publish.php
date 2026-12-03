@@ -328,7 +328,7 @@ function validateConfigChange_(array $old, array $meta, ?callable $allowBackdate
     $oldDr = array_map('js_json_', $old['meta']['dealerRegions'] ?? []);
     foreach ($meta['dealerRegions'] ?? [] as $r) {
         $existed = in_array(js_json_($r), $oldDr, true);
-        if (!$existed && strcmp((string) $r['from'], js_str($last)) <= 0 && !($allowBackdated && $allowBackdated($r))) fail_('Mapping dealer baru harus efektif setelah cutoff publikasi ' . js_str($last));
+        if (!$existed && strcmp((string) $r['from'], js_str($last)) <= 0 && !($allowBackdated && $allowBackdated($r))) fail_('Mapping dealer baru harus efektif setelah cutoff publikasi ' . js_str($last) . ' (dealer ' . $r['customer'] . ' → ' . $r['region'] . ' mulai ' . $r['from'] . '). Untuk tanggal mundur pakai Koreksi Region (Super Admin).');
     }
     $newDr = array_map('js_json_', $meta['dealerRegions'] ?? []);
     foreach ($old['meta']['dealerRegions'] ?? [] as $r) if (!in_array(js_json_($r), $newDr, true)) fail_('Riwayat mapping tidak boleh dihapus/diubah; tambahkan tanggal efektif baru.');
