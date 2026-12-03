@@ -31,6 +31,7 @@ function dsmSearchable(sel,placeholder){
    .then(()=>load('assets/transfer_ui_hotfix.js?v=20261020a','dsmTransferUiHotfixJs'))
    .then(()=>load('assets/tx_correction.js?v=20261203b','dsmTxCorrectionJs'))
    .then(()=>load('assets/region_diff.js?v=20261203a','dsmRegionDiffJs'))
+   .then(()=>load('assets/nosale.js?v=20261203a','dsmNoSaleJs'))
    .then(()=>load('assets/dealer_target.js?v=20261019b','dsmDealerTargetJs'))
    .then(()=>load('assets/keep_seller.js?v=20261202a','dsmKeepSellerJs'))
    .then(()=>load('assets/extra_region.js?v=20261128a','dsmExtraRegionJs'))

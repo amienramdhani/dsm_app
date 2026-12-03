@@ -1348,3 +1348,9 @@ Validation:
 - Belum dikerjakan: teks "target tercapai" saat periode selesai, "butuh/hari kerja" saat sisa hari 0, catatan "bulan ini masih berjalan", target Dealer Aktif 3 (1200%).
 - WILAYAH disembunyikan di Beranda untuk role SALES (`index.php` v7Beranda).
 - Target SO per dealer: Super Admin boleh unggah periode lalu (maks 12 bulan ke belakang, periode terkunci tetap ditolak); Admin biasa tetap hanya bulan berjalan dan ke depan (`lib/api_dealertarget.php`).
+- Tabel KPI Khusus: kolom POIN DOS kini menampilkan poin langsung (+10/−5), bukan poin×bobot, sesuai skor backend; TOTAL TIM DOS pakai rata-rata hari (bukan jumlah) dan rata-rata poin (`assets/dsm.js`).
+
+## 2026-12-03 · TIM › PUNISHMENT NO SALE
+- `lib/api_nosale.php` (baru): `apiNoSaleList`, `apiNoSaleFreeSave`, `apiNoSaleFreeDelete`; tabel `dsm_nosale_free` (dibuat otomatis). Periode 23–22, ST semua brand device, 2 hari kerja berturut-turut 0 ST = Rp25.000 lalu hitungan mulai ulang. Minggu + Hari_Libur + hari bebas (CUTI/IZIN/SAKIT/KHUSUS) dilewati. VACANT otomatis bebas. Sales melihat sales se-RGM, jumlah jualan orang lain disembunyikan di server.
+- `api.php`: require + DSM_ALLOWED + DSM_WRITE_FNS. `assets/nosale.js` (baru), `assets/tim_v2.js` tab ke-4, `assets/searchable.js` loader.
+- Istilah UI: NO SALE (bukan "kejadian").

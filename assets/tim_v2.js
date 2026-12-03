@@ -113,9 +113,9 @@ function bindFilters(){
  $('tvFl').onclick=()=>{S.pop=!S.pop;$('tvPop').hidden=!S.pop;};
  document.querySelectorAll('[data-tvx]').forEach(a=>a.onclick=()=>{const k=a.dataset.tvx;teamScope[k]='ALL';if(k==='big'){teamScope.region='ALL';teamScope.sub='ALL';}if(k==='region')teamScope.sub='ALL';S.sel=null;go();});
  $('tvReset').onclick=()=>{teamScope.big='ALL';teamScope.region='ALL';teamScope.sub='ALL';S.sel=null;S.pop=false;go();};}
-function tabsHtml(){const mb=isMobile(),t=mb?['EARLY WARNING','PENCAPAIAN','INDIKATOR']:['EARLY WARNING','PENCAPAIAN TIM','PER INDIKATOR'],ew=S.tab===0,pi=S.tab===2;
+function tabsHtml(){const mb=isMobile(),t=mb?['EARLY WARNING','PENCAPAIAN','INDIKATOR','NO SALE']:['EARLY WARNING','PENCAPAIAN TIM','PER INDIKATOR','PUNISHMENT NO SALE'],ew=S.tab===0,pi=S.tab===2;
  const seg=(ind,list,cur)=>`<div class="tvSeg"><small>${mb?'':'INDIKATOR'}</small>${list.map(k=>`<button type="button" class="${k===cur?'on':''}" data-tvi="${k}">${IND[k].n}</button>`).join('')}</div>`;
- return `<div class="tvTabs">${t.map((x,i)=>`<button type="button" class="${i===S.tab?'on':''}" data-tvt="${i}">${x}</button>`).join('')}<span class="tvSp"></span>${mb?'':ew?seg('ew',['ST','DA','NOO'],S.indEW):pi?seg('pi',['ST','DA','NOO','SO','OM'],S.indPI):'<small class="tvNote">semua indikator tampil sekaligus</small>'}</div>${mb?(ew?seg('ew',['ST','DA','NOO'],S.indEW):pi?seg('pi',['ST','DA','NOO','SO','OM'],S.indPI):''):''}`;}
+ return `<div class="tvTabs">${t.map((x,i)=>`<button type="button" class="${i===S.tab?'on':''}" data-tvt="${i}">${x}</button>`).join('')}<span class="tvSp"></span>${mb||S.tab===3?'':ew?seg('ew',['ST','DA','NOO'],S.indEW):pi?seg('pi',['ST','DA','NOO','SO','OM'],S.indPI):'<small class="tvNote">semua indikator tampil sekaligus</small>'}</div>${mb?(ew?seg('ew',['ST','DA','NOO'],S.indEW):pi?seg('pi',['ST','DA','NOO','SO','OM'],S.indPI):''):''}`;}
 window.timV2=async function(v,seq){
  const levels=allowedTeamLevels();if(!levels.includes(teamLevel))teamLevel=levels[0]||'SALES';
  if(!S.bi){brandChoice='ALL';S.bi=1;}else if(brandChoice!=='ALL'&&!REPORT.brands.some(b=>b.brand===brandChoice))brandChoice='ALL';
@@ -132,6 +132,8 @@ function drawTabs(ctx){const el=$('tvTabs');if(!el)return;el.innerHTML=tabsHtml(
 async function refreshMint(ctx){try{const r=await getEW();if(ctx.seq!==SEQUENCE||!$('tvMint'))return;ctx.c=calc(r);$('tvMint').innerHTML=mint(ctx.c);}catch(e){}}
 async function drawBody(ctx){const el=$('tvBody');if(!el)return;const seq=ctx.seq,tab=S.tab;el.innerHTML='<div class="empty v6load">Memuat…</div>';
  try{
+  const ml=document.querySelector('.tvRoot');if(ml){const f=ml.firstElementChild;if(f)f.style.display=tab===3?'none':'';}if($('tvMint'))$('tvMint').style.display=tab===3?'none':'';
+  if(tab===3){if(window.nosaleMount)window.nosaleMount(el);else el.innerHTML='<div class="banner bad">Modul No Sale belum termuat.</div>';return;}
   if(tab===0){const r=await getEW();if(seq!==SEQUENCE||tab!==S.tab||!$('tvBody'))return;ctx.c=calc(r);$('tvMint').innerHTML=mint(ctx.c);drawEW(ctx);}
   else if(tab===1){const rows=await getPT();if(seq!==SEQUENCE||tab!==S.tab||!$('tvBody'))return;drawPT(rows);}
   else{const packs=await getPacks();if(seq!==SEQUENCE||tab!==S.tab||!$('tvBody'))return;drawPI(packs);}

@@ -261,7 +261,8 @@ function fullRankKpiDetailAccess(){
 function flattenKpiTree(rows){const out=[],seen=new Set();const walk=p=>{if(!p)return;const key=[p.role,p.nik||p.nama,p.area||p.region].join('|');if(!seen.has(key)){seen.add(key);out.push(p);} (p.children||[]).forEach(walk);};(rows||[]).forEach(walk);return out;}
 function kpiIndicatorKey(i){return [i.metric||'',i.brand||'',i.label||'',...(i.types||[])].join('|');}
 function kpiIndicatorLabel(i){return esc(i.label||[i.metric,i.brand].filter(Boolean).join(' ')||'Indikator')+(i.weight!=null?'<small class="cellsub">Bobot '+pct(i.weight)+'</small>':'');}
-function weightedKpiIndicatorScore(i){return i?.score==null?null:Number(i.score)*Number(i.weight||0)/100;}
+/* DOS = poin langsung (mis. +10 / −5) yang ditambahkan ke skor, BUKAN skor×bobot (sama dengan backend kkGroupScore_). */
+function weightedKpiIndicatorScore(i){return i?.score==null?null:i.metric==='DOS'?Number(i.score):Number(i.score)*Number(i.weight||0)/100;}
 const V7KC={IPHONE:['#5B3FD6','#EFEBFC'],ITEL:['#0E6E64','#E2F4F1'],MOTOPAD:['#B33D0B','#FCEEE4'],MOTOROLA:['#1E5FB8','#E3EEFB'],REALME:['#2E7D32','#E5F4E6'],TECNO:['#B4204F','#FCE7EE'],VILLAON:['#455A64','#E9EEF1'],INFINIX:['#7A5B00','#FFF4D6'],SAMSUNG:['#1B3F8F','#E4EAF7'],OPPO:['#1C7A4A','#E3F4EB'],VIVO:['#2149A8','#E5EBF9'],XIAOMI:['#C2410C','#FDEDE3']};
 const v7kInd=i=>{const m=String(i.metric||i.label||'').toUpperCase().replace(/[^A-Z]/g,'');return /^(ST|SELLTHRU|QTY)/.test(m)?'st':/^(SO|SELLOUT)/.test(m)?'so':/^(DA|DEALERAKTIF)/.test(m)?'da':/^IDDLE/.test(m)?'da':/^NOO/.test(m)?'noo':/^OM[ZS]ET/.test(m)?'om':'st';};
 const v7kCol=b=>V7KC[String(b||'').toUpperCase()]||['#0B4C8F','#E6F0FB'],v7kPt=x=>x==null?'—':new Intl.NumberFormat('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1}).format(x),v7kChip=x=>x==null||!Number.isFinite(Number(x))?'<span class="v7rgChip">—</span>':`<span class="v7rgChip ${x>=100?'gr':x>=80?'y':'r'}">${pct(x)}</span>`,v7kWho=p=>`<b>${esc(p.nama)}</b><small>${esc(p.area||p.region||'—')}</small>`,v7kRole=people=>({ASM:'ASM',SALES:'Sales',RGM:'RGM'}[people[0]?.role]||'Nama')+' · Area';
@@ -311,8 +312,8 @@ function kpiCompareTable(people,groupName){
   }else{
    rawScore=avg(items.map(i=>i.score));
   }
-  const weighted=rawScore==null?null:rawScore*Number(base.weight||0)/100;
-  aggregateWeighted.push(weighted);totArr.push({target,actual,achv,weighted});
+  const weighted=rawScore==null?null:base.metric==='DOS'?rawScore:rawScore*Number(base.weight||0)/100;
+  aggregateWeighted.push(weighted);totArr.push({target,actual:base.metric==='DOS'?(()=>{const a=items.filter(i=>i.actual!=null).map(i=>Number(i.actual));return a.length?Math.round(a.reduce((n,v)=>n+v,0)/a.length):null;})():actual,achv,weighted});
   const k='k-'+v7kInd(base);return `<td class="gs ${k}">${num(target)} / ${num(actual)}</td><td class="${k}">${achv==null?'—':v7kChip(achv)}</td><td class="pt ${k}">${v7kPt(weighted)}</td>`;
  }).join('');
  const groupTotal=aggregateWeighted.some(x=>x!=null)?aggregateWeighted.reduce((n,x)=>n+(Number(x)||0),0):null;

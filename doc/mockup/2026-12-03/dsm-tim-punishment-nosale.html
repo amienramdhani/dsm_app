@@ -1,0 +1,115 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSM · TIM · Punishment No Sale (mockup)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EEF3F8;color:#1B2A3A;font:13px/1.35 system-ui,sans-serif}
+.wrap{max-width:1380px;margin:0 auto;padding:14px}
+h1{font-size:15px;margin:0 0 4px}.note{color:#5B6B7C;font-size:12px;margin:0 0 10px}
+.seg{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.seg button,.btn{font:700 11.5px system-ui;text-transform:uppercase;letter-spacing:.2px;border:1px solid #C9D4E0;background:#fff;color:#1B2A3A;border-radius:6px;padding:7px 12px;cursor:pointer}
+.seg button.on,.btn.pri{background:#10394E;color:#fff;border-color:#10394E}
+.btn.ghost{background:#fff}
+.panel{background:#fff;border:1px solid #DCE4EC;border-radius:10px;padding:12px;margin-bottom:14px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid #DCE4EC;margin:-2px 0 12px;padding-bottom:8px;flex-wrap:wrap}
+.tabs b{font:700 11.5px system-ui;text-transform:uppercase;padding:7px 12px;border-radius:6px;color:#5B6B7C;background:#F2F5F9}
+.tabs b.on{background:#10394E;color:#fff}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tools input,.tools select{font:12.5px system-ui;border:1px solid #C9D4E0;border-radius:6px;padding:7px 9px;background:#fff;min-width:150px}
+.sp{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.k{background:#fff;border:1px solid #DCE4EC;border-radius:8px;padding:8px 10px;text-align:center;background:#F1FAF6}
+.k small{display:block;font:700 10.5px system-ui;text-transform:uppercase;color:#4A6B5E}.k b{font-size:18px;display:block;margin-top:2px}
+.k.red b{color:#B3261E}
+.tw{overflow:auto;border:1px solid #DCE4EC;border-radius:8px;max-height:430px;position:relative}
+table{border-collapse:separate;border-spacing:0;font-size:11.5px;width:max-content;min-width:100%}
+th,td{padding:4px 7px;border-bottom:1px solid #E6ECF2;border-right:1px solid #EEF2F6;white-space:nowrap;background:#fff}
+thead th{position:sticky;top:0;z-index:3;background:#E6EBF1;font-weight:700;text-align:center}
+thead th.l{text-align:left}
+tbody tr:hover td{background:#F7FAFD}
+td.l{text-align:left}td.r{text-align:right;font-variant-numeric:tabular-nums}
+.c1{position:sticky;left:0;z-index:2;min-width:190px;max-width:190px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+thead .c1{z-index:4}
+tfoot td{position:sticky;bottom:0;z-index:3;background:#E6EBF1;font-weight:700;border-top:2px solid #15303F}
+tfoot td.c1{z-index:5}
+.d{min-width:27px;text-align:center;padding:4px 2px;color:#6B7A8A}
+.d.z{background:#FDEDEC;color:#B3261E;font-weight:700}.d.lb{background:#EEF1F4;color:#98A4B0}.d.bb{background:#E6F0FB;color:#1E5FB8;font-weight:700}
+.d.p{background:#B3261E;color:#fff;font-weight:700}
+th.sun,th.hol{color:#98A4B0}
+.sub{display:block;font-weight:400;color:#7A8896;font-size:10px}
+.den{font-weight:700}.den.on{color:#B3261E}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:#4A5A6A;margin-top:8px}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-3px;margin-right:4px;border:1px solid #DCE4EC}
+.det{margin-top:10px;border:1px solid #DCE4EC;border-radius:8px;padding:10px;background:#FAFBFD}
+.det h4{margin:0 0 6px;font-size:12.5px}.det li{margin:3px 0}
+.modal{position:fixed;inset:0;background:rgba(16,57,78,.35);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.on{display:flex}.mb{background:#fff;border-radius:10px;padding:14px;width:min(420px,92vw)}
+.mb label{display:block;font:700 10.5px system-ui;text-transform:uppercase;color:#5B6B7C;margin:8px 0 3px}
+.mb input,.mb select{width:100%;font:12.5px system-ui;border:1px solid #C9D4E0;border-radius:6px;padding:7px 9px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}.cd{border:1px solid #DCE4EC;border-radius:8px;padding:8px 10px;background:#fff}.cd.me{background:#FFFCF0;border-color:#F0D98A}.cdh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.cdh b{font-size:12.5px}.cdh .den{white-space:nowrap}.cds{display:flex;gap:14px;font-size:11.5px;color:#4A5A6A;margin-top:4px}.cd .d{font-size:11px}.det.b{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;margin:4px 0}.detL{flex:1 1 280px;min-width:240px}.detR{flex:0 0 auto;width:min(420px,100%)}.phone table{width:100%;min-width:0}.phone .tk,.phone .hn{display:none}.phone .c1{min-width:120px;max-width:120px}.phone{position:relative;height:min(860px,92vh);display:flex}#hp{flex:1;overflow:auto;min-width:0}
+.sheetW{position:absolute;inset:0;background:rgba(16,57,78,.38);display:flex;align-items:flex-end;z-index:20;border-radius:18px}
+.sheet{background:#fff;width:100%;max-height:80%;overflow:auto;border-radius:16px 16px 0 0;padding:8px 12px 14px;box-shadow:0 -6px 20px rgba(0,0,0,.18)}
+.grab{display:block;width:40px;height:4px;border-radius:2px;background:#C9D4E0;margin:0 auto 8px}
+.sheet .det{border:0;background:#fff;padding:0;margin:0}
+@media(max-width:900px){.phone{height:auto;display:block;border-width:0;padding:0;border-radius:0;background:none}#hp{overflow:visible}.sheetW{position:fixed;border-radius:0}.sheet{max-height:82vh}}
+.cmp{display:grid;grid-template-columns:1fr 390px;gap:16px;align-items:start}
+.phone{width:min(390px,100%);margin:0 auto;border:8px solid #1B2A3A;border-radius:26px;background:#EEF3F8;padding:8px;overflow:hidden}
+.phone .panel{padding:8px;margin:0}.phone .kpis{grid-template-columns:1fr 1fr}.phone .tw{max-height:380px}
+.phone .c1{min-width:130px;max-width:130px}.phone .tools{display:grid;grid-template-columns:1fr 1fr}.phone .tools input,.phone .tools select{min-width:0;width:100%}.phone .tools .sp{display:none}.phone .tools [data-per],.phone .tools [data-q],.phone .tools [data-r]{grid-column:1/3}.phone .tools .btn{width:100%}.phone .leg{flex-direction:column;gap:4px}
+.cap{font:700 11px system-ui;text-transform:uppercase;color:#5B6B7C;margin:0 0 6px}
+@media(max-width:1100px){.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}.cd{border:1px solid #DCE4EC;border-radius:8px;padding:8px 10px;background:#fff}.cd.me{background:#FFFCF0;border-color:#F0D98A}.cdh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.cdh b{font-size:12.5px}.cdh .den{white-space:nowrap}.cds{display:flex;gap:14px;font-size:11.5px;color:#4A5A6A;margin-top:4px}.cd .d{font-size:11px}.cmp{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>TIM › PUNISHMENT NO SALE · mockup</h1>
+<p class="note">HP: kolom AREA, ASM, REGION disembunyikan (muncul di rincian saat nama sales diketuk). Data contoh dari file Jatim 23 Okt–22 Nov 2026 (6 sales). Coba: ganti LIHAT SEBAGAI, klik nama sales untuk rincian, TANDAI BEBAS (Admin) untuk melepas satu hari. Sebagai Sales: lihat punishment semua sales di RGM yang sama, jumlah jualan harian orang lain disembunyikan (hanya baris sendiri yang tampil angka).</p>
+<div class="seg" id="who"></div><div class="seg" id="vw"></div>
+<div class="seg" id="dv"></div><div id="deskW"><div class="panel" id="desk"></div></div><div id="hpW" style="display:none"><div class="phone"><div class="panel" id="hp"></div><div id="hpSheet"></div></div></div>
+<div class="modal" id="md"><div class="mb"><b>TANDAI BEBAS (CUTI / IZIN / SAKIT)</b>
+<label>Sales</label><input id="mS" list="mSl" placeholder="Ketik nama sales"><datalist id="mSl"></datalist>
+<label>Tanggal</label><input id="mT" type="date" min="2026-10-23" max="2026-11-22">
+<label>Alasan (minimal 5 karakter)</label><input id="mA" placeholder="contoh: sakit, surat dokter">
+<div style="display:flex;gap:6px;margin-top:12px"><button class="btn pri" id="mOk">SIMPAN</button><button class="btn" id="mNo">BATAL</button></div></div></div>
+</div>
+<script>
+const P=[{"n": "TEDY BRAMASTA ALFIANTORO", "a": "SURABAYA - SIDOARJO - MOJOKERTO", "asm": "RIDHO SETIAWAN", "r": "JAWA TIMUR 1", "q": [8, 14, 0, 34, 214, 10, 53, 81, 94, 0, 0, 31, 22, 9, 0, 3, 0, 45, 15, 5, 5, 32, 16, 0, 55, 20, 19, 10, 0, 132, 0]}, {"n": "M RIZKI ZAINUR ROZIKIN", "a": "JEMBER - LUMAJANG", "asm": "SURYO DANU KUSUMA", "r": "JAWA TIMUR 2", "q": [27, 7, 0, 71, 130, 45, 41, 8, 25, 0, 54, 8, 31, 32, 11, 53, 0, 43, 29, 22, 8, 36, 17, 0, 34, 3, 62, 21, 99, 74, 0]}, {"n": "R. ADI PUTRO", "a": "SITUBONDO - BONDOWOSO - BANYUWANGI", "asm": "SURYO DANU KUSUMA", "r": "JAWA TIMUR 2", "q": [5, 0, 0, 6, 18, 28, 3, 41, 0, 0, 0, 9, 4, 3, 3, 9, 0, 0, 0, 0, 0, 17, 24, 0, 10, 9, 17, 14, 27, 20, 0]}, {"n": "ABDURACHIM NR", "a": "PASURUAN - PROBOLINGGO", "asm": "SURYO DANU KUSUMA", "r": "JAWA TIMUR 2", "q": [14, 0, 0, 0, 6, 55, 12, 3, 0, 0, 92, 5, 14, 15, 6, 3, 0, 11, 44, 5, 0, 45, 5, 0, 50, 24, 49, 55, 26, 9, 0]}, {"n": "MIFTAKHUL HUDA", "a": "GRESIK - LAMONGAN - TUBAN - BOJONEGORO", "asm": "DANIEL KURNIAWAN SUAWA", "r": "JAWA TIMUR 3", "q": [43, 20, 0, 69, 74, 3, 15, 0, 100, 0, 4, 28, 8, 11, 10, 30, 0, 38, 11, 18, 22, 41, 0, 0, 10, 38, 0, 20, 0, 9, 0]}, {"n": "WAHYUDI TRI MARYONO", "a": "PONOROGO - PACITAN - NGAWI", "asm": "DANIEL KURNIAWAN SUAWA", "r": "JAWA TIMUR 3", "q": [0, 5, 0, 4, 87, 12, 5, 3, 31, 0, 3, 0, 3, 0, 9, 6, 0, 8, 2, 5, 3, 5, 0, 0, 5, 72, 9, 0, 3, 8, 0]}];const RATE=25000,START=new Date(2026,9,23),N=31;
+const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],DAY=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],DAYF=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const dates=[...Array(N)].map((_,i)=>new Date(2026,9,23+i));const HOL=new Set();/* Hari_Libur app: kosong untuk periode ini */
+const free={};/* bebas[nama][i]=alasan */
+let view='C',dev=innerWidth<900?'hp':'desk',role='ADMIN',me='ABDURACHIM NR',sel=null,q='',reg='';
+const rp=n=>'Rp '+n.toLocaleString('id-ID');const key=d=>d.toISOString?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):d;
+const isLib=i=>dates[i].getDay()===0||HOL.has(key(dates[i]));
+function calc(p){const st=[],ev=[];let run=0,zero=[];for(let i=0;i<N;i++){const f=free[p.n]&&free[p.n][i];if(isLib(i)){st.push('lb');continue}if(f){st.push('bb');continue}
+ if(p.q[i]>0){run=0;zero=[];st.push('s');continue}
+ run++;zero.push(i);if(run>=2){st.push('p');ev.push({at:i,zero:zero.slice()});run=0;zero=[]}else st.push('z')}
+ const nol=st.filter(x=>x==='z'||x==='p').length;return{st,ev,nol,den:ev.length*RATE}}
+function visible(){let a=P.slice();if(role==='ASM')a=a.filter(p=>p.asm==='SURYO DANU KUSUMA');return a}
+function render(id){const el=document.getElementById(id);const list=visible().filter(p=>(!q||p.n.toLowerCase().includes(q.toLowerCase()))&&(!reg||p.r===reg));
+ const rows=list.map(p=>({p,c:calc(p)}));const tot=rows.reduce((n,x)=>n+x.c.den,0),kena=rows.filter(x=>x.c.den>0).length,kej=rows.reduce((n,x)=>n+x.c.ev.length,0);
+ const regs=[...new Set(visible().map(p=>p.r))];const sales=id==='hp';const mask=n=>role==='SALES'&&n!==me;
+ const hd=dates.map(d=>`<th class="d ${d.getDay()===0?'sun':''}">${d.getDate()}<span class="sub">${DAY[d.getDay()]}</span></th>`).join('');
+ const body=rows.map(({p,c})=>`<tr><td class="c1 l" ${role==='SALES'&&p.n===me?'style="background:#FFF7DD"':''}><a href="#" data-s="${p.n}" style="color:#10394E;text-decoration:none">${p.n}${role==='SALES'&&p.n===me?' (saya)':''}</a></td>${sales?'':`<td class="l">${p.a}</td><td class="l">${p.asm}</td><td class="l">${p.r}</td>`}${id==='hp'?`<td class="r den ${c.den?'on':''}">${rp(c.den)}</td><td class="r">${c.ev.length}</td><td class="r hn">${c.nol}</td>`:`<td class="r">${c.nol}</td><td class="r">${c.ev.length}</td><td class="r den ${c.den?'on':''}">${rp(c.den)}</td>`}${view!=='A'?'<td class="l tk">'+(c.ev.map(e=>dates[e.at].getDate()+' '+MON[dates[e.at].getMonth()]).join(', ')||'-')+'</td>':c.st.map((s,i)=>`<td class="d ${s==='z'?'z':s==='p'?'p':s==='lb'?'lb':s==='bb'?'bb':''}">${s==='s'?(mask(p.n)?'·':p.q[i]):(s==='z'||s==='p')?(mask(p.n)?'✕':'0'):s==='lb'?'L':'B'}</td>`).join('')}</tr>`).join('');
+ const colTot=dates.map((_,i)=>{const n=rows.filter(x=>x.c.st[i]==='p').length;return `<td class="d">${n?n*25:''}</td>`}).join('');
+ const cal=d=>{const off=(START.getDay()+6)%7;let h='<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:420px;margin-top:0">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<b style="font-size:10.5px;color:#7A8896;text-align:center">${x}</b>`).join('')+'<span></span>'.repeat(off);
+ d.c.st.forEach((st,i)=>{const t=st==='s'?(mask(d.p.n)?'·':d.p.q[i]):(st==='z'||st==='p')?(mask(d.p.n)?'✕':'0'):st==='lb'?'L':'B';const cls=st==='z'?'z':st==='p'?'p':st==='lb'?'lb':st==='bb'?'bb':'';h+=`<div class="d ${cls}" style="border:1px solid #E6ECF2;border-radius:4px;padding:3px 0"><span style="display:block;font-size:9.5px;opacity:.7">${dates[i].getDate()} ${MON[dates[i].getMonth()]}</span>${t}</div>`});return h+'</div>'};
+const cardsHtml=`<div class="cards">${rows.map(d=>`<div class="cd ${role==='SALES'&&d.p.n===me?'me':''}"><div class="cdh"><div><b>${d.p.n}${role==='SALES'&&d.p.n===me?' (saya)':''}</b><span class="sub">${d.p.a} · ${d.p.r}</span></div><span class="den ${d.c.den?'on':''}">${rp(d.c.den)}</span></div><div class="cds"><span>Hari nol <b>${d.c.nol}</b></span><span>Kejadian <b>${d.c.ev.length}</b></span></div>${cal(d)}</div>`).join('')||'<p>Tidak ada data.</p>'}</div>`;
+ const detail=sel&&rows.find(x=>x.p.n===sel);const detHtml=detail?`<div class="det b"><div class="detL"><h4>${detail.p.n} · ${rp(detail.c.den)}</h4><p class="note" style="margin:0 0 6px">${detail.p.a} · ASM ${detail.p.asm} · ${detail.p.r}</p>${detail.c.ev.length?'<ul>'+detail.c.ev.map(e=>`<li>${dates[e.at].getDate()} ${MON[dates[e.at].getMonth()]} (${DAYF[dates[e.at].getDay()]}) · ${rp(RATE)} · nol berturut-turut: ${e.zero.map(i=>dates[i].getDate()+' '+MON[dates[i].getMonth()]).join(', ')}</li>`).join('')+'</ul>':'<p style="margin:0">Tidak ada punishment pada periode ini.</p>'}<p class="note" style="margin:6px 0 0">Hari libur dilewati. Hari ke-2 berturut-turut kena ${rp(RATE)}, lalu hitungan mulai dari nol lagi.</p></div><div class="detR">${cal(detail)}</div></div>`:'';
+ el.innerHTML=`<div class="tabs"><b>RINGKASAN TIM</b><b>PERINGKAT TIM</b><b class="on">PUNISHMENT NO SALE</b></div>
+ <div class="tools"><select data-per><option>23 Okt – 22 Nov 2026</option><option>23 Sep – 22 Okt 2026</option></select>
+ <input data-q placeholder="Cari sales (bisa diketik)" value="${q}" ${id==='hp'?'':''}><select data-r><option value="">Semua region</option>${regs.map(r=>`<option ${r===reg?'selected':''}>${r}</option>`).join('')}</select><span class="sp"></span>
+ ${role==='ADMIN'?'<button class="btn ghost" data-free>TANDAI BEBAS</button>':''}<button class="btn pri">DOWNLOAD</button></div>
+ <div class="kpis"><div class="k red"><small>Total punishment</small><b>${rp(tot)}</b></div><div class="k"><small>Sales kena</small><b>${kena} / ${rows.length}</b></div><div class="k"><small>No Sale</small><b>${kej}</b></div><div class="k"><small>Tarif per kejadian</small><b>${rp(RATE)}</b></div></div>
+ ${view==='C'?cardsHtml:`<div class="tw"><table><thead><tr><th class="c1 l">${sales?'SALES':'SALES'}</th>${sales?'':'<th class="l">AREA</th><th class="l">ASM</th><th class="l">REGION</th>'}${id==='hp'?'<th>PUNISHMENT</th><th>NO SALE</th><th class="hn">HARI NOL</th>':'<th>HARI NOL</th><th>NO SALE</th><th>PUNISHMENT</th>'}${view==='A'?hd:'<th class="l tk">TANGGAL KENA</th>'}</tr></thead><tbody>${(body.replace('@@DET@@',detail?'<tr><td colspan="12" class="l" style="white-space:normal;background:#FAFBFD">'+detHtml+'</td></tr>':''))||'<tr><td colspan="40" class="l">Tidak ada data.</td></tr>'}</tbody>
+ <tfoot><tr><td class="c1 l">TOTAL</td>${sales?'':'<td class="l">'+rows.length+' orang</td><td></td><td></td>'}${id==='hp'?`<td class="r">${rp(tot)}</td><td class="r">${kej}</td><td class="r hn">${rows.reduce((n,x)=>n+x.c.nol,0)}</td>`:`<td class="r">${rows.reduce((n,x)=>n+x.c.nol,0)}</td><td class="r">${kej}</td><td class="r">${rp(tot)}</td>`}${view==='A'?colTot:'<td class="tk"></td>'}</tr></tfoot></table></div>`}
+ <div class="leg"><span><i style="background:#FDEDEC"></i>${role==='SALES'?'✕ = tidak jualan (milik orang lain: jumlah jualan disembunyikan, · = ada jualan)':'0 = tidak jualan'}</span><span><i style="background:#B3261E"></i>kena punishment (hari ke-2 berturut-turut)</span><span><i style="background:#EEF1F4"></i>L = libur</span><span><i style="background:#E6F0FB"></i>B = bebas (cuti/izin)</span></div>
+ ${detail&&view!=='C'&&!(id==='hp'&&view==='B')?detHtml:''}`;
+ if(id==='hp'){const sh=document.getElementById('hpSheet');sh.innerHTML=(detail&&view==='B')?`<div class="sheetW" data-close><div class="sheet" onclick="event.stopPropagation()"><i class="grab"></i>${detHtml}<button class="btn" data-close style="width:100%;margin-top:10px">TUTUP</button></div></div>`:'';sh.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>{sel=null;all()})}
+ el.querySelectorAll('[data-s]').forEach(a=>a.onclick=e=>{e.preventDefault();sel=sel===a.dataset.s?null:a.dataset.s;all()});
+ el.querySelector('[data-q]').oninput=e=>{q=e.target.value;all(e.target)};el.querySelector('[data-r]').onchange=e=>{reg=e.target.value;all()};
+ const f=el.querySelector('[data-free]');if(f)f.onclick=()=>{document.getElementById('md').classList.add('on')}}
+function all(focus){const idx=focus?focus.closest('#hp')?'hp':'desk':null;render('desk');render('hp');if(idx){const i=document.querySelector('#'+idx+' [data-q]');i.focus();i.setSelectionRange(q.length,q.length)}}
+function who(){const w=document.getElementById('who');w.innerHTML='<span class="note" style="margin:6px 4px 0 0">LIHAT SEBAGAI:</span>'+[['ADMIN','Admin / Super Admin'],['ASM','ASM (Suryo Danu Kusuma)'],['SALES','Sales (Abdurachim NR)']].map(([k,l])=>`<button class="${role===k?'on':''}" data-k="${k}">${l}</button>`).join('');w.querySelectorAll('button').forEach(b=>b.onclick=()=>{role=b.dataset.k;sel=null;reg='';who();all()})}
+function vw(){const w=document.getElementById('vw');w.innerHTML='<span class="note" style="margin:6px 4px 0 0">TAMPILAN:</span>'+[['C','C · KARTU PER SALES + HARIAN'],['B','B · RINGKAS, KALENDER SAAT DIKETUK'],['A','A · GRID 31 KOLOM']].map(([k,l])=>`<button class="${view===k?'on':''}" data-k="${k}">${l}</button>`).join('');w.querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.k;vw();all()})}
+function dvs(){const w=document.getElementById('dv');w.innerHTML='<span class="note" style="margin:6px 4px 0 0">LAYAR:</span>'+[['desk','DESKTOP'],['hp','HP']].map(([k,l])=>`<button class="${dev===k?'on':''}" data-k="${k}">${l}</button>`).join('');w.querySelectorAll('button').forEach(b=>b.onclick=()=>{dev=b.dataset.k;dvs()});document.getElementById('deskW').style.display=dev==='desk'?'':'none';document.getElementById('hpW').style.display=dev==='hp'?'':'none'}
+document.getElementById('mSl').innerHTML=P.map(p=>`<option value="${p.n}">`).join('');
+document.getElementById('mNo').onclick=()=>document.getElementById('md').classList.remove('on');
+document.getElementById('mOk').onclick=()=>{const n=document.getElementById('mS').value,t=document.getElementById('mT').value,a=document.getElementById('mA').value;const p=P.find(x=>x.n===n);if(!p||!t||a.length<5){alert('Pilih sales, tanggal, dan isi alasan minimal 5 karakter.');return}
+ const i=Math.round((new Date(t+'T00:00:00')-START)/864e5);if(i<0||i>=N)return;(free[n]=free[n]||{})[i]=a;document.getElementById('md').classList.remove('on');all()};
+who();vw();dvs();all();
+</script></body></html>
