@@ -228,7 +228,7 @@ function realisasiFM(j, x) {
 
 /* ---------- Super Admin ---------- */
 R.sa = async (sub, id) => {
-  if (sub === 'users') return saUsers(); if (sub === 'codes') return saCodes(); if (sub === 'settings') return saSettings(); if (sub === 'switch' || sub === 'demo') return window.CLAIM_DSM ? saDemo() : saSwitch(); if (sub === 'harga') return saHarga(); if (sub === 'bu') return saBu();
+  if (sub === 'users') return saUsers(); if (sub === 'codes') return saCodes(); if (sub === 'settings') return saSettings(); if (sub === 'switch' || sub === 'demo') return window.CLAIM_DSM ? saDemo() : saSwitch(); if (sub === 'harga') return saHarga(); if (sub === 'bu') return saBu(); if (sub === 'bank') return saBank();
   location.hash = '#/home';
 };
 async function saUsers() {
@@ -326,6 +326,16 @@ async function saHarga() {
   $('#fok').onclick = () => guard(async () => { await api('fuel_save', { effective_from: $('#fd').value, pertalite: num($('#fp').value), pertamax: num($('#fx').value) }); S.L = await api('lookups'); toast('Harga BBM tersimpan'); saHarga(); });
 }
 
+async function saBank() {
+  const j = await api('bank_list');
+  shell(hero('Daftar bank', 'X05', { back: true }) + `<div class="sec"><div class="note blue">Pilihan bank untuk rekening pemohon (form klaim, edit pengguna, update massal Excel). Tulis nama persis seperti di file Excel supaya update massal mengenali.</div>
+   <div class="card" style="margin-top:10px"><b>Tambah bank</b>${fld('Nama bank (mis. BTN, Bank Jatim, BJB)', '<input id="bkn" placeholder="NAMA BANK">')}<button class="btn" id="bkok">TAMBAH</button></div>
+   <h3 style="margin-top:14px">Daftar (${j.rows.length})</h3>${j.rows.map((r, i) => `<div class="li"><div style="flex:1"><b>${esc(r.name)}</b><div class="mut">${r.users ? 'Dipakai ' + r.users + ' pengguna' : 'Belum dipakai'}</div></div><div class="buacts">${r.users ? '' : `<span class="bua d" data-bkx="${i}">Hapus</span>`}</div></div>`).join('')}</div>`);
+  const reload = async m => { S.L = await api('lookups'); toast(m); saBank(); };
+  $('#bkok').onclick = () => guard(async () => { await api('bank_add', { name: $('#bkn').value }); await reload('Bank ditambahkan'); });
+  $('#bkn').onkeydown = e => { if (e.key === 'Enter') $('#bkok').click(); };
+  $$('[data-bkx]').forEach(e => e.onclick = () => { const r = j.rows[+e.dataset.bkx]; if (!confirm('Hapus bank ' + r.name + '?')) return; guard(async () => { await api('bank_del', { name: r.name }); await reload('Bank dihapus'); }); });
+}
 async function saBu() {
   const j = await api('entity_list');
   const use = r => r.users || r.claims ? `Dipakai ${r.users} pengguna · ${r.claims} klaim` : 'Belum dipakai';

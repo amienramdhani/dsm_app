@@ -172,9 +172,9 @@ R.menu = async () => {
 };
 
 /* ---------- Beranda Super Admin desktop: mockup dsm-klaim-desktop-sa.html ---------- */
-const SA_DESC = { '#/sa/users': 'Tambah pengguna, atur peran dan wilayah tugas.', '#/sa/codes': 'Terbitkan akses cadangan saat approver berhalangan.', '#/sa/settings': 'Batas hari menunggu lama, mode tes, aturan umum.', '#/sa/harga': 'Harga Pertalite & Pertamax per tanggal berlaku.', '#/sa/bu': 'Daftar pilihan badan usaha untuk Admin.', '#/sa/switch': 'Uji aplikasi sebagai pengguna lain.' };
-const SA_IC = { '#/sa/users': 'users', '#/sa/codes': 'key', '#/sa/settings': 'gear', '#/sa/harga': 'fuel', '#/sa/bu': 'bld', '#/sa/switch': 'mask' };
-const SA_COL = { '#/sa/users': '#1E5FB8', '#/sa/codes': '#6D3FD8', '#/sa/settings': '#475569', '#/sa/harga': '#D97706', '#/sa/bu': '#0E7C6B', '#/sa/switch': '#DB2777' };
+const SA_DESC = { '#/sa/bank': 'Pilihan bank untuk rekening pemohon.', '#/sa/users': 'Tambah pengguna, atur peran dan wilayah tugas.', '#/sa/codes': 'Terbitkan akses cadangan saat approver berhalangan.', '#/sa/settings': 'Batas hari menunggu lama, mode tes, aturan umum.', '#/sa/harga': 'Harga Pertalite & Pertamax per tanggal berlaku.', '#/sa/bu': 'Daftar pilihan badan usaha untuk Admin.', '#/sa/switch': 'Uji aplikasi sebagai pengguna lain.' };
+const SA_IC = { '#/sa/bank': 'bld', '#/sa/users': 'users', '#/sa/codes': 'key', '#/sa/settings': 'gear', '#/sa/harga': 'fuel', '#/sa/bu': 'bld', '#/sa/switch': 'mask' };
+const SA_COL = { '#/sa/bank': '#1E5FB8', '#/sa/users': '#1E5FB8', '#/sa/codes': '#6D3FD8', '#/sa/settings': '#475569', '#/sa/harga': '#D97706', '#/sa/bu': '#0E7C6B', '#/sa/switch': '#DB2777' };
 function dkSaHome(mn) {
   const ks = [...mn.querySelectorAll('.kc .k[data-go]')]; if (!ks.length) return;
   const tiles = ks.map(k => { const g = k.dataset.go; return `<div class="dk-t big" style="--c:${SA_COL[g] || '#0B5CAD'}" data-go="${g}"><i>${dkIc(SA_IC[g] || 'dots')}</i><div><b>${k.querySelector('.l')?.textContent || ''}</b><small>${SA_DESC[g] || k.querySelector('.s')?.textContent || ''}</small>${g === '#/sa/users' ? '<div class="mt" id="dksau"></div>' : ''}</div><span class="go">›</span></div>`; }).join('');

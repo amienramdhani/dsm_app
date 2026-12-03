@@ -25,7 +25,7 @@ try {
   if ($a === 'demo_users') { if (dsm_present()) out(['users' => []]); out(['users' => array_map(fn($r) => ['username' => $r['username'], 'name' => $r['name'], 'job' => $r['job']], q("SELECT username,name,job FROM claim_users WHERE active=1 ORDER BY id"))]); }
   $u = need_me();
   // Mode lihat: Super Admin yang "masuk sebagai" orang lain (Mode tes mati = produksi) hanya boleh melihat, tidak boleh mengubah apa pun.
-  if (!empty($u['impersonating']) && !test_mode() && in_array($a, ['upload', 'draft_note_add', 'entity_rename', 'claim_save', 'claim_submit', 'claim_act', 'pn_submit', 'pn_review', 'pn_setoran', 'pn_close', 'claim_resubmit', 'claim_cancel', 'followup_log', 'wa_save', 'sign_save', 'ba_sign', 'pc_submit', 'pc_act', 'pc_note', 'pc_report', 'pc_setoran', 'pc_close', 'notif_read', 'entitlement_save', 'entitlement_copy', 'contact_bulk', 'type_save', 'rules_save', 'aging_save', 'entity_add', 'entity_del', 'fuel_save', 'sa_user_save', 'sa_handler_set', 'sa_seed_uji', 'sa_uji_off', 'sa_testmode', 'sa_reset', 'backup_issue', 'backup_use', 'backup_revoke'], true))
+  if (!empty($u['impersonating']) && !test_mode() && in_array($a, ['upload', 'draft_note_add', 'entity_rename', 'bank_add', 'bank_del', 'claim_save', 'claim_submit', 'claim_act', 'pn_submit', 'pn_review', 'pn_setoran', 'pn_close', 'claim_resubmit', 'claim_cancel', 'followup_log', 'wa_save', 'sign_save', 'ba_sign', 'pc_submit', 'pc_act', 'pc_note', 'pc_report', 'pc_setoran', 'pc_close', 'notif_read', 'entitlement_save', 'entitlement_copy', 'contact_bulk', 'type_save', 'rules_save', 'aging_save', 'entity_add', 'entity_del', 'fuel_save', 'sa_user_save', 'sa_handler_set', 'sa_seed_uji', 'sa_uji_off', 'sa_testmode', 'sa_reset', 'backup_issue', 'backup_use', 'backup_revoke'], true))
     fail('Mode lihat: Super Admin tidak bisa mengubah data atas nama orang lain. Klik "kembali" dulu.', 403);
 
   switch ($a) {
@@ -254,6 +254,17 @@ try {
       if ($to !== '') { if ($to === $n || !in_array($to, entity_options(), true)) fail('Pilih badan usaha tujuan yang lain.'); out(entity_change($u, $n, $to)); }
       if (isset(entity_usage()[$n])) fail('Masih dipakai. Pilih badan usaha tujuan untuk menggabungkan.');
       ex("DELETE FROM claim_lookup WHERE kind='entity' AND val=?", [$n]); hist('user', (int) $u['id'], 'Badan usaha dihapus: ' . $n, $u); out(['ok' => 1]);
+    /* 2026-12-03 Daftar bank (rekening pemohon), dikelola Super Admin seperti Badan usaha */
+    case 'bank_list': { $use = []; foreach (q("SELECT bank, COUNT(*) n FROM claim_users WHERE bank<>'' GROUP BY bank") as $r) $use[strtolower((string) $r['bank'])] = (int) $r['n'];
+      out(['rows' => array_map(fn($b) => ['name' => $b, 'users' => $use[strtolower($b)] ?? 0], array_column(q("SELECT val FROM claim_lookup WHERE kind='bank' ORDER BY val"), 'val'))]); }
+    case 'bank_add': need_role($u, 'SA'); $n = trim(preg_replace('/\s+/', ' ', (string) ($in['name'] ?? '')));
+      if (!preg_match('/^[A-Za-z0-9 .&()\-]{2,40}$/', $n)) fail('Nama bank 2-40 karakter (huruf, angka, spasi, titik, &, -, kurung).');
+      foreach (array_column(q("SELECT val FROM claim_lookup WHERE kind='bank'"), 'val') as $b) if (strtolower($b) === strtolower($n)) fail('Bank itu sudah ada: ' . $b);
+      ins('claim_lookup', ['kind' => 'bank', 'val' => $n]); hist('user', (int) $u['id'], 'Bank ditambahkan: ' . $n, $u); out(['ok' => 1]);
+    case 'bank_del': need_role($u, 'SA'); $n = trim((string) ($in['name'] ?? ''));
+      $used = (int) (q("SELECT COUNT(*) n FROM claim_users WHERE LOWER(bank)=LOWER(?)", [$n])[0]['n'] ?? 0);
+      if ($used) fail('Masih dipakai di rekening ' . $used . ' pengguna. Ganti rekening mereka dulu.');
+      ex("DELETE FROM claim_lookup WHERE kind='bank' AND val=?", [$n]); hist('user', (int) $u['id'], 'Bank dihapus: ' . $n, $u); out(['ok' => 1]);
     case 'fuel_list': out(['rows' => q("SELECT f.*, u.name AS uname FROM claim_fuel_price f LEFT JOIN claim_users u ON u.id=f.created_by ORDER BY f.effective_from DESC, f.id DESC"), 'today' => date('Y-m-d')]);
     case 'fuel_save':
       need_role($u, 'SA'); $ef = $in['effective_from'] ?? ''; $pl = (int) ($in['pertalite'] ?? 0); $px = (int) ($in['pertamax'] ?? 0);
