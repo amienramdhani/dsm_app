@@ -78,7 +78,7 @@ function apiDealerRegionFixSave($token, $a, $reason) {
     prop_set_('REGION_FIX_JOB', json_encode(['id' => $jobId, 'state' => 'RUN', 'dealer' => text_($a['dealer'] ?? ''), 'by' => $c0['u']['nik'], 'at' => time(), 'msg' => 'Sedang diproses…']));
     if (function_exists('fastcgi_finish_request')) {
         echo json_encode(['ok' => true, 'result' => ['ok' => true, 'background' => true, 'job' => $jobId, 'msg' => 'Koreksi sedang diproses di server (bisa 1–5 menit).']]);
-        @session_write_close(); fastcgi_finish_request();
+        @session_write_close(); fastcgi_finish_request(); $GLOBALS['DSM_PUBLISH_BG'] = true;
     }
     ignore_user_abort(true); @set_time_limit(1800);
     try { $r = rfDoSave_($token, $a, $reason); prop_set_('REGION_FIX_JOB', json_encode(['id' => $jobId, 'state' => 'DONE', 'dealer' => text_($a['dealer'] ?? ''), 'at' => time(), 'msg' => $r['msg'] . (!empty($r['queued']) ? ' · publish dalam antrean' : '')])); return $r; }

@@ -130,7 +130,7 @@ function apiRegionDiffCommit($token, $id = null, $reason = null) {
     prop_set_('REGION_FIX_JOB', json_encode(['id' => $jobId, 'state' => 'RUN', 'dealer' => $label, 'by' => $c0['u']['nik'], 'at' => time(), 'msg' => 'Sedang diproses…']));
     if (function_exists('fastcgi_finish_request')) {
         echo json_encode(['ok' => true, 'result' => ['ok' => true, 'background' => true, 'job' => $jobId, 'msg' => 'Koreksi ' . $label . ' sedang diproses di server (bisa beberapa menit).']]);
-        @session_write_close(); fastcgi_finish_request();
+        @session_write_close(); fastcgi_finish_request(); $GLOBALS['DSM_PUBLISH_BG'] = true;
     }
     ignore_user_abort(true); @set_time_limit(3600);
     try { $r = rdDoSaveMany_($token, $st['items'], $reason); prop_set_('REGION_FIX_JOB', json_encode(['id' => $jobId, 'state' => 'DONE', 'dealer' => $label, 'at' => time(), 'msg' => $r['msg'] . (!empty($r['queued']) ? ' · publish dalam antrean' : '')])); return $r; }

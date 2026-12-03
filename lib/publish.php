@@ -263,7 +263,8 @@ function publish_(array $meta, $rawMap, $coverage, $actor, $reason, $soOverride 
     $db['notes'] = array_merge($db['notes'], $db['stock']['notes']);
     $db['processed'] = iso_now(); $db['version'] = SP_VERSION;
     $rowCount = count($tx); unset($tx);
-    if (now_ms() - $started > 240000) fail_('Publikasi mendekati batas waktu; data lama tetap aktif.');
+    // Batas 4 menit hanya untuk publish yang ditunggu langsung oleh browser. Proses latar belakang (koreksi region) boleh lebih lama.
+    if (empty($GLOBALS['DSM_PUBLISH_BG']) && PHP_SAPI !== 'cli' && now_ms() - $started > 240000) fail_('Publikasi mendekati batas waktu; data lama tetap aktif.');
     // DSM v5: mutasi stok (bagian terbesar snapshot) disimpan di tabel dsm_move, bukan di JSON.
     $id = newFileId_();
     // Isi identik dengan snapshot sebelumnya -> baris lama dipakai ulang (tidak menulis ulang ratusan ribu baris).
