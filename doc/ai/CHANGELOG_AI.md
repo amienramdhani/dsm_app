@@ -1287,3 +1287,30 @@ Validation:
 
 ## 2026-12-02 · Heatmap: transfer ke pemilik bukan luar area
 - api_exec: penjualan yang credit-nya dialihkan ke pemilik dealer / sales efektif di region itu tidak lagi masuk ext (SALES LUAR AREA); sudah terhitung di baris sub region pemilik. Ext tinggal lokasi dealer beda region tanpa pemilik / kredit tetap.
+
+## 2026-12-02 · Transfer Dealer: tanggal wajib + konfirmasi
+- Tanggal berlaku kosong dari awal (PILIH TANGGAL), tombol cepat HARI INI / 1 BULAN INI / 1 BULAN LALU, Preview mati sampai dipilih, popup konfirmasi (merah bila mundur). Mockup dsm-transfer-dealer-tanggal.html.
+
+## 2026-12-02 · DOS per brand desktop
+- brandRows desktop pakai okStock/okSo (dulu masih !t.bad → DOS kosong bila ada 1 baris PERLU CEK DATA).
+
+## 2026-12-02 · Panduan diperbarui
+- 15 topik baru (BARU) + DOS & Kamus (DIPERBARUI), grup ANALISA, label tag, tab Cara Baca desktop ikut tampilkan Langkah/Status/Rumus/Contoh. Gaya kartu B (tabel istilah, tanpa warna-warni). Mockup dsm-panduan-update.html.
+
+## 2026-12-02 · Filter Transaksi HP tidak terbuka (investigasi)
+- v7TPeople/v7TrxFilter dibuat tahan data kosong (nama null, brand tanpa current). Klik FILTER dibungkus try/catch: kalau gagal muncul pesan error (untuk diagnosa). Penyebab pasti belum terkonfirmasi di server.
+
+## 2026-12-02 · Halaman Informasi dirapikan + sub region
+- dsm.js information(): satu baris cari, form dilipat 2 kolom, chip penerima (wilayah/sub region/role), ringkasan, daftar tabel. api_info: kolom SUB_LIST (migrasi otomatis), filter sub region untuk Sales/ASM/TM, RGM hanya ke Sales & ASM (server), subMap. Panduan topik m-info.
+
+## 2026-12-02 · Tombol DOWNLOAD STATUS ikut hak export
+- Disembunyikan bila canExport(STATUS) false (termasuk mode demo).
+
+## 2026-12-03 · Heatmap: baris area/ASM/sales ikut aturan TOTAL
+- orgHeat heatAdd: transaksi dialihkan ke pemilik (kredit-tetap PEMILIK) dihitung ke pemilik; terjual ke dealer berlokasi di region lain dilewati (masuk SALES LUAR AREA region itu). Sebelumnya TOTAL REGION 0 tapi baris berisi.
+
+## 2026-12-03 · Koreksi: kolom REF_TRANSAKSI
+- dsm_attr kolom ref_tx (ALTER otomatis), diisi saat publish; tabel Koreksi + pencarian ikut REF_TRANSAKSI.
+
+## 2026-12-03 · Ikon aplikasi
+- Ikon PWA (any + maskable), apple-touch-icon, favicon (png + ico) dari logo DSM; dipasang di index.php, manifest, klaim/index.php.

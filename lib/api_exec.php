@@ -361,9 +361,14 @@ function apiExec($token, $period, $selection = null) {
         $heatActual = []; $heatLmtd = [];
         $heatDealerActual = []; $heatDealerLmtd = [];
         $heatNooActual = []; $heatNooLmtd = [];
-        $heatAdd = function (array $rows, bool $prevSide) use (&$heatActual, &$heatLmtd, &$heatDealerActual, &$heatDealerLmtd, $allowedPerson, $onl, $devSet) {
+        $heatAdd = function (array $rows, bool $prevSide) use (&$heatActual, &$heatLmtd, &$heatDealerActual, &$heatDealerLmtd, $allowedPerson, $onl, $devSet, $pemOwner, $rowKeys, $bigOf) {
             foreach ($rows as $r) {
                 $rn = (string) ($r['nik'] ?? '');
+                // 2026-12-03 baris heatmap ikut aturan yang sama dengan TOTAL (lokasi dealer / pemilik kredit-tetap PEMILIK):
+                // dulu baris dihitung per penjual saja → TOTAL REGION 0 tapi baris sub region ada angka.
+                $ow = $pemOwner($r);
+                if ($ow !== '') $rn = $ow;
+                elseif (($sbg = js_str($bigOf($rn))) !== '' && !in_array('B|' . $sbg, $rowKeys($r), true)) continue; // terjual ke dealer di region lain → dihitung di region itu (SALES LUAR AREA)
                 $br = (string) ($r['brand'] ?? '');
                 $q = js_or($r['q'] ?? null, 0);
                 if (!$allowedPerson($rn) || isset($onl[$rn]) || !isset($devSet[$br]) || !truthy($q)) continue;

@@ -2,7 +2,7 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png?v=20261203"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=20261203">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10394E">
 <title>DSM Klaim</title>

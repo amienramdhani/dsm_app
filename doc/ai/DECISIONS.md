@@ -236,3 +236,6 @@ Rincian lengkap: `doc/ai/BRIEF_2026-11-16_PAKET_REVISI.md`. Mockup: `doc/mockup/
 - 2026-12-02 Total target nasional per brand = jumlah target kartu region; region yang punya target manual (Region per brand & target region) memakai target manual.
 
 - 2026-12-02 Perpindahan status (REAKTIVASI DEALER): hanya dealer ber-ST di bulan berjalan; kategori dari status cut off tanggal 1 — PROSPECT/INACTIVE→Recovery, IDLE→Reactivation, PASSIVE→Activation, ACTIVE→Retention (Retention wajib ada order). Download status ikut Hak export (jenis STATUS), bentuk A bawaan. Akan jadi indikator KPI per brand (target jumlah dealer, 4 indikator terpisah, ikut cara setelan KPI yang ada).
+
+## 2026-12-03 · Dealer Recovery termasuk NOO
+- Disetujui Bro Ary: PROSPECT (termasuk dealer baru terdaftar bulan berjalan) + INACTIVE yang order bulan ini = RECOVERY. NOO juga terhitung di indikator NOO (dobel disengaja).

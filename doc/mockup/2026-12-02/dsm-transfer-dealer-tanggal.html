@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup · Transfer Dealer · tanggal wajib dipilih</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EEF2F7;font:12px/1.45 Inter,"Segoe UI",system-ui,sans-serif;color:#0f172a;padding:18px}
+.w{max-width:1100px;margin:0 auto}
+.hero{background:#1E5BC6;color:#fff;border-radius:14px 14px 0 0;padding:14px 18px 34px}.hero b{font-size:17px;font-weight:800;display:block}.hero span{font-size:11px;opacity:.9}
+.card{background:#fff;border-radius:14px;margin-top:-22px;padding:14px;box-shadow:0 2px 12px rgba(10,46,87,.08)}
+.pair{display:grid;grid-template-columns:1fr 30px 1fr;gap:6px;align-items:center}
+.p{border:1px solid #D8E0EA;border-radius:8px;padding:9px 12px;background:#F8FAFC}.p.to{border-color:#4F46E5;background:#EEF2FF}
+.p small{display:block;font-size:9.5px;font-weight:700;color:#475569;letter-spacing:.3px}.p.to small{color:#4F46E5}.p b{font-size:13px;display:block}.p i{font-style:normal;font-size:10.5px;color:#64748b}
+.arr{text-align:center;color:#4F46E5;font-size:16px}
+.dt{margin-top:10px;border:1.5px dashed #F07A0C;background:#FFF7ED;border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dt.ok{border:1px solid #D8E0EA;background:#F8FAFC}.dt.past{border:1.5px solid #B42318;background:#FEF2F2}
+.dt .lb{font-weight:600;color:#475569;display:flex;gap:6px;align-items:center}
+.dt .req{font-size:10px;font-weight:800;color:#C2410C;background:#FFEDD5;border-radius:5px;padding:2px 7px}
+.q{display:flex;gap:5px}.q button,.btn{font:700 10.5px Inter,"Segoe UI",sans-serif;text-transform:uppercase;border:1px solid #C9D3DF;background:#fff;color:#0A2E57;border-radius:6px;padding:6px 10px;cursor:pointer}
+.q button.on{background:#0A2E57;color:#fff;border-color:#0A2E57}
+.dt input{height:30px;border:1px solid #C9D3DF;border-radius:6px;padding:0 8px;font:12px Inter,"Segoe UI",sans-serif;margin-left:auto}
+.val{margin-left:8px;font-weight:800;font-size:13px}
+.warn{width:100%;font-size:10.5px;color:#B42318;font-weight:600}
+.list{margin-top:10px;border:1px solid #E5E9EF;border-radius:8px;padding:8px 12px;color:#64748b}
+.bar{margin-top:10px;display:flex;justify-content:flex-end;gap:8px;align-items:center}.bar .hint{margin-right:auto;font-size:10.5px;color:#C2410C;font-weight:600}
+.btn.p{background:#0B5CAB;color:#fff;border-color:#0B5CAB}.btn:disabled{opacity:.45;cursor:not-allowed}
+.bk{position:fixed;inset:0;background:rgba(15,23,42,.4);display:none;align-items:center;justify-content:center}.bk.on{display:flex}
+.md{background:#fff;border-radius:14px;width:420px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.md h3{margin:0 0 10px;font-size:14px}.big{background:#EEF2FF;border-radius:10px;padding:10px 12px;text-align:center;margin-bottom:10px}.big small{display:block;font-size:10px;font-weight:700;color:#4F46E5;letter-spacing:.3px}.big b{font-size:20px}.big i{display:block;font-style:normal;font-size:10.5px;color:#64748b}
+.md.past .big{background:#FEF2F2}.md.past .big small{color:#B42318}
+.rw{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #E5E9EF}.rw span{color:#64748b}
+.al{background:#FEF2F2;color:#B42318;border-radius:8px;padding:8px 10px;font-size:11px;margin:10px 0 0;display:none}.md.past .al{display:block}
+.md .bar{margin-top:14px}
+.note{max-width:1100px;margin:14px auto 0;background:#fff;border-radius:10px;padding:10px 16px}.note li{margin:3px 0}
+</style></head><body><div class="w">
+<div class="hero"><b>Transfer Dealer</b><span>Pilih Sales sumber, tujuan, lalu ceklis dealer dan brand.</span></div>
+<div class="card">
+ <div class="pair"><div class="p"><small>DARI SALES</small><b>AAN FEBRIAN PRATAMA</b><i>2024.08.15.03</i></div><div class="arr">→</div><div class="p to"><small>KE SALES</small><b>ABDURACHIM NR</b><i>2026.07.15.02</i></div></div>
+ <div class="dt" id="dt"><span class="lb">📅 Berlaku mulai</span><span class="req" id="req">PILIH TANGGAL</span><span class="val" id="val"></span>
+  <div class="q"><button data-d="today">HARI INI</button><button data-d="m1">1 BULAN INI</button><button data-d="n1">1 BULAN DEPAN</button></div>
+  <input type="date" id="inp" title="Tanggal lain"><div class="warn" id="warn" style="display:none"></div></div>
+ <div class="list">… daftar dealer & brand yang dicentang (tidak berubah) — 3 dealer · 5 brand dipilih</div>
+ <div class="bar"><span class="hint" id="hint">Pilih tanggal berlaku dulu sebelum simpan.</span><button class="btn">BATAL</button><button class="btn p" id="save" disabled>SIMPAN TRANSFER</button></div>
+</div></div>
+<div class="note"><b>Catatan</b><ul>
+<li><b>Opsi 1</b>: tanggal kosong dari awal, kotak bergaris oren + label PILIH TANGGAL. Tombol SIMPAN mati sampai tanggal dipilih. Pilihan cepat HARI INI · 1 BULAN INI · 1 BULAN DEPAN, atau ketik tanggal lain.</li>
+<li><b>Opsi 2</b>: klik SIMPAN → popup konfirmasi dengan tanggal besar + ringkasan. Kalau tanggal mundur (sebelum hari ini) kotak & popup jadi merah dengan peringatan.</li>
+<li>Tanggal tidak diingat dari transfer sebelumnya (tiap transfer pilih ulang).</li>
+<li>Coba: klik tombol cepat / pilih tanggal lalu SIMPAN. Untuk melihat versi mundur, pilih tanggal di bulan lalu.</li></ul></div>
+<div class="bk" id="bk"><div class="md" id="md"><h3>Konfirmasi transfer dealer</h3>
+ <div class="big"><small>BERLAKU MULAI</small><b id="cd"></b><i id="ci"></i></div>
+ <div class="rw"><span>Dari</span><b>AAN FEBRIAN PRATAMA</b></div><div class="rw"><span>Ke</span><b>ABDURACHIM NR</b></div><div class="rw"><span>Dealer · brand</span><b>3 dealer · 5 brand</b></div>
+ <div class="al" id="al"></div>
+ <div class="bar"><button class="btn" id="back">UBAH TANGGAL</button><button class="btn p" id="ok">YA, SIMPAN</button></div></div></div>
+<script>
+const T=new Date(2026,11,2),M=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],f=d=>d.getDate()+' '+M[d.getMonth()]+' '+d.getFullYear(),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let D=null;const $=id=>document.getElementById(id);
+function set(d,btn){D=d;document.querySelectorAll('.q button').forEach(b=>b.classList.toggle('on',b===btn));$('inp').value=d?iso(d):'';draw();}
+function draw(){const past=D&&D<T;$('dt').className='dt'+(D?(past?' past':' ok'):'');$('req').style.display=D?'none':'';$('val').textContent=D?f(D)+(+D===+T?' (hari ini)':''):'';
+$('warn').style.display=past?'':'none';$('warn').textContent=past?'⚠ Tanggal mundur: transaksi sejak '+f(D)+' ikut pindah ke sales tujuan.':'';$('save').disabled=!D;$('hint').style.display=D?'none':'';}
+document.querySelectorAll('.q button').forEach(b=>b.onclick=()=>{const k=b.dataset.d;set(k==='today'?new Date(T):k==='m1'?new Date(2026,11,1):new Date(2027,0,1),b);});
+$('inp').onchange=e=>{const v=e.target.value;set(v?new Date(v+'T00:00'):null,null);};
+$('save').onclick=()=>{const past=D<T;$('md').className='md'+(past?' past':'');$('cd').textContent=f(D);$('ci').textContent=+D===+T?'hari ini':past?'MUNDUR · sebelum hari ini':'mulai '+(D>T?'tanggal mendatang':'');$('al').textContent=past?'Tanggal mundur. Transaksi dealer terpilih sejak '+f(D)+' akan ikut dihitung ke ABDURACHIM NR. Pastikan memang disengaja.':'';$('bk').classList.add('on');};
+$('back').onclick=()=>$('bk').classList.remove('on');$('ok').onclick=()=>{$('bk').classList.remove('on');alert('(mockup) tersimpan');};
+draw();
+</script></body></html>

@@ -62,7 +62,7 @@ function shell(){
   <div class="txcTools">
    <select id="txcPeriod" aria-label="Periode">${b.periods.map(p=>`<option value="${E(p)}"${p===S.period?' selected':''}>${E(p)}</option>`).join('')}</select>
    <select id="txcRegion" aria-label="Region"><option value="">Semua region</option>${b.regions.map(x=>`<option value="${E(x)}"${x===S.region?' selected':''}>${E(x)}</option>`).join('')}</select>
-   <input id="txcQ" class="grow" placeholder="${S.tab==='SEARCH'?'Invoice, kode/nama dealer, SKU, atau nama Sales (min. 3 huruf)…':'Cari invoice, dealer, SKU, atau Sales…'}" value="${E(S.q)}">
+   <input id="txcQ" class="grow" placeholder="${S.tab==='SEARCH'?'Invoice, REF_TRANSAKSI, kode/nama dealer, SKU, atau nama Sales (min. 3 huruf)…':'Cari invoice, dealer, SKU, atau Sales…'}" value="${E(S.q)}">
    ${S.tab==='SEARCH'?'<button type="button" class="txcBtn" id="txcGo">Cari</button>':`<select id="txcSize" aria-label="Jumlah baris">${[25,50,100].map(n=>`<option value="${n}"${n===S.size?' selected':''}>${n} baris</option>`).join('')}</select>`}
   </div>
   <div id="txcList"></div>
@@ -86,7 +86,7 @@ function renderOrph(){
 function rowHtml(it,i){
  return `<tr data-i="${i}" class="${S.sel.has(it.key)?'sel':''}"><td data-l="Pilih" class="ckc"><input type="checkbox" class="txcCk" data-ck="${E(it.key)}"${S.sel.has(it.key)?' checked':''} aria-label="Pilih transaksi"></td><td data-l="Tanggal">${E(it.date)}</td>
   <td data-l="Dealer" class="wide"><b>${E(it.dealer||it.induk)}</b><small>${E(it.customer)} · ${E(it.region)}</small></td>
-  <td data-l="Dokumen">${E(it.doc)}${it.line?`<small>baris ${E(it.line)}</small>`:''}</td>
+  <td data-l="Dokumen">${E(it.doc)}${it.line?`<small>baris ${E(it.line)}</small>`:''}</td><td data-l="REF_TRANSAKSI">${it.ref?E(it.ref):'<span class="muted">—</span>'}</td>
   <td data-l="Brand / SKU">${E(it.brand)}<small>${E(it.sku)}</small></td>
   <td data-l="Qty" class="r">${N(it.qty)}<small>${money(it.amount)}</small></td>
   <td data-l="Sales di file ST">${who(it.raw)}</td>
@@ -99,7 +99,7 @@ function renderList(){
  if(S.tab==='SEARCH'&&!S.items.length&&!S.searched){box.innerHTML='<div class="txcMsg warn">Cari transaksi mana pun pada periode terpilih untuk dikoreksi, misalnya dari nomor invoice atau kode dealer.</div>';return}
  if(!S.items.length){box.innerHTML=`<div class="txcMsg ok">${S.tab==='REVIEW'?'Tidak ada transaksi yang perlu ditinjau pada filter ini.':S.tab==='CORRECTED'?'Belum ada transaksi yang dikoreksi pada filter ini.':S.tab==='KEEP'?'Tidak ada transaksi penjual kredit-tetap yang pemilik dealernya berbeda pada filter ini.':'Tidak ada transaksi yang cocok.'}</div>`;return}
  const d=S.data||{};
- box.innerHTML=`<div class="txcBox"><table class="txcTbl"><thead><tr><th><input type="checkbox" class="txcCk" id="txcAll" aria-label="Pilih semua di halaman"></th><th>TANGGAL</th><th>DEALER</th><th>DOKUMEN</th><th>BRAND / SKU</th><th class="r">QTY / OMZET</th><th>SALES DI FILE ST</th><th>SALES EFEKTIF</th><th>MARKER</th></tr></thead><tbody>${S.items.map(rowHtml).join('')}</tbody></table></div>
+ box.innerHTML=`<div class="txcBox"><table class="txcTbl"><thead><tr><th><input type="checkbox" class="txcCk" id="txcAll" aria-label="Pilih semua di halaman"></th><th>TANGGAL</th><th>DEALER</th><th>DOKUMEN</th><th>REF_TRANSAKSI</th><th>BRAND / SKU</th><th class="r">QTY / OMZET</th><th>SALES DI FILE ST</th><th>SALES EFEKTIF</th><th>MARKER</th></tr></thead><tbody>${S.items.map(rowHtml).join('')}</tbody></table></div>
   <div class="txcPager"><span>${S.tab==='SEARCH'?`Menampilkan ${S.items.length} dari ${N(d.total)} transaksi${d.capped?' — persempit pencarian untuk melihat sisanya':''}`:`${N(d.total)} transaksi · halaman ${d.page} dari ${d.pages}`}</span>${S.tab==='SEARCH'?'':`<span><button type="button" class="txcBtn ghost" id="txcPrev"${d.page<=1?' disabled':''}>‹ Sebelumnya</button> <button type="button" class="txcBtn ghost" id="txcNext"${d.page>=d.pages?' disabled':''}>Berikutnya ›</button></span>`}</div>`;
  box.querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=e=>{if(e.target.closest('.ckc'))return;detail(S.items[Number(tr.dataset.i)])});
  box.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{c.checked?S.sel.add(c.dataset.ck):S.sel.delete(c.dataset.ck);c.closest('tr').classList.toggle('sel',c.checked);bulkBar();syncAll()});

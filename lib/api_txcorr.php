@@ -14,7 +14,7 @@ function txcPerson_(array $meta, $nik): array {
 }
 function txcOut_(array $a, array $meta): array {
     $c = $meta['customers'][$a['induk']] ?? null; $m = (string) ($a['marker'] ?? '');
-    return ['key' => $a['tx_key'], 'period' => $a['period'], 'date' => $a['tx_date'], 'company' => $a['company'], 'doc' => $a['doc'], 'line' => $a['line'], 'sku' => $a['sku'], 'brand' => $a['brand'],
+    return ['key' => $a['tx_key'], 'period' => $a['period'], 'date' => $a['tx_date'], 'company' => $a['company'], 'doc' => $a['doc'], 'line' => $a['line'], 'ref' => (string) ($a['ref_tx'] ?? ''), 'sku' => $a['sku'], 'brand' => $a['brand'],
         'customer' => $a['customer'], 'induk' => $a['induk'], 'dealer' => $c ? text_($c['nama'] ?? '') : '', 'region' => $a['region'], 'qty' => (int) $a['qty'], 'amount' => (float) $a['amount'],
         'raw' => txcPerson_($meta, $a['raw_nik']), 'owner' => txcPerson_($meta, $a['owner_nik']), 'eff' => txcPerson_($meta, $a['eff_nik']),
         'marker' => $m, 'markerLabel' => TXC_MARKERS[$m] ?? '', 'review' => (int) ($a['review'] ?? 0) === 1, 'code' => (string) ($a['code'] ?? ''), 'why' => TXC_CODES[$a['code'] ?? ''] ?? '', 'corrId' => $a['corr_id'] !== null ? (int) $a['corr_id'] : null];
@@ -71,7 +71,7 @@ function apiTxCorrList($token, $f = null) {
     $sc = txcScope_($db, $u);
     if ($sc !== null) { if (!$sc) $w[] = '1 = 0'; else { $sk = array_keys($sc); $ph = implode(',', array_fill(0, count($sk), '?')); $w[] = "(raw_nik IN ($ph) OR eff_nik IN ($ph) OR owner_nik IN ($ph))"; $p = array_merge($p, $sk, $sk, $sk); } }
     if ($q !== '') {
-        $like = txcLike_($q); $c = ['doc LIKE ?', 'line LIKE ?', 'sku LIKE ?', 'customer LIKE ?', 'induk LIKE ?']; $pp = [$like, $like, $like, $like, $like];
+        $like = txcLike_($q); $c = ['doc LIKE ?', 'ref_tx LIKE ?', 'line LIKE ?', 'sku LIKE ?', 'customer LIKE ?', 'induk LIKE ?']; $pp = [$like, $like, $like, $like, $like, $like];
         $dn = []; foreach ($meta['customers'] as $id => $cu) if (mb_strpos(js_upper(text_($cu['nama'] ?? '')), js_upper($q)) !== false) $dn[] = (string) $id;
         if ($dn) { $dn = array_slice($dn, 0, 200); $c[] = 'induk IN (' . implode(',', array_fill(0, count($dn), '?')) . ')'; $pp = array_merge($pp, $dn); }
         $sn = txcSalesNiks_($meta, $q);
@@ -96,7 +96,7 @@ function apiTxCorrSearch($token, $f = null) {
         if ($region !== '' && ($t['region'] ?? '') !== $region) continue;
         if ($sc !== null && !isset($sc[(string) $t['nik']])) continue;
         $cu = $meta['customers'][$t['customer']] ?? null;
-        $hay = js_upper(($t['doc'] ?? '') . '|' . ($t['line'] ?? '') . '|' . ($t['sku'] ?? '') . '|' . ($t['uniq'] ?? $t['customer']) . '|' . ($t['customer'] ?? '') . '|' . ($cu ? text_($cu['nama'] ?? '') : ''));
+        $hay = js_upper(($t['doc'] ?? '') . '|' . ($t['ref'] ?? '') . '|' . ($t['line'] ?? '') . '|' . ($t['sku'] ?? '') . '|' . ($t['uniq'] ?? $t['customer']) . '|' . ($t['customer'] ?? '') . '|' . ($cu ? text_($cu['nama'] ?? '') : ''));
         if (mb_strpos($hay, $q) === false && !in_array((string) $t['nik'], $sn, true)) continue;
         $total++; if (count($hit) < 50) $hit[] = $i;
     }
@@ -104,7 +104,7 @@ function apiTxCorrSearch($token, $f = null) {
     $prods = $meta['products']; $items = [];
     foreach ($hit as $i) {
         $t = $rows[$i]; $k = $keys[$i]['key'];
-        $a = $cur[$k] ?? ['tx_key' => $k, 'period' => $period, 'tx_date' => $t['date'], 'company' => $t['company'] ?? '', 'doc' => $t['doc'] ?? '', 'line' => $t['line'] ?? '', 'sku' => $t['sku'] ?? '', 'brand' => js_upper(text_($prods[$t['sku']]['brand'] ?? '')),
+        $a = $cur[$k] ?? ['tx_key' => $k, 'period' => $period, 'tx_date' => $t['date'], 'company' => $t['company'] ?? '', 'doc' => $t['doc'] ?? '', 'line' => $t['line'] ?? '', 'ref_tx' => $t['ref'] ?? '', 'sku' => $t['sku'] ?? '', 'brand' => js_upper(text_($prods[$t['sku']]['brand'] ?? '')),
             'customer' => $t['uniq'] ?? $t['customer'], 'induk' => $t['customer'], 'region' => $t['region'] ?? '', 'qty' => $t['qty'], 'amount' => $t['amount'], 'raw_nik' => $t['nik'], 'owner_nik' => $t['nik'], 'eff_nik' => $t['nik'], 'marker' => '', 'review' => 0, 'code' => '', 'corr_id' => null];
         $items[] = txcOut_($a, $meta);
     }

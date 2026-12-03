@@ -55,6 +55,8 @@ function txcActive_(): array {
 function txAttrSchema_(): void {
     static $done = false; if ($done) return;
     db_()->exec("CREATE TABLE IF NOT EXISTS dsm_attr (tx_key CHAR(40) NOT NULL PRIMARY KEY, period CHAR(7) NOT NULL, tx_date CHAR(10) NOT NULL, company VARCHAR(100) NOT NULL DEFAULT '', doc VARCHAR(150) NOT NULL DEFAULT '', line VARCHAR(150) NOT NULL DEFAULT '', sku VARCHAR(100) NOT NULL DEFAULT '', brand VARCHAR(100) NOT NULL DEFAULT '', customer VARCHAR(100) NOT NULL DEFAULT '', induk VARCHAR(100) NOT NULL DEFAULT '', region VARCHAR(100) NOT NULL DEFAULT '', qty INT NOT NULL DEFAULT 0, amount DOUBLE NOT NULL DEFAULT 0, raw_nik VARCHAR(100) NOT NULL DEFAULT '', owner_nik VARCHAR(100) NOT NULL DEFAULT '', eff_nik VARCHAR(100) NOT NULL DEFAULT '', marker VARCHAR(20) NOT NULL DEFAULT '', review TINYINT NOT NULL DEFAULT 0, code VARCHAR(20) NOT NULL DEFAULT '', corr_id BIGINT NULL, KEY idx_pr (period, review), KEY idx_reg (period, region), KEY idx_doc (doc)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin");
+    // 2026-12-03 kolom REF_TRANSAKSI untuk halaman Koreksi (tabel lama ditambah kolom sekali)
+    try { $c = db_()->query("SHOW COLUMNS FROM dsm_attr LIKE 'ref_tx'")->fetch(); if (!$c) db_()->exec("ALTER TABLE dsm_attr ADD COLUMN ref_tx VARCHAR(150) NOT NULL DEFAULT '' AFTER line"); } catch (Throwable $e) {}
     $done = true;
 }
 function txAttrWrite_(array $attr, array $orphans): void {
@@ -62,7 +64,7 @@ function txAttrWrite_(array $attr, array $orphans): void {
     if ($own) $pdo->beginTransaction();
     try {
         $pdo->exec('DELETE FROM dsm_attr');
-        $cols = ['tx_key','period','tx_date','company','doc','line','sku','brand','customer','induk','region','qty','amount','raw_nik','owner_nik','eff_nik','marker','review','code','corr_id'];
+        $cols = ['tx_key','period','tx_date','company','doc','line','ref_tx','sku','brand','customer','induk','region','qty','amount','raw_nik','owner_nik','eff_nik','marker','review','code','corr_id'];
         foreach (array_chunk($attr, 400) as $chunk) {
             $vals = []; foreach ($chunk as $a) foreach ($cols as $c) $vals[] = $a[$c] ?? ($c === 'corr_id' ? null : ($c === 'qty' || $c === 'review' ? 0 : ''));
             $ph = implode(',', array_fill(0, count($chunk), '(' . implode(',', array_fill(0, count($cols), '?')) . ')'));
@@ -142,7 +144,7 @@ function effectiveRows_(array $meta, array $rows): array {
             if ($o !== null && $o !== $eff) { $review = 1; if ($code === '') $code = 'RETUR'; }
         }
         if ($marker === '' && !$review) continue;
-        $res['attr'][] = ['tx_key' => $keys[$i]['key'], 'period' => substr($date, 0, 7), 'tx_date' => $date, 'company' => (string) ($t['company'] ?? ''), 'doc' => (string) ($t['doc'] ?? ''), 'line' => (string) ($t['line'] ?? ''),
+        $res['attr'][] = ['tx_key' => $keys[$i]['key'], 'period' => substr($date, 0, 7), 'tx_date' => $date, 'company' => (string) ($t['company'] ?? ''), 'doc' => (string) ($t['doc'] ?? ''), 'line' => (string) ($t['line'] ?? ''), 'ref_tx' => mb_substr((string) ($t['ref'] ?? ''), 0, 150),
             'sku' => $sku, 'brand' => $brand, 'customer' => (string) ($t['uniq'] ?? $induk), 'induk' => $induk, 'region' => (string) ($t['region'] ?? ''), 'qty' => (int) ($t['qty'] ?? 0), 'amount' => (float) ($t['amount'] ?? 0),
             'raw_nik' => $raw[$i], 'owner_nik' => $owner[$i], 'eff_nik' => $eff, 'marker' => $marker, 'review' => $review, 'code' => $code, 'corr_id' => $corrOf[$i] ?? null];
     }
