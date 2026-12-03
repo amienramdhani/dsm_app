@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup · Pilih VACANT per sales resign</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#8b95a3;font:12px/1.45 Inter,"Segoe UI",system-ui,sans-serif;color:#0f172a;padding:20px}
+.md{max-width:1080px;margin:0 auto;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.2)}.mh{display:flex;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #EEF2F6;font-size:15px;font-weight:700}
+.mb{padding:14px 18px}.st{display:flex;gap:6px;margin-bottom:12px}.st span{border:1px solid #D8E0EA;border-radius:8px;padding:6px 12px;font-weight:600;font-size:11.5px;color:#475569}.st span.on{background:#F07A0C;color:#fff;border-color:#F07A0C}
+label{display:block;font-size:10px;font-weight:800;letter-spacing:.3px;color:#475569;margin:10px 0 4px;text-transform:uppercase}
+.sel{height:32px;border:1px solid #C9D3DF;border-radius:6px;padding:0 10px;display:inline-flex;align-items:center;min-width:180px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid #D8E0EA;border-radius:6px;padding:7px 12px;font-weight:700;font-size:11px;background:#fff;cursor:pointer;text-transform:uppercase}.chip.on{background:#10394E;color:#fff;border-color:#10394E}
+.chip.v{border-style:dashed;color:#5B4BD6;border-color:#B9B1F0;background:#F7F6FF}.chip.v.on{background:#5B4BD6;color:#fff;border-style:solid}.chip small{display:block;font-weight:500;font-size:9.5px;text-transform:none;opacity:.8}
+.vb{margin-top:12px;border:1px solid #D9D6FB;background:#F4F3FF;border-radius:12px;padding:12px 14px}.vb h4{margin:0 0 4px;font-size:13px}.vb p{margin:0 0 10px;color:#475569}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.o{border:1.5px solid #D8E0EA;background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer}.o.on{border-color:#5B4BD6;box-shadow:0 0 0 3px #E6E3FF}.o b{display:block;font-size:12px}.o small{color:#64748b}
+.o .nm{margin-top:6px;font-size:11px;background:#F4F6F9;border-radius:6px;padding:5px 8px}.o input{width:100%;height:28px;border:1px solid #C9D3DF;border-radius:6px;padding:0 8px;margin-top:6px;font:inherit}
+.warn{margin-top:12px;background:#FFF7ED;border:1px solid #FBD9B5;border-radius:10px;padding:10px 12px;color:#7C2D12}
+.f{display:flex;justify-content:flex-end;margin-top:12px}.btn{font:700 11px Inter,"Segoe UI",sans-serif;text-transform:uppercase;border:0;background:#0B5CAB;color:#fff;border-radius:6px;padding:9px 14px}
+.note{max-width:1080px;margin:14px auto 0;background:#fff;border-radius:10px;padding:10px 16px}.note li{margin:3px 0}
+.cmp{max-width:1080px;margin:0 auto 12px;background:#fff;border-radius:10px;padding:8px 14px}
+</style></head><body>
+<div class="cmp"><b>Kasus:</b> BIG CISUKA punya 4 sales, 2 resign (ADRI & BUDI). Dulu semua harus ke satu VACANT BIG CISUKA → dealer kecampur. Usulan: tiap resign bisa punya VACANT sendiri.</div>
+<div class="md"><div class="mh">Alihkan Portofolio <span>×</span></div><div class="mb">
+<div class="st"><span class="on">1. Penerima</span><span>2. Bagi Dealer</span><span>3. Target &amp; Aktual</span><span>4. Preview</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div><label>Alasan pengalihan</label><span class="sel">Resign</span></div><div><label>Berlaku mulai</label><span class="sel">2026-11 — berlaku mundur</span></div></div>
+<label>Sales penerima</label>
+<div class="chips" id="ch"></div>
+<div class="vb"><h4>Area kosong / belum ada pengganti?</h4><p>Pilih VACANT untuk menampung portofolio <b>ADRI MIFTAHULL FATH</b>. Akun VACANT tanpa login, dealer · target · aktual tetap terhitung di ASM.</p>
+<div class="opt" id="op">
+ <div class="o" data-o="share"><b>PAKAI VACANT BIG CISUKA (BERSAMA)</b><small>Digabung dengan VACANT yang sudah ada di area ini.</small><div class="nm">VACANT BIG CISUKA · VAC-BIG-CISUKA · sudah berisi 41 dealer (eks BUDI)</div></div>
+ <div class="o on" data-o="new"><b>BUAT VACANT BARU KHUSUS ADRI</b><small>Dealer ADRI terpisah, mudah diserahkan utuh ke pengganti nanti.</small><div class="nm">Nama: <b>VACANT BIG CISUKA · EKS ADRI</b> · NIK otomatis VAC-BIG-CISUKA-2</div><input value="VACANT BIG CISUKA · EKS ADRI" aria-label="Nama VACANT"></div>
+</div></div>
+<div class="warn"><b>ADRI MIFTAHULL FATH</b> · 58 dealer · aktual MTD 554 unit → <b id="tg">VACANT BIG CISUKA · EKS ADRI</b>. Berlaku mundur sejak 2026-11.</div>
+<div class="f"><button class="btn">LANJUT: BAGI DEALER</button></div></div></div>
+<div class="note"><b>Perubahan</b><ul>
+<li>Tombol "ALIHKAN SEMUA KE VACANT …" diganti <b>2 pilihan</b>: pakai VACANT bersama yang sudah ada, atau <b>buat VACANT baru khusus sales ini</b> (nama bisa diubah, NIK otomatis VAC-AREA-2, -3, …).</li>
+<li>VACANT yang sudah ada di area ikut muncul di daftar <b>Sales penerima</b> (chip ungu putus-putus) → bisa dipilih manual juga, termasuk untuk bagi dealer sebagian di langkah 2.</li>
+<li>Saat pengganti datang: alihkan VACANT EKS ADRI → sales baru, semua dealernya pindah utuh tanpa dipilah.</li>
+<li>Default: kalau area belum punya VACANT → otomatis "buat baru"; kalau sudah ada → pilihan "buat baru khusus" terpilih, bersama tetap bisa diklik.</li></ul></div>
+<script>
+const P=["AMIN BURHANUDIN","DIMAS AJIPRATAMA","DODI PERMANA","HANHAN LUKMAN HANDIYANI","HASAN NURDIN","KHARISMA CAHYA RAMADHAN","PURNAMA RUDIARTO","RENDY SURYANDI","RIDWAN NOOR MARLIAWAN","UUS USMANA"];
+let pick='new';const V=[["VACANT BIG CISUKA","eks BUDI · 41 dealer"]];
+function draw(){ch.innerHTML=P.map(x=>`<span class="chip">${x}</span>`).join('')+V.map(v=>`<span class="chip v ${pick==='share'?'on':''}" data-o="share">${v[0]}<small>${v[1]}</small></span>`).join('');
+document.querySelectorAll('.o').forEach(o=>o.classList.toggle('on',o.dataset.o===pick));tg.textContent=pick==='share'?'VACANT BIG CISUKA (bersama)':document.querySelector('.o input').value;}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o&&!e.target.matches('input')){pick=o.dataset.o;draw();}const c=e.target.closest('.chip:not(.v)');if(c){c.classList.toggle('on');}});
+document.querySelector('.o input').oninput=draw;draw();
+</script></body></html>

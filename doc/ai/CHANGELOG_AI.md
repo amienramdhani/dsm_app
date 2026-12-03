@@ -1323,3 +1323,27 @@ Validation:
 
 ## 2026-12-03 · Durasi per tahap publikasi
 - publish_ mencatat durasi tiap tahap (prop PUBLISH_TIMING, 10 terakhir); apiPublishStatus ikut kirim timing; kartu DURASI PER TAHAP di Admin › Publikasi Data.
+
+## 2026-12-03 · Koreksi region: batas 4 menit publish dilepas untuk proses latar belakang
+- $GLOBALS[DSM_PUBLISH_BG] diset setelah fastcgi_finish_request di region_fix & region_diff; publish_ melewati guard 240 dtk bila flag aktif.
+
+## 2026-12-03 · Publish via cron worker tanpa batas 4 menit
+- Upload ST/SO & perubahan master sudah lewat antrean (pqWork_). Guard 240 dtk publish_ kini dilewati di PHP CLI (cron tools/publish_worker.php) dan proses latar koreksi region.
+
+## 2026-12-03 · VACANT per sales resign
+- apiPortfolioEnsureVacant(mode new|share,name): VACANT baru per sales (NIK VAC-AREA-2, -3, nama bisa diubah). Info vacant: daftar VACANT area + jumlah dealer. UI Alihkan Portofolio: 2 pilihan (bersama / baru khusus), chip VACANT ungu di Sales penerima.
+
+## 2026-12-03 · Indikator publikasi langsung muncul
+- publish_queue.js membungkus rpc: setelah panggilan simpan/upload, status antrean dimuat ulang (0,4 dtk & 4 dtk) — dulu menunggu polling 30 dtk sehingga publikasi cepat tak terlihat.
+
+## 2026-12-03 · Upload ST/SO tidak batal karena publikasi lain
+- publishRegionImport_ (jalur antrean): cek base snapshot & config hash dihapus; tetap cek pemilik pratinjau, umur ≤1 jam, periode terbuka. Pekerja sudah memasang di atas snapshot terbaru.
+
+## 2026-12-03 · DSM Klaim: Daftar bank
+- Super Admin: menu Daftar bank (#/sa/bank) tambah/hapus bank (claim_lookup kind=bank); bank yang dipakai rekening pengguna tidak bisa dihapus.
+
+## 2026-12-03 · Beranda Sales/ASM: penempatan section per tab
+- `index.php` `secTab()`: Status KPI dan Posisi di Tim masuk tab TIM & KPI; Dealer saya masuk RINGKASAN; Dealer perlu dikunjungi / Dealer prioritas disembunyikan dari tab lama (dipindah ke AKSI > DEALER). Sebelumnya section yang judulnya tak dikenal nebeng ke tab section sebelumnya, jadi KPI nyangkut di WILAYAH, dealer di TREN, TIM & KPI kosong.
+- `assets/aksi.js` `dealerBlock()`: daftar Dealer perlu dikunjungi. Sales = 15 dealer miliknya, ASM = 2 dealer per sales.
+- Belum dikerjakan: teks "target tercapai" saat periode selesai, "butuh/hari kerja" saat sisa hari 0, catatan "bulan ini masih berjalan", target Dealer Aktif 3 (1200%).
+- WILAYAH disembunyikan di Beranda untuk role SALES (`index.php` v7Beranda).

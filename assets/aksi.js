@@ -295,7 +295,18 @@ html body #app #view .aksiSub th{color:#6b7a99;font-size:9.5px!important;font-we
       const rows = ks.map(k => { const r = d.rep[k], n = d.nodes[k]; return { n: n.name, b: r[0], r: r[1], p: r[0] ? r[1] / r[0] * 100 : 0 }; }).sort((a, b) => a.p - b.p);
       if (rows.length) lists = `<div class="aksiSub"><div class="aksiGrp">Repeat order per ${d.level === 'TOP' ? 'Big Region' : 'region'} (terendah dulu)</div><table><thead><tr><th>${d.level === 'TOP' ? 'Big Region' : 'Region'}</th><th>Bulan lalu</th><th>Repeat</th><th>%</th></tr></thead><tbody>${rows.map(x => `<tr><td>${E(x.n)}</td><td>${N(x.b)}</td><td>${N(x.r)}</td><td>${P(x.p)}</td></tr>`).join('')}</tbody></table></div>`;
     }
-    return `<div class="aksiBox aksiDlr"><h3>Dealer<em>${E(g.name)}</em></h3>${cards}${lists}<div class="aksiNote" style="margin-top:6px">Repeat order = dealer yang order bulan lalu dan juga order bulan ini. Bulan ini masih berjalan, angka masih bisa naik.</div></div>`;
+    /* DEALER PERLU DIKUNJUNGI: Sales = dealer miliknya; ASM = 2 dealer teratas per sales */
+    let visit = '';
+    if (Array.isArray(d.dealers) && d.dealers.length && typeof v6XDealerList === 'function') {
+      if (d.level === 'ASM') {
+        const by = {}; d.dealers.forEach(x => { if (x.nik) (by[x.nik] = by[x.nik] || []).push(x); });
+        const blocks = Object.keys(by).map(nik => ({ nm: (d.nodes['P|' + nik] || {}).name || nik, h: v6XDealerList(by[nik], null, 2) })).filter(x => x.h && x.h.indexOf('class="v6xdl"') >= 0).sort((a, b) => String(a.nm).localeCompare(String(b.nm)));
+        if (blocks.length) visit = `<div class="aksiSub"><div class="aksiGrp">Dealer perlu dikunjungi · 2 per sales <small>stok = perkiraan</small></div>${blocks.map(x => `<div class="aksiGrp" style="margin-top:8px">${E(x.nm)}</div><div class="v6xbox">${x.h}</div>`).join('')}</div>`;
+      } else {
+        visit = `<div class="aksiSub"><div class="aksiGrp">Dealer perlu dikunjungi <small>stok = perkiraan</small></div><div class="v6xbox">${v6XDealerList(d.dealers, null, 15)}</div></div>`;
+      }
+    }
+    return `<div class="aksiBox aksiDlr"><h3>Dealer<em>${E(g.name)}</em></h3>${cards}${visit}${lists}<div class="aksiNote" style="margin-top:6px">Repeat order = dealer yang order bulan lalu dan juga order bulan ini. Bulan ini masih berjalan, angka masih bisa naik.</div></div>`;
   }
 
   /* ---------- A3: poin ringkasan + prioritas tindakan (berbasis aturan) ---------- */

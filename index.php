@@ -433,7 +433,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
  /* =================== FASE 2 · BERANDA =================== */
  const BTABS=[['r','RINGKASAN'],['w','WILAYAH'],['t','TREN'],['m','TIM & KPI'],['a','AKSI'],['k','KOMITMEN']];
- function secTab(t){t=t.toUpperCase();if(/HEATMAP|BRAND PER|SUB REGION|PER ASM|PER SALES/.test(t))return 'w';if(/TREN BULANAN|RATA-RATA HARIAN|KALENDER/.test(t))return 't';if(/^ASM|ASM ·|KPI ·|KPI\b.*OMZET|OMZET PER/.test(t))return 'm';if(/RINGKASAN|PROYEKSI|KESEHATAN/.test(t))return 'r';return null;}
+ function secTab(t){t=t.toUpperCase();if(/^STATUS KPI|^POSISI DI/.test(t))return 'm';if(/^DEALER (PERLU|PRIORITAS)/.test(t))return 'x';if(/^DEALER SAYA/.test(t))return 'r';if(/HEATMAP|BRAND PER|SUB REGION|PER ASM|PER SALES/.test(t))return 'w';if(/TREN BULANAN|RATA-RATA HARIAN|KALENDER/.test(t))return 't';if(/^ASM|ASM ·|KPI ·|KPI\b.*OMZET|OMZET PER/.test(t))return 'm';if(/RINGKASAN|PROYEKSI|KESEHATAN/.test(t))return 'r';return null;}
 
  /* Heatmap nasional: panel lipat, bawaan TERTUTUP, diingat per perangkat (mockup dsm-beranda-heatmap-lipat.html) */
  function v7HeatFold(){
@@ -452,9 +452,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const wrap=$q('#view .v6xwrap');if(!wrap)return;
   /* sub-tab hanya di level nasional (bukan saat drill ke region) */
   if($q(':scope > .v6xback',wrap)){$q(':scope > .v7btabs',wrap)?.remove();delete wrap.dataset.v7tab;v7Heat();v7HeatFold();v7RegionCards();return;} /* drill-down region: tampil penuh tanpa sub-tab */
-  let cur='r';try{cur=localStorage.getItem('v7btab')||'r';}catch(e){}
+  let cur='r';try{cur=localStorage.getItem('v7btab')||'r';}catch(e){}if(cur==='w'&&BOOT.user.role==='SALES')cur='r';
   let tabs=$q(':scope > .v7btabs',wrap);
-  if(!tabs){tabs=document.createElement('div');tabs.className='v7btabs';tabs.setAttribute('role','tablist');tabs.innerHTML=BTABS.filter(([k])=>k!=='k'||isDesk()).map(([k,l])=>`<button type="button" role="tab" data-v7bt="${k}">${l}</button>`).join('');wrap.prepend(tabs);
+  if(!tabs){tabs=document.createElement('div');tabs.className='v7btabs';tabs.setAttribute('role','tablist');tabs.innerHTML=BTABS.filter(([k])=>(k!=='k'||isDesk())&&!(k==='w'&&BOOT.user.role==='SALES')).map(([k,l])=>`<button type="button" role="tab" data-v7bt="${k}">${l}</button>`).join('');wrap.prepend(tabs);
    tabs.addEventListener('click',e=>{const b=e.target.closest('[data-v7bt]');if(!b)return;try{localStorage.setItem('v7btab',b.dataset.v7bt);}catch(x){}wrap.dataset.v7tab=b.dataset.v7bt;markTabs(tabs,b.dataset.v7bt);window.scrollTo({top:Math.max(0,wrap.getBoundingClientRect().top+window.scrollY-70)});});}
   let last='r';
   [...wrap.children].forEach(el=>{if(el===tabs||el.classList.contains('v6xaksi'))return;let t=null;const sec=el.matches('.v6xsec')?el:$q(':scope > .v6xsec',el);if(sec)t=secTab(sec.textContent);
