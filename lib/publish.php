@@ -264,7 +264,7 @@ function publish_(array $meta, $rawMap, $coverage, $actor, $reason, $soOverride 
     $db['processed'] = iso_now(); $db['version'] = SP_VERSION;
     $rowCount = count($tx); unset($tx);
     // Batas 4 menit hanya untuk publish yang ditunggu langsung oleh browser. Proses latar belakang (koreksi region) boleh lebih lama.
-    if (empty($GLOBALS['DSM_PUBLISH_BG']) && PHP_SAPI !== 'cli' && now_ms() - $started > 240000) fail_('Publikasi mendekati batas waktu; data lama tetap aktif.');
+    if (empty($GLOBALS['DSM_PUBLISH_BG']) && PHP_SAPI !== 'cli' && now_ms() - $started > 240000) { $lap('(berhenti di sini)'); try { $hist = json_decode((string) (prop_get_('PUBLISH_TIMING') ?? '[]'), true); if (!is_array($hist)) $hist = []; array_unshift($hist, ['at' => $started, 'ms' => now_ms() - $started, 'rows' => count($tx), 'reason' => 'GAGAL batas waktu · ' . mb_substr(js_str($reason), 0, 100), 'by' => js_str($actor), 'steps' => $T, 'sapi' => PHP_SAPI]); prop_set_('PUBLISH_TIMING', json_encode(array_slice($hist, 0, 10), JSON_UNESCAPED_UNICODE)); } catch (Throwable $e) {} arsort($T); $slow = array_key_first($T); fail_('Publikasi mendekati batas waktu (tahap terlama: ' . $slow . ' ' . round(($T[$slow] ?? 0) / 1000) . ' dtk; jalan di ' . PHP_SAPI . '); data lama tetap aktif.'); }
     // DSM v5: mutasi stok (bagian terbesar snapshot) disimpan di tabel dsm_move, bukan di JSON.
     $id = newFileId_();
     // Isi identik dengan snapshot sebelumnya -> baris lama dipakai ulang (tidak menulis ulang ratusan ribu baris).
@@ -280,7 +280,7 @@ function publish_(array $meta, $rawMap, $coverage, $actor, $reason, $soOverride 
     audit_(js_str($actor), 'PUBLISH', js_str($reason) . ' ' . $id);
     if ($prior) revokeChanged_($prior['meta']['people'], $meta['people']);
     $lap('Aktifkan & catat');
-    try { $hist = json_decode((string) (prop_get_('PUBLISH_TIMING') ?? '[]'), true); if (!is_array($hist)) $hist = []; array_unshift($hist, ['at' => $started, 'ms' => now_ms() - $started, 'rows' => $rowCount, 'reason' => mb_substr(js_str($reason), 0, 120), 'by' => js_str($actor), 'steps' => $T]); prop_set_('PUBLISH_TIMING', json_encode(array_slice($hist, 0, 10), JSON_UNESCAPED_UNICODE)); } catch (Throwable $e) { error_log('[dsm] catat durasi publish gagal: ' . $e->getMessage()); }
+    try { $hist = json_decode((string) (prop_get_('PUBLISH_TIMING') ?? '[]'), true); if (!is_array($hist)) $hist = []; array_unshift($hist, ['at' => $started, 'ms' => now_ms() - $started, 'rows' => $rowCount, 'reason' => mb_substr(js_str($reason), 0, 120), 'by' => js_str($actor), 'steps' => $T, 'sapi' => PHP_SAPI]); prop_set_('PUBLISH_TIMING', json_encode(array_slice($hist, 0, 10), JSON_UNESCAPED_UNICODE)); } catch (Throwable $e) { error_log('[dsm] catat durasi publish gagal: ' . $e->getMessage()); }
     storage_prune_later_(); // bersih-bersih setelah respons terkirim, bukan bagian waktu tunggu user
     return ['version' => $id, 'processed' => $processed, 'notes' => $notes, 'rows' => $rowCount];
 }
