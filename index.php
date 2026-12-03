@@ -433,7 +433,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
  /* =================== FASE 2 · BERANDA =================== */
  const BTABS=[['r','RINGKASAN'],['w','WILAYAH'],['t','TREN'],['m','TIM & KPI'],['a','AKSI'],['k','KOMITMEN']];
- function secTab(t){t=t.toUpperCase();if(/^STATUS KPI|^POSISI DI/.test(t))return 'm';if(/^DEALER (PERLU|PRIORITAS)/.test(t))return 'x';if(/^DEALER SAYA/.test(t))return 'r';if(/HEATMAP|BRAND PER|SUB REGION|PER ASM|PER SALES/.test(t))return 'w';if(/TREN BULANAN|RATA-RATA HARIAN|KALENDER/.test(t))return 't';if(/^ASM|ASM ·|KPI ·|KPI\b.*OMZET|OMZET PER/.test(t))return 'm';if(/RINGKASAN|PROYEKSI|KESEHATAN/.test(t))return 'r';return null;}
+ function secTab(t){t=t.toUpperCase();if(/STATUS KPI|POSISI DI /.test(t))return 'm';if(/DEALER (PERLU|PRIORITAS)/.test(t))return 'x';if(/DEALER SAYA/.test(t))return 'r';if(/HEATMAP|BRAND PER|SUB REGION|PER ASM|PER SALES/.test(t))return 'w';if(/TREN BULANAN|RATA-RATA HARIAN|KALENDER/.test(t))return 't';if(/^ASM|ASM ·|KPI ·|KPI\b.*OMZET|OMZET PER/.test(t))return 'm';if(/RINGKASAN|PROYEKSI|KESEHATAN/.test(t))return 'r';return null;}
 
  /* Heatmap nasional: panel lipat, bawaan TERTUTUP, diingat per perangkat (mockup dsm-beranda-heatmap-lipat.html) */
  function v7HeatFold(){
