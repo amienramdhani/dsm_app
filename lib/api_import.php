@@ -175,7 +175,9 @@ function publishRegionImport_($token, $id): array {
     if (function_exists('pqOn_') && pqOn_()) {
         $pointer = prop_get_('REGION_STAGE_' . js_str($id)); if (!$pointer) fail_('Pratinjau tidak tersedia.');
         $s = readJson_($pointer); $old = snapshot_(); $meta = meta_();
-        if ($s['actor'] !== $u['nik'] || $s['base'] !== $old['id'] || $s['config'] !== configHash_($meta) || now_ms() - $s['created'] > 3600000) fail_('Pratinjau kedaluwarsa atau data berubah; periksa ulang.');
+        // 2026-12-03: publikasi lain (transfer, dll) sejak pratinjau TIDAK membatalkan upload — pekerja antrean memasang data upload di atas snapshot terbaru (publishRegionImportRun_ $queued=true).
+        if ($s['actor'] !== $u['nik']) fail_('Pratinjau dibuat akun lain; periksa ulang.');
+        if (now_ms() - $s['created'] > 3600000) fail_('Pratinjau sudah lebih dari 1 jam; periksa ulang.');
         foreach ($s['months'] as $m) assertPeriodOpen_($m);
         foreach (pqQueue_() as $x) if (($x['kind'] ?? '') === 'import' && ($x['stage'] ?? '') !== $id) fail_('Upload sebelumnya masih di antrean publikasi. Tunggu selesai (lihat Admin › Publikasi Data), lalu periksa ulang file ini.');
         return pqEnqueueImport_($u, (string) $id, $s['kind'] . ' ' . $s['period'] . ' ' . implode(', ', $s['regions']) . (!empty($s['brands']) ? ' [' . implode(', ', $s['brands']) . ']' : ''));

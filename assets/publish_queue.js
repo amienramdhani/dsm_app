@@ -23,6 +23,18 @@
   }
   function schedule() { clearTimeout(timer); timer = setTimeout(load, (PQ && (PQ.status === 'run' || PQ.queue.length)) || rpRun() ? 6000 : 30000); }
   window.pqRefresh = load;
+  /* 2026-12-03 indikator langsung muncul setelah upload/simpan yang masuk antrean (dulu menunggu polling 30 dtk → publikasi cepat tidak pernah terlihat) */
+  function hookRpc() {
+    if (typeof window.rpc !== 'function' || window.rpc.__pq) return;
+    const orig = window.rpc, W = /^api(Commit|Import|Upload|Save|Set|Apply|Transfer|Portfolio|Dealer|Bulk|Region|Stage|Publish|Master|Delete|Add|Update)/;
+    const wrapped = function (name, ...args) {
+      const p = orig.call(this, name, ...args);
+      if (W.test(String(name)) && name !== 'apiPublishStatus' && name !== 'apiRegionPending') p.then(r => { if (r && (r.queued || r.background)) { setTimeout(load, 400); setTimeout(load, 4000); } else setTimeout(load, 1500); }).catch(() => {});
+      return p;
+    };
+    wrapped.__pq = true; window.rpc = wrapped;
+  }
+  hookRpc();
   /* 2026-12-03 koreksi region di antrean (mockup dsm-koreksi-region-antrean.html A) */
   const rpRun = () => !!(RP.job && RP.job.state === 'RUN');
   const rpN = () => (RP.stuck || []).length + (rpRun() ? 1 : 0);
@@ -145,5 +157,5 @@
   });
   // mulai setelah aplikasi siap (BOOT terisi), lalu pasang ulang tiap ada render
   let tries = 0;
-  (function wait() { if (G().B?.user) { load(); setInterval(() => { if (PQ) place(); }, 2000); } else if (tries++ < 120) setTimeout(wait, 1000); })();
+  (function wait() { if (G().B?.user) { hookRpc(); load(); setInterval(() => { if (PQ) place(); }, 2000); } else if (tries++ < 120) setTimeout(wait, 1000); })();
 })();
