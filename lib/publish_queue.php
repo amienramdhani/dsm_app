@@ -142,7 +142,7 @@ function pqView_(array $u): array {
     if ($hb && now_ms() - $hb > 15 * 60 * 1000) $st['status'] = 'err'; // pekerja mati di tengah jalan (mis. server restart)
     try { $act = prop_get_('ACTIVE'); } catch (Throwable $e) { $act = null; }
     return ['status' => $st['status'] ?? 'idle', 'started' => $st['started'] ?? null, 'avgMs' => $st['avgMs'] ?? null, 'label' => $st['label'] ?? '', 'err' => $st['err'] ?? null, 'errAt' => $st['errAt'] ?? null, 'retryAt' => $st['retryAt'] ?? null,
-        'last' => $st['last'] ?? null, 'lastMs' => $st['lastMs'] ?? null, 'lastLabel' => $st['lastLabel'] ?? null, 'hist' => $st['hist'] ?? [], 'now' => now_ms(),
+        'last' => $st['last'] ?? null, 'lastMs' => $st['lastMs'] ?? null, 'lastLabel' => $st['lastLabel'] ?? null, 'hist' => $st['hist'] ?? [], 'now' => now_ms(), 'timing' => json_decode((string) (prop_get_('PUBLISH_TIMING') ?? '[]'), true) ?: [],
         'queue' => array_map(fn($x) => ['kind' => $x['kind'], 'label' => $x['label'], 'nama' => $x['nama'] ?? $x['nik'], 'at' => $x['at']], $q),
         'hold' => $h ? ['by' => $h['nama'] ?? $h['by'], 'at' => $h['at'], 'until' => (int) $h['at'] + PQ_HOLD_MAX] : null,
         'on' => pqOn_(), 'sa' => $u['role'] === 'SUPER ADMIN', 'active' => $act];

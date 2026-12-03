@@ -1314,3 +1314,12 @@ Validation:
 
 ## 2026-12-03 · Ikon aplikasi
 - Ikon PWA (any + maskable), apple-touch-icon, favicon (png + ico) dari logo DSM; dipasang di index.php, manifest, klaim/index.php.
+
+## 2026-12-03 · Koreksi: tab BEDA REGION + upload koreksi massal
+- lib/region_diff.php (apiRegionDiffList/Stage/Commit), assets/region_diff.js, tab di tx_correction.js. Region dealer = RegionCore::route (sama Heatmap), lewati kredit-tetap. Download XLSX (kolom oranye REGION BENAR/BERLAKU MULAI/JENIS) → upload → pratinjau → simpan massal satu publish (job latar belakang REGION_FIX_JOB). Koreksi per baris pakai apiDealerRegionFixSave.
+
+## 2026-12-03 · Koreksi region di antrean PUBLIKASIKAN
+- apiRegionPending (job REGION_FIX_JOB + baris Dealer_Region nyangkut), apiRegionStuckDrop. publish_queue.js: item koreksi region berjalan + baris nyangkut (TERAPKAN = hapus lalu koreksi resmi / HAPUS), badge ikut hitung. Form dealer menolak koreksi region bila ada yang nyangkut/berjalan dengan pesan jelas.
+
+## 2026-12-03 · Durasi per tahap publikasi
+- publish_ mencatat durasi tiap tahap (prop PUBLISH_TIMING, 10 terakhir); apiPublishStatus ikut kirim timing; kartu DURASI PER TAHAP di Admin › Publikasi Data.

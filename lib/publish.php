@@ -186,7 +186,8 @@ function publishMetaOnly_(array $prior, array $meta, $actor, $reason): array {
 function publish_(array $meta, $rawMap, $coverage, $actor, $reason, $soOverride = null, $partsOverride = null): array {
     // Publikasi menghitung ulang seluruh histori, siapa pun pemanggilnya. Samakan jatah memori dengan impor.
     publish_memory_();
-    $started = now_ms(); $prior = publishPrior_();
+    $started = now_ms(); $T = []; $t0 = $started; $lap = function (string $k) use (&$T, &$t0) { $n = now_ms(); $T[$k] = ($T[$k] ?? 0) + ($n - $t0); $t0 = $n; }; // 2026-12-03 durasi per tahap
+    $prior = publishPrior_();
     if (publishFastOk_($prior, $meta, $rawMap, $coverage, $soOverride, $partsOverride)) return publishMetaOnly_($prior, $meta, $actor, $reason);
     // Tahap 3: publikasi ulang dari master (data ST/SO sama) → masuk antrean, diproses pekerja di belakang layar.
     if (function_exists('publishQueueDeferOk_') && publishQueueDeferOk_($prior, $rawMap, $coverage, $soOverride, $partsOverride)) return pqEnqueueMaster_($prior, $actor, $reason);
@@ -198,6 +199,7 @@ function publish_(array $meta, $rawMap, $coverage, $actor, $reason, $soOverride 
                   'stock' => array_merge(array_intersect_key($prior['stock'] ?? [], ['moveSnap' => 1, 'moveHash' => 1]), isset($prior['stock']['moves']) ? ['moves' => true] : [])];
         snapshot_forget_();
     }
+    $lap('Siapkan snapshot lama');
     $parts = truthy($partsOverride) ? $partsOverride : ($prior['parts'] ?? null);
     $tx = []; $soRows = [];
     $so = truthy($soOverride) ? $soOverride : (truthy($prior['so'] ?? null) ? $prior['so'] : ['raw' => [], 'coverage' => []]);
@@ -222,6 +224,7 @@ function publish_(array $meta, $rawMap, $coverage, $actor, $reason, $soOverride 
             }
         }
     }
+    $lap('Pecah data per region (partisi)');
     $tx = []; $raw = []; $soRaw = []; $cov = []; $soCov = [];
     $allRegions = RegionCore::regions($meta);
     foreach (['ST', 'SO'] as $kind) {
@@ -237,20 +240,25 @@ function publish_(array $meta, $rawMap, $coverage, $actor, $reason, $soOverride 
             unset($rows);
         }
     }
+    $lap('Baca data ST & SO');
     // DSM v5: batas histori ST 150.000 / SO 300.000 baris dihapus — data mentah tersimpan di MySQL.
     $tx = nikResolveRows_($meta, custResolveRows_($meta, $tx)); $soRows = custResolveRows_($meta, $soRows);
+    $lap('Cocokkan dealer & NIK');
     $effNotes = [];
     if (function_exists('effectiveRows_')) {
         $eff = effectiveRows_($meta, $tx); $tx = $eff['rows']; $effNotes = $eff['notes'];
         try { if (function_exists('txAttrWrite_')) txAttrWrite_($eff['attr'] ?? [], $eff['orphans'] ?? []); } catch (Throwable $e) { error_log('[dsm] tulis pengecualian atribusi gagal: ' . $e->getMessage()); }
         unset($eff);
     }
+    $lap('Sales efektif (transfer/koreksi)');
     $db = PortalCore::build($meta, $tx, $cov);
+    $lap('Hitung KPI & ringkasan');
     if ($effNotes) $db['notes'] = array_merge($db['notes'], $effNotes);
     $db['raw'] = $raw; $db['so'] = ['raw' => $soRaw, 'coverage' => $soCov]; $db['parts'] = $parts;
     $db['routing'] = RegionCore::routing($meta, $tx, $prior['routing'] ?? null);
+    $lap('Routing region');
     $db['stock'] = StockCore::build($meta, $tx, ['rows' => $soRows, 'coverage' => $soCov]);
-    unset($soRows);
+    unset($soRows); $lap('Hitung stok & DOS');
     $db['dosRules'] = dosRules_();
     $db['notes'] = array_merge($db['notes'], $db['stock']['notes']);
     $db['processed'] = iso_now(); $db['version'] = SP_VERSION;
@@ -259,16 +267,19 @@ function publish_(array $meta, $rawMap, $coverage, $actor, $reason, $soOverride 
     // DSM v5: mutasi stok (bagian terbesar snapshot) disimpan di tabel dsm_move, bukan di JSON.
     $id = newFileId_();
     // Isi identik dengan snapshot sebelumnya -> baris lama dipakai ulang (tidak menulis ulang ratusan ribu baris).
-    $mv = movesStore_($id, $db['stock']['moves'], $prior);
+    $mv = movesStore_($id, $db['stock']['moves'], $prior); $lap('Simpan mutasi stok');
     unset($db['stock']['moves']); $db['stock']['moveSnap'] = $mv['snap']; $db['stock']['moveHash'] = $mv['hash'];
     $out = pubOut_($db); $notes = $db['notes']; $processed = $db['processed']; $partsMap = $db['parts']; unset($db);
     writeJsonId_($id, $out); unset($out);
     writeJsonId_($id . '-parts', ['parts' => $partsMap]); // peta partisi kecil untuk Pemulihan regional
+    $lap('Simpan snapshot');
     if ($prior) prop_set_('PREVIOUS', $prior['id']);
     if (sheet_exists_('Version_Log')) appendRow_('Version_Log', [$processed, $actor, $reason, $id]);
     prop_set_('ACTIVE', $id);
     audit_(js_str($actor), 'PUBLISH', js_str($reason) . ' ' . $id);
     if ($prior) revokeChanged_($prior['meta']['people'], $meta['people']);
+    $lap('Aktifkan & catat');
+    try { $hist = json_decode((string) (prop_get_('PUBLISH_TIMING') ?? '[]'), true); if (!is_array($hist)) $hist = []; array_unshift($hist, ['at' => $started, 'ms' => now_ms() - $started, 'rows' => $rowCount, 'reason' => mb_substr(js_str($reason), 0, 120), 'by' => js_str($actor), 'steps' => $T]); prop_set_('PUBLISH_TIMING', json_encode(array_slice($hist, 0, 10), JSON_UNESCAPED_UNICODE)); } catch (Throwable $e) { error_log('[dsm] catat durasi publish gagal: ' . $e->getMessage()); }
     storage_prune_later_(); // bersih-bersih setelah respons terkirim, bukan bagian waktu tunggu user
     return ['version' => $id, 'processed' => $processed, 'notes' => $notes, 'rows' => $rowCount];
 }

@@ -178,3 +178,43 @@ function rdDoSaveMany_($token, array $items, string $reason) {
         return ['ok' => true, 'msg' => $msg, 'queued' => is_array($res) && !empty($res['queued'])];
     });
 }
+
+/* ---------------- Antrean Publikasikan: koreksi region berjalan + baris region nyangkut (2026-12-03) ----------------
+ * Mockup: doc/mockup/2026-12-03/dsm-koreksi-region-antrean.html bagian A.
+ * "Nyangkut" = baris Dealer_Region yang belum ada di data terpublikasi dan tanggalnya ≤ cutoff publikasi terakhir:
+ * baris seperti ini membuat SEMUA publish ditolak validateConfigChange_. */
+function rdStuck_(array $db): array {
+    $cuts = []; foreach (js_values($db['coverage'] ?? []) as $v) $cuts[] = $v['cutoff']; $cuts = js_sort_default($cuts); $last = $cuts ? (string) $cuts[count($cuts) - 1] : '';
+    if ($last === '') return [];
+    $old = []; foreach ($db['meta']['dealerRegions'] ?? [] as $r) $old[js_json_($r)] = 1;
+    $out = [];
+    foreach (optionalTable_('Dealer_Region') as $r) {
+        $x = ['customer' => text_($r['KODE CUSTOMER'] ?? null), 'region' => text_($r['WILAYAH'] ?? null), 'from' => PortalCore::iso($r['BERLAKU_MULAI'] ?? null)];
+        if ($x['customer'] === '' || isset($old[js_json_($x)]) || strcmp((string) $x['from'], $last) > 0) continue;
+        $cu = $db['meta']['customers'][$x['customer']] ?? null;
+        $out[] = $x + ['nama' => $cu ? text_($cu['nama'] ?? '') : '', 'by' => text_($r['UPDATED_BY'] ?? ''), 'at' => text_($r['UPDATED_AT'] ?? ''), 'note' => text_($r['CATATAN'] ?? '')];
+    }
+    return $out;
+}
+function apiRegionPending($token) {
+    $db = snapshot_(); $u = guard_($token, true, false, $db);
+    $job = json_decode((string) (prop_get_('REGION_FIX_JOB') ?? ''), true); $job = is_array($job) ? $job : null;
+    if ($job && ($job['state'] ?? '') === 'RUN' && time() - (int) ($job['at'] ?? 0) > 1800) $job['state'] = 'STALE';
+    $run = $job && ($job['state'] ?? '') === 'RUN';
+    if ($job && !$run && time() - (int) ($job['at'] ?? 0) > 900) $job = null; // hasil lama (>15 mnt) tidak ditampilkan lagi
+    return ['job' => $job, 'stuck' => ($run || $u['role'] !== 'SUPER ADMIN') ? [] : rdStuck_($db)];
+}
+/** HAPUS baris nyangkut (Super Admin). TERAPKAN = hapus lalu jalankan Koreksi Region resmi dari UI. */
+function apiRegionStuckDrop($token, $customer = null, $region = null, $from = null) {
+    return with_lock_(function () use ($token, $customer, $region, $from) {
+        $c = drSuper_($token); $cust = text_($customer); $reg = text_($region); $fr = PortalCore::iso($from);
+        $stuck = array_filter(rdStuck_($c['db']), fn($x) => $x['customer'] === $cust && $x['region'] === $reg && $x['from'] === $fr);
+        if (!$stuck) fail_('Baris tersebut sudah tidak nyangkut (mungkin sudah diterapkan / dihapus). Muat ulang.');
+        $g = dealerRegionGrid_(); $n0 = count($g['rows']);
+        $g['rows'] = array_values(array_filter($g['rows'], fn($r) => !(text_($r['KODE CUSTOMER'] ?? null) === $cust && text_($r['WILAYAH'] ?? null) === $reg && PortalCore::iso($r['BERLAKU_MULAI'] ?? null) === $fr)));
+        if (count($g['rows']) === $n0) fail_('Baris tidak ditemukan di tabel region dealer.');
+        dealerRegionWrite_($g);
+        try { audit_($c['u']['nik'], 'DEALER_REGION_STUCK_DROP', $cust . ' → ' . $reg . ' mulai ' . $fr); } catch (Throwable $e) {}
+        return ['ok' => true, 'removed' => $n0 - count($g['rows'])];
+    });
+}

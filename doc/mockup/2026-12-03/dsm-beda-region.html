@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup · Cek Penjualan Beda Region</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EEF2F7;font:12px/1.45 Inter,"Segoe UI",system-ui,sans-serif;color:#0f172a;padding:16px}.w{max-width:1280px;margin:0 auto}
+.hero{background:#0B5CAB;color:#fff;border-radius:12px;padding:12px 18px;margin-bottom:12px}.hero b{font-size:17px;font-weight:800;display:block}.hero span{font-size:11px;opacity:.9}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs span{font:700 11px Inter,"Segoe UI",sans-serif;text-transform:uppercase;border:1px solid #C9D3DF;background:#fff;color:#0A2E57;border-radius:6px;padding:7px 12px}.tabs span.on{background:#F07A0C;color:#fff;border-color:#F07A0C}
+.bar{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #E3E9F2;border-radius:10px;padding:8px 10px;margin-bottom:10px;flex-wrap:wrap}
+.fi{height:32px;border:1px solid #C9D3DF;border-radius:6px;padding:0 10px;font:12px Inter,"Segoe UI",sans-serif;background:#fff}
+.btn{font:700 11px Inter,"Segoe UI",sans-serif;text-transform:uppercase;border:1px solid #C9D3DF;background:#fff;color:#0A2E57;border-radius:6px;padding:7px 12px;cursor:pointer}.btn.p{background:#0B5CAB;color:#fff;border-color:#0B5CAB}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.kp div{background:#E8F7EF;border:1px solid #CFEBDC;border-radius:10px;padding:8px 12px}.kp small{display:block;font-size:10px;font-weight:700;color:#0F4C3A}.kp b{font-size:18px;font-weight:600}.kp i{font-style:normal;font-size:10.5px;color:#64748b;display:block}
+.pnl{background:#fff;border:1px solid #E3E9F2;border-radius:12px;margin-bottom:12px;overflow:hidden}.ph{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid #EEF2F6}.ph h3{margin:0;font-size:12.5px;font-weight:800}.ph .hint{color:#64748b;font-size:11px}
+.sc{max-height:360px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:11.5px}th{position:sticky;top:0;background:#E6EBF1;text-align:left;padding:6px 10px;font-size:10px;letter-spacing:.3px;border-bottom:2px solid #15303F;z-index:1}td{padding:5px 10px;border-bottom:1px solid #EEF2F6}.r{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td{position:sticky;bottom:0;background:#E6EBF1;font-weight:700;border-top:2px solid #15303F}
+.rg{display:inline-block;border-radius:4px;padding:1px 6px;font-size:10.5px;font-weight:600}.d{background:#FFF1E2;color:#B45309}.s{background:#E8F0FB;color:#1E5FB8}
+tr.pick{background:#F3F7FB;cursor:pointer}tbody tr:hover{background:#F7F9FC;cursor:pointer}
+.why{font-size:10px;color:#64748b}
+.note{background:#fff;border-radius:10px;padding:10px 16px}.note li{margin:3px 0}
+</style></head><body><div class="w">
+<div class="hero"><b>KOREKSI</b><span>Tinjau dan koreksi transaksi · khusus Admin</span></div>
+<div class="tabs"><span>PERLU DITINJAU</span><span>SUDAH DIKOREKSI</span><span>KREDIT TETAP KE PENJUAL</span><span>CARI TRANSAKSI</span><span class="on">BEDA REGION</span></div>
+<div class="bar"><select class="fi"><option>2026-11</option></select><select class="fi"><option>Semua region dealer</option></select><select class="fi"><option>Semua region sales</option></select><input class="fi" style="flex:1;min-width:200px" placeholder="Cari kode / nama dealer / sales…"><button class="btn">CARI</button><button class="btn p">⬇ DOWNLOAD EXCEL</button><button class="btn" id="up">⬆ UPLOAD KOREKSI</button></div>
+<div class="pnl" id="upP" hidden><div class="ph"><h3>UPLOAD KOREKSI REGION (SUPER ADMIN)</h3><span class="hint">dari file hasil DOWNLOAD EXCEL</span><button class="btn" style="margin-left:auto" id="upX">TUTUP</button></div>
+<div style="padding:12px 14px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+<div><b style="font-size:11px">1 · ISI DI EXCEL</b><table style="margin-top:6px"><thead><tr><th>KODE</th><th>REGION DEALER</th><th style="background:#FFF4D6">REGION BENAR</th><th style="background:#FFF4D6">BERLAKU MULAI</th><th style="background:#FFF4D6">JENIS</th></tr></thead><tbody><tr><td>319.568</td><td>SULAWESI SELATAN</td><td>KALIMANTAN</td><td>2025-12-01</td><td>KOREKSI</td></tr><tr><td>320.910</td><td>SULAWESI SELATAN</td><td>KALIMANTAN</td><td>2026-11-01</td><td>PINDAH</td></tr><tr><td>412.330</td><td>JAWA TENGAH</td><td class="why">(kosong = biarkan)</td><td></td><td></td></tr></tbody></table>
+<p class="why" style="margin-top:6px">Kolom kuning saja yang diisi. Baris kosong diabaikan. JENIS: KOREKSI (salah input sejak awal) / PINDAH (memang pindah di tanggal itu).</p></div>
+<div><b style="font-size:11px">2 · UPLOAD → PRATINJAU</b><table style="margin-top:6px"><thead><tr><th>KODE</th><th>PERUBAHAN</th><th>BULAN</th><th class="r">ST PINDAH</th><th>CEK</th></tr></thead><tbody><tr><td>319.568</td><td>SULSEL → KALIMANTAN</td><td>Mei–Nov 2026</td><td class="r">667</td><td style="color:#0E7C6B;font-weight:700">OK</td></tr><tr><td>320.910</td><td>SULSEL → KALIMANTAN</td><td>Nov 2026</td><td class="r">38</td><td style="color:#0E7C6B;font-weight:700">OK</td></tr><tr><td>999.001</td><td>— → JAWA BARAT</td><td></td><td></td><td style="color:#B42318;font-weight:700">Kode tidak ditemukan</td></tr></tbody></table>
+<p class="why" style="margin-top:6px">Baris bermasalah ditandai merah dan tidak ikut disimpan. Bulan yang DIKUNCI tidak diubah.</p></div></div>
+<div style="display:flex;gap:8px;align-items:center;margin-top:10px;border-top:1px solid #EEF2F6;padding-top:10px"><input class="fi" style="flex:1" placeholder="Alasan koreksi (wajib)"><label style="font-size:11px"><input type="checkbox"> Saya paham angka bulan-bulan di atas akan berubah</label><button class="btn p">SIMPAN 2 KOREKSI & PUBLISH</button></div>
+<p class="why">Semua baris OK disimpan sekaligus dan di-publish sekali (jalan di latar belakang, ada status proses).</p></div></div><div class="kp"><div><small>DEALER BEDA REGION</small><b>14</b><i>bulan November</i></div><div><small>ST TERDAMPAK</small><b>1.284 unit</b><i>pindah ke region dealer</i></div><div><small>OMZET TERDAMPAK</small><b>Rp 4,1 M</b></div><div><small>PASANGAN REGION</small><b>6</b><i>dealer → sales</i></div></div>
+
+<div class="pnl"><div class="ph"><h3>RINGKASAN PER PASANGAN REGION</h3><span class="hint">klik baris untuk menyaring daftar dealer</span></div>
+<table><thead><tr><th>REGION DEALER (LOKASI)</th><th>REGION SALES</th><th class="r">DEALER</th><th class="r">ST (UNIT)</th><th class="r">OMZET</th></tr></thead><tbody id="pr"></tbody></table></div>
+
+<div class="pnl"><div class="ph"><h3>DAFTAR DEALER</h3><span class="hint" id="flt">semua pasangan</span></div><div class="sc">
+<table><thead><tr><th>KODE</th><th>NAMA DEALER</th><th>REGION DEALER</th><th>SALES</th><th>REGION SALES</th><th class="r">ST (UNIT)</th><th class="r">OMZET</th><th>SUMBER REGION DEALER</th><th></th></tr></thead><tbody id="tb"></tbody><tfoot><tr><td colspan="5">TOTAL</td><td class="r" id="tq"></td><td class="r" id="to"></td><td colspan="2"></td></tr></tfoot></table></div></div>
+
+<div class="note"><b>Cara kerja</b><ul>
+<li>Tab baru <b>BEDA REGION</b> di halaman Koreksi. Isi: semua dealer yang bulan itu punya ST, tapi <b>region lokasi dealer ≠ region sales</b> penjualnya. Tidak perlu cek satu-satu.</li>
+<li>Ringkasan per pasangan (mis. SULAWESI SELATAN ← KALIMANTAN) untuk melihat pola. Klik pasangan = saring daftar.</li>
+<li>Kolom <b>SUMBER REGION DEALER</b>: dari file ST, dari koreksi region (dengan tanggal mulai), atau dari master dealer. Ini yang menjelaskan kenapa dealer dianggap di region itu.</li>
+<li>Tombol <b>KOREKSI REGION</b> per baris langsung membuka form koreksi region dealer itu (Super Admin). Kalau memang benar beda (sales lintas area), biarkan saja.</li>
+<li><b>UPLOAD KOREKSI</b> (Super Admin): isi kolom kuning REGION BENAR / BERLAKU MULAI / JENIS di file download → upload → pratinjau per dealer → simpan semua sekaligus, satu kali publish.</li><li>Dealer dengan aturan Kredit Tetap ke Penjual tidak ikut daftar (sudah sengaja). DOWNLOAD EXCEL mengikuti filter.</li></ul></div>
+</div>
+<script>
+const R=[["319.568","PT. SINAR JAYA SELULAR","SULAWESI SELATAN","MUH RIDHA ADHARI","KALIMANTAN",124,397053875,"Koreksi region: KALIMANTAN mulai 1 Des 2026 (Nov masih lama)"],
+["320.910","BORNEO CELL","SULAWESI SELATAN","MUH RIDHA ADHARI","KALIMANTAN",38,121400000,"File ST region SULAWESI SELATAN"],
+["022.122","SINAR JAYA CELL (KOTA BAGAN SIAPI API)","SUMATERA BAG. TENGAH","MHD IQBAL KURNIAWAN","SUMATERA BAG. SELATAN",52,140200000,"Master dealer"],
+["008.338","ADELIA CELL","SUMATERA BAG. SELATAN","KHARISMA CAHYA RAMADHAN","JAWA BARAT",2,4954000,"File ST region SUMATERA BAG. SELATAN"],
+["412.330","MITRA PONSEL","JAWA TENGAH","DIMAS AJIPRATAMA","JAWA BARAT",17,48300000,"Master dealer"],
+["415.021","KARYA CELL","JAWA TENGAH","DIMAS AJIPRATAMA","JAWA BARAT",9,25100000,"Master dealer"]];
+let pick=null;const f=n=>n.toLocaleString('id-ID'),fo=n=>'Rp '+(n/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt';
+function draw(){const g={};R.forEach(r=>{const k=r[2]+'|'+r[4];(g[k]=g[k]||{d:r[2],s:r[4],n:0,q:0,o:0});g[k].n++;g[k].q+=r[5];g[k].o+=r[6];});
+pr.innerHTML=Object.entries(g).sort((a,b)=>b[1].q-a[1].q).map(([k,x])=>`<tr data-k="${k}" class="${pick===k?'pick':''}"><td><span class="rg d">${x.d}</span></td><td>← <span class="rg s">${x.s}</span></td><td class="r">${x.n}</td><td class="r">${f(x.q)}</td><td class="r">${fo(x.o)}</td></tr>`).join('');
+const rows=R.filter(r=>!pick||r[2]+'|'+r[4]===pick);flt.textContent=pick?pick.replace('|',' ← '):'semua pasangan';
+tb.innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="rg d">${r[2]}</span></td><td>${r[3]}</td><td><span class="rg s">${r[4]}</span></td><td class="r">${f(r[5])}</td><td class="r">${fo(r[6])}</td><td class="why">${r[7]}</td><td><button class="btn" style="padding:4px 8px;font-size:10px">KOREKSI REGION</button></td></tr>`).join('');
+tq.textContent=f(rows.reduce((a,r)=>a+r[5],0));to.textContent=fo(rows.reduce((a,r)=>a+r[6],0));}
+up.onclick=()=>{upP.hidden=false};upX.onclick=()=>{upP.hidden=true};pr.onclick=e=>{const t=e.target.closest('[data-k]');if(t){pick=pick===t.dataset.k?null:t.dataset.k;draw();}};draw();
+</script></body></html>
