@@ -52,7 +52,11 @@ function dtgPlan_(array $db, array $u, array $rows): array {
         if (!isset($cust[$dealer])) { $reject($r, $code . ': dealer tidak ada di Master Customer.', 'Cek kode atau tambahkan dealer dulu.'); continue; }
         if (!in_array($brand, $brands, true)) { $reject($r, 'Brand ' . ($brand ?: '(kosong)') . ' tidak valid.', 'Pakai brand utama: ' . implode(', ', $brands)); continue; }
         if ($period === '') { $reject($r, 'Periode tidak valid.', 'Format YYYY-MM, contoh 2026-10.'); continue; }
-        if ($period < $cur) { $reject($r, 'Periode ' . $period . ' sudah lewat.', 'Target hanya bisa untuk bulan berjalan atau berikutnya.'); continue; }
+        $isSuper = preg_replace('/\s+/', ' ', js_upper(text_($u['role'] ?? ''))) === 'SUPER ADMIN';
+        if ($period < $cur) {
+            if (!$isSuper) { $reject($r, 'Periode ' . $period . ' sudah lewat.', 'Target bulan lalu hanya bisa diunggah Super Admin.'); continue; }
+            if ($period < date('Y-m', strtotime($cur . '-01 -12 months'))) { $reject($r, 'Periode ' . $period . ' terlalu lama.', 'Maksimal 12 bulan ke belakang.'); continue; }
+        }
         if ($period > date('Y-m', strtotime($cur . '-01 +12 months'))) { $reject($r, 'Periode ' . $period . ' terlalu jauh.', 'Maksimal 12 bulan ke depan.'); continue; }
         try { assertPeriodOpen_($period); } catch (Throwable $e) { $reject($r, 'Periode ' . $period . ' dikunci.', 'Minta Super Admin membuka periode.'); continue; }
         if ($val === null || !($val > 0) || $val > 100000000) { $reject($r, 'Target SO harus angka lebih dari 0.', 'Isi qty target, contoh 120.'); continue; }

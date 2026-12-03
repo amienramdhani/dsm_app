@@ -1347,3 +1347,4 @@ Validation:
 - `assets/aksi.js` `dealerBlock()`: daftar Dealer perlu dikunjungi. Sales = 15 dealer miliknya, ASM = 2 dealer per sales.
 - Belum dikerjakan: teks "target tercapai" saat periode selesai, "butuh/hari kerja" saat sisa hari 0, catatan "bulan ini masih berjalan", target Dealer Aktif 3 (1200%).
 - WILAYAH disembunyikan di Beranda untuk role SALES (`index.php` v7Beranda).
+- Target SO per dealer: Super Admin boleh unggah periode lalu (maks 12 bulan ke belakang, periode terkunci tetap ditolak); Admin biasa tetap hanya bulan berjalan dan ke depan (`lib/api_dealertarget.php`).
