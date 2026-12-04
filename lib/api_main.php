@@ -167,7 +167,7 @@ function apiTeamKpi($token, $period, $selection) {
     $level = (RegionCore::top($u['role']) || ($admin && !in_array($chosen['role'] ?? null, ['ASM', 'RGM', 'SALES'], true))) ? 'ASM' : 'SALES';
     $set = js_set($ids); $out = [];
     foreach ($source['meta']['people'] as $p) {
-        if (!isset($set[(string) $p['nik']]) || !($level === 'ASM' ? $p['role'] === 'ASM' : truthy($p['sales'] ?? false))) continue;
+        if (!isset($set[(string) $p['nik']]) || !($level === 'ASM' ? $p['role'] === 'ASM' : truthy($p['sales'] ?? false)) || ($level === 'SALES' && isInactiveSales_($p))) continue;
         $team = $level === 'ASM' ? js_filter(PortalCore::scope($source['meta']['people'], $p['nik']), fn($id) => isset($set[(string) $id])) : [$p['nik']];
         $db = coverageView_($source, $period, $team, 'ST', $u);
         $out[] = ['nik' => $p['nik'], 'nama' => $p['nama'], 'region' => js_or($p['wilayah'] ?? null, 'Belum dipetakan'), 'area' => js_or($p['portfolio'] ?? null, js_or($p['region'] ?? null, '')), 'acting' => $level === 'SALES' && $p['role'] !== 'SALES', 'kpi' => PortalCore::kpi($db, $period, $team, $p['wilayah'] ?? null, $p), 'cutoff' => $db['coverage'][$period]['cutoff'] ?? null, 'partial' => !empty($db['partial']), 'noData' => !empty($db['noData'])];
@@ -201,7 +201,7 @@ function apiKpiTree($token, $period, $selection) {
     };
     foreach ($managers as $p) { $n = $byId[(string) $p['nik']]; $boss = $top ? null : $parent($p); if ($boss !== null) $childrenOf[$boss][] = $n; else $roots[] = $n; }
     if (!$top) foreach ($people as $p) {
-        if (!isset($set[(string) $p['nik']]) || !truthy($p['sales'] ?? false)) continue;
+        if (!isset($set[(string) $p['nik']]) || !truthy($p['sales'] ?? false) || isInactiveSales_($p)) continue;
         $n = $add($node($p, true)); $boss = $byId[(string) $p['nik']] ?? $parent($p);
         if ($boss !== null) $childrenOf[$boss][] = $n; else $roots[] = $n;
     }

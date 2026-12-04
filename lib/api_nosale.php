@@ -68,7 +68,7 @@ function nsVisible_(array $people, array $u): array {
         $me = PortalCore::person($people, $u['nik']); $rg = $me ? nsRgmNik_($people, $me) : '';
         $asmMe = $me && function_exists('targetAsm_') ? targetAsm_($people, $me) : null;
         foreach ($people as $p) {
-            if ($p['role'] !== 'SALES') continue;
+            if ($p['role'] !== 'SALES' || isInactiveSales_($p)) continue;
             if ((string) $p['nik'] === (string) $u['nik']) { $out[(string) $p['nik']] = $p; continue; }
             if ($rg !== '') { if (nsRgmNik_($people, $p) === $rg) $out[(string) $p['nik']] = $p; }
             elseif ($asmMe) { $a = targetAsm_($people, $p); if ($a && (string) $a['nik'] === (string) $asmMe['nik']) $out[(string) $p['nik']] = $p; }
@@ -76,7 +76,7 @@ function nsVisible_(array $people, array $u): array {
         return $out;
     }
     $set = array_flip(array_map('strval', array_merge([$u['nik']], PortalCore::scope($people, $u['nik']))));
-    foreach ($people as $p) if ($p['role'] === 'SALES' && isset($set[(string) $p['nik']])) $out[(string) $p['nik']] = $p;
+    foreach ($people as $p) if ($p['role'] === 'SALES' && isset($set[(string) $p['nik']]) && !isInactiveSales_($p)) $out[(string) $p['nik']] = $p;
     return $out;
 }
 function nsPeriods_(string $cur): array {

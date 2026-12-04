@@ -3640,3 +3640,14 @@ html body #app #view #v6xnatheatpanel.dsmFold.open>.v6xsec{font-size:0!important
 html body #app #view #v6xnatheatpanel.dsmFold.open>.v6xsec::before{display:none!important}
 html body #app #view #v6xnatheatpanel.dsmFold.open>.v6xsec .v6xHeaderControls{font-size:11px}
 html body #app #view #v6xnatheatpanel.dsmFold.open>.v6xsec{margin-top:0!important;padding:8px 10px 6px!important;border:0!important;background:#fff!important;border-radius:0 0 10px 10px}
+
+/* 2026-12-04 Mode Demo HP minimalis: chip DEMO di pojok kanan atas, sejajar baris DSM; ketuk untuk detail (mockup dsm-mode-demo-hp-v2.html) */
+.demoMini,.demoPop{display:none}
+@media(max-width:760px){
+ #demoBanner.demoBanner{position:fixed!important;top:6px;right:10px;z-index:60;width:auto!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;display:block!important}
+ #demoBanner>strong,#demoBanner>span,#demoBanner>.chip{display:none!important}
+ #demoBanner .demoMini{display:flex;align-items:center;height:28px;padding:0 8px;background:#FFF0C2;border:1px solid #E5D9A8;border-radius:6px;font:700 10px system-ui,sans-serif;text-transform:uppercase;color:#10394E;cursor:pointer}
+ #demoBanner.open .demoPop{display:block;position:absolute;right:0;top:34px;width:250px;background:#fff;border:1px solid #E5D9A8;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:10px}
+ #demoBanner .demoPop b{display:block;font-size:12px;color:#1B2A3A}#demoBanner .demoPop span{display:block;color:#5B6B7C;margin:3px 0 8px;font-size:11px}
+ #demoBanner .demoPop .demoBack{width:100%;height:32px;border:1px solid #10394E;background:#10394E;color:#fff;border-radius:6px;font:700 11px system-ui,sans-serif;text-transform:uppercase;cursor:pointer}
+}

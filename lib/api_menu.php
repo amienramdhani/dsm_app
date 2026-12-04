@@ -151,7 +151,7 @@ function apiTeam($token, $period = null, $level = null, $brand = null, $selectio
         }
     } else {
         foreach ($db['meta']['people'] as $p) {
-            if ($level === 'SALES' ? !in_set($salesSet, $p['nik']) : !($p['role'] === $level && js_some(PortalCore::scope($db['meta']['people'], $p['nik']), fn($id) => in_set($salesSet, $id)))) continue;
+            if ($level === 'SALES' ? (!in_set($salesSet, $p['nik']) || isInactiveSales_($p)) : !($p['role'] === $level && js_some(PortalCore::scope($db['meta']['people'], $p['nik']), fn($id) => in_set($salesSet, $id)))) continue;
             $team = $level === 'SALES' ? [$p['nik']] : js_filter(PortalCore::scope($db['meta']['people'], $p['nik']), fn($id) => in_set($salesSet, $id));
             $boss = ($p['role'] === 'ASM' && $level === 'SALES') ? $p : js_find($db['meta']['people'], fn($x) => $x['nik'] === ($p['atasan'] ?? null));
             $groups[] = ['nik' => $p['nik'], 'nama' => $p['nama'], 'region' => $level === 'SALES' ? ($p['portfolio'] ?? null) : ($p['region'] ?? null), 'role' => $p['role'], 'boss' => $boss ? $boss['nama'] : '—', 'bossRole' => $boss ? $boss['role'] : '', 'acting' => $level === 'SALES' && $p['role'] !== 'SALES', 'team' => $team];

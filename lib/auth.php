@@ -24,6 +24,13 @@ function safeEqual_($a, $b): bool { return hash_equals(js_str($a), js_str($b)); 
 
 const AUTH_HEADS = ['NIK', 'SALT', 'PIN_HASH', 'AKTIF', 'VERSI', 'WAJIB_GANTI', 'GAGAL', 'LOCK_UNTIL'];
 
+/** NIK sales yang akunnya dinonaktifkan (kolom AKTIF di _Auth). Dipakai menyembunyikan baris sales nonaktif dari daftar; jualannya tetap dihitung di atasan. */
+function acctInactive_(): array {
+    static $set = null; if ($set !== null) return $set; $set = [];
+    try { foreach (sheet_rows_with_id_('_Auth') as $r) { $nik = text_($r['values'][0] ?? ''); if ($nik === '' || $nik === 'NIK') continue; if (!PortalCore::active($r['values'][3] ?? '')) $set[$nik] = true; } } catch (Throwable $e) { $set = []; }
+    return $set;
+}
+function isInactiveSales_(array $p): bool { return ($p['role'] ?? '') === 'SALES' && isset(acctInactive_()[(string) ($p['nik'] ?? '')]); }
 function account_($nik): ?array {
     $nik = text_($nik);
     foreach (sheet_rows_with_id_('_Auth') as $i => $r) {

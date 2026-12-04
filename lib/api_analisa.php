@@ -54,7 +54,7 @@ function apiEarlyWarning($token, $period, $level = null, $brand = null, $metric 
             $groups[] = ['nik' => 'AREA:' . $name, 'nama' => $name, 'role' => $level, 'region' => $level === 'BIG REGION' ? 'Nasional' : js_or($f['wilayah'] ?? null, ''), 'big' => '', 'boss' => $level === 'BIG REGION' ? 'Nasional' : js_or($f['wilayah'] ?? null, '—'), 'bossRole' => $level === 'BIG REGION' ? 'Cakupan' : 'Big Region', 'team' => array_map(fn($p) => $p['nik'], $buckets[$name])];
         }
     } else foreach ($meta['people'] as $p) {
-        if ($level === 'SALES' ? !in_set($salesSet, $p['nik']) : $p['role'] !== $level) continue;
+        if ($level === 'SALES' ? (!in_set($salesSet, $p['nik']) || isInactiveSales_($p)) : $p['role'] !== $level) continue;
         $team = $level === 'SALES' ? [$p['nik']] : js_filter(PortalCore::scope($meta['people'], $p['nik']), fn($id) => in_set($salesSet, $id));
         if (!$team) continue;
         $boss = anaPerson_($c['people'], $p['atasan'] ?? null);
