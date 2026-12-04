@@ -1354,3 +1354,10 @@ Validation:
 - `lib/api_nosale.php` (baru): `apiNoSaleList`, `apiNoSaleFreeSave`, `apiNoSaleFreeDelete`; tabel `dsm_nosale_free` (dibuat otomatis). Periode 23–22, ST semua brand device, 2 hari kerja berturut-turut 0 ST = Rp25.000 lalu hitungan mulai ulang. Minggu + Hari_Libur + hari bebas (CUTI/IZIN/SAKIT/KHUSUS) dilewati. VACANT otomatis bebas. Sales melihat sales se-RGM, jumlah jualan orang lain disembunyikan di server.
 - `api.php`: require + DSM_ALLOWED + DSM_WRITE_FNS. `assets/nosale.js` (baru), `assets/tim_v2.js` tab ke-4, `assets/searchable.js` loader.
 - Istilah UI: NO SALE (bukan "kejadian").
+
+## 2026-12-04 · Sales nonaktif disembunyikan dari daftar
+- `lib/auth.php`: `acctInactive_()` + `isInactiveSales_()` (kolom AKTIF di _Auth). Baris sales nonaktif tidak tampil di Perbandingan KPI/Tim KPI (`apiKpiTree`, `apiTeamKpi`), Early Warning (`api_analisa.php`), Pencapaian Tim (`apiTeam`), dan No Sale. Jualan sales nonaktif tetap dihitung di total ASM/RGM (scope tidak diubah).
+- Belum: VACANT tampil hanya bila ada jualan (aturan lama dibiarkan), daftar lain (DOS, Brand, dll) belum dicek.
+
+## 2026-12-04 · Mode Demo HP minimalis
+- `assets/dsm.js` (banner demo): tambah chip `DEMO · NAMA…` + popup detail/tombol kembali. `assets/dsm.css`: di HP (≤760px) banner lama disembunyikan, chip tampil di pojok kanan atas sejajar baris DSM; desktop tidak berubah.

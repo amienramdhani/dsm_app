@@ -1,0 +1,90 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSM · TIM · Punishment No Sale · mockup HP v2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EEF3F8;color:#1B2A3A;font:12px/1.35 system-ui,sans-serif}
+.wrap{max-width:1380px;margin:0 auto;padding:8px}
+.note{color:#5B6B7C;font-size:11px;margin:4px 0 8px}
+.demo{display:flex;gap:6px;align-items:center;margin-bottom:8px;font-size:11px;color:#5B6B7C}.demo select{font:11px system-ui;padding:4px 6px;border:1px solid #C9D4E0;border-radius:6px}
+.panel{background:#fff;border:1px solid #DCE4EC;border-radius:10px;padding:8px}
+.tabs{display:flex;gap:4px;margin-bottom:8px;overflow:auto}.tabs b{font:700 10.5px system-ui;text-transform:uppercase;padding:6px 9px;border-radius:6px;color:#5B6B7C;background:#F2F5F9;white-space:nowrap}.tabs b.on{background:#10394E;color:#fff}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.tools input,.tools select,.btn{font:11.5px system-ui;border:1px solid #C9D4E0;border-radius:6px;padding:0 8px;height:32px;background:#fff;width:100%;min-width:0}
+.tools .full{grid-column:1/3}
+.btn{font-weight:700;text-transform:uppercase;font-size:10.5px;cursor:pointer;color:#1B2A3A}.btn.pri{background:#10394E;color:#fff;border-color:#10394E}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.k{border:1px solid #DCE4EC;border-radius:8px;padding:5px 6px;text-align:center;background:#F1FAF6}.k small{display:block;font:700 9.5px system-ui;text-transform:uppercase;color:#4A6B5E}.k b{font-size:15px;display:block;margin-top:1px}.k.red b{color:#B3261E}
+.tw{overflow:auto;border:1px solid #DCE4EC;border-radius:8px;max-height:56vh;position:relative}
+table{border-collapse:separate;border-spacing:0;font-size:10.5px;width:100%}
+th,td{padding:4px 6px;border-bottom:1px solid #E6ECF2;background:#fff;vertical-align:middle}
+thead th{position:sticky;top:0;z-index:3;background:#E6EBF1;font-weight:700;text-align:right;white-space:nowrap}
+thead th:first-child,td:first-child{text-align:left}
+td{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr.on td{background:#EAF3F8}tbody tr.me td:first-child{background:#FFF7DD}
+.nm{font-weight:600}.sub{display:block;font-size:9px;line-height:1.2;color:#7A8896;font-weight:400}
+.den.on{color:#B3261E;font-weight:700}
+tfoot td{position:sticky;bottom:0;z-index:3;background:#E6EBF1;font-weight:700;border-top:2px solid #15303F}
+.dk{display:none}
+.leg{display:flex;flex-direction:column;gap:3px;font-size:10px;color:#4A5A6A;margin-top:8px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid #DCE4EC}
+.det{margin-top:8px;border:1px solid #DCE4EC;border-radius:8px;padding:8px;background:#FAFBFD}.det h4{margin:0 0 4px;font-size:12px}.det li{margin:3px 0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:6px;max-width:460px}.cal b{font-size:9.5px;color:#7A8896;text-align:center}
+.cal .d{border:1px solid #E6ECF2;border-radius:4px;padding:2px 0;text-align:center;font-size:10.5px;color:#6B7A8A}.cal .d span{display:block;font-size:8.5px;opacity:.7}.cal .d small{display:block;font-size:8px}
+.d.z{background:#FDEDEC;color:#B3261E;font-weight:700}.d.p{background:#B3261E;color:#fff;font-weight:700}.d.lb{background:#EEF1F4;color:#98A4B0}.d.bb{background:#E6F0FB;color:#1E5FB8;font-weight:700}
+.sheetW{position:fixed;inset:0;background:rgba(16,57,78,.38);display:flex;align-items:flex-end;z-index:20}.sheet{background:#fff;width:100%;max-height:82vh;overflow:auto;border-radius:16px 16px 0 0;padding:8px 12px 14px}.grab{display:block;width:40px;height:4px;border-radius:2px;background:#C9D4E0;margin:0 auto 8px}.sheet .det{border:0;background:#fff;padding:0;margin:0}
+.modal{position:fixed;inset:0;background:rgba(16,57,78,.35);display:none;align-items:center;justify-content:center;z-index:50}.modal.on{display:flex}.mb{background:#fff;border-radius:10px;padding:12px;width:min(420px,92vw)}.mb label{display:block;font:700 10px system-ui;text-transform:uppercase;color:#5B6B7C;margin:7px 0 3px}.mb input,.mb select{width:100%;font:12px system-ui;border:1px solid #C9D4E0;border-radius:6px;padding:7px 8px}
+@media(min-width:900px){body{font-size:12.5px}.wrap{padding:14px}.tools{grid-template-columns:200px 1fr 1fr 1fr auto auto}.tools .full{grid-column:auto}.tools input,.tools select,.btn{width:auto;min-width:150px}.kpis{grid-template-columns:repeat(4,1fr)}.k b{font-size:18px}table{font-size:11.5px;width:max-content;min-width:100%}th,td{white-space:nowrap}.dk{display:table-cell}.hp{display:none}.tw{max-height:430px}.leg{flex-direction:row;flex-wrap:wrap;gap:12px;font-size:11.5px}.cal{font-size:11px}}
+</style></head><body><div class="wrap">
+<p class="note">MOCKUP v2 (khusus HP) · TIM › PUNISHMENT NO SALE · opsi B. Data contoh Jatim 23 Okt–22 Nov 2026. Coba: filter Region / Sub Region, ketuk nama sales (rincian + kalender muncul dari bawah), TANDAI BEBAS.</p>
+<div class="demo">Lihat sebagai: <select id="role"><option value="ADMIN">Admin / Super Admin</option><option value="SALES">Sales (Abdurachim NR)</option></select></div>
+<div class="panel"><div class="tabs"><b>EARLY WARNING</b><b>PENCAPAIAN</b><b>INDIKATOR</b><b class="on">NO SALE</b></div><div id="app"></div></div>
+<div id="sheet"></div>
+<div class="modal" id="md"><div class="mb"><b>TANDAI BEBAS (CUTI / IZIN / SAKIT / KHUSUS)</b>
+<label>Sales</label><input id="mS" list="mSl" placeholder="Ketik nama sales"><datalist id="mSl"></datalist>
+<label>Tanggal</label><input id="mT" type="date" min="2026-10-23" max="2026-11-22">
+<label>Jenis</label><select id="mJ"><option>CUTI</option><option>IZIN</option><option>SAKIT</option><option>KHUSUS</option></select>
+<label>Alasan (minimal 5 karakter)</label><input id="mA" placeholder="contoh: sakit, surat dokter">
+<div style="display:flex;gap:6px;margin-top:10px"><button class="btn pri" id="mOk">SIMPAN</button><button class="btn" id="mNo">BATAL</button></div></div></div>
+</div>
+<script>
+const P=[{"n": "TEDY BRAMASTA ALFIANTORO", "a": "SURABAYA - SIDOARJO - MOJOKERTO", "asm": "RIDHO SETIAWAN", "r": "JAWA TIMUR 1", "q": [8, 14, 0, 34, 214, 10, 53, 81, 94, 0, 0, 31, 22, 9, 0, 3, 0, 45, 15, 5, 5, 32, 16, 0, 55, 20, 19, 10, 0, 132, 0]}, {"n": "M RIZKI ZAINUR ROZIKIN", "a": "JEMBER - LUMAJANG", "asm": "SURYO DANU KUSUMA", "r": "JAWA TIMUR 2", "q": [27, 7, 0, 71, 130, 45, 41, 8, 25, 0, 54, 8, 31, 32, 11, 53, 0, 43, 29, 22, 8, 36, 17, 0, 34, 3, 62, 21, 99, 74, 0]}, {"n": "R. ADI PUTRO", "a": "SITUBONDO - BONDOWOSO - BANYUWANGI", "asm": "SURYO DANU KUSUMA", "r": "JAWA TIMUR 2", "q": [5, 0, 0, 6, 18, 28, 3, 41, 0, 0, 0, 9, 4, 3, 3, 9, 0, 0, 0, 0, 0, 17, 24, 0, 10, 9, 17, 14, 27, 20, 0]}, {"n": "ABDURACHIM NR", "a": "PASURUAN - PROBOLINGGO", "asm": "SURYO DANU KUSUMA", "r": "JAWA TIMUR 2", "q": [14, 0, 0, 0, 6, 55, 12, 3, 0, 0, 92, 5, 14, 15, 6, 3, 0, 11, 44, 5, 0, 45, 5, 0, 50, 24, 49, 55, 26, 9, 0]}, {"n": "MIFTAKHUL HUDA", "a": "GRESIK - LAMONGAN - TUBAN - BOJONEGORO", "asm": "DANIEL KURNIAWAN SUAWA", "r": "JAWA TIMUR 3", "q": [43, 20, 0, 69, 74, 3, 15, 0, 100, 0, 4, 28, 8, 11, 10, 30, 0, 38, 11, 18, 22, 41, 0, 0, 10, 38, 0, 20, 0, 9, 0]}, {"n": "WAHYUDI TRI MARYONO", "a": "PONOROGO - PACITAN - NGAWI", "asm": "DANIEL KURNIAWAN SUAWA", "r": "JAWA TIMUR 3", "q": [0, 5, 0, 4, 87, 12, 5, 3, 31, 0, 3, 0, 3, 0, 9, 6, 0, 8, 2, 5, 3, 5, 0, 0, 5, 72, 9, 0, 3, 8, 0]}];P.forEach(p=>{p.g=p.r.replace(/\s*\d+$/,'');p.s=p.r;});const N=31,RATE=25000,START=new Date(2026,9,23);
+const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],DAY=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],DAYF=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const dates=[...Array(N)].map((_,i)=>new Date(2026,9,23+i));const free={};
+let role='ADMIN',me='ABDURACHIM NR',sel=null,q='',reg='',sub='';
+const rp=n=>'Rp '+n.toLocaleString('id-ID');const isLib=i=>dates[i].getDay()===0;const isHP=()=>innerWidth<900;
+function calc(p){const st=[],ev=[];let run=0,zero=[];for(let i=0;i<N;i++){const f=free[p.n]&&free[p.n][i];if(isLib(i)){st.push('lb');continue}if(f){st.push('bb');continue}
+ if(p.q[i]>0){run=0;zero=[];st.push('s');continue}run++;zero.push(i);if(run>=2){st.push('p');ev.push({at:i,zero:zero.slice()});run=0;zero=[]}else st.push('z')}
+ return{st,ev,nol:st.filter(x=>x==='z'||x==='p').length,den:ev.length*RATE}}
+const d=i=>dates[i].getDate()+' '+MON[dates[i].getMonth()];
+function detail(p,c){const mask=role==='SALES'&&p.n!==me;const off=(START.getDay()+6)%7;
+ let cal='<div class="cal">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(off);
+ c.st.forEach((st,i)=>{const t=st==='s'?(mask?'·':p.q[i]):(st==='z'||st==='p')?(mask?'✕':'0'):st==='lb'?'L':'B';const f=free[p.n]&&free[p.n][i];cal+=`<div class="d ${st==='lb'?'lb':st}"><span>${d(i)}</span>${t}${f?`<small>${f}</small>`:''}</div>`});cal+='</div>';
+ const ev=c.ev.length?'<ul style="margin:4px 0;padding-left:16px">'+c.ev.map(e=>`<li>${d(e.at)} (${DAYF[dates[e.at].getDay()]}) · ${rp(RATE)} <span class="sub" style="display:inline">(0 ST: ${e.zero.map(d).join(' & ')})</span></li>`).join('')+'</ul>':'<p class="sub">Belum ada punishment.</p>';
+ return `<div class="det"><h4>${p.n} · ${rp(c.den)}</h4><span class="sub" style="margin-bottom:4px">${p.g} · ${p.s} · ASM ${p.asm}</span>${ev}${cal}</div>`}
+function render(){const hp=isHP();let list=P.slice();
+ const regs=[...new Set(P.map(p=>p.g))].sort(),subs=[...new Set(P.filter(p=>!reg||p.g===reg).map(p=>p.s))].sort();if(sub&&!subs.includes(sub))sub='';
+ list=list.filter(p=>(!q||p.n.toLowerCase().includes(q.toLowerCase()))&&(!reg||p.g===reg)&&(!sub||p.s===sub));
+ const rows=list.map(p=>({p,c:calc(p)}));const tot=rows.reduce((n,x)=>n+x.c.den,0),kej=rows.reduce((n,x)=>n+x.c.ev.length,0),nol=rows.reduce((n,x)=>n+x.c.nol,0),kena=rows.filter(x=>x.c.den).length;
+ const body=rows.map(({p,c})=>{const my=role==='SALES'&&p.n===me;return `<tr class="${my?'me ':''}${sel===p.n?'on':''}" data-s="${p.n}"><td><span class="nm">${p.n}${my?' (saya)':''}</span><span class="sub hp">${p.g} · ${p.s}</span></td><td class="dk">${p.g}</td><td class="dk">${p.s}</td><td class="dk">${p.asm}</td><td class="dk">${c.nol}</td>${hp?`<td class="den ${c.den?'on':''}">${rp(c.den)}</td><td>${c.ev.length}</td>`:`<td>${c.ev.length}</td><td class="den ${c.den?'on':''}">${rp(c.den)}</td><td class="dk" style="text-align:left">${c.ev.map(e=>d(e.at)).join(', ')}</td>`}</tr>`}).join('');
+ const dsel=sel&&rows.find(x=>x.p.n===sel);
+ document.getElementById('app').innerHTML=`<div class="tools"><select class="full"><option>23 Okt – 22 Nov 2026</option><option>23 Sep – 22 Okt 2026</option></select>
+ <input class="full" id="fq" placeholder="Cari sales (bisa diketik)" value="${q}">
+ <input id="fr" list="rl" placeholder="Region" value="${reg}"><datalist id="rl">${regs.map(x=>`<option value="${x}">`).join('')}</datalist>
+ <input id="fs" list="sl" placeholder="Sub region" value="${sub}"><datalist id="sl">${subs.map(x=>`<option value="${x}">`).join('')}</datalist>
+ ${role==='ADMIN'?'<button class="btn" id="bf">TANDAI BEBAS</button>':'<span></span>'}<button class="btn pri">DOWNLOAD</button></div>
+ <div class="kpis"><div class="k red"><small>Total punishment</small><b>${rp(tot)}</b></div><div class="k"><small>Sales kena</small><b>${kena} / ${rows.length}</b></div><div class="k"><small>No Sale</small><b>${kej}</b></div><div class="k"><small>Tarif per No Sale</small><b>${rp(RATE)}</b></div></div>
+ <div class="tw"><table><thead><tr><th>SALES</th><th class="dk">REGION</th><th class="dk">SUB REGION</th><th class="dk">ASM</th><th class="dk">HARI NOL</th>${hp?'<th>PUNISHMENT</th><th>NO SALE</th>':'<th>NO SALE</th><th>PUNISHMENT</th><th class="dk" style="text-align:left">TANGGAL KENA</th>'}</tr></thead><tbody>${body}</tbody>
+ <tfoot><tr><td>TOTAL · ${rows.length} orang</td><td class="dk"></td><td class="dk"></td><td class="dk"></td><td class="dk">${nol}</td>${hp?`<td>${rp(tot)}</td><td>${kej}</td>`:`<td>${kej}</td><td>${rp(tot)}</td><td class="dk"></td>`}</tr></tfoot></table></div>
+ <div class="leg"><span><i style="background:#FDEDEC"></i>${role==='SALES'?'✕ = tidak jualan (orang lain: jumlah disembunyikan, · = ada jualan)':'0 = tidak jualan'}</span><span><i style="background:#B3261E"></i>kena punishment (hari kerja ke-2 berturut-turut tanpa ST)</span><span><i style="background:#EEF1F4"></i>L = libur</span><span><i style="background:#E6F0FB"></i>B = bebas (cuti/izin/sakit/khusus)</span></div>
+ ${dsel&&!hp?detail(dsel.p,dsel.c):''}`;
+ const sh=document.getElementById('sheet');sh.innerHTML=dsel&&hp?`<div class="sheetW" data-x><div class="sheet" onclick="event.stopPropagation()"><i class="grab"></i>${detail(dsel.p,dsel.c)}<button class="btn" data-x style="margin-top:10px">TUTUP</button></div></div>`:'';
+ sh.querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>{sel=null;render()});
+ const a=document.getElementById('app');a.querySelectorAll('tbody tr').forEach(t=>t.onclick=()=>{sel=sel===t.dataset.s?null:t.dataset.s;render()});
+ a.querySelector('#fq').oninput=e=>{q=e.target.value;render();const i=document.getElementById('fq');i.focus();i.setSelectionRange(q.length,q.length)};
+ a.querySelector('#fr').onchange=e=>{reg=e.target.value;sub='';render()};a.querySelector('#fs').onchange=e=>{sub=e.target.value;render()};
+ const bf=a.querySelector('#bf');if(bf)bf.onclick=()=>document.getElementById('md').classList.add('on')}
+document.getElementById('role').onchange=e=>{role=e.target.value;sel=null;render()};
+document.getElementById('mSl').innerHTML=P.map(p=>`<option value="${p.n}">`).join('');
+document.getElementById('mNo').onclick=()=>document.getElementById('md').classList.remove('on');
+document.getElementById('mOk').onclick=()=>{const n=mS.value,t=mT.value,a=mA.value;if(!P.find(x=>x.n===n)||!t||a.length<5){alert('Pilih sales, tanggal, dan isi alasan minimal 5 karakter.');return}
+ const i=Math.round((new Date(t+'T00:00:00')-START)/864e5);if(i<0||i>=N)return;(free[n]=free[n]||{})[i]=mJ.value;md.classList.remove('on');render()};
+addEventListener('resize',()=>{clearTimeout(window._t);window._t=setTimeout(render,150)});render();
+</script></body></html>

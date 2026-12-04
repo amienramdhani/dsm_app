@@ -226,3 +226,20 @@ const kam=G.topics.find(t=>t.id==="kamus");if(kam)kam.tag="DIPERBARUI";
  status:[["Sub region dipilih","Sales/ASM hanya menerima bila sub region-nya cocok. RGM wilayah itu dan jabatan di atasnya tetap menerima."],["RGM","Hanya bisa mengirim ke wilayahnya sendiri dan hanya ke Sales & ASM."],["ARSIPKAN","Informasi disembunyikan dari penerima, bisa diterbitkan kembali."]],
  faq:[["Informasi tidak muncul?","Cek wilayah, sub region, dan role tujuan. Ketiganya harus cocok dengan akun kamu."]]};
  const i=G.topics.findIndex(x=>x.id===t.id);if(i>=0)G.topics[i]=t;else G.topics.push(t);})();
+
+/* 2026-12-03 Panduan: tab Beranda, Target SO per dealer, poin DOS di KPI Khusus */
+(function(){const G=window.DSM_GUIDE;if(!G)return;
+const put=t=>{const i=G.topics.findIndex(x=>x.id===t.id);if(i>=0)G.topics[i]=t;else{const j=G.topics.findIndex(x=>x.id==="b-region");if(j>=0&&t.group==="beranda")G.topics.splice(j+1,0,t);else G.topics.push(t);}};
+put({id:"b-tab",group:"beranda",title:"Tab di Beranda",roles:"all",tag:"BARU",ik:"🗂️",sub:"Isi tiap tab: Ringkasan, Wilayah, Tren, Tim & KPI, Aksi",
+ intro:"Beranda dibagi beberapa tab supaya tidak panjang. Tiap bagian punya tempat tetap. Tab WILAYAH hanya ada untuk ASM, RGM, dan Nasional (tidak untuk Sales).",
+ baca:[["RINGKASAN","Angka utama bulan ini, kartu brand, Dealer saya (khusus Sales), dan Ringkasan analisa."],["WILAYAH","Perbandingan region dan sub region. Tidak tampil untuk Sales."],["TREN","Tren bulanan SELL THRU, rata-rata harian Sen–Sab, dan kalender transaksi."],["TIM & KPI","Status KPI (skor dan tiap indikator) dan posisi kamu di tim."],["AKSI","Prioritas tindakan, komitmen mingguan, dan tab DEALER."],["Dealer perlu dikunjungi","Ada di AKSI › DEALER. Sales melihat dealernya sendiri (maksimal 15). ASM melihat 2 dealer per sales."]],
+ aksi:[["HP","Geser atau tap nama tab di bawah banner. Pilihan tab terakhir diingat."],["Desktop","Klik nama tab. Tab KOMITMEN muncul terpisah di desktop."]],
+ kasus:"ASM mau menentukan kunjungan: buka AKSI › DEALER, lihat 2 dealer teratas tiap sales, lalu hubungi lewat tombol WhatsApp atau cek Riwayat order.",
+ faq:[["Kenapa tab WILAYAH tidak ada?","Tab itu khusus ASM ke atas. Sales melihat dealer dan brand miliknya di RINGKASAN dan AKSI."],["Status KPI pindah ke mana?","Ke tab TIM & KPI."]]});
+put({id:"a-targetso",group:"admin",title:"Target SO per Dealer (Admin)",roles:["ADMIN","SUPER ADMIN"],tag:"BARU",ik:"🎯",sub:"Unggah target sell out per dealer dan brand",
+ intro:"Menu LAINNYA › TARGET SO. Target SO disimpan per dealer, brand, dan periode, lalu dipakai untuk skor SO di KPI Khusus.",
+ langkah:{"Unggah target":["Tekan DOWNLOAD TEMPLATE lalu isi KODE CUSTOMER, BRAND, PERIODE (YYYY-MM), dan TARGET SO.","Pilih file di UNGGAH TARGET DARI EXCEL. Hasil tinjauan muncul: BARU, UPDATE, SAMA (DILEWATI), DITOLAK.","Baris ditolak bisa diunduh lewat DOWNLOAD DITOLAK beserta alasannya, perbaiki lalu unggah ulang.","Isi alasan perubahan lalu simpan."]},
+ baca:[["Periode","Admin: bulan berjalan sampai 12 bulan ke depan. Super Admin: boleh juga sampai 12 bulan ke belakang."],["Periode dikunci","Selalu ditolak. Minta Super Admin membuka periodenya."],["Cakupan","Admin hanya bisa mengisi dealer di wilayahnya."],["Dampak","Skor KPI bulan lalu yang memakai target dealer ikut berubah setelah diunggah dan dipublikasikan."]],
+ faq:[["Muncul 'Periode sudah lewat'?","Target bulan lalu hanya bisa diunggah Super Admin."],["Target tersimpan di mana?","Di bagian TARGET TERSIMPAN, filter dengan periode, brand, sub region, atau cari nama."]]});
+const kk=G.topics.find(t=>t.id==="k-khusus");if(kk){kk.tag="DIPERBARUI";const d=(kk.baca||[]).find(x=>x[0]==="DOS");if(d)d[1]=d[1]+" Di tabel KPI Khusus kolom POIN DOS menampilkan poin itu apa adanya (mis. 10 atau −5), bukan dikali bobot. TOTAL TIM DOS memakai rata-rata hari dan rata-rata poin.";}
+})();

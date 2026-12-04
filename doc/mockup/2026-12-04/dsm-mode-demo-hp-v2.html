@@ -1,0 +1,25 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · Mode Demo HP v2 (mockup)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EEF3F8;color:#1B2A3A;font:12px/1.35 system-ui,sans-serif;padding:10px}
+h2{font-size:12px;margin:14px 0 6px;text-transform:uppercase;color:#5B6B7C}
+.ph{max-width:390px;margin:0 auto;background:#D6E2F3;border-radius:10px;overflow:hidden;border:1px solid #C9D4E0;position:relative}
+.hdr{height:58px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#E3ECF8}
+.logo{background:#fff;border-radius:8px;padding:6px 10px;font-weight:800;color:#10394E;font-size:13px}
+.rf{width:34px;height:34px;border-radius:8px;background:#fff;opacity:.6;display:grid;place-items:center}
+.sp{flex:1}
+.chip{display:flex;gap:5px;align-items:center;height:28px;background:#FFF0C2;border:1px solid #E5D9A8;border-radius:6px;padding:0 8px;font:700 10px system-ui;text-transform:uppercase;color:#10394E;cursor:pointer}
+.chip u{text-decoration:none;color:#B3261E}
+.hero{height:80px;background:#3B4658;color:#fff;padding:10px 12px;font-weight:700}
+.pop{position:absolute;right:8px;top:52px;width:250px;background:#fff;border:1px solid #E5D9A8;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:10px;display:none;z-index:5}
+.pop.on{display:block}.pop b{display:block;font-size:12px}.pop span{display:block;color:#5B6B7C;margin:3px 0 8px;font-size:11px}
+.pop button{width:100%;height:32px;border:1px solid #10394E;background:#10394E;color:#fff;border-radius:6px;font:700 11px system-ui;text-transform:uppercase;cursor:pointer}
+.now{background:#FFF0C2;padding:10px 12px}.now b{display:block;font-size:13px}.now span{display:block;margin:4px 0 8px}.now button{width:100%;height:36px;background:#fff;border:1px solid #E5D9A8;border-radius:6px;font:700 12px system-ui;text-transform:uppercase}
+p{font-size:11px;color:#5B6B7C;margin:6px 2px}
+</style></head><body>
+<h2>Sekarang</h2><div class="ph"><div class="hdr"><span class="logo">DSM</span><span class="rf">↻</span></div><div class="now"><b>MODE DEMO</b><span>Sebagai TEDY BRAMASTA ALFIANTORO · SALES · hanya-baca</span><button>KEMBALI KE SUPER ADMIN</button></div><div class="hero">Selamat siang, TEDY…</div></div>
+<h2>Usulan · chip di baris DSM, pojok kanan atas</h2>
+<div class="ph" id="ph"><div class="hdr"><span class="logo">DSM</span><span class="rf">↻</span><span class="sp"></span><span class="chip" id="chip">DEMO · TEDY B…</span></div>
+<div class="pop" id="pop"><b>MODE DEMO · hanya-baca</b><span>Sebagai TEDY BRAMASTA ALFIANTORO · SALES</span><button>KEMBALI KE SUPER ADMIN</button></div><div class="hero">Selamat siang, TEDY…</div></div>
+<p>Ketuk chip DEMO untuk membuka detail dan tombol kembali. Ketuk lagi / di luar untuk menutup. Tidak makan baris baru.</p>
+<script>const c=document.getElementById('chip'),p=document.getElementById('pop');c.onclick=e=>{e.stopPropagation();p.classList.toggle('on')};document.onclick=()=>p.classList.remove('on');p.onclick=e=>e.stopPropagation();</script>
+</body></html>
