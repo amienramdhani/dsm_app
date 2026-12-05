@@ -1409,3 +1409,7 @@ Validation:
 ## 2026-12-05 · Generator: tabel laporan (Ditolak / Perlu dilihat) tidak rapi
 - Sebab: class `.det` dipakai dua hal (kotak tabel dan banner tugas), jadi tabel kena padding: baris muncul di atas judul kolom dan kanan terpotong. Banner diganti class `.detb`.
 - File: assets/generator/gen.js, assets/generator/gen.css. Dicek di server tes 1100px dan 390px; banner tugas tidak muncul di data tes.
+
+## 2026-12-05 · Transfer Dealer: pesan jelas bila yang diisi kode toko
+- Bila KODE CUSTOMER di file berisi kode toko (ID_DEALER) atau kode induk lama, alasan tolak menyebut induk yang harus dipakai dan bahwa semua toko di induk ikut pindah. Tidak diganti otomatis; aturan transfer tidak berubah.
+- File: lib/bulk.php. Dites di server tes (kode toko, kode tidak ada, kode induk). Kode induk lama belum dites.

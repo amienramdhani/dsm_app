@@ -528,6 +528,10 @@ function transferRows_(array $rows, array $db, array $u): array {
     foreach (array_values($rows) as $i => $r) {
         $dealer = text_($r['KODE CUSTOMER'] ?? null); $brand = js_upper(js_or(text_($r['BRAND'] ?? null),'ALL')); $nik = text_($r['NEW_SALES_NIK'] ?? null); $date = PortalCore::iso($r['EFFECTIVE_DATE'] ?? null); $note = text_($r['NOTE'] ?? null);
         $c = $db['meta']['customers'][$dealer] ?? null; $p = PortalCore::person($db['meta']['people'], $nik);
+        if ($dealer !== '' && !$c) { // 5 Des 2026: jelaskan bila yang diisi kode toko / kode induk lama, bukan diganti otomatis.
+            $induk = text_(custInduk_($db['meta'], $dealer)); $ci = $db['meta']['customers'][$induk] ?? null;
+            if ($induk !== $dealer && $ci) fail_('Baris ' . ($i + 2) . ': ' . $dealer . (in_array($dealer, array_map('strval', $ci['aliases'] ?? []), true) ? ' adalah kode toko di bawah induk ' : ' adalah kode lama, sekarang induk ') . $induk . '. Transfer pakai KODE CUSTOMER ' . $induk . '.');
+        }
         if ($dealer === '' || !$c) fail_('Baris ' . ($i + 2) . ': dealer tidak ditemukan: ' . $dealer);
         if ($brand !== 'ALL' && !in_array($brand,$brands,true)) fail_('Baris '.($i+2).': BRAND tidak valid: '.$brand);
         $key=$dealer.'|'.$brand; if (isset($seen[$key])) fail_('Baris ' . ($i + 2) . ': dealer + brand duplikat dalam file: ' . $dealer . ' · ' . $brand); $seen[$key]=1;
@@ -555,7 +559,7 @@ function apiStageDealerTransfer($form) {
             transferRows_([$r], $db, $u); $seen[$k] = 1; $ok[] = $r;
         } catch (AppError $e) {
             $m = $e->getMessage();
-            $rej[] = ['row' => $r, 'alasan' => preg_replace('/^Baris 2/', 'Baris ' . ($i + 2), $m, 1), 'solusi' => preg_match('/tidak ditemukan/', $m) ? 'Cek KODE CUSTOMER atau NIK Sales.' : (preg_match('/Sales tujuan/', $m) ? 'NEW_SALES_NIK harus NIK Sales aktif di wilayah Anda.' : (preg_match('/duplikat/', $m) ? 'Satu kombinasi dealer + brand cukup 1 baris.' : (preg_match('/sama dengan PIC/', $m) ? 'PIC sudah sama — hapus barisnya.' : (preg_match('/masa depan/', $m) ? 'Isi EFFECTIVE_DATE hari ini atau sebelumnya.' : 'Perbaiki baris sesuai petunjuk.'))))];
+            $rej[] = ['row' => $r, 'alasan' => preg_replace('/^Baris 2/', 'Baris ' . ($i + 2), $m, 1), 'solusi' => preg_match('/Transfer pakai KODE CUSTOMER (\S+)\.$/', $m, $mm) ? 'Isi KODE CUSTOMER ' . $mm[1] . '. Semua toko di induk itu ikut pindah.' : (preg_match('/tidak ditemukan/', $m) ? 'Cek KODE CUSTOMER atau NIK Sales.' : (preg_match('/Sales tujuan/', $m) ? 'NEW_SALES_NIK harus NIK Sales aktif di wilayah Anda.' : (preg_match('/duplikat/', $m) ? 'Satu kombinasi dealer + brand cukup 1 baris.' : (preg_match('/sama dengan PIC/', $m) ? 'PIC sudah sama — hapus barisnya.' : (preg_match('/masa depan/', $m) ? 'Isi EFFECTIVE_DATE hari ini atau sebelumnya.' : 'Perbaiki baris sesuai petunjuk.')))))];
         }
     }
     if (!$ok) fail_('Semua baris ditolak. Contoh: ' . ($rej[0]['alasan'] ?? ''));
