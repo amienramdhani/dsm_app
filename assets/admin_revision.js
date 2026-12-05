@@ -7,7 +7,7 @@ const T=(re,kw,o)=>Object.assign({re,kw},o||{});
 const GROUPS=[
  ['ap','Approval','#E5354E','✅','Persetujuan menunggu',[['',[T(/^approval/i,'setuju persetujuan approve')]]]],
  ['h','Data Harian','#F07A0C','📊','Upload & publikasi data',[
-  ['DATA MASUK',[T(/upload regional/i,'sell thru sell out harian st so upload'),T(/^publikasi data/i,'publikasi antrean publish tahan cron perbarui')]],
+  ['DATA MASUK',[T(/generator sell thru/i,'st raw screening filter beda pemegang olah'),T(/upload regional/i,'sell thru sell out harian st so upload'),T(/^publikasi data/i,'publikasi antrean publish tahan cron perbarui')]],
   ['HATI-HATI',[T(/pemulihan regional/i,'restore rollback kembalikan',{w:1})]]]],
  ['d','Dealer','#0E9F6E','🏪','Data & kepemilikan dealer',[
   ['SERING DIPAKAI',[T(/cari & edit dealer/i,'customer toko kontak sales edit'),T(/^tambah dealer/i,'customer baru noo'),T(/^upload massal dealer/i,'customer massal tambah edit upload bulk dealer field kontak telepon alamat pic hp'),T(/upload dealer/i,'customer massal tambah edit upload'),T(/bulk edit customer/i,'dealer massal field'),T(/update kontak/i,'kontak telepon alamat pic massal hp')]],

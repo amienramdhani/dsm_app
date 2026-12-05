@@ -244,3 +244,13 @@ html body #app#app#app .adm-search .adm-bar #admRole{flex:0 0 auto!important;wid
 /* 2026-11-28 #6 rekening badan usaha (Super Admin) */
 .tmBankEd{margin:10px 0;padding:10px;border:1px solid #DCE6F2;border-left:4px solid #0E7C6B;border-radius:8px;background:#fff}.tmBankEd>b{display:block;font-size:11px;letter-spacing:.03em}.tmBankEd>small{display:block;color:#5A6B7B;font-size:10.5px;margin-bottom:6px}
 .tmBankT{width:100%;border-collapse:collapse;margin-bottom:6px}.tmBankT td{padding:3px 3px!important}.tmBankT .fi{width:100%;min-width:0;height:32px}
+
+/* Loading KPI & Validasi KPI */
+.kpiLd{display:grid;grid-template-columns:1fr auto;gap:2px 8px;background:#fff;border:1px solid #DDE4EC;border-radius:10px;padding:10px;margin:0 0 10px;font-size:12px;color:#15303F}
+.kpiLd>:not(.kpiLdT):not(.kpiLdS){grid-column:1/-1}.kpiLdS{font-style:normal}
+.kpiLdBar{height:6px;background:#E6EBF1;border-radius:3px;overflow:hidden;margin:6px 0}.kpiLdBar i{display:block;height:100%;width:35%;background:#1E5FB8;animation:kpiLdM 1.1s infinite linear}
+@keyframes kpiLdM{from{margin-left:-35%}to{margin-left:100%}}
+.kpiLdStep{display:flex;justify-content:space-between;gap:8px;padding:3px 0}.kpiLdStep.ok{color:#12866A}.kpiLdStep.no{color:#D2453F}
+.kpiLdSlow{color:#9A6400}.kpiLdSk i{display:block;height:11px;border-radius:4px;background:#E6EBF1;margin:8px 0;animation:kpiLdP 1.2s infinite}.kpiLdSk i:nth-child(2){width:80%}.kpiLdSk i:nth-child(3){width:60%}
+@keyframes kpiLdP{50%{opacity:.45}}
+.kpiLd button{justify-self:start;border-radius:6px;text-transform:uppercase}.kpiLdBtn{display:flex;gap:6px}.kpiLd button:disabled{opacity:.45}

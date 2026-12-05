@@ -278,12 +278,15 @@ function apiAdmin($token) {
         $a = account_($p['nik']);
         $users[] = array_merge($p, ['active' => $a ? PortalCore::active($a['AKTIF']) : false, 'hasPin' => (bool) truthy($a['PIN_HASH'] ?? null), 'tempPin' => ($a && PortalCore::active($a['WAJIB_GANTI'] ?? null)) ? tempPinGet_((string) $p['nik']) : '']);
     }
+    // Pilihan Sales form "Tambah dealer": semua wilayah, hanya data minimum. Daftar akun ($users) tetap sesuai wewenang.
+    $dealerSales = [];
+    foreach ($db['meta']['people'] as $p) if ($p['nik'] !== '-' && truthy($p['sales'] ?? null) && dealerNewNikOk_($u, $p)) $dealerSales[] = ['nik' => $p['nik'], 'nama' => $p['nama'], 'role' => $p['role'], 'region' => $p['region'] ?? '', 'portfolio' => $p['portfolio'] ?? ''];
     $bosses = [];
     foreach ($db['meta']['people'] as $p) if ($super || (in_array($p['role'], ['ASM', 'RGM'], true) && in_array($p['wilayah'] ?? null, $u['adminRegions'] ?? [], true))) $bosses[] = ['nik' => $p['nik'], 'nama' => $p['nama'], 'role' => $p['role'], 'wilayah' => $p['wilayah'] ?? null];
     $versions = $super ? array_reverse(array_slice(optionalTable_('Version_Log'), -60)) : [];
     return ['superuser' => $super, 'url' => null, 'notes' => $super ? $db['notes'] : [], 'regions' => RegionCore::regions($db['meta']),
         'brands' => importBrandList_($db['meta']), 'regionMap' => settings_()['regions'], 'managedRegions' => $u['adminRegions'] ?? [],
-        'periods' => $db['coverage'], 'processed' => $db['processed'], 'parts' => partitionStatus_($db['parts'] ?? null), 'users' => $users, 'bosses' => $bosses,
+        'periods' => $db['coverage'], 'processed' => $db['processed'], 'parts' => partitionStatus_($db['parts'] ?? null), 'users' => $users, 'dealerSales' => $dealerSales, 'bosses' => $bosses,
         'locks' => $super ? array_map(function ($r) { foreach ($r as $k => $v) if ($v === 'TRUE' || $v === 'FALSE') $r[$k] = $v === 'TRUE'; return $r; }, optionalTable_('Period_Locks')) : [], 'versions' => $versions, 'backup' => $super ? backupStatus_() : null,
         'exportAccess' => $super ? exportAccessAdminState_($u) : null];
 }

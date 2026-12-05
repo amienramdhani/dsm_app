@@ -297,6 +297,8 @@ function apiDealerDownloadAll($token) {
 // ------------------------------------------------------------------
 // DealerImport.gs / DealerTemplate.gs
 // ------------------------------------------------------------------
+/** Dealer BARU boleh ditambah Admin untuk wilayah mana pun (keputusan Bro Ary 5 Des 2026). Edit & transfer tetap dibatasi wewenang. */
+function dealerNewNikOk_(array $u, array $p): bool { return canManageUser_($u, $p) || ($u['role'] === 'ADMIN' && in_array($p['role'], ['SALES', 'ASM', 'RGM'], true)); }
 function validateDealers_($rows, array $db, array $u): array {
     if (!is_array($rows) || !$rows || count($rows) > 500) fail_('Isi 1–500 dealer per unggahan.');
     // KODE CUSTOMER = kode induk (boleh berulang). ID_DEALER = kode toko unik (wajib unik).
@@ -316,7 +318,7 @@ function validateDealers_($rows, array $db, array $u): array {
         if (!preg_match('/^[A-Za-z0-9._-]{1,60}$/', $parent)) $err('KODE_INDUK_DEALER tidak valid.');
         if ($clean['NAMA INDUK CUSTOMER'] === '' || mb_strlen($clean['NAMA INDUK CUSTOMER']) > 150) $err('NAMA INDUK CUSTOMER tidak valid.');
         if (isset($usedUniq[$uniq])) $err('KODE_DEALER_UNIQ sudah terdaftar/berulang: ' . $uniq);
-        if (!$p || !truthy($p['sales'] ?? null) || !canManageUser_($u, $p)) $err('NIK harus Sales atau atasan rangkap dalam wilayah tugas.');
+        if (!$p || !truthy($p['sales'] ?? null) || !dealerNewNikOk_($u, $p)) $err('NIK harus Sales atau atasan rangkap yang terdaftar.');
         if (isset($parents[$parent]) && text_($parents[$parent]['nik'] ?? null) !== '' && text_($parents[$parent]['nik'] ?? null) !== $nik) {
             $err('KODE_INDUK_DEALER ' . $parent . ' sudah ada dengan NIK SALES berbeda. Gunakan NIK pemegang induk yang sama atau Transfer Dealer setelah dealer dibuat.');
         }
@@ -416,24 +418,54 @@ function apiCustomerBulkExport($token) {
     return workingXlsx_('Bulk-Edit-Customer-' . jkt_date('Ymd') . '.xlsx', 'Master_Customer', $outHeads, $outRows,
         ['KODE CUSTOMER adalah key dan tidak boleh diubah.', 'NIK SALES dan NAMA SALES tidak dapat diubah dari bulk edit customer; gunakan Transfer Dealer.', 'Upload hanya baris yang ingin diperbarui juga diperbolehkan.'], ['KODE CUSTOMER','NIK SALES'], ['NAMA SALES']);
 }
+/** Kolom dealer yang boleh diubah Admin di luar wewenangnya. */
+const CUSTOMER_BULK_OPEN = ['REGION', 'SUB REGION'];
 function validateCustomerBulk_(array $rows, array $db, array $u): array {
     if (!$rows || count($rows) > 5000) fail_('Isi 1–5.000 customer per upload.');
-    $by = []; foreach (table_('Master_Customer') as $r) $by[text_($r[CUSTOMER_BULK_KEY] ?? null)] = $r;
+    // 1 baris = 1 toko. Beberapa toko bisa berbagi KODE CUSTOMER, jadi cocokkan per ID_DEALER.
+    $all = array_values(table_('Master_Customer')); $byCode = []; $byStore = []; $known = [];
+    foreach ($all as $n => $r) {
+        $k = text_($r[CUSTOMER_BULK_KEY] ?? null); $byCode[$k][] = $n;
+        $a = text_($r['ID_DEALER'] ?? null); if ($a !== '') $byStore[$k . "\x01" . $a] = $n;
+        $s = js_upper(text_($r['SUB REGION'] ?? null)); if ($s !== '') $known[$s] = 1;
+    }
+    foreach (optionalTable_('Region_Map') as $r) { $s = js_upper(text_($r['REGION'] ?? null)); if ($s !== '') $known[$s] = 1; }
+    $official = null;
     $heads = array_map('text_', readGrid_('Master_Customer')[0]); $allowed = array_values(js_filter($heads, fn($h) => !in_array($h, CUSTOMER_BULK_LOCKED, true)));
-    $out = [];
+    $out = []; $used = [];
     foreach (array_values($rows) as $i => $row) {
-        $id = text_($row[CUSTOMER_BULK_KEY] ?? null); $old = $by[$id] ?? null;
-        if ($id === '' || !$old) fail_('Baris ' . ($i + 2) . ': KODE CUSTOMER tidak ditemukan: ' . $id);
+        $line = 'Baris ' . ($i + 2) . ': ';
+        $id = text_($row[CUSTOMER_BULK_KEY] ?? null); $stores = $byCode[$id] ?? [];
+        if ($id === '' || !$stores) fail_($line . 'KODE CUSTOMER tidak ditemukan: ' . $id);
+        $alias = text_($row['ID_DEALER'] ?? null); $n = $byStore[$id . "\x01" . $alias] ?? null;
+        if ($n === null) {
+            if (count($stores) > 1) fail_($line . 'KODE CUSTOMER ' . $id . ' punya ' . count($stores) . ' toko. Isi ID_DEALER yang benar.');
+            $n = $stores[0];
+        }
+        if (isset($used[$n])) fail_($line . 'toko yang sama muncul dua kali di file: ' . ($alias !== '' ? $alias : $id));
+        $used[$n] = 1; $old = $all[$n];
         $owner = PortalCore::person($db['meta']['people'], text_($old['NIK SALES'] ?? null));
-        if ($u['role'] !== 'SUPER ADMIN' && (!$owner || !canManageUser_($u, $owner))) fail_('Baris ' . ($i + 2) . ': dealer di luar kewenangan.');
-        if (text_($row['NIK SALES'] ?? null) !== '' && text_($row['NIK SALES'] ?? null) !== text_($old['NIK SALES'] ?? null)) fail_('Baris ' . ($i + 2) . ': NIK SALES tidak boleh diubah dari bulk customer. Gunakan Transfer Dealer.');
+        $mine = $u['role'] === 'SUPER ADMIN' || ($owner && canManageUser_($u, $owner));
+        if (text_($row['NIK SALES'] ?? null) !== '' && text_($row['NIK SALES'] ?? null) !== text_($old['NIK SALES'] ?? null)) fail_($line . 'NIK SALES tidak boleh diubah dari bulk customer. Gunakan Transfer Dealer.');
         $after = $old; $changes = [];
         foreach ($allowed as $h) {
             if (!array_key_exists($h, $row)) continue;
             $next = text_($row[$h]); $prev = text_($old[$h] ?? null);
             if ($next !== $prev) { $after[$h] = $next; $changes[] = ['field' => $h, 'before' => $prev, 'after' => $next]; }
         }
-        $out[] = ['id' => $id, 'nama' => js_or(text_($old['NAMA INDUK CUSTOMER'] ?? null), text_($old['NAMA CUSTOMER'] ?? null)), 'before' => $old, 'after' => $after, 'changes' => $changes, 'changed' => (bool) $changes];
+        if (!$mine) {
+            foreach ($changes as $c) {
+                if (!in_array($c['field'], CUSTOMER_BULK_OPEN, true)) fail_($line . 'dealer di luar kewenangan, hanya REGION dan SUB REGION yang boleh diubah (kolom ' . $c['field'] . ' ikut berubah).');
+                $v = js_upper($c['after']);
+                if ($c['field'] === 'REGION') {
+                    $official = $official ?? genRegions_();
+                    if (!in_array($v, $official, true)) fail_($line . 'REGION "' . $c['after'] . '" tidak ada di daftar region resmi (Generator > SETELAN).');
+                } elseif ($v === '' || (!isset($known[$v]) && $v !== js_upper(text_($old['REGION'] ?? null)))) {
+                    fail_($line . 'SUB REGION "' . $c['after'] . '" belum dikenal di Master Dealer / Region Map.');
+                }
+            }
+        }
+        $out[] = ['id' => $id, 'row' => $n, 'nama' => js_or(text_($old['NAMA INDUK CUSTOMER'] ?? null), text_($old['NAMA CUSTOMER'] ?? null)), 'before' => $old, 'after' => $after, 'changes' => $changes, 'changed' => (bool) $changes];
     }
     return $out;
 }
@@ -451,10 +483,10 @@ function apiCommitCustomerBulk($token, $id, $reason = null) {
         $s = readJson_($ptr); if ($s['actor'] !== $u['nik'] || $s['base'] !== $db['id'] || now_ms() - $s['created'] > 3600000) fail_('Data berubah/pratinjau kedaluwarsa.');
         $preview = validateCustomerBulk_($s['rows'], $db, $u); $changes = array_values(js_filter($preview, fn($x) => $x['changed']));
         if (!$changes) { prop_delete_('CUSTOMER_BULK_' . $id); return ['updated' => 0]; }
-        $before = readGrid_('Master_Customer'); $heads = array_map('text_', $before[0]); $map = []; foreach ($changes as $x) $map[$x['id']] = $x['after'];
+        $before = readGrid_('Master_Customer'); $heads = array_map('text_', $before[0]); $map = []; foreach ($changes as $x) $map[$x['row']] = $x['after'];
         checkpoint_($u['nik'], 'Bulk edit customer ' . count($changes) . ' · ' . $reason);
         try {
-            $objects = array_map(fn($r) => $map[text_($r[CUSTOMER_BULK_KEY] ?? null)] ?? $r, table_('Master_Customer'));
+            $objects = []; foreach (array_values(table_('Master_Customer')) as $n => $r) $objects[] = $map[$n] ?? $r;
             putTable_('Master_Customer', $heads, array_map(fn($r) => array_map(fn($h) => $r[$h] ?? '', $heads), $objects));
             $meta = meta_(); validateConfigChange_($db, $meta);
             publishLight_(fn() => publish_($meta, $db['raw'], $db['coverage'], $u['nik'], 'CUSTOMER_BULK ' . count($changes) . ' ' . $reason));

@@ -790,3 +790,64 @@ Mockup: `doc/mockup/2026-11-26/dsm-edit-target-gaya-pencapaian.html` (opsi USULA
 ## 2026-12-02 · Reaktivasi Dealer & KPI perpindahan status — status
 - Sudah: tab ANALISA › REAKTIVASI DEALER (+ PRIORITAS HUBUNGI), Download status dealer (hak export STATUS), metrik KPI RECOVERY/REACTIVATION/ACTIVATION/RETENTION di editor KPI & KPI RGM + target.
 - Belum: KPI Khusus belum punya 4 metrik ini; AI DSM & Agent API belum membaca perpindahan status; kartu "BERHASIL AKTIF LAGI" di PRIORITAS HUBUNGI belum disamakan (menunggu keputusan). Belum dites dengan data asli.
+
+## 2026-12-05 · Bug besar loading KPI & Validasi KPI: DITELUSURI, BELUM DIKODING (tunggu "gas")
+Mockup: `doc/mockup/2026-12-05/dsm-kpi-loading.html`. Temuan dari baca kode, belum diukur dengan data asli.
+- `kpiOwnValidationModal` (assets/telemarketing/tm_update.js) menunggu `apiKpiValidation` sebelum membuka modal; ganti filter ASM/Sales juga tanpa indikator.
+- `kpiValidationCompute_` (lib/api_telemarketing.php): `dbaIndex_()` dibangun ulang tiap dealer; metrik IDDLE memindai cube 3 bulan tiap dealer; seluruh KPI dihitung untuk mengambil satu indikator.
+- `apiKpiRgmPanel` tidak ada di `DSM_CACHEABLE`; `apiKpiTree` di-cache tapi tidak ada di `DSM_WARM_FNS` (dingin setelah tiap publikasi).
+- `apiKpiTree` menghitung `PortalCore::kpi` per orang, tiap simpul memindai cube sebulan (belum diubah di rencana tahap 1).
+Rencana tahap 1: loading sesuai mockup; `dbaIndex_()` sekali + rekap IDDLE sekali; cache + panaskan KPI. Hasil angka harus sama persis.
+
+## 2026-12-05 · Tahap 1 loading/percepatan KPI SELESAI KODE (belum diuji di server)
+- Menunggu dari Amien: RAM, CPU, ukuran file data aktif, memory_limit, max_children/MaxRequestWorkers; lalu tes beban bertahap.
+- Tahap 2 (belum "gas", ukur dulu): hitungan per orang di apiKpiTree; cache apiPersonKpi/apiKpiValidation.
+- Perlu dicek terpisah: IDDLE di validasi membandingkan kode dealer sebagai teks; kode angka murni tanpa titik tidak pernah terhitung (perilaku lama dipertahankan).
+
+## 2026-12-05 · Generator ST masuk DSM: ARAH DISETUJUI, BELUM DIKODING (tunggu "gas", mockup dulu)
+- Menu di Admin › Data & Upload; raw .xlsb tetap di-upload; dealer, brand, produk dari database; hasil masuk pratinjau upload ST yang ada (apiStageImport), bukan tulis langsung.
+- Setelan bersama di database (preset filter, keputusan beda pemegang, batas analisa), ada catatan siapa/kapan; tombol EXPORT SETELAN di generator HTML lama + IMPORT SETELAN sekali di DSM.
+- Pemetaan SALES PERSON → NIK disimpan di database, bisa DOWNLOAD / UPLOAD (permintaan Bro Ary). Siapa yang boleh update: BELUM diputuskan.
+- File sumber generator: Generator_ST_DSM_per_brand_v5.html (dari Bro Ary, tidak ada di repo).
+
+### Tambahan 2026-12-05 05:43 · keputusan Bro Ary
+- Setelan generator & master SALES PERSON → NIK disimpan sebagai FILE DI SERVER (bukan database): di storage/ (gitignore, tidak tertimpa copy manual), pakai file lock + cek versi. Yang boleh ubah hanya Admin dan Super Admin.
+- Raw data tetap diproses di browser.
+- Mockup filter HP: doc/mockup/2026-12-05/dsm-generator-filter.html (menunggu masukan, BELUM "gas").
+
+- Masukan Bro Ary 05:46: pilihan yang seluruh barisnya habis karena filter lain (mis. HONOR semua RETAIL, RETAIL dibuang) harus otomatis pindah ke daftar DIBUANG berlabel "ikut ...", dan kembali sendiri bila filter dibawa lagi (tidak disimpan ke setelan). Mockup: doc/mockup/2026-12-05/dsm-generator-filter-v2.html (menunggu persetujuan).
+- 05:50: v2 filter disetujui ("sip"); sales yang dibuang juga tampil di daftar DIBUANG. Mockup lengkap: doc/mockup/2026-12-05/dsm-generator-full.html (menunggu persetujuan, BELUM "gas").
+- Ide (belum disetujui): akses generator tanpa login untuk kondisi urgent. Saran: jangan; pakai akun Admin cadangan, tool HTML lama untuk darurat.
+- 05:59 (koreksi Bro Ary): SALES PERSON dengan NIK tidak ada di DSM JANGAN ditolak. Dianggap EXTERNAL, penjualan masuk ke NIK pemegang dealer (selaras stRemapNik_ di lib/publish.php), tidak ikut Beda Pemegang; tampilkan daftarnya di pratinjau upload untuk cek salah ketik. Dealer tanpa pemegang yang sah tetap ditolak.
+- 06:02 (koreksi Bro Ary): SALES PERSON yang TIDAK ADA di master sales person = DITOLAK sampai ditambahkan (beda dari tool lama yang mengisi pemegang dealer). Yang ADA di master tapi NIK kosong / tidak ada di DSM = external, ikut pemegang dealer. Generator tetap menampilkan preview dealer, produk, sales person yang belum ada di database. Belum diputuskan: baris dengan kolom sales kosong di raw.
+
+#### Generator ST · WAJIB: tidak ada fitur tool lama yang hilang (Bro Ary 06:03)
+Audit 2026-12-05 terhadap Generator_ST_DSM_per_brand_v5.html. Mockup dsm-generator-full.html BELUM memuat:
+- Raw: deteksi baris dobel (buang / pakai semua / download daftar), ringkasan isi file per brand, bulan, region, info baris IMEI dilewati.
+- Filter: "tampilkan yang dikecualikan saja" di sales.
+- Hasil: info master/raw/screening terakhir + screening ulang, perbandingan sebelum/sesudah, peringatan data (mulai bukan tgl 1, hari kosong, lewat batas, multi-bulan, unit turun), kartu bisa diklik, tandai langkah sudah/batal.
+- Lengkapi master: kolom preview lengkap sesuai template (user, dealer, produk).
+- Cek region: tabel region tidak standar + saran, download Edit Field Customer, ubah daftar region resmi, sales luar area per dealer + rincian transaksi.
+- Beda pemegang: pilihan PER DEALER + kembali ikut pasangan + tanda campuran; rincian transaksi dealer (rekap bulan x sales); pemegang ikut transaksi; tanggal transfer berlaku; kartu ringkasan; simulasi dampak; cari; kelompokkan; urutkan; filter; aksi massal per grup + reset; peringatan pilihan lama + reset.
+- Transfer: pratinjau sheet Transfer_Dealer.
+- Ditolak / Analisa: rincian baris per jenis + keterangan.
+- Ringkasan: heatmap region x brand + banding screening sebelumnya.
+- Download: pecah file bila lewat batas baris; daftar masalah.
+Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumber master, penyimpanan, tampilan; jangan tulis ulang.
+- 06:07: halaman SETELAN harus memuat juga filter default dikecualikan dan daftar region resmi (bukan hanya 4 angka). Screening paling kritis: wajib uji banding tool lama vs DSM pada file raw + master yang sama, hasil per baris harus identik kecuali aturan baru yang disepakati.
+- 06:09: Bro Ary setuju (setelan tersimpan lewat tombol SIMPAN). Permintaan baru: sebelum upload tampil ringkasan periode dari-sampai, brand, region; ceklis form Upload Regional terisi otomatis; beri peringatan kombinasi region x brand tanpa transaksi dan region tidak standar.
+- Mockup v3 dari kode asli tool: doc/mockup/2026-12-05/dsm-generator-v3.html (menunggu cek Bro Ary, BELUM "gas" koding). Yang sengaja diganti: upload/hapus master (kini dari database) dan peringatan umur master. Belum diputuskan: baris dengan sales person kosong di raw (sementara ikut pemegang).
+
+- 2026-12-05 Generator ST: mockup UI v4 (doc/mockup/2026-12-05/dsm-generator-v4.html). Fungsi sama dengan v3; urutan kerja jadi daftar tugas 3 kelompok, satu tugas per layar (ada BATAL SELESAI), filter bisa dilipat, pilihan per dealer di HP jadi kartu (pengecualian dari aturan tabel, tunggu persetujuan). Belum ada kode aplikasi.
+
+- 2026-12-05 Generator ST v5 (mockup): header dibedakan dan diperbesar. Usulan lokasi menu: Admin > Data Harian > DATA MASUK, di atas Upload regional (menunggu konfirmasi). Keputusan Bro Ary: Admin bisa generate dan upload SEMUA region, tidak dibatasi wilayah tugas. Upload regional di kode sudah begitu (stageRegionImport_ tidak memeriksa adminRegions). Saat koding: master dealer untuk generator harus semua region, hanya untuk Admin dan Super Admin.
+
+- 2026-12-05 Generator ST SUDAH dikoding (lihat CHANGELOG). Menunggu: uji banding dengan 1 file raw + master asli dari Bro Ary, deploy oleh Amien (storage/ harus bisa ditulis; upload SALES PERSON → NIK sekali di awal). Sumber `assets/generator/gen.js` dirakit dari tool asli; perubahan berikutnya edit file itu langsung dan naikkan `?g=` di index.html. Panduan (panduan-content.js) belum dibuat.
+
+## 2026-12-05 · Popup di dalam aplikasi (Notifikasi Khusus) SELESAI KODE, dites lokal
+- Mockup doc/mockup/2026-12-05/dsm-popup-info.html, bentuk B disetujui ("gas"). Revisi disetujui: desktop (>=861px) popup di tengah, HP tetap dari bawah. Isi popup maks. 500, berlaku maks. 90 hari, pengirim ikut cakupan lama.
+- Kolom baru di _nt_msg (popup, popup_until, push; body jadi 600) dan _nt_log (read_at) dibuat otomatis saat panel notifikasi dibuka.
+- Popup dicek saat aplikasi dibuka dan saat kembali ke aplikasi (jeda minimal 5 menit). Tidak muncul di Mode Demo.
+- Popup terjadwal tetap butuh cron notif_cli.php.
+- Panel Notifikasi Khusus hanya ada di halaman Perangkat (topik Panduan a-notif masih menyebut Admin › Master & KPI: belum diperiksa/dirapikan).
+- Belum dites: server asli, MySQL asli, HP sungguhan, akun Telemarketing.

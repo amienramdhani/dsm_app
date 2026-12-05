@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generator Sell Thru · DSM</title><link rel="stylesheet" href="gen.css?g=1"></head><body>
+
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="wrap">
+<header class="glass"><div class="logo"><div class="mark">DSM</div><div>ST Generator<small>Raw data diproses di perangkat ini</small></div></div>
+<div class="hr"><div class="mstat" id="mstat"><span class="dot"></span><span>Master belum dimasukkan</span></div><button class="gear" onclick="openSet()">SETELAN</button></div></header>
+<div class="steps glass" id="steps"></div>
+
+<section class="sec" data-s="0"><div class="card glass">
+<h2>1 · Master DSM</h2><p class="sub">Dibaca otomatis dari database DSM. Tidak perlu upload file master. SALES PERSON → NIK disimpan di server.</p>
+<label id="dropM" hidden><input type="file" id="fileM"></label><div class="mgrid" id="mgrid"></div><div class="rowb"><button class="btn gh" onclick="reloadMaster()">Muat ulang master</button><button class="btn gh" onclick="openSales()">Sales person → NIK</button></div>
+<div id="mInfo"></div>
+</div><div class="nav"><span></span><button class="btn" id="toRaw" onclick="go(1)" disabled>Lanjut ke Raw Data →</button></div></section>
+
+<section class="sec" data-s="1"><div class="card glass">
+<h2>2 · Raw data penjualan</h2><p class="sub">Export harian (.xlsb / .xlsx). Sheet "Raw Data" dan baris header dideteksi otomatis. Boleh pilih beberapa file sekaligus (misal MSI dan TOP terpisah), hasilnya digabung jadi satu.</p>
+<label class="drop" id="dropR"><input type="file" accept=".xlsb,.xlsx,.xls" id="fileR" multiple><div class="ic">📥</div><b>Tarik file mentah ke sini</b><span>Penjualan_Distribusi_*.xlsb</span></label>
+<div id="rInfo"></div>
+</div><div class="nav"><button class="btn gh" onclick="go(0)">← Master</button><button class="btn" id="toF" onclick="go(2)" disabled>Atur filter →</button></div></section>
+
+<section class="sec" data-s="2">
+<div class="preset"><div>⭐ <b>Preset filter</b> · <span id="pinfo"></span></div><div style="display:flex;gap:14px"><a onclick="resetPreset()">Kembali ke default</a><a onclick="savePreset(true)">Simpan setelan</a></div></div>
+<div id="pita"></div>
+<div class="fgrid" id="filters"></div>
+<div class="sticky glass"><span>Baris dibawa<br><b id="keep">0</b> dari <span id="tot"></span></span><button class="btn or" onclick="runScreen()">Jalankan screening ⚡</button></div>
+</section>
+
+<section class="sec" data-s="3">
+<div class="topbar glass" id="topbar"></div>
+<div id="delta"></div>
+<div class="kpis">
+<div class="kpi k1" onclick="flGo(6,'ringkas')"><small>✅ LOLOS</small><b id="kLolos">0</b><span>masuk file upload</span></div>
+<div class="kpi k2" onclick="flGo(6,'analisa')"><small>🔎 PERLU DILIHAT</small><b id="kAna">0</b><span>lolos, tapi janggal</span></div>
+<div class="kpi k3" onclick="flGo(6,'tolak')"><small>❌ DITOLAK</small><b id="kTol">0</b><span>tidak masuk file</span></div>
+<div class="kpi k4" onclick="flGo(6,'ringkas')"><small>💰 TOTAL LOLOS</small><b id="kAmt">0</b><span id="kQty"></span></div>
+</div>
+<div id="flow"></div><div id="banners"></div>
+<div class="stp" data-p="0"><div id="step1"></div></div>
+<div class="stp" data-p="2"><div class="card glass"><div class="sbadge">LANGKAH 3</div><h2>Muat ulang master</h2><p class="sub">Setelah langkah 1 dan 2 di-upload ke DSM, muat ulang master. Screening jalan ulang otomatis; raw data &amp; pilihan lu tetap.</p><button class="btn" onclick="reloadMaster()">Muat ulang master &amp; screening lagi</button></div></div>
+<div class="stp" data-p="5"><div class="card glass" id="trCard"></div></div>
+<div class="stp" data-p="6"><div class="card glass"><div class="sbadge">LANGKAH 7</div><h2>Kirim / download ST</h2><div id="upInfo"></div>
+<div class="dl">
+<div class="dlc glass" id="dlOne" onclick="dlST()"><div class="fi" style="background:#10b981">⬇</div><div><b>Download ST siap upload</b><span id="dlName"></span></div></div>
+<div class="dlc glass" onclick="dlIssue()"><div class="fi" style="background:#f59e0b">⚠</div><div><b>Download daftar masalah</b><span>Ditolak, Analisa &amp; Beda Pemegang, lengkap no. baris asli</span></div></div>
+</div>
+<div id="dlSplit"></div>
+<p class="note">Baris Ditolak tidak ikut masuk file upload. Lengkapi master (Langkah 1) lalu jalankan ulang supaya ST lengkap.<br>AMOUNT = DPP+PPN dibulatkan ke rupiah · KODE CUSTOMER = kode cabang (DSM otomatis menggabungkan ke induk) · ID_BARIS = KODE BARANG-urutan per nomor transaksi.</p></div></div>
+<div class="stp" data-p="1,3,4,6"><div class="card glass" id="anaCard"><div class="sbadge" id="anaBadge"></div>
+<div class="tabs" id="tabs"><div class="tab on" data-t="tolak">❌ Ditolak</div><div class="tab" data-t="analisa">🔎 Analisa</div><div class="tab" data-t="bp" id="bpTab">🔀 Beda Pemegang</div><div class="tab" data-t="region" id="rgTab">🗺️ Cek Region</div><div class="tab" data-t="ringkas">📊 Ringkasan</div></div>
+<div id="tv-tolak"></div><div id="tv-analisa" style="display:none"></div><div id="tv-bp" style="display:none"></div><div id="tv-region" style="display:none"></div>
+<div id="tv-ringkas" style="display:none"><p class="sub">Unit lolos per Region (dealer di master) × Brand (Master Product). Kolom terakhir dibanding screening sebelumnya untuk periode yang sama.</p><div class="hm" id="hm"></div></div>
+</div></div>
+<div id="stNav" class="stnav"></div>
+</section>
+</div>
+
+<div class="modal" id="setM" onclick="if(event.target===this)closeSet()"><div class="card">
+<h2>⚙️ Pengaturan analisa</h2><p class="sub">Batas penanda "Perlu dilihat". Tersimpan di browser ini.</p>
+<div class="set">Harga per unit di bawah (% median type)<input type="number" id="sPrice" min="1" max="100"></div>
+<div class="set">QTY per baris mulai (unit)<input type="number" id="sQty" min="1"></div>
+<div class="set">Turun dibanding screening sebelumnya (%)<input type="number" id="sDrop" min="1" max="100"></div>
+<div class="set">Batas baris per upload DSM<input type="number" id="sMax" min="1000"></div>
+<div class="nav" style="margin-top:12px"><button class="btn gh sm" onclick="closeSet()">Batal</button><button class="btn sm" onclick="saveSet()">Simpan</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script src="xlsx.lib.js?g=1"></script>
+<script src="gen.js?g=1"></script>
+</body></html>

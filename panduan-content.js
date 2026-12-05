@@ -243,3 +243,33 @@ put({id:"a-targetso",group:"admin",title:"Target SO per Dealer (Admin)",roles:["
  faq:[["Muncul 'Periode sudah lewat'?","Target bulan lalu hanya bisa diunggah Super Admin."],["Target tersimpan di mana?","Di bagian TARGET TERSIMPAN, filter dengan periode, brand, sub region, atau cari nama."]]});
 const kk=G.topics.find(t=>t.id==="k-khusus");if(kk){kk.tag="DIPERBARUI";const d=(kk.baca||[]).find(x=>x[0]==="DOS");if(d)d[1]=d[1]+" Di tabel KPI Khusus kolom POIN DOS menampilkan poin itu apa adanya (mis. 10 atau −5), bukan dikali bobot. TOTAL TIM DOS memakai rata-rata hari dan rata-rata poin.";}
 })();
+
+/* 2026-12-05 Generator Sell Thru */
+(function(){
+const G=window.DSM_GUIDE;if(!G||G.topics.some(t=>t.id==='a-generator'))return;
+G.topics.push({id:'a-generator',group:'admin',title:'Generator Sell Thru',roles:['ADMIN','SUPER ADMIN'],ik:'⚙️',sub:'Raw penjualan jadi file ST siap upload',tag:'BARU',
+ intro:'Admin › Data Harian › Generator Sell Thru › BUKA GENERATOR. Raw data diproses di perangkat Anda; master dealer, produk, dan brand diambil dari database DSM.',
+ langkah:{
+  'Sekali di awal':['Ketuk Sales person → NIK, lalu UPLOAD file Excel berisi kolom SALES PERSON dan NIK SALES.','Periksa pratinjau, terutama daftar yang akan ikut pemegang (cek salah ketik NIK), lalu SIMPAN.','Punya setelan dari generator lama: SETELAN › IMPORT SETELAN LAMA.'],
+  'Harian':['Raw Data: pilih satu atau beberapa file export penjualan (.xlsb / .xlsx).','Filter: cek daftar Dibuang. Tekan Simpan setelan hanya bila pilihan itu ingin jadi bawaan.','Jalankan screening.','Kerjakan daftar tugas: Lengkapi master, Rapikan wilayah dealer, Muat ulang master, Beda pemegang, Sales luar area, Transfer dealer.','Kirim ST: baca kotak YANG AKAN TERUPLOAD, lalu KIRIM KE PRATINJAU ST.','Di Upload Regional cek ceklisnya, tekan PERIKSA FILE, cocokkan total, baru publikasikan.']},
+ baca:[
+  ['Sales tidak ada di daftar','Barisnya ditolak. Tambahkan dulu di Sales person → NIK.'],
+  ['Sales ada di daftar, NIK terdaftar di DSM','Penjualan masuk ke sales tersebut.'],
+  ['Sales external atau NIK kosong','Penjualan masuk ke pemegang dealer.'],
+  ['SALES PERSON di raw kosong atau "-"','Penjualan masuk ke pemegang dealer.'],
+  ['LOLOS / PERLU DILIHAT / DITOLAK','Lolos masuk file. Perlu dilihat tetap masuk file tetapi janggal. Ditolak tidak masuk file.'],
+  ['Tersimpan di server','Setelan, filter bawaan, pilihan Beda Pemegang, dan daftar Sales person dipakai bersama semua Admin. Centang tugas dan pembanding screening sebelumnya hanya di perangkat ini.']],
+ faq:[
+  ['Apakah data DSM langsung berubah saat KIRIM?','Tidak. File hanya diisikan ke form Upload Regional. Data berubah setelah Anda memeriksa dan memublikasikannya.'],
+  ['Muncul "Setelan sudah diubah Admin lain"?','Tekan Muat ulang master, lalu ulangi perubahan Anda.'],
+  ['Rapikan wilayah dealer ditolak?','Untuk dealer di luar wewenang Anda hanya REGION dan SUB REGION yang boleh berubah, dan nilainya harus resmi. Isi ID_DEALER bila satu kode induk punya beberapa toko.'],
+  ['Bolehkah menambah dealer baru di wilayah lain?','Boleh. Semua Admin bisa menambah dealer baru di wilayah mana pun lewat Admin › Dealer › Tambah dealer.']]});
+})();
+
+/* 2026-12-05 Popup di dalam aplikasi */
+(function(){
+const G=window.DSM_GUIDE;if(!G)return;const t=G.topics.find(x=>x.id==='m-notif-kirim');if(!t||(t.langkah||{}).Popup)return;
+t.tag='DIPERBARUI';
+t.langkah=Object.assign({'Popup':['Centang TAMPILKAN SEBAGAI POPUP (bawaan sudah tercentang). Isi pesan boleh sampai 500 karakter.','Isi tanggal berakhir popup (maksimal 90 hari).','Centang KIRIM NOTIFIKASI HP JUGA hanya bila notifikasi HP sudah aktif.','Di tab Riwayat, tekan SUDAH BACA untuk melihat siapa yang sudah dan belum membaca, atau HENTIKAN POPUP.']},t.langkah);
+t.baca=[['Popup','Muncul saat penerima membuka DSM, di browser maupun aplikasi terpasang, tanpa izin notifikasi. Tetap muncul sampai diklik SUDAH BACA, tanggal berakhir lewat, atau dihentikan pengirim.'],['Sudah baca','Artinya tombol SUDAH BACA sudah ditekan.']].concat(t.baca||[]);
+})();

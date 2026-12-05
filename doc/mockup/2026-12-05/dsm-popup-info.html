@@ -1,0 +1,80 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup DSM · Popup</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font:13px/1.45 Inter,system-ui,Arial,sans-serif;background:#eef1f5;color:#16222f}
+.wrap{max-width:390px;margin:0 auto;padding:10px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+button{font:700 12px Inter,system-ui,sans-serif;border-radius:6px;border:1px solid #c6ced8;background:#fff;color:#33475b;height:34px;padding:0 10px;cursor:pointer;text-transform:uppercase}
+button.on{background:#10394e;border-color:#10394e;color:#fff}button.pri{background:#10394e;border-color:#10394e;color:#fff;width:100%;height:40px}
+.card{background:#fff;border:1px solid #dde3ea;border-radius:10px;padding:12px;margin-bottom:10px}
+h2{font-size:13px;text-transform:uppercase;background:#e6ebf1;margin:-12px -12px 10px;padding:8px 12px;border-radius:10px 10px 0 0}
+label.l{display:block;font:700 11px Inter,system-ui;text-transform:uppercase;color:#5b6b7c;margin:10px 0 4px}
+input.fi,textarea,select{width:100%;border:1px solid #c6ced8;border-radius:6px;padding:7px 9px;font:13px Inter,system-ui;background:#fff;color:#16222f}
+textarea{min-height:76px}.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chk{display:flex;gap:9px;align-items:flex-start;border:1px solid #c6ced8;border-left:4px solid #f0a400;border-radius:6px;padding:9px;margin-top:10px}.chk input{width:18px;height:18px;margin-top:1px}
+small{color:#5b6b7c;font-size:11px;display:block}.new{font:700 9px Inter;background:#fdf0d0;color:#7a5200;border-radius:3px;padding:1px 5px;margin-left:5px}
+.page{display:none}.page.on{display:block}
+.phone{position:relative;height:600px;border:1px solid #c6ced8;border-radius:14px;overflow:hidden;background:#f4f6f9}
+.hd{background:#fff;border-bottom:1px solid #dde3ea;padding:11px 12px;font-weight:800;color:#10394e}
+.fake{margin:10px;height:70px;background:#fff;border:1px solid #dde3ea;border-radius:10px}
+.nav{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#fff;border-top:1px solid #dde3ea;padding:10px 0;font-size:10px;color:#5b6b7c}
+.dim{position:absolute;inset:0;background:rgba(12,24,36,.55);display:flex;z-index:2}
+.dim.A{align-items:center;padding:16px}.dim.B{align-items:flex-end}
+.pop{background:#fff;width:100%;border-radius:12px;overflow:hidden;max-height:100%;display:flex;flex-direction:column}
+.dim.B .pop{border-radius:14px 14px 0 0}
+.ph{background:#e6ebf1;border-left:4px solid #f0a400;padding:10px 12px}.ph b{display:block;font-size:14px}
+.pb{padding:12px;overflow:auto}.img{height:110px;border-radius:8px;background:#dce6f2;display:flex;align-items:center;justify-content:center;color:#5b6b7c;font-size:11px;margin-bottom:10px}
+.pf{padding:10px 12px;border-top:1px solid #e6ebf1}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.kpi div{background:#e5f6ef;border-radius:8px;text-align:center;padding:8px 2px}.kpi b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.kpi span{font-size:10px;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;font-size:10.5px}th{background:#e6ebf1;text-align:left;padding:6px}td{border-bottom:1px solid #e6ebf1;padding:5px 6px;vertical-align:top}td small{font-size:9px}
+tfoot td{background:#e6ebf1;font-weight:700}.ok{color:#12866a}.no{color:#d2453f}
+.old button{border-radius:99px}
+</style></head><body><div class="wrap">
+<div class="tabs" id="tabs"><button data-p="p0">1. Sekarang</button><button data-p="p1" class="on">2. Form kirim</button><button data-p="p2">3. Popup sales</button><button data-p="p3">4. Sudah baca</button></div>
+
+<div class="page" id="p0"><div class="card old"><h2>Sekarang · Notifikasi Khusus</h2>
+<p>Hanya kirim notifikasi HP (push). Kalau push mati atau penerima belum mengizinkan, <b>pesan tidak muncul</b> di HP-nya.</p>
+<label class="l">Judul (maks. 60)</label><input class="fi" disabled value="Target DOS minggu ini">
+<label class="l">Isi pesan (maks. 160)</label><textarea disabled>Cek dealer dengan stok menipis.</textarea>
+<small style="margin-top:8px">Tampilan disederhanakan dari form asli.</small></div></div>
+
+<div class="page on" id="p1"><div class="card"><h2>Usulan · Form kirim</h2>
+<label class="l">Sasaran (sesuai cakupan)</label><div class="chips" data-g><button class="on">Semua tim saya</button><button>Per role</button><button>Per region</button><button>Pilih orang</button></div>
+<label class="l">Judul</label><input class="fi" id="t" maxlength="60" value="Wajib input stok hari Senin">
+<label class="l">Isi pesan <span class="new">popup maks. 500</span></label><textarea id="m" maxlength="500">Mulai Senin, semua Sales wajib cek stok dealer sebelum jam 10.00. Kalau ada kendala, lapor ke ASM masing-masing.</textarea>
+<label class="l">Gambar (opsional)</label><button style="width:100%;border-style:dashed">+ Pilih gambar</button>
+<div class="chk"><input type="checkbox" id="c" checked><div><b>TAMPILKAN SEBAGAI POPUP</b><span class="new">baru</span><small>Muncul saat penerima membuka DSM, sampai diklik SUDAH BACA.</small></div></div>
+<div id="exp"><label class="l">Popup berlaku sampai <span class="new">baru</span></label><input class="fi" type="date" value="2026-12-12"><small>Lewat tanggal ini popup tidak muncul lagi.</small></div>
+<div class="chk" style="border-left-color:#c6ced8"><input type="checkbox"><div><b>KIRIM NOTIFIKASI HP JUGA</b><small>Aktif kalau push sudah dinyalakan di server. Isi dipotong 160 huruf.</small></div></div>
+<button class="pri" style="margin-top:12px" onclick="go('p2')">Kirim</button></div></div>
+
+<div class="page" id="p2">
+<label class="l" style="margin-top:0">Pilih bentuk popup</label><div class="chips" style="margin-bottom:8px" id="shape"><button data-s="A" class="on">A · Di tengah</button><button data-s="B">B · Dari bawah</button></div>
+<div class="phone"><div class="hd">DSM</div><div class="fake"></div><div class="fake"></div><div class="fake"></div>
+<div class="nav"><span>Beranda</span><span>Dealer</span><span>Brand</span><span>Transaksi</span><span>Lainnya</span></div>
+<div class="dim A" id="dim"><div class="pop"><div class="ph"><b id="pt"></b><small>Dari ADMIN CONTOH · 5 Des 2026 11:20</small></div>
+<div class="pb"><div class="img">Gambar (kalau dilampirkan)</div><p id="pm"></p></div>
+<div class="pf"><button class="pri" id="read">Sudah baca</button><small style="text-align:center;margin-top:6px">Kalau aplikasi ditutup tanpa klik, popup muncul lagi.</small></div></div></div></div>
+<button style="width:100%;margin-top:8px" id="again">Tampilkan popup lagi</button></div>
+
+<div class="page" id="p3"><div class="card"><h2>Usulan · Riwayat › Siapa yang sudah baca</h2>
+<p style="margin-bottom:8px"><b>Wajib input stok hari Senin</b><small>Dikirim 5 Des 2026 11:20 · berlaku s/d 12 Des 2026</small></p>
+<div class="kpi"><div><b>4</b><span>Penerima</span></div><div><b class="ok">2</b><span>Sudah baca</span></div><div><b class="no">2</b><span>Belum baca</span></div></div>
+<div class="chips" data-g style="margin-bottom:8px"><button class="on" data-f="">Semua</button><button data-f="no">Belum baca</button><button data-f="ok">Sudah baca</button></div>
+<table><thead><tr><th>SALES</th><th>ASM</th><th>STATUS</th></tr></thead><tbody id="tb">
+<tr data-k="no"><td>SALES CONTOH 1<small>JAWA TIMUR · JAWA TIMUR 1</small></td><td>ASM CONTOH</td><td class="no">BELUM BACA</td></tr>
+<tr data-k="no"><td>SALES CONTOH 2<small>JAWA TIMUR · JAWA TIMUR 1</small></td><td>ASM CONTOH</td><td class="no">BELUM BACA</td></tr>
+<tr data-k="ok"><td>SALES CONTOH 3<small>JAWA TIMUR · JAWA TIMUR 1</small></td><td>ASM CONTOH</td><td class="ok">SUDAH BACA<small>5 Des 11:42</small></td></tr>
+<tr data-k="ok"><td>SALES CONTOH 4<small>JAWA TIMUR · JAWA TIMUR 1</small></td><td>ASM CONTOH</td><td class="ok">SUDAH BACA<small>5 Des 12:05</small></td></tr>
+</tbody><tfoot><tr><td colspan="2">TOTAL</td><td>2 dari 4</td></tr></tfoot></table>
+<button style="width:100%;margin-top:10px;color:#d2453f">Hentikan popup</button></div></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const pick=(b)=>{[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b))};
+function go(id){$$('.page').forEach(p=>p.classList.toggle('on',p.id===id));pick($(`#tabs [data-p="${id}"]`));$('#pt').textContent=$('#t').value;$('#pm').textContent=$('#m').value;$('#dim').style.display='flex';scrollTo(0,0)}
+$$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+$$('[data-g] button').forEach(b=>b.onclick=()=>{pick(b);if('f'in b.dataset)$$('#tb tr').forEach(r=>r.style.display=!b.dataset.f||r.dataset.k===b.dataset.f?'':'none')});
+$$('#shape button').forEach(b=>b.onclick=()=>{pick(b);$('#dim').className='dim '+b.dataset.s;$('#dim').style.display='flex'});
+$('#read').onclick=()=>$('#dim').style.display='none';$('#again').onclick=()=>$('#dim').style.display='flex';
+$('#c').onchange=e=>$('#exp').style.display=e.target.checked?'':'none';
+</script></body></html>

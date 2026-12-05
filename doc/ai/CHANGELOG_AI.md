@@ -1361,3 +1361,41 @@ Validation:
 
 ## 2026-12-04 · Mode Demo HP minimalis
 - `assets/dsm.js` (banner demo): tambah chip `DEMO · NAMA…` + popup detail/tombol kembali. `assets/dsm.css`: di HP (≤760px) banner lama disembunyikan, chip tampil di pojok kanan atas sejajar baris DSM; desktop tidak berubah.
+
+## 2026-12-05 · No Sale: dropdown seragam
+- `assets/nosale.js`: filter Periode, Region, Sub Region memakai `dsmSearchable` (kotak dengan panah di ujung, tetap bisa diketik), sama dengan dropdown DSM lain. Opsi "Semua Region"/"Semua Sub Region".
+
+## 2026-12-05 · Loading KPI & Validasi KPI + hitungan dipercepat (tahap 1)
+- Loading (mockup doc/mockup/2026-12-05/dsm-kpi-loading.html): popup validasi langsung terbuka, juga saat ganti filter ASM/Sales; menu KPI satu kartu loading; ada COBA LAGI.
+- `kpiValidationCompute_`: `dbaIndex_()` sekali; rekap IDDLE sekali per brand+periode. Uji tiruan lama vs baru sama 240/240.
+- `apiKpiRgmPanel` di-cache; `apiKpiTree` + `apiKpiRgmPanel` ikut dipanaskan (setelah Beranda/DOS).
+- Diuji: node/php lint, warm_test 13/13, tampilan dengan data tiruan 390px & 1440px. BELUM diuji di DSM asli / data asli; kecepatan belum diukur.
+
+## 2026-12-05 · Generator Sell Thru masuk DSM (Admin › Data Harian)
+- Baru: `lib/api_generator.php` (apiGenData, apiGenScope, apiGenSave; hanya Admin/Super Admin), `assets/generator/` (index.html, gen.js, gen.css, xlsx.lib.js). Logika screening diambil dari tool HTML asli, bukan ditulis ulang.
+- Diubah: `api.php`, `lib/activity.php`, `assets/dsm.js`, `assets/admin_revision.js`, `assets/searchable.js`, `.gitignore`.
+- Raw data hanya diproses di browser. Master dealer/produk/brand dari database (kontak dealer tidak dikirim). Setelan, preset filter, keputusan beda pemegang, SALES PERSON → NIK di file `storage/generator/setelan.json` (cek versi; tidak ikut zip backup DSM). Tanpa migrasi database.
+- Aturan sales: tidak ada di daftar SALES PERSON → ditolak; NIK terdaftar di DSM → sales itu; ada di daftar tapi external / NIK kosong → pemegang dealer; kosong atau "-" di raw → pemegang.
+- Tes lokal dengan data contoh 8.519 baris: file ST, Transfer_Dealer, Beda Pemegang, Ditolak sama persis dengan tool lama (beda hanya aturan baru dan nama kategori analisa "Sales external / tanpa NIK DSM"); KIRIM KE PRATINJAU ST → PERIKSA FILE di DSM total cocok; tampilan 390px dan 1440px; multi bulan. BELUM diuji dengan raw + master asli dan di server asli.
+- Menu "Rapikan region dealer" tetap mengikuti batas wewenang upload dealer Admin (tidak diubah).
+
+## 2026-12-05 · Panduan Generator Sell Thru + topik Admin di Panduan muncul lagi
+- `panduan-content.js`: topik baru "Generator Sell Thru" (grup Admin, tag BARU).
+- `panduan.js`: `okRole` membaca `window.BOOT`, padahal BOOT dideklarasikan `let`, jadi semua topik yang dibatasi role (termasuk semua topik Admin) tidak pernah tampil. Sekarang membaca `BOOT` langsung; pembatasan role tetap.
+- Diuji lokal sebagai Admin, desktop dan 390px. Belum diuji sebagai role lain.
+
+## 2026-12-05 · Wewenang Admin: region dealer & dealer baru semua wilayah + bug Edit Field Customer
+- Keputusan Bro Ary: (1) Admin boleh mengubah REGION dan SUB REGION dealer di luar wewenangnya lewat Edit Field Customer; REGION harus ada di daftar resmi (SETELAN generator / bawaan), SUB REGION harus sudah dikenal; kolom lain tetap ditolak. (2) Admin boleh menambah dealer BARU untuk sales di wilayah mana pun. Edit field lain dan transfer tetap dibatasi.
+- Bug lama diperbaiki (`lib/bulk.php`): Edit Field Customer mencocokkan per KODE CUSTOMER saja, sehingga induk dengan beberapa toko bisa saling menimpa. Sekarang per ID_DEALER; induk banyak toko tanpa ID_DEALER ditolak.
+- Belum dicek: apakah data server sudah pernah terdampak bug ini. Pilihan sales di "Tambah satu dealer" (form) tidak diubah.
+- Diuji lokal: aturan tolak/terima, commit hanya mengubah toko yang dituju, file dari generator lolos pratinjau. Belum diuji di server/data asli.
+
+## 2026-12-05 · Form "Tambah satu dealer": pilihan Sales semua wilayah
+- `lib/api_import.php` (apiAdmin): daftar baru `dealerSales` (nik, nama, role, wilayah saja). Daftar akun `users` tidak diperluas.
+- `assets/dsm.js` (dealerEditor): dropdown memakai `dealerSales`.
+
+## 2026-12-05 · Popup di dalam aplikasi pada Notifikasi Khusus
+- Backend: lib/api_notif.php (popup, apiNotifPopups/PopupRead/Readers/PopupStop), api.php, lib/api_telemarketing.php.
+- Frontend: assets/notif.js (form, popup bawah, daftar sudah baca), assets/dsm.js (cek saat dibuka, hapus saat keluar), panduan-content.js.
+- Tes lokal (MariaDB): validasi tanggal/panjang, hak akses (bukan penerima, bukan pengirim), migrasi tabel lama, jadwal lewat cron, UI 390px dan 1440px. Belum di server asli.
+- Revisi: desktop (lebar 861px ke atas) popup tampil di tengah; HP tetap dari bawah (assets/notif.js). Dicek 1440px dan 390px di server tes.

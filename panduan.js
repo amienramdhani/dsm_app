@@ -4,7 +4,7 @@ const G=()=>window.DSM_GUIDE||{groups:[],topics:[],glossary:[]};
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const st={topic:'login',tab:'baca',q:'',list:true};
 const TABS=[['baca','Cara Baca'],['warna','Warna & Tanda'],['aksi','Interaksi'],['kasus','Contoh Pakai'],['faq','FAQ']];
-function okRole(r){if(!r||r==='all')return true;const u=(window.BOOT&&BOOT.user&&BOOT.user.role)||'';return r.includes(u);}
+function okRole(r){if(!r||r==='all')return true;const u=(typeof BOOT!=='undefined'&&BOOT&&BOOT.user&&BOOT.user.role)||'';return r.includes(u);}
 function groups(){const g=G();return g.groups.filter(x=>okRole(x.roles)).map(x=>({...x,items:g.topics.filter(t=>t.group===x.id&&okRole(t.roles))})).filter(x=>x.items.length);}
 function hay(t){return JSON.stringify([t.title,t.sub,t.intro,t.baca,t.warna,t.aksi,t.kasus,t.faq,t.rumus,t.contoh,t.tip,t.langkah,t.status]).toLowerCase();}
 function visible(){const q=st.q.trim().toLowerCase();return groups().map(g=>({...g,items:q?g.items.filter(t=>hay(t).includes(q)||(t.glossary&&G().glossary.some(x=>x[0].toLowerCase().includes(q)))):g.items})).filter(g=>g.items.length);}

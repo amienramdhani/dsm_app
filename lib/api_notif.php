@@ -5,6 +5,8 @@
  *   judul, isi, gambar (opsional), halaman tujuan, kirim sekarang atau dijadwalkan.
  * - Aturan otomatis (Admin): DOS menipis, ringkasan KPI mingguan, target SO belum diisi, data baru masuk.
  * - Pengiriman memakai pushSendTo_ (api_push.php); pengguna harus sudah mengaktifkan notifikasi di perangkatnya.
+ * - Popup di dalam aplikasi (2026-12-05): muncul saat penerima membuka DSM sampai diklik SUDAH BACA atau lewat tanggal berakhir;
+ *   tidak bergantung pada push. popup: 0 = bukan popup, 1 = aktif, 2 = dihentikan pengirim.
  * - Pengatur jadwal: php notif_cli.php tiap 5 menit (cron). Tanpa cron, pesan terjadwal dan aturan otomatis tidak jalan.
  */
 require_once __DIR__ . '/api_push.php';
@@ -27,6 +29,9 @@ function ntSchema_(): void {
     db_()->exec("CREATE TABLE IF NOT EXISTS _nt_msg (id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, kind VARCHAR(12) NOT NULL, rule_key VARCHAR(30) NOT NULL DEFAULT '', sender VARCHAR(100) NOT NULL, title VARCHAR(120) NOT NULL, body VARCHAR(400) NOT NULL, image VARCHAR(80) NOT NULL DEFAULT '', base VARCHAR(255) NOT NULL DEFAULT '', link VARCHAR(30) NOT NULL DEFAULT '', important TINYINT NOT NULL DEFAULT 0, target LONGTEXT NULL, recipients INT NOT NULL DEFAULT 0, sent INT NOT NULL DEFAULT 0, status VARCHAR(12) NOT NULL, send_at VARCHAR(20) NOT NULL DEFAULT '', created_at VARCHAR(20) NOT NULL, KEY st (status, send_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     db_()->exec("CREATE TABLE IF NOT EXISTS _nt_log (msg_id BIGINT NOT NULL, nik VARCHAR(100) NOT NULL, status VARCHAR(8) NOT NULL, detail VARCHAR(200) NOT NULL DEFAULT '', opened_at VARCHAR(20) NOT NULL DEFAULT '', PRIMARY KEY(msg_id,nik)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     db_()->exec("CREATE TABLE IF NOT EXISTS _nt_rule (rule_key VARCHAR(30) NOT NULL PRIMARY KEY, on_ TINYINT NOT NULL DEFAULT 0, time_ VARCHAR(5) NOT NULL DEFAULT '', last_run VARCHAR(10) NOT NULL DEFAULT '', actor VARCHAR(100) NOT NULL DEFAULT '', updated_at VARCHAR(20) NOT NULL DEFAULT '') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    // Kolom popup (2026-12-05) untuk tabel yang sudah ada.
+    if (!db_()->query("SHOW COLUMNS FROM _nt_msg LIKE 'popup'")->fetch()) db_()->exec("ALTER TABLE _nt_msg MODIFY body VARCHAR(600) NOT NULL, ADD popup TINYINT NOT NULL DEFAULT 0, ADD popup_until VARCHAR(10) NOT NULL DEFAULT '', ADD push TINYINT NOT NULL DEFAULT 1");
+    if (!db_()->query("SHOW COLUMNS FROM _nt_log LIKE 'read_at'")->fetch()) db_()->exec("ALTER TABLE _nt_log ADD read_at VARCHAR(20) NOT NULL DEFAULT '', ADD KEY nk (nik, read_at)");
     // Aturan komitmen aktif secara bawaan (Admin bisa mematikan di menu Notifikasi).
     $seed = db_()->prepare('INSERT IGNORE INTO _nt_rule (rule_key,on_,time_,last_run,actor,updated_at) VALUES (?,?,?,?,?,?)');
     $seed->execute(['KOMITMEN_NOTIF', 1, '', '', 'SISTEM', date('Y-m-d H:i:s')]); $seed->execute(['KOMITMEN_MINGGUAN', 1, '08:00', '', 'SISTEM', date('Y-m-d H:i:s')]);
@@ -115,8 +120,10 @@ function ntDeliver_(int $id, array $msg, array $niks): int {
     $type = $msg['kind'] === 'KHUSUS' ? 'pengumuman' : (NT_RULES[$msg['rule_key']]['type'] ?? 'sistem');
     $url = './' . ($msg['link'] !== '' ? '?nt=' . $id . '#' . $msg['link'] : '?nt=' . $id);
     $img = $msg['image'] !== '' && $msg['base'] !== '' ? $msg['base'] . 'notif_img.php?f=' . rawurlencode($msg['image']) : '';
+    $push = (int) ($msg['push'] ?? 1) === 1;
     foreach ($niks as $n) {
-        try { $r = pushSendTo_((string) $n, $msg['title'], $msg['body'], $type, ['url' => $url, 'image' => $img, 'important' => (bool) $msg['important'], 'tag' => 'nt' . $id]); }
+        if (!$push) { $ins->execute([$id, (string) $n, 'POPUP', '']); continue; }
+        try { $r = pushSendTo_((string) $n, $msg['title'], mb_substr($msg['body'], 0, 160), $type, ['url' => $url, 'image' => $img, 'important' => (bool) $msg['important'], 'tag' => 'nt' . $id]); }
         catch (Throwable $e) { $r = 'Gagal: ' . $e->getMessage(); }
         $ok = preg_match('/^Terkirim ([1-9]\d*) dari/', $r) === 1; if ($ok) $sent++;
         $ins->execute([$id, (string) $n, $ok ? 'OK' : 'SKIP', mb_substr($r, 0, 190)]);
@@ -124,8 +131,8 @@ function ntDeliver_(int $id, array $msg, array $niks): int {
     return $sent;
 }
 function ntInsert_(array $m): int {
-    $q = db_()->prepare('INSERT INTO _nt_msg (kind,rule_key,sender,title,body,image,base,link,important,target,recipients,sent,status,send_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
-    $q->execute([$m['kind'], $m['rule_key'] ?? '', $m['sender'], $m['title'], $m['body'], $m['image'] ?? '', $m['base'] ?? '', $m['link'] ?? '', (int) ($m['important'] ?? 0), $m['target'] ?? null, (int) ($m['recipients'] ?? 0), 0, $m['status'], $m['send_at'] ?? '', ntNow_()]);
+    $q = db_()->prepare('INSERT INTO _nt_msg (kind,rule_key,sender,title,body,image,base,link,important,target,recipients,sent,status,send_at,created_at,popup,popup_until,push) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+    $q->execute([$m['kind'], $m['rule_key'] ?? '', $m['sender'], $m['title'], $m['body'], $m['image'] ?? '', $m['base'] ?? '', $m['link'] ?? '', (int) ($m['important'] ?? 0), $m['target'] ?? null, (int) ($m['recipients'] ?? 0), 0, $m['status'], $m['send_at'] ?? '', ntNow_(), (int) ($m['popup'] ?? 0), $m['popup_until'] ?? '', (int) ($m['push'] ?? 1)]);
     return (int) db_()->lastInsertId();
 }
 
@@ -134,7 +141,8 @@ function apiNotifSend($token, $p = null) {
     $scope = ntScope_($db, $u); if (!$scope) fail_('Akun ini tidak punya sasaran dalam cakupan.');
     $title = trim((string) ($p['title'] ?? '')); $body = trim((string) ($p['body'] ?? ''));
     if ($title === '' || mb_strlen($title) > 60) fail_('Judul wajib diisi (maks. 60 karakter).');
-    if ($body === '' || mb_strlen($body) > 160) fail_('Isi pesan wajib diisi (maks. 160 karakter).');
+    $popup = !empty($p['popup']); $push = !$popup || !empty($p['push']); $max = $popup ? 500 : 160;
+    if ($body === '' || mb_strlen($body) > $max) fail_('Isi pesan wajib diisi (maks. ' . $max . ' karakter).');
     $link = (string) ($p['link'] ?? ''); if (!in_array($link, NT_PAGES, true)) fail_('Halaman tujuan tidak dikenal.');
     $important = !empty($p['important']); if ($important && !ntIsTop_($u)) fail_('Tanda Penting hanya untuk Admin dan RGM.');
     $target = is_array($p['target'] ?? null) ? $p['target'] : ['type' => 'all'];
@@ -145,13 +153,20 @@ function apiNotifSend($token, $p = null) {
         if (strcmp($when, date('Y-m-d H:i')) <= 0) fail_('Jadwal harus di masa depan.');
         if (strcmp($when, date('Y-m-d H:i', time() + 30 * 86400)) > 0) fail_('Jadwal maksimal 30 hari ke depan.');
     }
+    $until = '';
+    if ($popup) {
+        $until = trim((string) ($p['until'] ?? '')); $start = $when !== '' ? substr($when, 0, 10) : date('Y-m-d');
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $until, $d) || !checkdate((int) $d[2], (int) $d[3], (int) $d[1])) fail_('Isi tanggal berakhir popup.');
+        if (strcmp($until, $start) < 0) fail_('Tanggal berakhir popup tidak boleh sebelum tanggal kirim.');
+        if (strcmp($until, date('Y-m-d', strtotime($start . ' +90 days'))) > 0) fail_('Popup maksimal berlaku 90 hari.');
+    }
     $image = ntSaveImage_($p['image'] ?? '');
-    $id = ntInsert_(['kind' => 'KHUSUS', 'sender' => (string) $u['nik'], 'title' => $title, 'body' => $body, 'image' => $image, 'base' => ntBaseUrl_(), 'link' => $link, 'important' => $important ? 1 : 0, 'target' => json_encode(['t' => $target, 'niks' => $ids]), 'recipients' => count($ids), 'status' => $when !== '' ? 'JADWAL' : 'TERKIRIM', 'send_at' => $when]);
+    $id = ntInsert_(['popup' => $popup ? 1 : 0, 'popup_until' => $until, 'push' => $push ? 1 : 0, 'kind' => 'KHUSUS', 'sender' => (string) $u['nik'], 'title' => $title, 'body' => $body, 'image' => $image, 'base' => ntBaseUrl_(), 'link' => $link, 'important' => $important ? 1 : 0, 'target' => json_encode(['t' => $target, 'niks' => $ids]), 'recipients' => count($ids), 'status' => $when !== '' ? 'JADWAL' : 'TERKIRIM', 'send_at' => $when]);
     if ($when !== '') return ['id' => $id, 'status' => 'JADWAL', 'recipients' => count($ids), 'sendAt' => $when];
-    $msg = ['kind' => 'KHUSUS', 'rule_key' => '', 'title' => $title, 'body' => $body, 'image' => $image, 'base' => ntBaseUrl_(), 'link' => $link, 'important' => $important ? 1 : 0];
+    $msg = ['push' => $push ? 1 : 0, 'kind' => 'KHUSUS', 'rule_key' => '', 'title' => $title, 'body' => $body, 'image' => $image, 'base' => ntBaseUrl_(), 'link' => $link, 'important' => $important ? 1 : 0];
     $sent = ntDeliver_($id, $msg, $ids);
     db_()->prepare('UPDATE _nt_msg SET sent=? WHERE id=?')->execute([$sent, $id]);
-    return ['id' => $id, 'status' => 'TERKIRIM', 'recipients' => count($ids), 'sent' => $sent, 'pushOn' => pushOn_()];
+    return ['id' => $id, 'status' => 'TERKIRIM', 'recipients' => count($ids), 'sent' => $sent, 'pushOn' => pushOn_(), 'popup' => $popup, 'push' => $push];
 }
 function apiNotifTest($token, $p = null) {
     ntSchema_(); $u = guard_($token); $p = is_array($p) ? $p : [];
@@ -163,7 +178,7 @@ function apiNotifTest($token, $p = null) {
 function apiNotifHistory($token, $limit = 50) {
     ntSchema_(); $u = guard_($token); $limit = max(1, min(200, (int) $limit)); $super = $u['role'] === 'SUPER ADMIN';
     $op = '(SELECT COUNT(*) FROM _nt_log l WHERE l.msg_id=m.id AND l.opened_at<>\'\')';
-    $q = db_()->prepare("SELECT m.id,m.kind,m.rule_key,m.sender,m.title,m.body,m.recipients,m.sent,m.status,m.send_at,m.created_at,$op AS opened FROM _nt_msg m WHERE m.kind='KHUSUS'" . ($super ? '' : ' AND m.sender=?') . " ORDER BY m.id DESC LIMIT $limit");
+    $q = db_()->prepare("SELECT m.id,m.kind,m.rule_key,m.sender,m.title,m.body,m.recipients,m.sent,m.status,m.send_at,m.created_at,m.popup,m.popup_until,m.push,$op AS opened,(SELECT COUNT(*) FROM _nt_log l2 WHERE l2.msg_id=m.id AND l2.read_at<>'') AS dibaca FROM _nt_msg m WHERE m.kind='KHUSUS'" . ($super ? '' : ' AND m.sender=?') . " ORDER BY m.id DESC LIMIT $limit");
     $q->execute($super ? [] : [(string) $u['nik']]); $rows = $q->fetchAll();
     if ($super) { // pesan otomatis dirangkum per aturan per hari agar riwayat tidak penuh
         $a = db_()->query("SELECT MAX(m.id) AS id,'OTOMATIS' AS kind,m.rule_key,'SISTEM' AS sender,MAX(m.title) AS title,MAX(m.body) AS body,SUM(m.recipients) AS recipients,SUM(m.sent) AS sent,'TERKIRIM' AS status,'' AS send_at,MAX(m.created_at) AS created_at,SUM($op) AS opened,COUNT(*) AS n FROM _nt_msg m WHERE m.kind='OTOMATIS' GROUP BY m.rule_key,SUBSTR(m.created_at,1,10) ORDER BY id DESC LIMIT $limit");
@@ -171,7 +186,7 @@ function apiNotifHistory($token, $limit = 50) {
         usort($rows, fn($x, $y) => strcmp($y['created_at'], $x['created_at'])); $rows = array_slice($rows, 0, $limit);
     }
     $db = snapshot_(); $out = [];
-    foreach ($rows as $r) { $s = PortalCore::person($db['meta']['people'], $r['sender']); $out[] = ['id' => (int) $r['id'], 'kind' => $r['kind'], 'rule' => $r['rule_key'], 'sender' => $s['nama'] ?? $r['sender'], 'title' => $r['title'], 'body' => $r['body'], 'recipients' => (int) $r['recipients'], 'sent' => (int) $r['sent'], 'opened' => (int) $r['opened'], 'status' => $r['status'], 'sendAt' => $r['send_at'], 'at' => $r['created_at']]; }
+    foreach ($rows as $r) { $s = PortalCore::person($db['meta']['people'], $r['sender']); $out[] = ['popup' => (int) ($r['popup'] ?? 0), 'until' => (string) ($r['popup_until'] ?? ''), 'push' => (int) ($r['push'] ?? 1), 'dibaca' => (int) ($r['dibaca'] ?? 0), 'id' => (int) $r['id'], 'kind' => $r['kind'], 'rule' => $r['rule_key'], 'sender' => $s['nama'] ?? $r['sender'], 'title' => $r['title'], 'body' => $r['body'], 'recipients' => (int) $r['recipients'], 'sent' => (int) $r['sent'], 'opened' => (int) $r['opened'], 'status' => $r['status'], 'sendAt' => $r['send_at'], 'at' => $r['created_at']]; }
     return ['rows' => $out];
 }
 
@@ -179,6 +194,43 @@ function apiNotifCancel($token, $id = null) {
     ntSchema_(); $u = guard_($token); $id = (int) $id;
     $q = db_()->prepare("UPDATE _nt_msg SET status='BATAL' WHERE id=? AND status='JADWAL' AND (sender=? OR ?=1)"); $q->execute([$id, (string) $u['nik'], $u['role'] === 'SUPER ADMIN' ? 1 : 0]);
     if (!$q->rowCount()) fail_('Pesan terjadwal tidak ditemukan.');
+    return ['ok' => true];
+}
+/** Popup yang belum dibaca milik akun yang sedang login. Dipanggil tiap aplikasi dibuka, jadi sengaja ringan. */
+function apiNotifPopups($token) {
+    $u = guard_($token); if (!empty($u['demo'])) return ['rows' => []];
+    try {
+        $q = db_()->prepare("SELECT m.id,m.title,m.body,m.image,m.sender,m.created_at,m.send_at FROM _nt_log l JOIN _nt_msg m ON m.id=l.msg_id WHERE l.nik=? AND l.read_at='' AND m.popup=1 AND m.popup_until>=? AND m.status IN ('TERKIRIM','MENGIRIM') ORDER BY m.id LIMIT 10");
+        $q->execute([(string) $u['nik'], date('Y-m-d')]); $rows = $q->fetchAll();
+    } catch (PDOException $e) { return ['rows' => []]; } // tabel/kolom belum ada = belum pernah ada popup
+    if (!$rows) return ['rows' => []];
+    $people = snapshot_people_();
+    return ['rows' => array_map(function ($r) use ($people) { $s = PortalCore::person($people, $r['sender']); return ['id' => (int) $r['id'], 'title' => $r['title'], 'body' => $r['body'], 'image' => $r['image'], 'sender' => $s['nama'] ?? $r['sender'], 'at' => $r['send_at'] !== '' ? $r['send_at'] : substr($r['created_at'], 0, 16)]; }, $rows)];
+}
+function apiNotifPopupRead($token, $id = null) {
+    ntSchema_(); $u = guard_($token); if (!empty($u['demo'])) fail_('Mode Demo hanya-baca.');
+    db_()->prepare("UPDATE _nt_log SET read_at=? WHERE msg_id=? AND nik=? AND read_at=''")->execute([ntNow_(), (int) $id, (string) $u['nik']]);
+    return ['ok' => true];
+}
+/** Pesan popup milik pengirim (Super Admin: semua). */
+function ntOwnPopup_(array $u, int $id): array {
+    $q = db_()->prepare('SELECT id,sender,title,popup,popup_until,status,send_at,created_at FROM _nt_msg WHERE id=? AND popup>0'); $q->execute([$id]); $m = $q->fetch();
+    if (!$m || ($u['role'] !== 'SUPER ADMIN' && (string) $m['sender'] !== (string) $u['nik'])) fail_('Popup tidak ditemukan.');
+    return $m;
+}
+function apiNotifReaders($token, $id = null) {
+    ntSchema_(); $db = snapshot_(); $u = guard_($token, false, false, $db); $m = ntOwnPopup_($u, (int) $id); $people = $db['meta']['people'];
+    $q = db_()->prepare('SELECT nik,read_at FROM _nt_log WHERE msg_id=?'); $q->execute([$m['id']]); $rows = [];
+    foreach ($q->fetchAll() as $r) {
+        $p = PortalCore::person($people, $r['nik']) ?: []; $asm = $p ? targetAsm_($people, $p) : null;
+        $rows[] = ['nama' => (string) ($p['nama'] ?? $r['nik']), 'role' => (string) ($p['role'] ?? ''), 'region' => (string) ($p['wilayah'] ?? ''), 'sub' => (string) js_or($p['portfolio'] ?? null, js_or($p['region'] ?? null, '')), 'asm' => $asm && (string) $asm['nik'] !== (string) $r['nik'] ? (string) $asm['nama'] : '', 'read' => substr((string) $r['read_at'], 0, 16)];
+    }
+    usort($rows, fn($a, $b) => (($a['read'] !== '') <=> ($b['read'] !== '')) ?: strcmp($a['nama'], $b['nama']));
+    return ['title' => $m['title'], 'at' => $m['send_at'] !== '' ? $m['send_at'] : substr($m['created_at'], 0, 16), 'until' => $m['popup_until'], 'stopped' => (int) $m['popup'] === 2, 'status' => $m['status'], 'rows' => $rows];
+}
+function apiNotifPopupStop($token, $id = null) {
+    ntSchema_(); $u = guard_($token); $m = ntOwnPopup_($u, (int) $id);
+    db_()->prepare('UPDATE _nt_msg SET popup=2 WHERE id=?')->execute([$m['id']]);
     return ['ok' => true];
 }
 function apiNotifOpened($token, $id = null) {

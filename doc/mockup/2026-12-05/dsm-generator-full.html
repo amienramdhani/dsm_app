@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup · Generator ST di DSM</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:#F4F6F9;color:#15303F;font-size:12px}
+.wr{max-width:900px;margin:0 auto;padding:0 10px 96px}
+.top{position:sticky;top:0;z-index:20;background:#F4F6F9;padding:8px 0 6px}
+.ttl{display:flex;align-items:center;gap:8px}.ttl div{flex:1;min-width:0}.ttl b{font-size:15px;display:block}.ttl small{color:#64748b;font-size:10px}
+.stp{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
+.stp button{height:32px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;color:#64748b;font:700 10px Inter,system-ui,sans-serif;cursor:pointer}
+.stp button.on{background:#10394E;border-color:#10394E;color:#fff}
+.bt{height:32px;padding:0 10px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;color:#15303F;font:700 10.5px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.bt.p{background:#10394E;border-color:#10394E;color:#fff}.bt.a{background:#F0A400;border-color:#F0A400}.bt:disabled{opacity:.45}
+.row{display:flex;gap:6px;margin-top:8px}.row .bt{flex:1}
+.cd,.bx{background:#fff;border:1px solid #E2E8F0;border-radius:10px;margin-top:8px;overflow:hidden}.bx,.pd{padding:10px}
+h3{font-size:11.5px}.mu{color:#64748b;font-size:10.5px;line-height:1.5}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.kp div{background:#E9F8F3;border:1px solid #C5EBDD;border-radius:10px;padding:8px;text-align:center}.kp small{display:block;font-size:9.5px;color:#475569;font-weight:700}.kp b{font-size:17px;display:block}.kp span{font-size:9.5px;color:#64748b}
+.h{display:flex;align-items:center;gap:8px;padding:9px 10px;cursor:pointer;border-left:4px solid var(--c)}.h b{font-size:11.5px}.h .n{margin-left:auto;font-size:10.5px;color:#64748b;text-align:right}.h i{font-style:normal;color:#B91C1C;font-weight:700}.ar{width:10px;color:#64748b}
+.bd{padding:8px 10px 10px;border-top:1px solid #EEF2F6}
+.gl{font-size:10px;font-weight:700;color:var(--c);margin:8px 0 4px}
+.cp,.dx{display:inline-flex;gap:6px;align-items:center;min-height:28px;padding:3px 9px;margin:0 5px 5px 0;border-radius:6px;font-size:11px;cursor:pointer;border:1px solid #9CC0F0;background:#EAF2FF}
+.cp em,.dx em{font-style:normal;font-size:9.5px;color:#64748b}
+.dx{border-color:#FECACA;background:#FEF2F2;color:#B91C1C}.dx.au{border:1px dashed #94A3B8;background:#F8FAFC;color:#475569}.dx.lk{cursor:default}
+.in{width:100%;height:32px;border:1px solid #CBD5E1;border-radius:6px;padding:0 10px;font:12px Inter,system-ui,sans-serif;background:#fff}
+select.in{margin-top:6px}
+.ls{max-height:200px;overflow:auto;border:1px solid #E2E8F0;border-radius:6px;margin-top:6px}
+.ls label{display:flex;gap:8px;align-items:center;padding:7px 9px;border-top:1px solid #F1F5F9;font-size:11px}.ls em{margin-left:auto;font-style:normal;color:#64748b;font-size:10px}
+.tw{overflow:auto;max-height:260px;border:1px solid #E2E8F0;border-radius:6px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:10.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{background:#E6EBF1;text-align:left;padding:5px 7px;position:sticky;top:0;font-size:10px}td{padding:5px 7px;border-top:1px solid #EEF2F6}.r{text-align:right}
+tfoot td{position:sticky;bottom:0;background:#E6EBF1;font-weight:700}
+.btm{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #E2E8F0;z-index:25}
+.btm>div{max-width:900px;margin:0 auto;padding:9px 10px;display:flex;align-items:center;gap:8px}.btm .i{font-size:10px;color:#64748b}.btm .i b{display:block;font-size:15px;color:#15303F}.btm .bt{flex:1;height:38px}
+.up{display:block;border:1.5px dashed #94A3B8;border-radius:10px;padding:20px 10px;text-align:center;background:#fff;margin-top:8px;cursor:pointer}.up b{display:block;font-size:12px}
+.ok{color:#047857;font-weight:700}.wn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:10.5px;line-height:1.5}
+.fl{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-top:1px solid #EEF2F6;cursor:pointer}.fl:first-of-type{border-top:0}.fl i{font-style:normal;flex:none;width:20px;height:20px;border-radius:6px;background:#E6EBF1;display:grid;place-items:center;font-weight:700;font-size:10px}.fl.d i{background:#12866A;color:#fff}.fl b{display:block;font-size:11px}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:10px}.tabs .bt{flex:none}.tabs .bt.on{background:#10394E;color:#fff;border-color:#10394E}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}.sg .bt{padding:0 2px;font-size:9.5px}.sg .bt.on{background:#10394E;color:#fff;border-color:#10394E}
+.tg{display:inline-block;font-size:9.5px;padding:1px 6px;border-radius:4px;background:#FEF3C7;color:#92400E;font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sh{background:#fff;width:100%;max-width:560px;max-height:86vh;overflow:auto;border-radius:12px 12px 0 0;padding:14px}
+.bar{height:6px;background:#E2E8F0;border-radius:9px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:#10394E;transition:width .3s}
+#tst{position:fixed;left:10px;right:10px;bottom:70px;max-width:560px;margin:0 auto;z-index:50;background:#15303F;color:#fff;border-radius:6px;padding:10px;display:none}
+@media(min-width:760px){.kp{grid-template-columns:repeat(4,1fr)}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-items:start}.ov{align-items:center}.sh{border-radius:12px}}
+</style></head><body>
+<div class="wr">
+ <div class="top"><div class="ttl"><div><b>GENERATOR ST</b><small>Admin › Data &amp; Upload · contoh, angka dan nama bukan data asli</small></div><button class="bt" onclick="setelan()">SETELAN</button></div><div class="stp" id="stp"></div></div>
+ <div id="pg"></div>
+</div>
+<div id="btm" class="btm"></div><div id="ovl"></div><div id="tst"></div>
+<script>
+const $=i=>document.getElementById(i),f=n=>Math.round(n).toLocaleString('id-ID');
+let tt;function toast(m){const t=$('tst');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2200)}
+const LB={div:'DIVISI',brand:'BRAND',reg:'REGION INDUK',bu:'BADAN USAHA',kat:'KATEGORI PRODUK',sales:'SALES PERSON'},CL={div:'#6663c4',brand:'#1E5FB8',reg:'#0E7C6B',bu:'#12866A',kat:'#9A6400',sales:'#B4236A'},KS=Object.keys(LB);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,pick=a=>{let t=a.reduce((s,x)=>s+x[1],0),r=rnd()*t;for(const x of a){r-=x[1];if(r<0)return x[0]}return a[0][0]};
+const ROWS=[];for(let i=0;i<18450;i++){const brand=pick([['REALME',30],['TECNO',22],['MOTOROLA',10],['ITEL',14],['HONOR',12],['HADIAH',3]]);
+ ROWS.push({div:brand==='HONOR'?'RETAIL':'DISTRIBUSI',brand,reg:pick([['JAWA TIMUR',40],['JAWA TENGAH',30],['JAWA BARAT',25],['HO',3]]),bu:pick([['MSI',55],['TOP',30],['SMI',15]]),kat:pick([['HP',85],['TABLET',7],['ACC',8]]),sales:brand==='HONOR'?pick([['SALES CONTOH 07',1],['SALES CONTOH 08',1]]):pick([['SALES CONTOH 01',6],['SALES CONTOH 02',5],['SALES CONTOH 03',4],['SALES CONTOH 04',3],['SALES CONTOH 05',3],['SALES CONTOH 06',2]])})}
+const DEF={brand:['HADIAH'],reg:['HO']};let OFF={};const defOff=()=>{OFF={};KS.forEach(k=>OFF[k]=new Set(DEF[k]||[]))};defOff();
+const pass=r=>KS.every(k=>!OFF[k].has(r[k]));
+function cover(rows){const o=[];while(rows.length){const c={};rows.forEach(h=>h.forEach(w=>c[w]=(c[w]||0)+1));const w=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];o.push(w);rows=rows.filter(h=>!h.includes(w))}return o}
+function facet(k){const m={};for(const r of ROWS){const o=m[r[k]]||(m[r[k]]={n:0,left:0,rows:[]});o.n++;const hit=KS.filter(j=>j!==k&&OFF[j].has(r[j])).map(j=>LB[j]+' '+r[j]);hit.length?o.rows.push(hit):o.left++}
+ return Object.entries(m).map(([v,o])=>({v,n:o.n,left:o.left,man:OFF[k].has(v),auto:!OFF[k].has(v)&&!o.left,why:o.left?[]:cover(o.rows)})).sort((a,b)=>k==='sales'?a.v.localeCompare(b.v):b.n-a.n)}
+const autos=()=>KS.flatMap(k=>facet(k).filter(x=>x.auto).map(x=>k+'|'+x.v));
+function flt(fn){const a=autos();fn();draw();const b=autos(),nw=b.filter(x=>!a.includes(x)).map(x=>x.split('|')[1]);if(nw.length)toast(nw.join(', ')+' ikut terbuang')}
+function tog(k,v){flt(()=>OFF[k].has(v)?OFF[k].delete(v):OFF[k].add(v))}
+
+let step=0,raw=false,done=false,tab='bp',OPEN={div:true},q='',DEC={},PO={},FL={},savedF='diubah Bro Ary · 05/12 05:40';
+const STEPS=['MASTER','RAW DATA','FILTER','HASIL'];
+function go(i){if(i>1&&!raw){toast('Masukkan raw data dulu');i=1}if(i===3&&!done){run();return}step=i;draw();scrollTo(0,0)}
+function sheet(h){$('ovl').innerHTML=`<div class="ov" onclick="if(event.target===this)tutup()"><div class="sh">${h}</div></div>`}
+function tutup(){$('ovl').innerHTML=''}
+function loading(title,steps,after){let i=0;const t=()=>{sheet(`<h3>${title}</h3><div class="bar"><i style="width:${(i+.4)/steps.length*100}%"></i></div>${steps.map((s,j)=>`<div class="mu">${j<i?'✓ ':j===i?'• ':'· '}${s}${j===i?' — berjalan':''}</div>`).join('')}`);if(i<steps.length)setTimeout(()=>{i++;i<steps.length?t():(tutup(),after())},550)};t()}
+function run(){loading('Screening data…',['Memuat master dari DSM','Memeriksa baris','Mencari beda pemegang'],()=>{done=true;step=3;draw();scrollTo(0,0)})}
+const bar=(info,label,fn,cls)=>$('btm').innerHTML=`<div>${info?`<div class="i">${info}</div>`:''}<button class="bt ${cls||'p'}" onclick="${fn}">${label}</button></div>`;
+const tbl=(h,rows,foot)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th class="${x[0]==='>'?'r':''}">${x.replace('>','')}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${h[i][0]==='>'?'r':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody>${foot?`<tfoot><tr>${foot.map((c,i)=>`<td class="${h[i][0]==='>'?'r':''}">${c}</td>`).join('')}</tr></tfoot>`:''}</table></div>`;
+
+function pMaster(){return `<div class="bx"><h3>Master dibaca otomatis dari DSM</h3><div class="mu">Tidak perlu upload file master lagi.</div>
+ <div class="kp"><div><small>DEALER</small><b>4.812</b><span>database DSM</span></div><div><small>PRODUK</small><b>1.240</b><span>database DSM</span></div><div><small>BRAND</small><b>6</b><span>database DSM</span></div><div><small>SALES PERSON → NIK</small><b>96</b><span>diubah 04/12 17:10</span></div></div>
+ <div class="row"><button class="bt" onclick="loading('Memuat master…',['Dealer','Produk dan brand','Sales person'],()=>toast('Master terbaru sudah dimuat'))">MUAT ULANG MASTER</button><button class="bt" onclick="salesNik()">SALES PERSON → NIK</button></div></div>`}
+function pRaw(){return `<label class="up" onclick="loading('Membaca raw data…',['Membuka file','Mencari sheet Raw Data','Cek baris dobel'],()=>{raw=true;draw()})"><b>PILIH FILE RAW (.xlsb / .xlsx)</b><span class="mu">Boleh beberapa file. Diproses di HP / laptop ini, file tidak disimpan di server.</span></label>
+ ${raw?`<div class="bx"><h3>Penjualan_Distribusi_contoh.xlsb <span class="ok">✓ terbaca</span></h3><div class="kp"><div><small>BARIS TRANSAKSI</small><b>18.450</b></div><div><small>BADAN USAHA</small><b>3</b></div><div><small>SALES PERSON</small><b>8</b></div><div><small>TANGGAL</small><b>01–30</b><span>November 2026</span></div></div></div>`:''}`}
+function pFilter(){const F={};KS.forEach(k=>F[k]=facet(k));let box='',nb=0;
+ KS.forEach(k=>{const out=F[k].filter(x=>x.man||x.auto);if(!out.length)return;nb+=out.length;box+=`<div class="gl" style="--c:${CL[k]}">${LB[k]}</div>`+out.map(x=>x.man?`<span class="dx" onclick="tog('${k}','${x.v}')">${x.v} <em>${f(x.n)}</em> ✕</span>`:`<span class="dx au" onclick="toast('${x.v} ikut terbuang karena ${x.why.join(', ')} dibuang')">${x.v} <em>${f(x.n)} · ikut ${x.why.join(', ')}</em></span>`).join('')});
+ let h=`<div class="bx"><h3>Setelan filter tersimpan di DSM</h3><div class="mu">${savedF}</div><div class="row"><button class="bt" onclick="flt(defOff)">KE DEFAULT</button><button class="bt p" onclick="savedF='baru saja disimpan';draw();toast('Setelan disimpan (contoh)')">SIMPAN SETELAN</button></div></div>
+ <div class="bx"><h3>DIBUANG (${nb})</h3>${box}<div class="gl" style="--c:#64748b">INTERNAL</div><span class="dx lk">MIGRASI STOCK · selalu dibuang</span></div><div class="two">`;
+ KS.forEach(k=>{const all=F[k],on=all.filter(x=>!x.man&&!x.auto),nm=all.filter(x=>x.man).length,na=all.filter(x=>x.auto).length;
+  h+=`<div class="cd"><div class="h" style="--c:${CL[k]}" onclick="OPEN.${k}=!OPEN.${k};draw()"><span class="ar">${OPEN[k]?'▾':'▸'}</span><b>${LB[k]}</b><span class="n">${on.length}/${all.length} dibawa${nm?` · <i>${nm} dibuang</i>`:''}${na?` · ${na} ikut`:''}</span></div>`;
+  if(OPEN[k])h+=`<div class="bd">`+(k==='sales'?`<input class="in" id="q" placeholder="Cari sales, centang untuk membuang" value="${q}" oninput="q=this.value;sls()"><div class="ls" id="ls"></div>`:on.map(x=>`<span class="cp" onclick="tog('${k}','${x.v}')">${x.v} <em>${x.left<x.n?'sisa '+f(x.left):f(x.n)}</em></span>`).join('')||'<span class="mu">Semua ada di DIBUANG</span>')+`</div>`;
+  h+=`</div>`});return h+'</div>'}
+function sls(){if(!$('ls'))return;$('ls').innerHTML=facet('sales').filter(x=>!x.auto&&x.v.includes(q.toUpperCase())).map(x=>`<label><input type="checkbox" ${x.man?'checked':''} onchange="tog('sales','${x.v}')">${x.v}<em>${x.man?'dibuang':x.left<x.n?'sisa '+f(x.left):f(x.n)}</em></label>`).join('')||'<label>Tidak ada yang cocok</label>'}
+
+const PAIRS=[['SALES CONTOH 02','SALES CONTOH 05','kemungkinan master telat',[['DLR-001','DEALER CONTOH A','JAWA TIMUR',42],['DLR-002','DEALER CONTOH B','JAWA TIMUR',18]]],['SALES CONTOH 04','SALES CONTOH 01','kemungkinan bantu jualan',[['DLR-014','DEALER CONTOH C','JAWA TENGAH',7]]]];
+const AK=[['biar','BIARKAN'],['ganti','GANTI KE PEMEGANG'],['tr','TRANSFER']];
+const nTr=()=>PAIRS.reduce((a,p,i)=>a+(DEC[i]==='tr'?p[3].length:0),0);
+const FLOWS=[['Lengkapi master','7 dealer · 3 produk · 2 sales person belum ada','LIHAT DATA YANG BELUM ADA'],['Rapikan region dealer','5 dealer region-nya tidak standar','DOWNLOAD EDIT FIELD DEALER'],['Muat ulang master','Setelah langkah 1–2 di-upload ke DSM','MUAT ULANG & SCREENING LAGI'],['Putuskan beda pemegang','2 pasangan penjual → pemegang','BUKA'],['Cek sales luar area','1 sales jual di luar region-nya','BUKA'],['Upload transfer dealer','Hanya yang dipilih TRANSFER','DOWNLOAD TRANSFER DEALER'],['Kirim ST','Masuk pratinjau upload ST, lalu publish','KIRIM KE PRATINJAU ST']];
+function flow(i){if(i===0){belum()}else if(i===3){tab='bp';draw();$('tabs').scrollIntoView()}else if(i===4){tab='rg';draw();$('tabs').scrollIntoView()}else if(i===6)kirim();else if(i===2){FL[2]=1;run()}else if(i===5&&!nTr())toast('Belum ada pasangan yang dipilih TRANSFER');else{FL[i]=1;draw();toast('File di-download (contoh)')}}
+function pHasil(){let h=`<div class="kp"><div><small>LOLOS</small><b>16.690</b><span>masuk ST</span></div><div><small>PERLU DILIHAT</small><b>214</b><span>lolos, tapi janggal</span></div><div><small>DITOLAK</small><b>73</b><span>tidak masuk ST</span></div><div><small>TOTAL LOLOS</small><b>41,2 M</b><span>17.020 unit</span></div></div>
+ <div class="cd"><div class="pd"><h3>Urutan kerja</h3></div>${FLOWS.map((s,i)=>{const d=FL[i]||(i===3&&Object.keys(DEC).length===PAIRS.length);return `<div class="fl ${d?'d':''}" onclick="flow(${i})"><i>${d?'✓':i+1}</i><div><b>${s[0]}</b><span class="mu">${s[1]}</span><br><span class="mu" style="color:#1E5FB8;font-weight:700">${s[2]}</span></div></div>`}).join('')}</div>
+ <div class="tabs" id="tabs">${[['tolak','DITOLAK'],['ana','ANALISA'],['bp','BEDA PEMEGANG'],['rg','CEK REGION'],['sum','RINGKASAN']].map(([k,l])=>`<button class="bt ${tab===k?'on':''}" onclick="tab='${k}';draw()">${l}</button>`).join('')}</div>`;
+ if(tab==='tolak')h+=`<div class="bx">${tbl(['ALASAN','>BARIS'],[['Kode produk tidak ada di master',41],['Kode dealer tidak ada di master',24],['Sales person belum ada di master sales',8]],['TOTAL',73])}<div class="row"><button class="bt" onclick="toast('Daftar masalah di-download (contoh)')">DOWNLOAD DAFTAR MASALAH</button></div></div>`;
+ if(tab==='ana')h+=`<div class="bx">${tbl(['TEMUAN','>BARIS'],[['Penjualan lintas region',96],['Harga jauh di bawah normal type',61],['QTY besar per baris',34],['Transaksi RETUR',23]],['TOTAL',214])}</div>`;
+ if(tab==='bp')h+=`<div class="mu" style="margin-top:8px">Pilihan tersimpan di DSM, jadi tetap ada walau ganti laptop.</div>`+PAIRS.map((p,i)=>`<div class="bx"><h3>${p[0]} → pemegang ${p[1]}</h3><span class="tg">${p[2]}</span> <span class="mu">${p[3].length} dealer · ${p[3].reduce((a,d)=>a+d[3],0)} unit</span><div class="sg">${AK.map(([k,l])=>`<button class="bt ${(DEC[i]||'biar')===k?'on':''}" onclick="DEC[${i}]='${k}';draw();toast('Pilihan disimpan (contoh)')">${l}</button>`).join('')}</div><div class="row"><button class="bt" onclick="PO[${i}]=!PO[${i}];draw()">${PO[i]?'TUTUP':'LIHAT'} DEALER</button></div>${PO[i]?tbl(['KODE','NAMA DEALER','REGION','>UNIT'],p[3],['TOTAL','','',p[3].reduce((a,d)=>a+d[3],0)]):''}</div>`).join('');
+ if(tab==='rg')h+=`<div class="bx"><h3>Sales jual di luar region-nya</h3>${tbl(['SALES','REGION SALES','REGION DEALER','>UNIT'],[['SALES CONTOH 03','JAWA TENGAH','JAWA TIMUR',12]],['TOTAL','','',12])}</div>`;
+ if(tab==='sum')h+=`<div class="bx"><h3>Unit lolos per region × brand</h3>${tbl(['REGION','>REALME','>TECNO','>ITEL','>TOTAL'],[['JAWA TIMUR','2.280','1.710','1.080','5.070'],['JAWA TENGAH','1.690','1.270','800','3.760'],['JAWA BARAT','1.420','1.050','660','3.130']],['TOTAL','5.390','4.030','2.540','11.960'])}</div>`;
+ return h}
+let mt='dealer';
+const MISS={dealer:['DEALER',7,['KODE','NAMA DEALER','REGION','SALES PERSON','>BARIS'],[['DLR-901','DEALER BARU CONTOH A','JAWA TIMUR','SALES CONTOH 02',9],['DLR-902','DEALER BARU CONTOH B','JAWA TENGAH','SALES CONTOH 04',6],['DLR-903','DEALER BARU CONTOH C','JAWA BARAT','SALES CONTOH 03',4]],'4 dealer lagi (5 baris) ada di file download.'],
+ prod:['PRODUK',3,['KODE PRODUK','NAMA BARANG','BRAND','>BARIS'],[['SKU-901','PRODUK CONTOH A','REALME',22],['SKU-902','PRODUK CONTOH B','TECNO',14],['SKU-903','PRODUK CONTOH C','ITEL',5]],''],
+ sales:['SALES PERSON',2,['SALES PERSON','REGION INDUK','>BARIS'],[['SALES BARU CONTOH A','JAWA TIMUR',5],['SALES BARU CONTOH B','JAWA BARAT',3]],'']};
+function belum(){const m=MISS[mt],tot=m[3].reduce((a,r)=>a+r[r.length-1],0),n=m[2].length;
+ sheet(`<h3>Belum ada di database</h3><div class="mu">Baris yang memakai data ini DITOLAK sampai dilengkapi.</div><div class="sg">${Object.entries(MISS).map(([k,v])=>`<button class="bt ${mt===k?'on':''}" onclick="mt='${k}';belum()">${v[0]} (${v[1]})</button>`).join('')}</div>${tbl(m[2],m[3],['TOTAL TAMPIL',...Array(n-2).fill(''),tot])}${m[4]?`<div class="mu">${m[4]}</div>`:''}`+
+ (mt==='sales'?`<div class="wn">Tambahkan dulu ke SALES PERSON → NIK. External boleh tanpa NIK DSM, penjualannya ikut pemegang dealer.</div><div class="row"><button class="bt" onclick="toast('Nama sales baru di-download (contoh)')">DOWNLOAD NAMA BARU</button><button class="bt p" onclick="upNik()">UPLOAD</button></div>`:`<div class="row"><button class="bt p" onclick="toast('File lengkapi master di-download (contoh)')">DOWNLOAD UNTUK DILENGKAPI</button></div>`)+
+ `<div class="row"><button class="bt" onclick="tutup()">TUTUP</button><button class="bt" onclick="tutup();run()">SCREENING ULANG</button></div>`)}
+function kirim(){sheet(`<h3>Kirim ke pratinjau ST</h3><div class="mu">Belum langsung masuk database. Cek dulu di pratinjau, baru publish.</div>${tbl(['KETERANGAN','ISI'],[['Bulan','November 2026'],['Lengkap sampai','30/11/2026'],['Brand','REALME, TECNO, ITEL, MOTOROLA'],['Baris','16.690']])}<div class="wn">73 baris ditolak tidak ikut terkirim.</div><div class="row"><button class="bt" onclick="tutup()">BATAL</button><button class="bt p" onclick="loading('Mengirim ke pratinjau…',['Menyusun data','Mengunggah','Memeriksa di server'],()=>{FL[6]=1;draw();sheet('<h3>Terkirim ke pratinjau ST</h3><div class=mu>Selanjutnya dibuka layar pratinjau upload ST yang sudah ada di DSM.</div><div class=row><button class=&quot;bt p&quot; onclick=tutup()>TUTUP</button></div>')})">KIRIM</button></div><div class="row"><button class="bt" onclick="toast('File ST di-download (contoh)')">DOWNLOAD FILE ST SAJA</button></div>`)}
+function salesNik(){sheet(`<h3>SALES PERSON → NIK</h3><div class="mu">Dipakai bersama. Ubah hanya Admin dan Super Admin.</div>${tbl(['SALES PERSON','NIK SALES','DIUBAH OLEH'],[['SALES CONTOH 01','NIK-0001','Bro Ary 04/12'],['SALES CONTOH 02','NIK-0002','Admin 01/12'],['SALES CONTOH 07','<span class=tg>BELUM DIISI</span>','-'],['SALES CONTOH 09','<span class=tg>EXTERNAL</span>','Admin 05/12']])}<div class="row"><button class="bt" onclick="toast('Excel di-download (contoh)')">DOWNLOAD</button><button class="bt p" onclick="upNik()">UPLOAD</button></div><div class="row"><button class="bt" onclick="tutup()">TUTUP</button></div>`)}
+function upNik(){loading('Memeriksa file…',['Membaca Excel','Membandingkan dengan DSM'],()=>sheet(`<h3>Pratinjau upload</h3><div class="kp"><div><small>BARU</small><b>3</b></div><div><small>BERUBAH</small><b>2</b></div><div><small>EXTERNAL</small><b>1</b></div><div><small>TETAP</small><b>91</b></div></div><div class="wn">1 sales NIK-nya tidak ada di DSM, dianggap EXTERNAL: penjualannya masuk ke pemegang dealer. Cek dulu, jangan sampai salah ketik. Baris yang tidak ada di file tidak dihapus.</div>${tbl(['SALES PERSON','NIK DI FILE','PENJUALAN MASUK KE'],[['SALES CONTOH 09','EXT-01','Pemegang dealer']])}<div class="row"><button class="bt" onclick="salesNik()">BATAL</button><button class="bt p" onclick="salesNik();toast('Disimpan (contoh)')">SIMPAN</button></div>`))}
+function setelan(){sheet(`<h3>Setelan analisa</h3><div class="mu">Tersimpan di server, sama untuk semua Admin.</div>${[['Harga per unit di bawah (% median type)',60],['QTY per baris mulai (unit)',20],['Turun dibanding screening sebelumnya (%)',30],['Batas baris per upload DSM',150000]].map(([l,v])=>`<div class="mu" style="margin-top:8px">${l}</div><input class="in" type="number" value="${v}">`).join('')}<div class="row"><button class="bt" onclick="salesNik()">SALES PERSON → NIK</button><button class="bt" onclick="toast('Contoh: pilih file setelan dari tool lama')">IMPORT SETELAN LAMA</button></div><div class="row"><button class="bt" onclick="tutup()">BATAL</button><button class="bt p" onclick="tutup();toast('Setelan disimpan (contoh)')">SIMPAN</button></div>`)}
+function draw(){$('stp').innerHTML=STEPS.map((s,i)=>`<button class="${i===step?'on':''}" onclick="go(${i})">${i+1} ${s}</button>`).join('');
+ $('pg').innerHTML=[pMaster,pRaw,pFilter,pHasil][step]();if(step===2&&OPEN.sales)sls();const keep=ROWS.filter(pass).length;
+ if(step===0)bar('','LANJUT KE RAW DATA','go(1)');if(step===1)raw?bar('','ATUR FILTER','go(2)'):$('btm').innerHTML='';
+ if(step===2)bar(`Baris dibawa<b>${f(keep)}</b>dari ${f(ROWS.length)}`,'JALANKAN SCREENING','run()','a');if(step===3)bar('Lolos<b>16.690</b>baris','KIRIM KE PRATINJAU ST','kirim()')}
+draw();
+</script></body></html>

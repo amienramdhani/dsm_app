@@ -4,7 +4,7 @@
  * Kunci = fungsi + akun + argumen + versi data (ACTIVE, kontak dealer, DATA_REV). Data berubah → kunci berubah → cache lama otomatis tidak dipakai.
  * Hanya fungsi tanpa efek samping (sudah diperiksa). Mode Demo & akun wajib-ganti-PIN tidak di-cache.
  */
-const DSM_CACHEABLE = ['apiDashboard', 'apiDealerHistory', 'apiDealerHistorySummary', 'apiDOS', 'apiPotensi', 'apiAnalisa', 'apiEarlyWarning', 'apiTeam', 'apiTeamComparison', 'apiCompare', 'apiGrowthType', 'apiExec', 'apiWeeklyAnalysis', 'apiKpiTree', 'apiTeamKpi', 'apiRank', 'apiMyRank', 'apiTransactions', 'apiTransactionGroups', 'apiDealerStock', 'apiDealerDetail'];
+const DSM_CACHEABLE = ['apiDashboard', 'apiDealerHistory', 'apiDealerHistorySummary', 'apiDOS', 'apiPotensi', 'apiAnalisa', 'apiEarlyWarning', 'apiTeam', 'apiTeamComparison', 'apiCompare', 'apiGrowthType', 'apiExec', 'apiWeeklyAnalysis', 'apiKpiTree', 'apiKpiRgmPanel', 'apiTeamKpi', 'apiRank', 'apiMyRank', 'apiTransactions', 'apiTransactionGroups', 'apiDealerStock', 'apiDealerDetail'];
 
 function dsm_cache_dir_(): string { $d = storage_dir_('cache'); return $d; }
 /** Versi kode: berubah kalau file PHP diganti, supaya cache hasil lama tidak terpakai setelah update aplikasi. */
