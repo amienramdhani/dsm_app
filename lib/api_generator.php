@@ -63,6 +63,10 @@ function apiGenData($token) {
     return [
         'sheets' => ['Master_Customer' => $cust, 'Master_Product' => $prod, 'Master_Brand' => $brand],
         'niks' => array_values(array_map('strval', array_keys($names))),
+        'people' => array_values(array_map(function ($p) { // [nik, nama, region, sub region]
+            $sub = (string) ($p['portfolio'] ?? '') !== '' ? (string) $p['portfolio'] : (string) ($p['region'] ?? '');
+            return [(string) $p['nik'], (string) ($p['nama'] ?? ''), (string) ($p['wilayah'] ?? '') !== '' ? (string) $p['wilayah'] : $sub, $sub];
+        }, $meta['people'] ?? [])),
         'store' => genStoreRead_(),
         'at' => gmdate('c'),
         'user' => (string) ($u['nama'] ?? $u['nik']),

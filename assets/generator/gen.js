@@ -227,7 +227,7 @@ function runScreen(stay){if(!RAW||!masterReady())return;const K=RAW.K,M=MASTER,t
  const pairs=Object.values(PM).map(P=>{P.dealers=Object.values(P.D).sort((a,b)=>b.q-a.q);delete P.D;P.dealers.forEach(d=>d.act=pemAct.has(d.k+'|'+P.pem));P.guess=P.dealers.some(d=>d.act)?'bantu':'telat';P.sreg=regOf(P.nik);P.preg=regOf(P.pem);return P}).sort((a,b)=>b.q-a.q);
  // ---- master belum lengkap ----
  const miss={user:Object.entries(mU).map(([n,o])=>({n,rows:o.n,q:o.q,reg:Object.entries(o.reg).sort((a,b)=>b[1]-a[1])[0][0]})).sort((a,b)=>b.q-a.q),
-  dealer:Object.entries(mD).map(([k,o])=>{const s=Object.entries(o.s).sort((a,b)=>b[1]-a[1])[0][0];return {k,induk:o.induk,nama:o.nama,kota:o.kota,sub:o.sub,big:o.big,sales:s,nik:M.sales[s]||'',q:o.q,n:o.n}}).sort((a,b)=>b.q-a.q),
+  dealer:Object.entries(mD).map(([k,o])=>{const s=Object.entries(o.s).sort((a,b)=>b[1]-a[1])[0][0];const nik=M.sales[s]||'',g=DSM_ORG[nik];return {k,induk:o.induk,nama:o.nama,kota:o.kota,sub:g?g.sub:o.sub,big:g?g.big:o.big,sales:s,nik,q:o.q,n:o.n}}).sort((a,b)=>b.q-a.q),
   prod:Object.entries(mP).map(([k,o])=>Object.assign({k},o)).sort((a,b)=>b.q-a.q)};
  // ---- banners ----
  const banners=[];const buDates={};out.forEach(([r,x])=>{const b=N(r[K.bu]);(buDates[b]=buDates[b]||new Set()).add(x.d)});
@@ -363,7 +363,7 @@ function drawFlow(){drawSplit();const R=RES;FLOW=LS.get(flowKey(),{});const m=R.
  const SH=[nMiss?f(nMiss)+' data':'lengkap',nBad?f(nBad)+' dealer':'standar',(nMiss||nBad)?'export DSM':'tidak perlu',nP?f(nDec)+' / '+f(nP):'tidak ada',nLa?f(nLa)+' sales':'tidak ada',nTr?f(nTr)+' baris':'tidak ada',R.period===R.pEnd?R.period:R.period+' – '+R.pEnd];
  $('flow').innerHTML=`<div class="card glass flow"><div class="fl-h"><b>🧭 Urutan kerja</b><span>${nd} dari ${S.length} langkah beres</span></div>
  <div class="st">${S.map((x,i)=>`<div class="s ${x.done||x.skip?'ok':''} ${i&&(S[i-1].done||S[i-1].skip)?'lnk':''} ${i===cur?'now':''} ${i===sel?'sel':''}" onclick="flSel=${i};drawFlow()"><div class="c">${x.done||x.skip?'✓':i+1}</div><b>${x.t.replace(/ \(.*\)/,'')}</b><small>${SH[i]}</small></div>`).join('')}</div>
- <div class="det ${X.done||X.skip?'ok':''}"><div class="t"><b>Langkah ${sel+1} · ${X.t}${X.done||X.skip?' ✓':''}</b><small>${X.d}</small></div>${X.man?`<button class="btn ${FLOW[X.man]?'gh':''}" onclick="flSel=${FLOW[X.man]?sel:Math.min(sel+1,S.length-1)};tick('${X.man}')">${FLOW[X.man]?'↺ Batal sudah':'✓ Sudah, lanjut ›'}</button>`:''}</div></div>`;showStep(sel,S)}
+ <div class="detb ${X.done||X.skip?'ok':''}"><div class="t"><b>Langkah ${sel+1} · ${X.t}${X.done||X.skip?' ✓':''}</b><small>${X.d}</small></div>${X.man?`<button class="btn ${FLOW[X.man]?'gh':''}" onclick="flSel=${FLOW[X.man]?sel:Math.min(sel+1,S.length-1)};tick('${X.man}')">${FLOW[X.man]?'↺ Batal sudah':'✓ Sudah, lanjut ›'}</button>`:''}</div></div>`;showStep(sel,S)}
 function drawRegion(){const R=RES,RG=R.rg,B=RG.bad;const nBad=B.length,nLa=R.la.length;
  $('rgTab').innerHTML=`🗺️ Cek Region <span class="bd">${nBad+nLa}</span>`;
  const BL=rgShowAll?B:B.slice(0,50);
@@ -416,14 +416,14 @@ function txtSheet(aoa,widths){const ws=XLSX.utils.aoa_to_sheet(aoa);if(widths)ws
 function guide(lines){return XLSX.utils.aoa_to_sheet(lines.map(l=>[l]))}
 const refTrx=r=>[RAW.K.div,RAW.K.reg,RAW.K.sales].map(i=>String(r[i]??'').trim()||'-').join(' | ').slice(0,100);
 function dlST(part){if(!RES)return;if(part==null&&RES.chunks&&RES.chunks.length>1){toast('File kebesaran, pakai tombol File 1, 2, … di bawah');return}if((part==null||part===0)&&RES.tolN&&!CAPTURE&&!confirm(`${f(RES.tolN)} baris DITOLAK tidak ikut di file ini, jadi ST bisa kurang dari yang sebenarnya.\n\nTetap download?`))return;
- const K=RAW.K,H=['TANGGAL TRANSAKSI','BADAN USAHA','NO TRANSAKSI','NOMOR SJ','KODE GUDANG','KODE PRODUK','KODE CUSTOMER','NIK SALES','QTY','AMOUNT','ID_BARIS','REF_TRANSAKSI'];
+ const K=RAW.K,H=['TANGGAL TRANSAKSI','BADAN USAHA','NO TRANSAKSI','NOMOR SJ','KODE GUDANG','KODE PRODUK','KODE CUSTOMER','NIK SALES','NAMA SALES','QTY','AMOUNT','ID_BARIS','REF_TRANSAKSI'];
  const pm={};RES.pairs.forEach(p=>pm[p.key]=p);let gn=0;
- const CH=part!=null?RES.chunks[part]:null,MS=CH?new Set(CH.ms):null;const aoa=[H];RES.out.forEach(([r,x])=>{if(MS&&!MS.has(x.d.slice(0,7)))return;let nik=x.nik;if(x.pk){const p=pm[x.pk];const d=p&&p.dealers.find(d=>d.k===x.c[0]);if(d&&dact(p,d)==='ganti'){nik=x.c[3];gn++}}aoa.push([x.d,String(r[K.bu]??'').trim(),x.doc,code(r[K.sj]),code(r[K.gd]),x.sku,x.cust,nik,x.qty,x.amt,x.line,refTrx(r)])});
- const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,txtSheet(aoa,[12,10,14,14,10,14,12,15,6,13,16,56]),'Master_Transaksi');if(CAPTURE){CAPTURE(XLSX.write(wb,{type:'array',bookType:'xlsx'}),CH?CH.name:stName());return}XLSX.writeFile(wb,CH?CH.name:stName());toast('File ST diunduh ✓'+(gn?` · ${f(gn)} baris NIK diganti ke pemegang`:''))}
+ const CH=part!=null?RES.chunks[part]:null,MS=CH?new Set(CH.ms):null;const aoa=[H];RES.out.forEach(([r,x])=>{if(MS&&!MS.has(x.d.slice(0,7)))return;let nik=x.nik;if(x.pk){const p=pm[x.pk];const d=p&&p.dealers.find(d=>d.k===x.c[0]);if(d&&dact(p,d)==='ganti'){nik=x.c[3];gn++}}aoa.push([x.d,String(r[K.bu]??'').trim(),x.doc,code(r[K.sj]),code(r[K.gd]),x.sku,x.cust,nik,(DSM_ORG[nik]||{}).nama||'',x.qty,x.amt,x.line,refTrx(r)])});
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,txtSheet(aoa,[12,10,14,14,10,14,12,15,26,6,13,16,56]),'Master_Transaksi');if(CAPTURE){CAPTURE(XLSX.write(wb,{type:'array',bookType:'xlsx'}),CH?CH.name:stName());return}XLSX.writeFile(wb,CH?CH.name:stName());toast('File ST diunduh ✓'+(gn?` · ${f(gn)} baris NIK diganti ke pemegang`:''))}
 function dlMaster(){const m=RES.miss,wb=XLSX.utils.book_new();
  XLSX.utils.book_append_sheet(wb,guide(['PAKET LENGKAPI MASTER · dibuat ST Generator '+new Date().toLocaleString('id-ID'),'','Urutan upload ke DSM (wajib berurutan):','1. Template_User  → Admin › Tambah user massal. Isi NIK dan NIK_ATASAN dulu (kolom kosong). Hapus baris yang bukan orang (misal ONLINE, VACANT).','2. Template_Dealer → Admin › Tambah dealer baru. NIK SALES kosong = sales-nya belum punya NIK, isi setelah langkah 1. ALAMAT & No. HP boleh dilengkapi.','3. Master_Product → upload Master Product.','4. Export master DSM lagi, lalu taruh di ST Generator (kotak Langkah 1 atau tombol Ganti master). Screening jalan ulang otomatis.','','Sumber data: '+RAW.info.map(x=>x.name).join(', ')+' · periode '+RES.pLbl+' · data s.d. '+RES.maxD]),'PETUNJUK');
  if(m.user.length)XLSX.utils.book_append_sheet(wb,txtSheet([['NIK','NAMA','POSISI','REGION','NIK_ATASAN','WILAYAH_ADMIN'],...m.user.map(s=>['',s.n,'SALES',s.reg,'',''])],[16,30,10,24,16,16]),'Template_User');
- if(m.dealer.length)XLSX.utils.book_append_sheet(wb,txtSheet([['KODE_DEALER_UNIQ','KODE_INDUK_DEALER','NAMA INDUK CUSTOMER','NIK SALES','KOTA','ALAMAT','No. HP','SUB REGION','REGION'],...m.dealer.map(d=>[d.k,d.induk,d.nama,d.nik,d.kota,'','',d.sub,d.big])],[16,16,34,16,16,30,14,22,24]),'Template_Dealer');
+ if(m.dealer.length)XLSX.utils.book_append_sheet(wb,txtSheet([['KODE_DEALER_UNIQ','KODE_INDUK_DEALER','NAMA INDUK CUSTOMER','NIK SALES','NAMA SALES','KOTA','ALAMAT','No. HP','SUB REGION','REGION'],...m.dealer.map(d=>[d.k,d.induk,d.nama,d.nik,(DSM_ORG[d.nik]||{}).nama||d.sales,d.kota,'','',d.sub,d.big])],[16,16,34,16,26,16,30,14,22,24]),'Template_Dealer');
  if(m.prod.length)XLSX.utils.book_append_sheet(wb,txtSheet([['KODE BARANG','NAMA BARANG','BRAND','KATEGORI PRODUK','TYPE','STATUS'],...m.prod.map(d=>[d.k,d.nama,d.brand,d.kat,d.type,'ACTIVE'])],[14,44,12,14,28,8]),'Master_Product');
  XLSX.writeFile(wb,`Lengkapi_Master_${sfx()}.xlsx`);toast('Paket lengkapi master diunduh ✓')}
 function dlTransfer(){const T=trRows();if(!T.length)return;const H=['KODE CUSTOMER','NAMA CUSTOMER','BRAND','LOKASI DEALER','BIG REGION PIC','REGION PIC','NIK SALES SAAT INI','NAMA SALES SAAT INI','NEW_SALES_NIK','EFFECTIVE_DATE','NOTE'];
@@ -452,14 +452,14 @@ if(MASTER&&!MASTER.parts)MASTER=null;
 showMaster();
 
 /* ====== DSM: master dari database, setelan bersama, kirim ke Upload Regional ====== */
-let CAPTURE=null,DSM_NIK=new Set();
+let CAPTURE=null,DSM_NIK=new Set(),DSM_ORG={};
 const dd2=d=>d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
 
 function modal(h){let m=$('mm');if(!m){m=document.createElement('div');m.id='mm';m.className='modal';document.body.appendChild(m);m.onclick=e=>{if(e.target===m)m.classList.remove('on')}}m.innerHTML='<div class="card">'+h+'</div>';m.classList.add('on')}
 const shut=()=>$('mm').classList.remove('on');
 const BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],ml=m=>BL[+m.slice(5)-1]+' '+m.slice(0,4);
 const salesRows=()=>STORE.sales.data||[];
-function applyServer(d){for(const k of Object.keys(STORE))STORE[k]=d.store[k];DSM_NIK=new Set(d.niks.map(code));
+function applyServer(d){for(const k of Object.keys(STORE))STORE[k]=d.store[k];DSM_NIK=new Set(d.niks.map(code));DSM_ORG={};(d.people||[]).forEach(p=>DSM_ORG[code(p[0])]={nama:p[1],big:p[2],sub:p[3]});
  const m=emptyMaster(),at=d.at,put=(k,sheet,rows)=>{if(findHead(rows,MP[k][3])<0)return;const n=applyPart(m,k,rows);m.parts[k]={name:'Database DSM',sheet,at,n}};
  put('prod','Master_Product',d.sheets.Master_Product);put('cust','Master_Customer',d.sheets.Master_Customer);put('brand','Master_Brand',d.sheets.Master_Brand);
  const S=salesRows();if(S.length){const n=applyPart(m,'sales',[['SALES PERSON','NIK SALES','REGION'],...S]);m.parts.sales={name:'Sales person → NIK (server)',sheet:'SALES PERSON',at:STORE.sales.at||at,n}}else{m.sales={};m.salesReg={};m.listed={}}

@@ -851,3 +851,6 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - Popup terjadwal tetap butuh cron notif_cli.php.
 - Panel Notifikasi Khusus hanya ada di halaman Perangkat (topik Panduan a-notif masih menyebut Admin › Master & KPI: belum diperiksa/dirapikan).
 - Belum dites: server asli, MySQL asli, HP sungguhan, akun Telemarketing.
+
+## 2026-12-05 · Region dealer baru ikut Sales (sudah dikodekan)
+- Lihat CHANGELOG. Catatan: Dealer Tutup dan halaman Analisa (tersembunyi) masih membaca kolom REGION master sebagai "sub", jadi dealer baru tampil region besar di sana (sama seperti dealer lama yang sudah dirapikan). Belum diubah.

@@ -325,7 +325,9 @@ function validateDealers_($rows, array $db, array $u): array {
         foreach ($clean as $v) if (mb_strlen($v) > 500) $err('teks maksimal 500 karakter.');
         $usedUniq[$uniq] = 1;
         if (!isset($parents[$parent])) $parents[$parent] = ['nik' => $nik];
-        $out[] = array_merge($clean, ['NAMA CUSTOMER' => $clean['NAMA INDUK CUSTOMER'], 'REGION' => js_or($p['portfolio'] ?? null, $p['region'] ?? null), 'SALES' => $p['nama']]);
+        // 5 Des 2026: REGION & SUB REGION dealer BARU selalu ikut Sales pemegang (isi file diabaikan).
+        $sub = text_(js_or($p['portfolio'] ?? null, $p['region'] ?? null));
+        $out[] = array_merge($clean, ['NAMA CUSTOMER' => $clean['NAMA INDUK CUSTOMER'], 'REGION' => text_(js_or($p['wilayah'] ?? null, $sub)), 'SUB REGION' => $sub, 'SALES' => $p['nama']]);
     }
     return $out;
 }
@@ -334,6 +336,7 @@ function apiDealerTemplate($token) {
     return templateXlsx_('Template-Dealer-Baru.xlsx', 'Template_Dealer', DEALER_TEMPLATE_HEADERS, [], [
         'KODE_DEALER_UNIQ = kode toko/dealer unik (disimpan sebagai ID_DEALER).',
         'KODE_INDUK_DEALER = kode induk/customer (disimpan sebagai KODE CUSTOMER) dan boleh sama untuk beberapa toko.',
+        'REGION dan SUB REGION otomatis mengikuti Sales di NIK SALES. Kolom SUB REGION di file diabaikan.',
         'Simpan sebagai XLSX, lalu Admin > Tambah dealer > Periksa upload dealer.'
     ]);
 }

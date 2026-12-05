@@ -257,6 +257,8 @@ G.topics.push({id:'a-generator',group:'admin',title:'Generator Sell Thru',roles:
   ['Sales ada di daftar, NIK terdaftar di DSM','Penjualan masuk ke sales tersebut.'],
   ['Sales external atau NIK kosong','Penjualan masuk ke pemegang dealer.'],
   ['SALES PERSON di raw kosong atau "-"','Penjualan masuk ke pemegang dealer.'],
+  ['Kolom NAMA SALES di file hasil','Hanya untuk dibaca di Excel. Tidak perlu dihapus; DSM tetap memakai NIK SALES.'],
+  ['REGION & SUB REGION dealer baru','Otomatis mengikuti Sales pada NIK SALES, bukan dari raw atau isi file.'],
   ['LOLOS / PERLU DILIHAT / DITOLAK','Lolos masuk file. Perlu dilihat tetap masuk file tetapi janggal. Ditolak tidak masuk file.'],
   ['Tersimpan di server','Setelan, filter bawaan, pilihan Beda Pemegang, dan daftar Sales person dipakai bersama semua Admin. Centang tugas dan pembanding screening sebelumnya hanya di perangkat ini.']],
  faq:[

@@ -1399,3 +1399,13 @@ Validation:
 - Frontend: assets/notif.js (form, popup bawah, daftar sudah baca), assets/dsm.js (cek saat dibuka, hapus saat keluar), panduan-content.js.
 - Tes lokal (MariaDB): validasi tanggal/panjang, hak akses (bukan penerima, bukan pengirim), migrasi tabel lama, jadwal lewat cron, UI 390px dan 1440px. Belum di server asli.
 - Revisi: desktop (lebar 861px ke atas) popup tampil di tengah; HP tetap dari bawah (assets/notif.js). Dicek 1440px dan 390px di server tes.
+
+## 2026-12-05 · Region dealer baru ikut Sales + kolom NAMA SALES di hasil Generator
+- Dealer BARU (upload Generator, upload manual, tambah satu): REGION = region Sales, SUB REGION = sub region Sales; isi file diabaikan. Kotak SUB REGION di form tambah dealer dihapus. Dealer lama tidak diubah.
+- Generator: Master_Transaksi dan Template_Dealer punya kolom NAMA SALES (tidak dibaca saat upload); pratinjau dealer baru memakai region Sales.
+- File: lib/bulk.php, lib/sheetio.php, lib/api_generator.php, assets/generator/gen.js, assets/dsm.js, panduan-content.js.
+- Tes lokal: tambah satu dealer, upload file dealer (REGION/SUB REGION ngaco tertimpa), Pratinjau ST 8.306 baris dari file ber-NAMA SALES, hasil screening sama dengan generator lama, paket dealer baru. Belum di server asli.
+
+## 2026-12-05 · Generator: tabel laporan (Ditolak / Perlu dilihat) tidak rapi
+- Sebab: class `.det` dipakai dua hal (kotak tabel dan banner tugas), jadi tabel kena padding: baris muncul di atas judul kolom dan kanan terpotong. Banner diganti class `.detb`.
+- File: assets/generator/gen.js, assets/generator/gen.css. Dicek di server tes 1100px dan 390px; banner tugas tidak muncul di data tes.

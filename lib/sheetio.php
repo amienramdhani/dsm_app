@@ -1237,7 +1237,7 @@ const TEMPLATE_GUIDE = [
     ['KOTA', 'Opsional', 'SUMEDANG'],
     ['ALAMAT', 'Opsional', 'Jl. Raya Jatinunggal'],
     ['No. HP', 'Opsional. Nomor WhatsApp, awali 08/62', '081234567890'],
-    ['SUB REGION', 'Opsional. Info tambahan', 'BIG TASIK']],
+    ['SUB REGION', 'Diabaikan. Otomatis ikut Sales di NIK SALES', '']],
     'notes' => ['KODE_DEALER_UNIQ = identitas toko yang unik (disimpan pada ID_DEALER di database).', 'KODE_INDUK_DEALER = kode induk/customer (disimpan pada KODE CUSTOMER di database) dan boleh dipakai lebih dari satu toko.', 'Maksimal 500 dealer per file. Satu baris tidak valid membatalkan seluruh upload.', 'Menambah dealer tidak otomatis jadi NOO; NOO dihitung dari transaksi pertama per brand.'],
     'ex' => [['BT03283', '008.448', 'Tunggal Jaya Sumedang', '2025.04.23.06', 'SUMEDANG', 'Jl. Raya Jatinunggal', '081234567890', 'BIG TASIK']] ],
   'Template_User' => [ 'title' => 'Tambah user massal', 'cols' => [
