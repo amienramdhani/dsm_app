@@ -314,3 +314,44 @@ html body #app .infChip.on{background:#10394E!important;color:#fff!important;bor
 #app .infArc{font-size:9px;font-weight:800;background:#EEF2F7;color:#64748b;border-radius:4px;padding:1px 5px}#app .infF{font-size:9px;font-weight:800;background:#EEF3F8;color:#10394E;border-radius:4px;padding:1px 5px}#app .infEmpty{text-align:center;color:#64748b;padding:28px!important}
 @media(max-width:760px){#app .infG{grid-template-columns:1fr}#app .infBar #infoQuery{width:100%}#app .infCnt{margin-left:0}}
 html body #app table.infT td{font-size:11.5px!important;line-height:1.4!important;padding:6px 10px!important}html body #app table.infT td small{font-size:10.5px!important}
+
+/* 2026-12-07 Reaktivasi: ringkasan per level + Status Dealer (mockup dsm-reactivation-per-level*.html) */
+html body #app .v6mvG.one{grid-template-columns:minmax(0,1fr)}
+html body #app .v6mvX{padding:0!important;overflow:hidden}
+html body #app .v6mvTabs{display:flex;background:#F5F8FC;border-bottom:1px solid #E2E9F1}
+html body #app .v6mvTabs button{flex:0 0 auto;border:0!important;background:transparent!important;border-radius:0!important;padding:10px 16px!important;border-bottom:3px solid transparent!important;font-size:11px!important;font-weight:800!important;text-transform:uppercase;color:#15303F!important;cursor:pointer}
+html body #app .v6mvTabs button.on{background:#fff!important;color:#0E5BAE!important;border-bottom-color:#0E5BAE!important}
+html body #app .v6mvX .ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px}
+html body #app .v6mvLock{margin-left:auto;font-size:10px;font-weight:800;background:#E2F5EA;color:#0E6E48;padding:3px 7px;border-radius:4px;display:inline-block}
+html body #app .v6mvSeg{display:flex;gap:4px;padding:8px 12px;flex-wrap:wrap;background:#F5F8FC;border-top:1px solid #E2E9F1;border-bottom:1px solid #E2E9F1;align-items:flex-end}
+html body #app .v6mvSeg .chip{text-transform:uppercase;border-radius:6px!important;font-weight:800;font-size:11px}
+html body #app .v6mvSeg .chip.on{background:#0E5BAE!important;color:#fff!important;border-color:#0E5BAE!important}
+html body #app .v6mvBr{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;color:#51657a}html body #app .v6mvBr select{min-width:130px;height:30px}
+html body #app .v6mvLab{padding:6px 12px;font-size:11px;color:#51657a;border-bottom:1px solid #E2E9F1}
+html body #app .v6mvX .v6mvNote{padding:0 12px 8px}
+html body #app .v6mvSel{font-size:10px;font-weight:800;background:#E8F1FC;color:#0E5BAE;padding:3px 7px;border-radius:4px}
+html body #app table.v6mvT tr.clickable.on td{background:#E8F1FC}
+/* HP */
+html body #app .v6mvSw{display:flex;gap:2px;background:#EEF3FA;border-radius:6px;padding:3px;margin:4px 0 8px}
+html body #app .v6mvSw button{flex:1;border:0!important;background:transparent!important;border-radius:5px!important;font-size:10px!important;font-weight:800!important;padding:8px 2px!important;text-transform:uppercase;color:#15303F!important}
+html body #app .v6mvSw button.on{background:#0E5BAE!important;color:#fff!important}
+html body #app .v6mvFl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+html body #app .v6mvFl label{font-size:9.5px;font-weight:800;color:#6B7C8E;text-transform:uppercase;display:block}html body #app .v6mvFl select{width:100%;height:32px;margin-top:2px}
+html body #app .v6mvMob .v6mvLock{margin:0 0 6px}
+html body #app .v6mvMob .v6mvBr{margin:0;display:block}html body #app .v6mvMob .v6mvBr select{min-width:0;width:100%;margin-top:2px;height:32px}
+html body #app .v6mvMob .v6mvLab{padding:0 0 6px;border:0;font-size:10px}
+html body #app .v6mvMob .v6mvS{max-height:420px;margin:0 -12px}
+html body #app table.v6mvTm{width:max-content;min-width:100%}
+html body #app table.v6mvTm th,html body #app table.v6mvTm td{font-size:10.5px}
+html body #app table.v6mvTm th:first-child,html body #app table.v6mvTm td:first-child{position:sticky;left:0;z-index:2;background:#fff;border-right:1px solid #D5DFEA;min-width:150px;max-width:150px;white-space:normal}
+html body #app table.v6mvTm thead th:first-child{z-index:4;background:#E6EBF1}
+html body #app table.v6mvTm tr.totalRow td:first-child{z-index:4;background:#E6EBF1}
+html body #app table.v6mvTm td small{display:block;font-size:9px;color:#6B7C8E;margin-top:1px;font-weight:400}
+:is(#app,.modal) .v6mvShS{font-size:10px;color:#6B7C8E;margin-bottom:6px}
+:is(#app,.modal) .v6mvShI{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid #E9EEF4;background:#fff;padding:9px 4px;cursor:pointer}
+:is(#app,.modal) .v6mvShI b{display:block;font-size:11px;font-weight:600}:is(#app,.modal) .v6mvShI small{display:block;font-size:9.5px;color:#6B7C8E}
+html body #app table.v6mvTm td small{font-size:9px!important;line-height:1.25;color:#6B7C8E!important;font-weight:400!important}
+html body #app .v6mvMob p.muted,html body #app .v6mvMob .v6mvLab{font-size:10px!important;line-height:1.35;color:#6B7C8E}
+:is(#app,.modal) .v6mvShS{white-space:normal}
+:is(#app,.modal) .v6mvShF{position:sticky;bottom:0;background:#fff;padding:8px 0 2px;margin-top:6px}
+:is(#app,.modal) .v6mvShF button{width:100%;height:38px;border:1px solid #C9D6E4;background:#fff;border-radius:6px;font-weight:800;font-size:12px;text-transform:uppercase;color:#15303F}

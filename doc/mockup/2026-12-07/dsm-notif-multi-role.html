@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup · Notifikasi Khusus pilih beberapa role</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EEF3FA;font:12px Inter,system-ui,sans-serif;color:#15303F;padding:14px}
+.w{max-width:980px;margin:0 auto}.card{background:#fff;border:1px solid #D5DFEA;border-radius:10px;padding:12px;margin-bottom:14px}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;background:#FCE9C8;color:#7A4B00;margin-bottom:8px}.tag.g{background:#DDF3E4;color:#14663A}
+.lab{font-size:10px;font-weight:700;color:#51657a;text-transform:uppercase;margin:8px 0 6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{font:700 11px Inter,system-ui,sans-serif;text-transform:uppercase;border:1px solid #C9D6E4;background:#fff;color:#15303F;border-radius:6px;padding:7px 10px;cursor:pointer}
+.chips button.on{background:#E8F1FC;color:#0E5BAE;border-color:#0E5BAE}
+.chips button.on::before{content:"✓ ";font-weight:800}
+.info{margin-top:10px;padding:8px 10px;border:1px solid #BFE6EA;background:#E8F7F8;border-radius:6px;color:#14525C;font-size:11px}
+.act{display:flex;gap:6px;margin-top:8px}.act button{font:700 10px Inter,system-ui,sans-serif;text-transform:uppercase;border:1px solid #C9D6E4;background:#fff;border-radius:6px;padding:6px 9px;cursor:pointer}
+.note{font-size:11px;color:#51657a;margin-bottom:10px}
+</style></head><body><div class="w">
+<div class="note"><b>MOCKUP · Notifikasi Khusus › Kirim Notifikasi › sasaran PER ROLE.</b> Data contoh sesuai layar lu. Klik beberapa role di USULAN.</div>
+<div class="card"><span class="tag">SEKARANG</span><div class="lab">Sasaran (sesuai cakupan anda)</div>
+<div class="chips"><button>Semua tim saya (117)</button><button class="on" style="background:#E8F1FC;color:#0E5BAE;border-color:#0E5BAE">Per role</button><button>Per sub region</button><button>Orang tertentu</button></div>
+<div class="chips" style="margin-top:8px"><button class="on" style="">ADMIN (2)</button><button>ASM (19)</button><button>RGM (5)</button><button>SALES (77)</button></div>
+<div class="info">Popup akan muncul untuk <b>2 orang</b> saat mereka membuka DSM. <i>(hanya 1 role bisa dipilih)</i></div></div>
+<div class="card"><span class="tag g">USULAN</span><div class="lab">Sasaran (sesuai cakupan anda)</div>
+<div class="chips" id="t"><button>Semua tim saya (117)</button><button class="on">Per role</button><button>Per sub region</button><button>Orang tertentu</button></div>
+<div class="lab">Role (boleh pilih lebih dari satu)</div><div class="chips" id="r"></div>
+<div class="act"><button id="all">PILIH SEMUA ROLE</button><button id="clr">KOSONGKAN</button></div>
+<div class="info" id="i"></div></div>
+<div class="card"><span class="tag g">USULAN · PER SUB REGION</span><div class="lab">Sasaran (sesuai cakupan anda)</div>
+<div class="chips"><button>Semua tim saya (117)</button><button>Per role</button><button class="on">Per sub region</button><button>Orang tertentu</button></div>
+<div class="lab">Sub region (boleh pilih lebih dari satu)</div><div class="chips" id="g"></div>
+<div class="act"><button id="gall">PILIH SEMUA SUB REGION</button><button id="gclr">KOSONGKAN</button></div>
+<div class="info" id="gi"></div></div>
+</div><script>
+const R=[['ADMIN',2],['ASM',19],['BOARD OF DIRECTOR',2],['CHIEF COMMERCIAL OFFICER',1],['CHIEF OPERATING OFFICER',2],['HEAD OF SALES',1],['RGM',5],['SALES',77],['SUPER ADMIN',4],['TELEMARKETING',4]];
+const on=new Set(['ADMIN','RGM']);const $=i=>document.getElementById(i);
+function d(){$('r').innerHTML=R.map(([r,n])=>`<button class="${on.has(r)?'on':''}" data-r="${r}">${r} (${n})</button>`).join('');
+ const n=R.filter(x=>on.has(x[0])).reduce((a,x)=>a+x[1],0);
+ $('i').innerHTML=on.size?`Popup akan muncul untuk <b>${n} orang</b> (${[...on].join(' + ')}) saat mereka membuka DSM.`:'Pilih minimal satu role.';
+ document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{on.has(b.dataset.r)?on.delete(b.dataset.r):on.add(b.dataset.r);d()})}
+const G=[['JAWA TIMUR 1',14],['JAWA TIMUR 2',11],['JAWA BARAT 1',16],['JAWA BARAT 2',12],['SUMATERA BAG. TENGAH',9],['SUMATERA BAG. SELATAN',10]],gon=new Set(['JAWA TIMUR 1','JAWA TIMUR 2']);
+function gd(){$('g').innerHTML=G.map(([r,n])=>`<button class="${gon.has(r)?'on':''}" data-g="${r}">${r} (${n})</button>`).join('');const n=G.filter(x=>gon.has(x[0])).reduce((a,x)=>a+x[1],0);
+ $('gi').innerHTML=gon.size?`Popup akan muncul untuk <b>${n} orang</b> (${[...gon].join(' + ')}) saat mereka membuka DSM.`:'Pilih minimal satu sub region.';
+ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{gon.has(b.dataset.g)?gon.delete(b.dataset.g):gon.add(b.dataset.g);gd()})}
+$('gall').onclick=()=>{G.forEach(x=>gon.add(x[0]));gd()};$('gclr').onclick=()=>{gon.clear();gd()};gd();
+$('all').onclick=()=>{R.forEach(x=>on.add(x[0]));d()};$('clr').onclick=()=>{on.clear();d()};d();
+</script></body></html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup v2 · Reaktivasi + Status Dealer per level</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EEF3FA;font:12px Inter,system-ui,sans-serif;color:#15303F;padding:14px}
+.w{max-width:980px;margin:0 auto}.note{font-size:12px;color:#51657a;margin-bottom:10px}.note b{color:#15303F}
+.opt{display:flex;gap:6px;margin-bottom:12px;align-items:center;flex-wrap:wrap}.opt span{font-weight:700;font-size:11px}
+button{font:700 11px Inter,system-ui,sans-serif;text-transform:uppercase;border:1px solid #C9D6E4;background:#fff;color:#15303F;border-radius:6px;padding:7px 10px;cursor:pointer}
+button.on{background:#0E5BAE;color:#fff;border-color:#0E5BAE}
+.card{background:#fff;border:1px solid #D5DFEA;border-radius:10px;overflow:hidden;margin-bottom:14px}
+.hd{padding:10px 12px;border-bottom:1px solid #E2E9F1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hd .t{font-weight:700;font-size:13px}.hd .s{color:#6B7C8E;font-size:11px}
+.lock{margin-left:auto;font-size:10px;font-weight:700;background:#E2F5EA;color:#0E6E48;padding:3px 7px;border-radius:4px}
+.tabs{display:flex;border-bottom:1px solid #E2E9F1;background:#F5F8FC}.tabs button{border:0;border-radius:0;background:transparent;padding:10px 14px;border-bottom:3px solid transparent}.tabs button.on{background:#fff;color:#0E5BAE;border-bottom-color:#0E5BAE}
+.seg{display:flex;gap:4px;padding:8px 12px;flex-wrap:wrap;background:#F5F8FC;border-bottom:1px solid #E2E9F1}
+.lab{padding:6px 12px;font-size:11px;color:#51657a;border-bottom:1px solid #E2E9F1}.sc{max-height:300px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:11px;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:#E6EBF1;text-align:left;padding:6px 9px;font-weight:700;border-bottom:2px solid #15303F;white-space:nowrap}
+td{padding:4px 9px;border-bottom:1px solid #E9EEF4;white-space:nowrap}th.n,td.n{text-align:right}
+tr.row:hover td{background:#F3F8FE;cursor:pointer}tr.sel td{background:#E8F1FC}
+tfoot td{position:sticky;bottom:0;background:#E6EBF1;font-weight:700;border-top:2px solid #15303F}
+.red{color:#B3261E}.hint{padding:8px 12px;font-size:11px;color:#6B7C8E}
+.st{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px}
+.ACTIVE{background:#E4F4E8;color:#237A36}.PASSIVE{background:#FDF3DC;color:#9A6400}.IDLE{background:#FCEBDC;color:#C24F0C}.INACTIVE{background:#FBE6E5;color:#B4332E}.PROSPECT{background:#E3EEF9;color:#1E6FBF}
+.RECOVERY{background:#E4ECF7;color:#1E5FB8}.REACTIVATION{background:#FCE9C8;color:#7A4B00}.ACTIVATION{background:#DDF3E4;color:#14663A}.RETENTION{background:#EEE;color:#444}.BELUM{background:#FBE0DE;color:#B3261E}
+</style></head><body><div class="w">
+<div class="note"><b>MOCKUP v2 · Analisa › Reaktivasi Dealer.</b> Data contoh. Pilih <b>OPSI A</b> (satu kartu, dua tab) atau <b>OPSI B</b> (dua kartu terpisah, atas-bawah). Klik baris mana pun → Daftar Dealer orang itu muncul di bawah.</div>
+<div class="opt"><span>TAMPILAN:</span><button id="oa" class="on">OPSI A · TAB</button><button id="ob">OPSI B · DUA KARTU</button></div>
+<div id="area"></div>
+<div class="card" id="dl" style="display:none"><div class="hd"><span class="t">DAFTAR DEALER</span><span class="s" id="dls"></span><button id="dlx" style="margin-left:auto">LEPAS FILTER</button></div><div class="sc"><table><thead><tr><th>KODE</th><th>NAMA DEALER</th><th>REGION</th><th>SUB REGION</th><th>ASM</th><th>SALES</th><th>STATUS</th></tr></thead><tbody id="dlb"></tbody></table></div></div>
+</div>
+<script>
+const RC=['RECOVERY','REACTIVATION','ACTIVATION','RETENTION','BELUM ORDER'],SC=['ACTIVE','PASSIVE','IDLE','INACTIVE','PROSPECT'];
+const D=[
+['ARHMAN ISMAIL RATULOLY','ROBBY AGUSTINA','HENDRA SETIA PERMANA','JAWA TIMUR 1','JAWA TIMUR',[6,3,22,120,410],[210,95,120,64,70]],
+['TYAS SULISTIATI','ROBBY AGUSTINA','HENDRA SETIA PERMANA','JAWA TIMUR 1','JAWA TIMUR',[4,2,15,98,305],[180,80,90,50,60]],
+['AGUNG EVANDRA','DEDE PUJI IMAN FAUZI','HENDRA SETIA PERMANA','JAWA TIMUR 2','JAWA TIMUR',[9,5,18,75,260],[150,70,88,42,58]],
+['RIDHO SETIAWAN','DEDE PUJI IMAN FAUZI','HENDRA SETIA PERMANA','JAWA TIMUR 2','JAWA TIMUR',[3,1,9,60,198],[120,55,60,40,35]],
+['BIBIAN ALPEN','MUHAMMAD SAHHENDRO','ANDI WIRA AGUNG SETIAWAN','JAWA BARAT 1','JAWA BARAT',[12,4,30,140,520],[260,120,140,80,90]],
+['ROBY AGUSTINA','MUHAMMAD SAHHENDRO','ANDI WIRA AGUNG SETIAWAN','JAWA BARAT 1','JAWA BARAT',[7,3,21,110,330],[190,90,100,55,60]],
+['TEDY BRAMASTA ALFIANTORO','FAJAR SODIK ABDULLAH','ANDI WIRA AGUNG SETIAWAN','JAWA BARAT 2','JAWA BARAT',[10,5,26,119,320],[170,85,95,52,52]]];
+const IDX={SALES:0,ASM:1,RGM:2,'SUB REGION':3,REGION:4};
+const L={BRAND:null,SALES:['SALES','ASM','REGION'],ASM:['ASM','SUB REGION','REGION'],RGM:['RGM','REGION'],'SUB REGION':['SUB REGION','REGION'],REGION:['REGION']};
+const BR={TOTAL:1,ITEL:.3,REALME:.2,TECNO:.25,VILLAON:.25};
+const nf=n=>n?n.toLocaleString('id-ID'):'-';
+let opt='A',tab='R';const S={R:{lv:'BRAND',br:'TOTAL'},S:{lv:'SALES',br:'TOTAL'}};let selKey=null;
+const $=id=>document.getElementById(id);
+function card(kind,withTabs){const st=S[kind],isR=kind==='R',cols=isR?RC:SC,vi=isR?5:6;
+ const heads=L[st.lv]||['BRAND'];let rows;
+ if(st.lv==='BRAND'){const B=[['ITEL',[13,12,58,300,1253]],['MOTOPAD',[8,0,4,27,491]],['REALME',[3,5,10,140,910]],['TECNO',[8,3,20,135,1197]],['VILLAON',[33,7,68,155,1484]]];rows=B.map(x=>[[x[0]],x[1]])}
+ else{const m={};D.forEach(r=>{const k=heads.map(h=>r[IDX[h]]);const key=k.join('|');const o=m[key]||(m[key]=[k,[0,0,0,0,0]]);r[vi].forEach((v,i)=>o[1][i]+=Math.round(v*(isR?1:BR[st.br])))});rows=Object.values(m);
+  rows.sort((a,b)=>a[0].slice(1).join().localeCompare(b[0].slice(1).join())||a[0][0].localeCompare(b[0][0]))}
+ const tot=[0,0,0,0,0];rows.forEach(r=>r[1].forEach((v,i)=>tot[i]+=v));
+ const seg=Object.keys(L).filter(k=>!(k==='BRAND'&&!isR)).map(k=>`<button class="${st.lv===k?'on':''}" data-k="${kind}|lv|${k}">${k}</button>`).join('');
+ const bseg=isR?'':'<span style="font-weight:700;font-size:11px;align-self:center;margin-left:8px">BRAND:</span>'+Object.keys(BR).map(k=>`<button class="${st.br===k?'on':''}" data-k="${kind}|br|${k}">${k}</button>`).join('');
+ const title=isR?'REAKTIVASI DEALER':'STATUS DEALER';
+ const lock=isR?'':'<span class="lock">🔒 STATUS DIKUNCI 1 DES</span>';
+ const tabs=withTabs?`<div class="tabs"><button class="${tab==='R'?'on':''}" data-k="tab|R">REAKTIVASI</button><button class="${tab==='S'?'on':''}" data-k="tab|S">STATUS DEALER</button></div>`:'';
+ const hd=withTabs?(isR?'':`<div class="hd"><span class="t">STATUS DEALER</span><span class="s">jumlah dealer · ikut filter · tidak berubah selama bulan berjalan</span>${lock}</div>`):`<div class="hd"><span class="t">${title} · PER ${st.lv}</span><span class="s">jumlah dealer · ikut filter</span>${lock}</div>`;
+ const hd2=withTabs&&isR?`<div class="hd"><span class="t">PER ${st.lv}</span><span class="s">jumlah dealer · ikut filter</span></div>`:'';
+ const hd3=withTabs&&!isR?`<div class="hd"><span class="t">PER ${st.lv}</span><span class="s">jumlah dealer · status dikunci, tidak berubah selama bulan berjalan</span>${lock}</div>`:'';
+ const head=withTabs?(isR?hd2:hd3):hd;
+ const lab=heads.length>1?`Atasan ikut tampil: ${heads.join(' → ')}.`:'';
+ return `<div class="card" data-kind="${kind}">${tabs}${head}<div class="seg">${seg}${bseg}</div><div class="lab">${lab||'&nbsp;'}</div><div class="sc"><table><thead><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}${cols.map(c=>'<th class="n">'+c+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="row" data-r="${kind}|${r[0].join('|')}">${r[0].map(x=>'<td>'+x+'</td>').join('')}${r[1].map((v,i)=>'<td class="n'+(isR&&i==4?' red':'')+'">'+nf(v)+'</td>').join('')}</tr>`).join('')}</tbody><tfoot><tr><td colspan="${heads.length}">TOTAL</td>${tot.map(v=>'<td class="n">'+nf(v)+'</td>').join('')}</tr></tfoot></table></div><div class="hint">Klik satu baris: Daftar Dealer orang/wilayah itu muncul di bawah.</div></div>`}
+function draw(){$('oa').classList.toggle('on',opt==='A');$('ob').classList.toggle('on',opt==='B');
+ $('area').innerHTML=opt==='A'?card(tab,true):card('R',false)+card('S',false);bind()}
+function bind(){document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const p=b.dataset.k.split('|');if(p[0]==='tab')tab=p[1];else S[p[0]][p[1]]=p[2];draw()});
+ document.querySelectorAll('tr.row').forEach(tr=>tr.onclick=()=>{document.querySelectorAll('tr.row').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');showDl(tr.dataset.r)})}
+const NM=['TOKO MAJU JAYA','CV SUMBER REZEKI','UD BERKAH SELULAR','TOKO CAHAYA GADGET','PT MITRA KOMUNIKA','TOKO SINAR ABADI'];
+function showDl(r){const p=r.split('|'),kind=p[0],lv=S[kind].lv,key=p.slice(1);let row;
+ if(lv==='BRAND')row=D[0];else row=D.find(x=>IDX[lv]!==undefined&&x[IDX[lv]]===key[0])||D[0];
+ const cols=kind==='R'?RC:SC;$('dl').style.display='block';$('dls').textContent=lv+' = '+key[0]+' · contoh 6 dari 128 dealer';
+ $('dlb').innerHTML=NM.map((x,i)=>{const c=cols[i%5];return `<tr><td>010.${401+i*7}</td><td>${x}</td><td>${row[4]}</td><td>${row[3]}</td><td>${row[1]}</td><td>${row[0]}</td><td><span class="st ${c==='BELUM ORDER'?'BELUM':c}">${c}</span></td></tr>`}).join('');
+ $('dl').scrollIntoView({behavior:'smooth',block:'start'})}
+$('dlx').onclick=()=>{$('dl').style.display='none';document.querySelectorAll('tr.row').forEach(x=>x.classList.remove('sel'))};
+$('oa').onclick=()=>{opt='A';draw()};$('ob').onclick=()=>{opt='B';draw()};draw();
+</script></body></html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup HP v2 · Reaktivasi per level (di atas layar asli)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#DDE6F1;font:12px Inter,system-ui,sans-serif;color:#15303F}
+.note{max-width:420px;margin:0 auto;padding:10px 14px;font-size:11px;color:#51657a}.note b{color:#15303F}
+.cmp{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+button{font:700 11px Inter,system-ui,sans-serif;text-transform:uppercase;border:1px solid #C9D6E4;background:#fff;color:#15303F;border-radius:6px;padding:7px 10px;cursor:pointer}
+button.on{background:#0E5BAE;color:#fff;border-color:#0E5BAE}
+.ph{width:390px;max-width:100%;margin:0 auto 20px;background:#EEF3FA;position:relative;overflow:hidden;border:1px solid #C9D6E4;padding-bottom:16px}
+.hdr{background:#fff;padding:8px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #E2E9F1;font-size:10px;color:#6B7C8E}.hdr b{background:#E4ECF7;color:#1E5FB8;border-radius:5px;padding:3px 7px;font-size:11px}
+h1{margin:12px 12px 6px;font-size:17px}.chips{margin:0 12px 10px;display:flex;gap:6px;font-size:10px;font-weight:700}.chips span{padding:4px 8px;border-radius:12px;background:#E4ECF7;color:#1E5FB8}.chips span+span{background:#FCEBDC;color:#9A5200}
+.tt{margin:0 10px 10px;background:#E8F0FA;border-radius:8px;padding:4px;display:flex;gap:2px}.tt span{flex:1;text-align:center;padding:9px 2px;font-size:10px;font-weight:700;text-transform:uppercase;color:#0E5BAE;border-radius:6px}.tt span.on{background:#0E5BAE;color:#fff}
+.fb{margin:0 10px 10px;height:38px;border-radius:8px;background:linear-gradient(#FFB020,#F07A0C);color:#fff;font-weight:700;text-align:center;line-height:38px;font-size:12px}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 10px 10px}.k div{background:#E7F5EE;border:1px solid #CBE8D8;border-radius:8px;padding:8px 10px}.k small{display:block;font-size:8.5px;font-weight:700;color:#35564A;text-transform:uppercase}.k b{font-size:18px;font-weight:600;display:block;margin:2px 0}.k i{font-style:normal;font-size:9.5px;color:#6B7C8E}
+.card{background:#fff;margin:0 10px;border:1px solid #D5DFEA;border-radius:10px;overflow:hidden}
+.card .t{padding:12px 12px 2px;font-weight:700;font-size:13px}.card .s{padding:0 12px 8px;font-size:10px;color:#6B7C8E}
+.sw{display:flex;margin:4px 10px 8px;background:#EEF3FA;border-radius:6px;padding:3px;gap:2px}.sw button{flex:1;border:0;background:transparent;font-size:10px;padding:8px 2px}.sw button.on{background:#0E5BAE;color:#fff}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 10px 10px}.cats div{border-radius:8px;padding:8px 4px;text-align:center;border:1px solid #E3E8EF}.cats small{font-size:9px;font-weight:700;display:block}.cats b{font-size:18px;font-weight:600;display:block}.cats i{font-style:normal;font-size:8.5px}
+.c0{background:#15324A;color:#fff}.c1{background:#FDEFE6;color:#B4532A}.c2{background:#F0ECFD;color:#6D3FD8}.c3{background:#FDEFE6;color:#C25A12}.c4{background:#E4F4F0;color:#0E6E5B}.c5{background:#FBE6E5;color:#B4332E}
+.q{margin:0 10px 8px;height:34px;border:1px solid #C9D6E4;border-radius:6px;padding:0 10px;line-height:32px;color:#9AA7B5;font-size:11px}
+.it{margin:0 10px 8px;border:1px solid #E3E8EF;border-left:4px solid #B4332E;border-radius:6px;padding:7px 9px}.it b{font-size:12px;font-weight:600}.it small{display:block;font-size:9.5px;color:#6B7C8E;margin:2px 0}
+.fl{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 10px 8px}.fl label{font-size:9.5px;font-weight:700;color:#6B7C8E;display:block;margin-bottom:2px;text-transform:uppercase}
+select{width:100%;height:32px;border:1px solid #C9D6E4;border-radius:6px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2315303F' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 9px center;appearance:none;padding:0 26px 0 9px;font:600 11px Inter,system-ui,sans-serif;text-transform:uppercase;color:#15303F}
+.lock{margin:0 10px 6px;display:inline-block;font-size:10px;font-weight:700;background:#E2F5EA;color:#0E6E48;padding:3px 7px;border-radius:4px}
+.sub{padding:0 12px 6px;font-size:10px;color:#6B7C8E}
+.sc{max-height:400px;overflow:auto;border-top:1px solid #E2E9F1}
+table{border-collapse:separate;border-spacing:0;font-size:10.5px;font-variant-numeric:tabular-nums;width:max-content;min-width:100%}
+th{position:sticky;top:0;background:#E6EBF1;text-align:left;padding:6px 8px;font-weight:700;border-bottom:2px solid #15303F;white-space:nowrap;z-index:2}
+td{padding:5px 8px;border-bottom:1px solid #E9EEF4;white-space:nowrap;background:#fff}th.n,td.n{text-align:right}
+th:first-child,td:first-child{position:sticky;left:0;z-index:3;border-right:1px solid #D5DFEA;min-width:150px;max-width:150px;white-space:normal}th:first-child{z-index:4}
+td small{display:block;font-size:9px;color:#6B7C8E;margin-top:1px}
+tr.row td{cursor:pointer}tr.row:active td{background:#E8F1FC}
+tfoot td{position:sticky;bottom:0;background:#E6EBF1;font-weight:700;border-top:2px solid #15303F;z-index:2}tfoot td:first-child{z-index:4}
+.red{color:#B3261E}.hint{padding:7px 12px;font-size:10px;color:#6B7C8E}
+.ov{position:absolute;inset:0;background:rgba(15,30,45,.45);display:none;z-index:10}.ov.on{display:block}
+.sh{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:14px 14px 0 0;max-height:70%;display:none;flex-direction:column;z-index:11}.sh.on{display:flex}
+.sh .h{padding:12px;border-bottom:1px solid #E2E9F1}.sh .h b{font-size:13px;display:block}.sh .h span{font-size:10px;color:#6B7C8E}.sh .b{overflow:auto;flex:1}.sh .f{padding:10px;border-top:1px solid #E2E9F1}.sh .f button{width:100%;height:38px;font-size:12px}
+.dl{padding:9px 12px;border-bottom:1px solid #E9EEF4;display:flex;justify-content:space-between;gap:8px;align-items:center}.dl b{font-size:11px;font-weight:600}.dl small{display:block;font-size:9.5px;color:#6B7C8E}
+.st{font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.ACTIVE{background:#E4F4E8;color:#237A36}.PASSIVE{background:#FDF3DC;color:#9A6400}.IDLE{background:#FCEBDC;color:#C24F0C}.INACTIVE{background:#FBE6E5;color:#B4332E}.PROSPECT{background:#E3EEF9;color:#1E6FBF}
+.RECOVERY{background:#E4ECF7;color:#1E5FB8}.REACTIVATION{background:#F0ECFD;color:#6D3FD8}.ACTIVATION{background:#FDEFE6;color:#C25A12}.RETENTION{background:#E4F4F0;color:#0E6E5B}.BELUM{background:#FBE6E5;color:#B4332E}
+</style></head><body>
+<div class="note"><b>MOCKUP HP v2 (390px) · dibuat di atas layar asli Analisa › Reaktivasi Dealer.</b> Data contoh. Bandingkan SEKARANG vs USULAN. Di USULAN, coba 3 mode di dalam kartu, ganti dropdown, geser tabel, ketuk baris.</div>
+<div class="cmp"><button id="bn">SEKARANG</button><button id="bu" class="on">USULAN</button></div>
+<div class="ph" id="ph">
+<div class="hdr"><b>DSM</b>Data lengkap s.d. 5 Des 2026</div>
+<h1>ANALISA</h1><div class="chips"><span>MTD 1–5 Desember 2026</span><span>LMTD 1–5 November 2026</span></div>
+<div class="tt"><span class="on">REAKTIVASI DEALER</span><span>PRIORITAS HUBUNGI</span><span>DEALER BARU</span></div>
+<div class="fb">FILTER</div>
+<div class="k"><div><small>Dealer × Brand 1 Desember 2026</small><b>6.542</b><i>3.924 dealer</i></div><div><small>Sudah order Desember 2026</small><b>1.015</b><i>16% dari 6.542</i></div><div><small>Naik status bulan ini</small><b>222</b><i>status bulan ini &gt; 1 Desember 2026</i></div><div><small>ST Desember 2026 (unit)</small><b>11.772</b><i>ikut filter</i></div></div>
+<div class="card" id="card"></div>
+<div class="ov" id="ov"></div>
+<div class="sh" id="sh"><div class="h"><b id="sht"></b><span id="shs"></span></div><div class="b" id="shb"></div><div class="f"><button id="shx">TUTUP</button></div></div></div>
+<script>
+const RC=['RECOVERY','REACTIVATION','ACTIVATION','RETENTION','BELUM ORDER'],SC=['ACTIVE','PASSIVE','IDLE','INACTIVE','PROSPECT'];
+const D=[
+['ARHMAN ISMAIL RATULOLY','ROBBY AGUSTINA','HENDRA SETIA PERMANA','JAWA TIMUR 1','JAWA TIMUR',[6,3,22,120,410],[210,95,120,64,70]],
+['TYAS SULISTIATI','ROBBY AGUSTINA','HENDRA SETIA PERMANA','JAWA TIMUR 1','JAWA TIMUR',[4,2,15,98,305],[180,80,90,50,60]],
+['AGUNG EVANDRA','DEDE PUJI IMAN FAUZI','HENDRA SETIA PERMANA','JAWA TIMUR 2','JAWA TIMUR',[9,5,18,75,260],[150,70,88,42,58]],
+['RIDHO SETIAWAN','DEDE PUJI IMAN FAUZI','HENDRA SETIA PERMANA','JAWA TIMUR 2','JAWA TIMUR',[3,1,9,60,198],[120,55,60,40,35]],
+['BIBIAN ALPEN','MUHAMMAD SAHHENDRO','ANDI WIRA AGUNG SETIAWAN','JAWA BARAT 1','JAWA BARAT',[12,4,30,140,520],[260,120,140,80,90]],
+['ROBY AGUSTINA','MUHAMMAD SAHHENDRO','ANDI WIRA AGUNG SETIAWAN','JAWA BARAT 1','JAWA BARAT',[7,3,21,110,330],[190,90,100,55,60]],
+['TEDY BRAMASTA ALFIANTORO','FAJAR SODIK ABDULLAH','ANDI WIRA AGUNG SETIAWAN','JAWA BARAT 2','JAWA BARAT',[10,5,26,119,320],[170,85,95,52,52]]];
+const IDX={SALES:0,ASM:1,RGM:2,'SUB REGION':3,REGION:4},SUBS={SALES:['ASM','REGION'],ASM:['SUB REGION','REGION'],RGM:['REGION'],'SUB REGION':['REGION'],REGION:[]};
+const BR={TOTAL:1,ITEL:.3,REALME:.2,TECNO:.25,VILLAON:.25};
+const nf=n=>n?n.toLocaleString('id-ID'):'-';const $=id=>document.getElementById(id);
+let ver='U',mode='K',lv={R:'SALES',S:'SALES'},br='TOTAL';
+function cat(){return `<div class="t">PERPINDAHAN STATUS BULAN BERJALAN</div><div class="s">Ketuk kategori · daftar dealer langsung berubah di bawahnya</div>
+<div class="cats"><div class="c0"><small>SEMUA</small><b>6.542</b><i>100%</i></div><div class="c1"><small>RECOVERY</small><b>65</b><i>1%</i></div><div class="c2"><small>REACTIVATION</small><b>27</b><i>0%</i></div><div class="c3"><small>ACTIVATION</small><b>161</b><i>2%</i></div><div class="c4"><small>RETENTION</small><b>762</b><i>12%</i></div><div class="c5"><small>BELUM ORDER</small><b>5.527</b><i>84%</i></div></div>
+<div class="q">Cari kode / nama dealer...</div>
+<div class="it"><b>317.759 ORIENTAL CELL - FLORES</b><small>NTT · ARHMAN ISMAIL RATULOLY</small><span class="st IDLE">IDLE</span> → <span class="st INACTIVE">INACTIVE</span> <span class="st BELUM">BELUM ORDER</span></div>
+<div class="it"><b>320.146 CV. KANA MATARAM</b><small>MATARAM · ROBBY AGUSTINA</small><span class="st ACTIVE">ACTIVE</span> → <span class="st ACTIVE">ACTIVE</span> <span class="st BELUM">BELUM ORDER</span></div>`}
+function tbl(){const isR=mode==='R',cols=isR?RC:SC,vi=isR?5:6,L=lv[mode];const m={};
+ D.forEach(r=>{const key=r[IDX[L]];const o=m[key]||(m[key]={n:key,s:SUBS[L].map(h=>r[IDX[h]]).join(' · '),v:[0,0,0,0,0]});r[vi].forEach((v,i)=>o.v[i]+=Math.round(v*(isR?1:BR[br])))});
+ const rows=Object.values(m).sort((a,b)=>a.s.localeCompare(b.s)||a.n.localeCompare(b.n));const tot=[0,0,0,0,0];rows.forEach(r=>r.v.forEach((v,i)=>tot[i]+=v));
+ const lo=['SALES','ASM','RGM','SUB REGION','REGION'].map(x=>`<option ${x===L?'selected':''}>${x}</option>`).join('');
+ const bf=isR?'':`<div><label>BRAND</label><select id="sb">${Object.keys(BR).map(x=>`<option ${x===br?'selected':''}>${x}</option>`).join('')}</select></div>`;
+ return `<div class="fl" style="${isR?'grid-template-columns:1fr':''}"><div><label>TAMPILKAN PER</label><select id="sl">${lo}</select></div>${bf}</div>${isR?'':'<span class="lock">🔒 STATUS DIKUNCI 1 DES</span>'}
+ <div class="sub">Atasan tampil di bawah nama: ${[L].concat(SUBS[L]).join(' → ')} · geser ke samping untuk kolom lain</div>
+ <div class="sc"><table><thead><tr><th>${L}</th>${cols.map(c=>`<th class="n">${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="row" data-k="${r.n}"><td>${r.n}${r.s?'<small>'+r.s+'</small>':''}</td>${r.v.map((v,i)=>`<td class="n${isR&&i==4?' red':''}">${nf(v)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>TOTAL</td>${tot.map(v=>`<td class="n">${nf(v)}</td>`).join('')}</tr></tfoot></table></div><div class="hint">Ketuk satu baris untuk melihat daftar dealernya.</div>`}
+function draw(){$('bn').classList.toggle('on',ver==='N');$('bu').classList.toggle('on',ver==='U');
+ const sw=ver==='U'?`<div class="sw"><button data-m="K" class="${mode==='K'?'on':''}">PER KATEGORI</button><button data-m="R" class="${mode==='R'?'on':''}">PER LEVEL</button><button data-m="S" class="${mode==='S'?'on':''}">STATUS DEALER</button></div>`:'';
+ $('card').innerHTML=(ver==='U'&&mode!=='K'?`<div class="t">${mode==='R'?'REAKTIVASI PER LEVEL':'STATUS DEALER PER LEVEL'}</div><div class="s">${mode==='R'?'Jumlah dealer · ikut filter':'Jumlah dealer · status dikunci, tidak berubah selama bulan berjalan'}</div>`:'')+sw+(ver==='U'&&mode!=='K'?tbl():cat());
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
+ if($('sl')){$('sl').onchange=e=>{lv[mode]=e.target.value;draw()};if($('sb'))$('sb').onchange=e=>{br=e.target.value;draw()}}
+ document.querySelectorAll('tr.row').forEach(tr=>tr.onclick=()=>open(tr.dataset.k))}
+const NM=['TOKO MAJU JAYA','CV SUMBER REZEKI','UD BERKAH SELULAR','TOKO CAHAYA GADGET','PT MITRA KOMUNIKA','TOKO SINAR ABADI','TOKO GLOBAL CELL','UD PUTRA MANDIRI'];
+function open(k){const cols=mode==='R'?RC:SC;$('sht').textContent=lv[mode]+' = '+k;$('shs').textContent='128 dealer · contoh 8 teratas';
+ $('shb').innerHTML=NM.map((x,i)=>{const c=cols[i%5];return `<div class="dl"><div><b>${x}</b><small>010.${401+i*7} · ${10+i*9} hari lalu</small></div><span class="st ${c==='BELUM ORDER'?'BELUM':c}">${c}</span></div>`}).join('');
+ $('ov').classList.add('on');$('sh').classList.add('on')}
+const close=()=>{$('ov').classList.remove('on');$('sh').classList.remove('on')};$('shx').onclick=close;$('ov').onclick=close;
+$('bn').onclick=()=>{ver='N';mode='K';draw()};$('bu').onclick=()=>{ver='U';draw()};draw();
+</script></body></html>

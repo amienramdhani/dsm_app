@@ -12,6 +12,7 @@
  *   3. Otomatis hilang  → tidak ada penjualan, penetapan, maupun target selama 3 bulan terakhir.
  */
 require_once __DIR__ . '/common.php';
+require_once __DIR__ . '/target_number.php';
 
 const RB_WINDOW = 3;
 const RB_HEADS = ['BIG_REGION', 'BRAND', 'MODE'];
@@ -138,7 +139,7 @@ function apiRegionBrandSave($token, $period, $changes, $reason = null) {
             $one = ['big' => $big, 'brand' => $br, 'mode' => $mode];
             foreach (['tQty' => 'QTY', 'tDA' => 'DA'] as $k => $m) {
                 if (!array_key_exists($k, $x)) continue;
-                $v = kpiNum_($x[$k]); if ($v !== null && (kn_nan($v) || $v < 0)) fail_($line . 'target ' . $m . ' ' . $big . ' ' . $br . ' tidak valid.');
+                $v = targetNumber_($x[$k]); if ($v !== null && (kn_nan($v) || $v < 0)) fail_($line . 'target ' . $m . ' ' . $big . ' ' . $br . ' tidak valid.');
                 $one[$k] = $v; $one['has' . $k] = true;
             }
             $one['hasMode'] = array_key_exists('mode', $x);

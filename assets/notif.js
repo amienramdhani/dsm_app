@@ -9,6 +9,7 @@
 .ntLbl{font:800 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#64748b;margin:4px 0}
 .ntW .fi,.ntW textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font:inherit;background:#fff;box-sizing:border-box}.ntW textarea{min-height:76px;resize:vertical}
 .ntChips{display:flex;gap:6px;flex-wrap:wrap}.ntChips button{border:1px solid #cbd5e1;background:#fff;border-radius:99px;padding:6px 12px;font:700 12px system-ui;color:#475569;cursor:pointer}.ntChips button.on{background:#eef2ff!important;border-color:#6366f1!important;color:#4338ca!important}
+.ntMulti{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}.ntMulti small{font-size:11px;color:#64748b;margin-right:4px}.ntMulti button{border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:5px 9px;font:700 10px system-ui;text-transform:uppercase;color:#334155;cursor:pointer}
 .ntInfo{background:#ecfeff;border:1px solid #a5f3fc;border-radius:12px;padding:9px 12px;font-size:12.5px;color:#155e75}.ntWarn{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:9px 12px;font-size:12.5px;color:#92400e}.ntBad{background:#fee2e2;border:1px solid #fecaca;border-radius:12px;padding:9px 12px;font-size:12.5px;color:#991b1b}.ntOk{background:#dcfce7;border:1px solid #bbf7d0;border-radius:12px;padding:9px 12px;font-size:12.5px;color:#166534}
 .ntW .ntBtn{border:0!important;border-radius:99px!important;padding:9px 16px!important;font:800 13px system-ui!important;cursor:pointer;background:linear-gradient(135deg,#6366f1,#06b6d4)!important;color:#fff!important;box-shadow:0 4px 12px rgba(99,102,241,.3)}.ntW .ntBtn.g{background:#fff!important;color:#475569!important;border:1px solid #cbd5e1!important;box-shadow:none}.ntBtn:disabled{opacity:.55;cursor:default}
 .ntDrop{display:block;border:2px dashed #a5b4fc;border-radius:14px;padding:12px;text-align:center;color:#6366f1;background:#f5f7ff;font-weight:700;cursor:pointer}.ntDrop img{max-width:100%;max-height:120px;border-radius:10px;display:block;margin:6px auto 0}
@@ -32,7 +33,7 @@
 
   const E = s => esc(String(s ?? ''));
   const PAGES = { '': 'Tanpa tujuan', beranda: 'Beranda', customer: 'Dealer', brand: 'Brand', tim: 'Tim', kpi: 'KPI', dos: 'DOS', peringkat: 'Peringkat', transaksi: 'Transaksi', analisa: 'Analisa' };
-  let NT = null, S = { tab: 'kirim', ttype: 'all', role: '', region: '', niks: new Set(), q: '', title: '', body: '', link: 'dos', important: false, when: false, at: '', image: '', imageName: '', popup: true, hp: false, until: '', rd: null, rdf: '', msg: null, busy: false, cnt: null }, HIS = null, timer = null;
+  let NT = null, S = { tab: 'kirim', ttype: 'all', roles: new Set(), regions: new Set(), niks: new Set(), q: '', title: '', body: '', link: 'dos', important: false, when: false, at: '', image: '', imageName: '', popup: true, hp: false, until: '', rd: null, rdf: '', msg: null, busy: false, cnt: null }, HIS = null, timer = null;
 
   window.ntPanel = async function (v) {
     if (!v || !v.isConnected || v.querySelector('#ntApp')) return;
@@ -56,13 +57,13 @@
   const maxLen = () => S.popup ? 500 : 160;
   const usePush = () => !S.popup || S.hp;
   const plusDays = n => { const d = new Date(Date.now() + n * 86400000), p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
-  function targetObj() { return S.ttype === 'all' ? { type: 'all' } : S.ttype === 'role' ? { type: 'role', role: S.role } : S.ttype === 'region' ? { type: 'region', region: S.region } : { type: 'nik', niks: [...S.niks] }; }
+  function targetObj() { return S.ttype === 'all' ? { type: 'all' } : S.ttype === 'role' ? { type: 'role', roles: [...S.roles] } : S.ttype === 'region' ? { type: 'region', regions: [...S.regions] } : { type: 'nik', niks: [...S.niks] }; }
   function kirim() {
     const roles = Object.entries(NT.roles), regs = Object.entries(NT.regions);
     const people = NT.people.filter(p => !S.q || (p.nama + ' ' + p.nik + ' ' + p.role).toLowerCase().includes(S.q.toLowerCase())).slice(0, 120);
     const sel = `<div class="ntChips" id="ntSas"><button type="button" data-tt="all" class="${S.ttype === 'all' ? 'on' : ''}">Semua tim saya (${NT.total})</button><button type="button" data-tt="role" class="${S.ttype === 'role' ? 'on' : ''}">Per role</button>${regs.length ? `<button type="button" data-tt="region" class="${S.ttype === 'region' ? 'on' : ''}">Per region</button>` : ''}<button type="button" data-tt="nik" class="${S.ttype === 'nik' ? 'on' : ''}">Orang tertentu</button></div>`;
-    const sub = S.ttype === 'role' ? `<div class="ntChips">${roles.map(([r, n]) => `<button type="button" data-role="${E(r)}" class="${S.role === r ? 'on' : ''}">${E(r)} (${n})</button>`).join('')}</div>`
-      : S.ttype === 'region' ? `<div class="ntChips">${regs.map(([r, n]) => `<button type="button" data-region="${E(r)}" class="${S.region === r ? 'on' : ''}">${E(r)} (${n})</button>`).join('')}</div>`
+    const sub = S.ttype === 'role' ? `<div class="ntChips">${roles.map(([r, n]) => `<button type="button" data-role="${E(r)}" class="${S.roles.has(r) ? 'on' : ''}">${S.roles.has(r) ? '✓ ' : ''}${E(r)} (${n})</button>`).join('')}</div>${multiAct('role', roles.length)}`
+      : S.ttype === 'region' ? `<div class="ntChips">${regs.map(([r, n]) => `<button type="button" data-region="${E(r)}" class="${S.regions.has(r) ? 'on' : ''}">${S.regions.has(r) ? '✓ ' : ''}${E(r)} (${n})</button>`).join('')}</div>${multiAct('region', regs.length)}`
       : S.ttype === 'nik' ? `<button type="button" class="ppField" data-act="pickppl">${S.niks.size ? `<span class="ppAv">${S.niks.size}</span><span class="ppTx"><b>${S.niks.size} orang dipilih</b><small>${E(NT.people.filter(p => S.niks.has(p.nik)).slice(0, 3).map(p => p.nama).join(', '))}${S.niks.size > 3 ? ' +' + (S.niks.size - 3) : ''}</small></span>` : '<span class="ppPh">Pilih orang…</span>'}<span class="ppCh">▾</span></button>` : '';
     const warns = (usePush() && !NT.pushOn ? '<div class="ntWarn">Notifikasi belum diaktifkan di server (DSM_PUSH_ON). Pesan akan tercatat di riwayat tetapi belum bisa terkirim.</div>' : '') + (S.when && !NT.cronOk ? '<div class="ntWarn">Pengatur jadwal (cron notif_cli.php) belum terdeteksi aktif. Pesan terjadwal baru terkirim setelah cron berjalan.</div>' : '');
     return `<div class="ntGrid"><div class="ntW">
@@ -81,9 +82,12 @@
       <div class="ntChips"><button type="button" class="ntBtn" data-act="send" ${S.busy ? 'disabled' : ''}>${S.when ? 'Jadwalkan Notifikasi' : 'Kirim Notifikasi'}</button>${usePush() ? `<button type="button" class="ntBtn g" data-act="test" ${S.busy ? 'disabled' : ''}>Kirim tes ke saya</button>` : ''}</div>
     </div><div ${usePush() ? '' : 'hidden'}><div class="ntLbl">Pratinjau HP</div><div class="ntPh"><div class="ntToast"><div class="h"><b>DSM</b> · sekarang</div><b id="ntPT">${E(S.title || 'Judul notifikasi')}</b><span id="ntPB">${E(S.body || 'Isi pesan akan tampil di sini.')}</span>${S.image ? `<img src="${S.image}" alt="">` : ''}</div></div><p class="hint" style="font-size:11.5px;color:#64748b">Gambar besar tampil di Android/Chrome. iPhone hanya menampilkan judul dan isi.</p></div></div>`;
   }
+  /* 2026-12-07 sasaran per role / per region boleh lebih dari satu (mockup dsm-notif-multi-role.html) */
+  const multiAct = (k, n) => `<div class="ntMulti"><small>Boleh pilih lebih dari satu.</small><button type="button" data-multi="all:${k}">Pilih semua ${k}</button><button type="button" data-multi="clr:${k}">Kosongkan</button></div>`;
+  const selTxt = () => { const a = S.ttype === 'role' ? [...S.roles] : S.ttype === 'region' ? [...S.regions] : []; return a.length > 1 ? ` (${a.map(E).join(' + ')})` : ''; };
   function cntText() {
     if (!S.cnt) return 'Memeriksa penerima…';
-    if (!usePush()) return `Popup akan muncul untuk <b>${S.cnt.count} orang</b> saat mereka membuka DSM.`;
+    if (!usePush()) return `Popup akan muncul untuk <b>${S.cnt.count} orang</b>${selTxt()} saat mereka membuka DSM.`;
     if (S.popup) return `Popup untuk <b>${S.cnt.count} orang</b> · notifikasi HP hanya sampai ke ${S.cnt.active} orang yang sudah mengaktifkan.`;
     return `Akan dikirim ke <b>${S.cnt.count} orang</b> · ${S.cnt.active} sudah mengaktifkan notifikasi, ${S.cnt.count - S.cnt.active} belum (tidak menerima).`;
   }
@@ -136,8 +140,9 @@
     const t = e.target; if (!$('ntApp') || !$('ntApp').contains(t)) return;
     const tab = t.closest('[data-nt]'); if (tab) { S.tab = tab.dataset.nt; S.msg = null; S.rd = null; if (S.tab === 'riw') HIS = null; draw(); preview(); return; }
     const tt = t.closest('[data-tt]'); if (tt) { S.ttype = tt.dataset.tt; S.cnt = null; draw(); preview(); return; }
-    const ro = t.closest('[data-role]'); if (ro) { S.role = ro.dataset.role; S.cnt = null; draw(); preview(); return; }
-    const rg = t.closest('[data-region]'); if (rg) { S.region = rg.dataset.region; S.cnt = null; draw(); preview(); return; }
+    const mu = t.closest('[data-multi]'); if (mu) { const [ac, k] = mu.dataset.multi.split(':'), set = k === 'role' ? S.roles : S.regions; set.clear(); if (ac === 'all') Object.keys(k === 'role' ? NT.roles : NT.regions).forEach(x => set.add(x)); S.cnt = null; draw(); preview(); return; }
+    const ro = t.closest('[data-role]'); if (ro) { const v = ro.dataset.role; S.roles.has(v) ? S.roles.delete(v) : S.roles.add(v); S.cnt = null; draw(); preview(); return; }
+    const rg = t.closest('[data-region]'); if (rg) { const v = rg.dataset.region; S.regions.has(v) ? S.regions.delete(v) : S.regions.add(v); S.cnt = null; draw(); preview(); return; }
     const wh = t.closest('[data-when]'); if (wh) { S.when = wh.dataset.when === '1'; if (S.when && !S.at) { const d = new Date(Date.now() + 3600000); d.setMinutes(0, 0, 0); const p = n => String(n).padStart(2, '0'); S.at = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:00`; } draw(); return; }
     const b = t.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
     try {
@@ -145,7 +150,7 @@
       else if (a === 'pickppl') { try { window.dsmPersonCss && window.dsmPersonCss(); } catch (er) {} if (window.dsmPersonSheet) window.dsmPersonSheet({ title: 'Pilih penerima', multi: true, items: NT.people.map(p => ({ value: p.nik, nik: p.nik, nama: p.nama, role: p.role, region: p.region || '' })), selected: [...S.niks], done: v => { S.niks = new Set(v); S.cnt = null; draw(); preview(); } }); }
       else if (a === 'send') {
         const p = payload(); if (!p.title) return flash('Judul wajib diisi.', true); if (!p.body) return flash('Isi pesan wajib diisi.', true);
-        if (S.ttype === 'role' && !S.role) return flash('Pilih role sasaran.', true); if (S.ttype === 'region' && !S.region) return flash('Pilih region sasaran.', true); if (S.ttype === 'nik' && !S.niks.size) return flash('Pilih minimal satu orang.', true);
+        if (S.ttype === 'role' && !S.roles.size) return flash('Pilih minimal satu role sasaran.', true); if (S.ttype === 'region' && !S.regions.size) return flash('Pilih minimal satu region sasaran.', true); if (S.ttype === 'nik' && !S.niks.size) return flash('Pilih minimal satu orang.', true);
         if (S.when && !S.at) return flash('Isi tanggal dan jam jadwal.', true);
         if (p.body.length > maxLen()) return flash('Tanpa popup, isi pesan maksimal 160 karakter.', true);
         S.busy = true; flash('Mengirim…'); b.disabled = true;

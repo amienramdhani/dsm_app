@@ -35,6 +35,8 @@ External AI chat memory, old ZIP packages, and `/home/claude/run` are supporting
 
 - 2026-10-19: Fase 3 langkah 2 selesai di kode (BELUM TERUJI): `lib/tx_effective.php` + panggilan di `publish_`. Rancangan Phase 3 disetujui user. Berikutnya langkah 3 (tabel pengecualian + menu KOREKSI TRANSAKSI). Transfer masih menulis ulang partisi ST sampai langkah 5.
 
+- 2026-12-07: Analisa › Reaktivasi: ringkasan per level + tab STATUS DEALER sudah dikode (BELUM dites dengan data asli). Terbuka: Dealer Tutup (api_tutup.php) dan halaman Analisa lama membaca kolom REGION customer sebagai sub region (dealer baru bisa tampil region besar); belum diubah, menunggu persetujuan.
+
 ---
 
 ## Current Workflow
@@ -854,3 +856,5 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 
 ## 2026-12-05 · Region dealer baru ikut Sales (sudah dikodekan)
 - Lihat CHANGELOG. Catatan: Dealer Tutup dan halaman Analisa (tersembunyi) masih membaca kolom REGION master sebagai "sub", jadi dealer baru tampil region besar di sana (sama seperti dealer lama yang sudah dirapikan). Belum diubah.
+
+- 2026-12-07 Page Unresponsive: sudah diperbaiki di index.php (layout thrash tabel lebar). Masih terbuka: History Dealer per Brand dihitung server 8-17 dtk (cache hasil ada, tapi miss setelah publikasi/deploy dan per user); Summary level SALES (ratusan baris) masih berat di browser.

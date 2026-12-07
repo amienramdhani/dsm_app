@@ -1413,3 +1413,33 @@ Validation:
 ## 2026-12-05 · Transfer Dealer: pesan jelas bila yang diisi kode toko
 - Bila KODE CUSTOMER di file berisi kode toko (ID_DEALER) atau kode induk lama, alasan tolak menyebut induk yang harus dipakai dan bahwa semua toko di induk ikut pindah. Tidak diganti otomatis; aturan transfer tidak berubah.
 - File: lib/bulk.php. Dites di server tes (kode toko, kode tidak ada, kode induk). Kode induk lama belum dites.
+
+## 2026-12-07 · Target Big Region: titik ribuan dibaca ribuan
+- Simpan target di panel Region per brand & target Region memakai targetNumber_ (sama seperti upload target sales): `16.224` = 16224, bukan 16,224. Data lama yang sudah terlanjur salah tidak diubah; diketik ulang manual.
+- File: lib/regionbrand.php. Dites parser saja; belum lewat layar panel.
+
+## 2026-12-07 · Analisa › Reaktivasi Dealer: ringkasan per level + tab STATUS DEALER
+- Mockup disetujui: doc/mockup/2026-12-07/dsm-reactivation-per-level-v2.html (desktop, opsi A) dan dsm-reactivation-per-level-hp-v2.html (HP).
+- Desktop: panel PER BRAND dapat 2 tab (REAKTIVASI | STATUS DEALER) dan tombol level BRAND / SALES / ASM / RGM / SUB REGION / REGION; atasan ikut tampil. Klik baris mempersempit Daftar Dealer (tombol LEPAS FILTER), tabel ringkasan tidak ikut menyempit, tidak mengubah filter bar. Level selain BRAND membuat panel selebar halaman (Daftar Dealer di bawahnya).
+- HP: kartu Perpindahan Status dapat pilihan PER KATEGORI (tampilan lama, default) | PER LEVEL | STATUS DEALER; kolom nama menempel, atasan kecil di bawah nama, ketuk baris = bottom sheet daftar dealer + TUTUP.
+- STATUS DEALER = status yang dikunci tgl 1 (dsLocked_), per pemilik dealer; brand TOTAL = status gabungan per dealer, brand tertentu = per brand. Dealer tutup tidak dihitung. Sales nonaktif tidak jadi baris SALES (tetap masuk total atasan), ada catatan jumlahnya.
+- Backend: anaMove_ (lib/api_analisa.php) menambah `st` (jumlah per pemilik, brand, status) dan `ia` (NIK sales nonaktif) hanya untuk apiAnalisa; export status tidak berubah.
+- Frontend: assets/dsm.js, assets/ui_rules.css, panduan-content.js. Label di kode memakai istilah SUMBER (BIG REGION / REGION) karena region_labels.js menerjemahkan teks layar.
+- Dites: backend anaMove_ dengan data buatan (dealer tutup tidak dihitung, PROSPECT terhitung); tampilan di server tes dengan data tiruan 1440px dan 390px (tanpa error, tanpa geser horizontal body). BELUM dites dengan data asli. Catatan: PROSPECT yang belum pernah order ikut di angka STATUS DEALER tapi tidak ada di Daftar Dealer (daftar memang hanya dealer yang punya status / ST).
+
+## 2026-12-07 · Punishment No Sale: sumber data salah (BUG, diperbaiki)
+- Gejala (laporan user): semua sales tampak tidak jualan (12 hari nol, 6 no sale, Rp150.000 sama untuk semua), padahal Transaksi menunjukkan ada jualan (mis. ABDURACHIM NR 1 s/d 5 Des).
+- Sebab: apiNoSaleList membaca ST harian dari tabel `dsm_attr`, padahal tabel itu hanya berisi baris PENGECUALIAN atribusi (marker TRANSFER / KOREKSI / ST_BERBEDA / perlu ditinjau), bukan semua transaksi. Jualan biasa tidak terbaca.
+- Perbaikan: ST harian semua brand device sekarang dihitung dari `$db['cubes']` (data yang sama dengan halaman Transaksi / Analisa, NIK efektif) lewat fungsi baru `nsAgg_` (cache per versi data). Neto per hari (retur mengurangi). Tanggal data terakhir dan transaksi pertama sales juga dari cubes. Aturan hitung (`nsCompute_`) tidak berubah.
+- File: lib/api_nosale.php. Dites `nsAgg_` + `nsCompute_` dengan data buatan; BELUM dites dengan data asli (cek ABDURACHIM NR: 1, 2, 3, 4, 5 Des harus tidak lagi tercatat 0 ST).
+
+## 2026-12-07 · Notifikasi Khusus: sasaran PER ROLE dan PER SUB REGION boleh lebih dari satu
+- Mockup disetujui: doc/mockup/2026-12-07/dsm-notif-multi-role.html. Chip role / sub region bisa dinyalakan beberapa sekaligus (tanda ✓), ada tombol PILIH SEMUA dan KOSONGKAN, teks jumlah penerima menyebut pilihan (mis. ADMIN + RGM). Kosong ditolak dengan pesan "Pilih minimal satu ...".
+- Target tersimpan sekarang `{type:'role', roles:[...]}` / `{type:'region', regions:[...]}`. Pesan lama yang hanya punya `role` / `region` tunggal tetap dibaca (ntList_ di lib/api_notif.php).
+- File: assets/notif.js, lib/api_notif.php. Dites: ntResolve_ (banyak, satu nilai lama, kosong) dan tampilan di server tes (pilih ADMIN + RGM = 7 orang, pilih semua = 107, sub region 2 pilihan = 25), tanpa error console. Belum dites kirim sungguhan dan jadwal.
+- Label di kode memakai istilah sumber ("region"), diterjemahkan layar menjadi SUB REGION oleh region_labels.js.
+
+## 2026-12-07 · Perbaikan "Page Unresponsive" (Chrome/Edge) di tabel lebar, mis. Summary History Dealer
+- Penyebab (diukur di Chromium dengan profil CPU, data contoh 10 brand x 3 indikator x 13 bulan): skrip "kolom pertama menempel + lebar kolom bisa ditarik" di index.php (blok `.table-scroll>table`) membaca `getComputedStyle(th)` lalu langsung menulis `th.style.position` untuk SETIAP kolom, selang-seling. Itu memaksa hitung ulang gaya per kolom. Tabel summary 30 baris (13.576 sel) memblokir halaman 50,7 detik; 8 baris 19 detik.
+- Perbaikan: semua pembacaan dikerjakan dulu, baru penulisan. Perilaku sama. Setelah perbaikan tugas terpanjang 486 ms (30 baris) dan 200 ms (8 baris).
+- File: index.php saja. Belum dites di data asli; Chrome/Edge user yang mengeluh perlu mencoba lagi. Sisa: tabel sangat besar (level SALES ratusan baris) tetap berat karena skrip lain; belum disentuh.

@@ -3,7 +3,7 @@
  * Punishment No Sale (menu TIM, tab PUNISHMENT NO SALE).
  * Aturan (mockup doc/mockup/2026-12-03/dsm-tim-punishment-nosale.html, disetujui 2026-12-03):
  * - Periode 23 s/d 22 bulan berikutnya, diberi nama dari bulan awal (mis. 2026-10 = 23 Okt - 22 Nov).
- * - Sales tidak jualan = ST SEMUA brand device sehari <= 0 (atribusi sales efektif, dsm_attr).
+ * - Sales tidak jualan = ST SEMUA brand device sehari <= 0 (NIK efektif, dari cubes ST harian).
  * - Hari libur (Minggu + master Hari_Libur) dan hari bebas (CUTI/IZIN/SAKIT/KHUSUS dari Admin) dilewati, tidak memutus hitungan.
  * - Dua hari kerja berturut-turut tidak jualan = Rp 25.000 di hari kedua, lalu hitungan mulai dari nol.
  * - Sales VACANT otomatis tidak kena. Hari sebelum transaksi pertama sales itu dan hari setelah data terakhir tidak dihitung.
@@ -90,6 +90,27 @@ function nsLabel_(array $dates): string {
     return (int) substr($a, 8, 2) . ' ' . $mn[(int) substr($a, 5, 2) - 1] . ' – ' . (int) substr($b, 8, 2) . ' ' . $mn[(int) substr($b, 5, 2) - 1] . ' ' . substr($b, 0, 4);
 }
 
+/** Agregasi ST harian semua brand device dari cubes (semua periode yang ada). Hasil di-cache per versi data. */
+function nsAgg_(array $db, array $dates, array $brands): array {
+    $key = PortalCore::vid($db) . '|' . $dates[0] . '|' . $dates[count($dates) - 1] . '|' . implode(',', $brands);
+    return PortalCore::memo('nsAgg', $key, function () use ($db, $dates, $brands) {
+        $bset = array_flip($brands); $idx = array_flip($dates); $d0 = $dates[0]; $d1 = $dates[count($dates) - 1];
+        $qty = []; $first = []; $cut = '';
+        foreach (($db['cubes'] ?? []) as $rows) {
+            foreach ($rows as $r) {
+                $d = (string) ($r['date'] ?? ''); if ($d === '') continue;
+                if (strcmp($d, $d0) >= 0 && strcmp($d, $d1) <= 0 && strcmp($d, $cut) > 0) $cut = $d;
+                if (!isset($bset[(string) ($r['brand'] ?? '')])) continue;
+                $q = (int) ($r['q'] ?? 0); if ($q === 0) continue;
+                $n = (string) ($r['nik'] ?? ''); if ($n === '') continue;
+                if ($q > 0 && (!isset($first[$n]) || strcmp($d, $first[$n]) < 0)) $first[$n] = $d;
+                if (isset($idx[$d])) $qty[$n][$idx[$d]] = ($qty[$n][$idx[$d]] ?? 0) + $q; // neto per hari (retur mengurangi)
+            }
+        }
+        return ['qty' => $qty, 'first' => $first, 'cut' => $cut];
+    });
+}
+
 function apiNoSaleList($token, $start = null) {
     $db = snapshot_(); $u = guard_($token, false, false, $db); nsSchema_(); txAttrSchema_();
     $people = $db['meta']['people'];
@@ -102,23 +123,13 @@ function apiNoSaleList($token, $start = null) {
     $holSet = array_flip($hol); $idxOf = array_flip($dates);
     $libur = []; foreach ($dates as $i => $d) if ((int) gmdate('w', strtotime($d . 'T00:00:00Z')) === 0 || isset($holSet[$d])) $libur[$i] = true;
     // data terakhir yang sudah dipublikasikan
-    $q = db_()->prepare('SELECT MAX(tx_date) FROM dsm_attr WHERE tx_date <= ?'); $q->execute([$d1]); $cut = (string) $q->fetchColumn();
+    // 2026-12-07 sumber = cubes ST (semua transaksi, NIK efektif), BUKAN dsm_attr (isinya hanya baris pengecualian atribusi).
+    $brands = array_keys(array_flip(anaDeviceBrands_($db['meta'])));
+    $agg = nsAgg_($db, $dates, $brands); $cut = (string) $agg['cut'];
     $last = -1; foreach ($dates as $i => $d) if ($cut !== '' && strcmp($d, $cut) <= 0) $last = $i;
-    // ST semua brand device per sales per hari (atribusi sales efektif)
-    $brands = array_keys(array_flip(anaDeviceBrands_($db['meta']))); $niks = array_keys($visible);
-    $qty = []; $first = [];
-    if ($brands && $niks) {
-        $pm = []; foreach ([substr($d0, 0, 7), substr($d1, 0, 7)] as $m) $pm[$m] = 1; $pm = array_keys($pm);
-        $bp = implode(',', array_fill(0, count($brands), '?')); $pp = implode(',', array_fill(0, count($pm), '?'));
-        $st = db_()->prepare("SELECT eff_nik, tx_date, SUM(qty) AS q FROM dsm_attr WHERE period IN ($pp) AND tx_date BETWEEN ? AND ? AND brand IN ($bp) GROUP BY eff_nik, tx_date");
-        $st->execute(array_merge($pm, [$d0, $d1], $brands));
-        $want = array_flip(array_map('strval', $niks));
-        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) { $k = (string) $r['eff_nik']; if (!isset($want[$k]) || !isset($idxOf[$r['tx_date']])) continue; $qty[$k][$idxOf[$r['tx_date']]] = (int) $r['q']; }
-        // transaksi pertama tiap sales (supaya sales baru tidak dihukum untuk hari sebelum mulai jualan)
-        $st2 = db_()->prepare("SELECT eff_nik, MIN(tx_date) AS f FROM dsm_attr WHERE brand IN ($bp) AND qty > 0 GROUP BY eff_nik");
-        $st2->execute($brands);
-        foreach ($st2->fetchAll(PDO::FETCH_ASSOC) as $r) if (isset($want[(string) $r['eff_nik']])) $first[(string) $r['eff_nik']] = (string) $r['f'];
-    }
+    // ST semua brand device per sales per hari (NIK efektif) + transaksi pertama tiap sales (supaya sales baru tidak dihukum sebelum mulai jualan)
+    $niks = array_keys($visible); $qty = []; $first = [];
+    foreach ($niks as $k) { $k = (string) $k; if (isset($agg['qty'][$k])) $qty[$k] = $agg['qty'][$k]; if (isset($agg['first'][$k])) $first[$k] = $agg['first'][$k]; }
     // hari bebas
     $free = []; $freeRows = [];
     if ($niks) {

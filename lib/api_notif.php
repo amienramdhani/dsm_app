@@ -62,13 +62,18 @@ function ntPushActive_(string $nik): bool {
     $p = json_decode(prop_get_('PUSH_PREF_' . $nik) ?? '', true); if (!is_array($p) || empty($p['on'])) return false;
     $s = json_decode(prop_get_('PUSH_SUB_' . $nik) ?? '[]', true); return is_array($s) && count($s) > 0;
 }
+/** Daftar pilihan sasaran: array baru (roles/regions) atau satu nilai lama (role/region) dari pesan yang sudah tersimpan. Kosong = tidak ada yang cocok. */
+function ntList_(array $t, string $many, string $one): array {
+    $l = is_array($t[$many] ?? null) ? array_map('strval', $t[$many]) : []; if (!$l && (string) ($t[$one] ?? '') !== '') $l = [(string) $t[$one]];
+    return array_values(array_filter($l, fn($x) => $x !== ''));
+}
 /** Terjemahkan sasaran ke daftar NIK dalam cakupan. */
 function ntResolve_(array $scope, $t): array {
     $t = is_array($t) ? $t : []; $type = (string) ($t['type'] ?? 'all'); $out = [];
     foreach ($scope as $n => $p) {
         if ($type === 'all') $out[] = $n;
-        elseif ($type === 'role' && $p['role'] === (string) ($t['role'] ?? '')) $out[] = $n;
-        elseif ($type === 'region' && $p['region'] === (string) ($t['region'] ?? '')) $out[] = $n;
+        elseif ($type === 'role' && in_array($p['role'], ntList_($t, 'roles', 'role'), true)) $out[] = $n;
+        elseif ($type === 'region' && in_array($p['region'], ntList_($t, 'regions', 'region'), true)) $out[] = $n;
         elseif ($type === 'nik' && in_array($n, array_map('strval', (array) ($t['niks'] ?? [])), true)) $out[] = $n;
     }
     return $out;

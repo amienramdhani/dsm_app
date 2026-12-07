@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup · Reaktivasi Dealer per level</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EEF3FA;font:12px Inter,system-ui,sans-serif;color:#15303F;padding:14px}
+.note{max-width:980px;margin:0 auto 10px;font-size:12px;color:#51657a}.note b{color:#15303F}
+.card{max-width:980px;margin:0 auto 14px;background:#fff;border:1px solid #D5DFEA;border-radius:10px;overflow:hidden}
+.hd{padding:10px 12px;border-bottom:1px solid #E2E9F1}.hd .t{font-weight:700;font-size:13px}.hd .s{color:#6B7C8E;font-size:11px;margin-left:6px}
+.seg{display:flex;gap:4px;padding:8px 12px;flex-wrap:wrap;background:#F5F8FC;border-bottom:1px solid #E2E9F1}
+.seg button{font:700 11px Inter,system-ui,sans-serif;text-transform:uppercase;border:1px solid #C9D6E4;background:#fff;color:#15303F;border-radius:6px;padding:7px 10px;cursor:pointer}
+.seg button.on{background:#0E5BAE;color:#fff;border-color:#0E5BAE}
+.lab{padding:6px 12px;font-size:11px;color:#51657a;border-bottom:1px solid #E2E9F1}
+.sc{max-height:330px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:11px;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:#E6EBF1;text-align:left;padding:6px 9px;font-weight:700;border-bottom:2px solid #15303F;white-space:nowrap}
+td{padding:4px 9px;border-bottom:1px solid #E9EEF4;white-space:nowrap}th.n,td.n{text-align:right}
+tr.row:hover td{background:#F3F8FE;cursor:pointer}
+tfoot td{position:sticky;bottom:0;background:#E6EBF1;font-weight:700;border-top:2px solid #15303F}
+.red{color:#B3261E}.dl{max-width:980px;margin:0 auto 14px}.dl .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dl .x{margin-left:auto;font:700 11px Inter,system-ui,sans-serif;text-transform:uppercase;border:1px solid #C9D6E4;background:#fff;border-radius:6px;padding:6px 10px;cursor:pointer}
+.st{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px}.s0{background:#E4ECF7;color:#1E5FB8}.s1{background:#FCE9C8;color:#7A4B00}.s2{background:#DDF3E4;color:#14663A}.s3{background:#EEE;color:#444}.s4{background:#FBE0DE;color:#B3261E}
+.hint{padding:8px 12px;font-size:11px;color:#6B7C8E}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:980px;margin:0 auto 14px}@media(max-width:700px){.cmp{grid-template-columns:1fr}}
+.cmp .card{margin:0}.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;background:#FCE9C8;color:#7A4B00;margin-right:6px}.tag.g{background:#DDF3E4;color:#14663A}
+</style></head><body>
+<div class="note"><b>MOCKUP · Analisa › Reaktivasi Dealer › tabel ringkasan.</b> Data contoh (belum dari server). Klik baris → Daftar Dealer muncul di bawah (di aplikasi asli: filter ikut terisi, tabel Daftar Dealer yang sudah ada menyempit). Coba klik tombol BRAND / SALES / ASM / RGM / SUB REGION / REGION, dan klik satu baris.</div>
+<div class="cmp">
+ <div class="card"><div class="hd"><span class="tag">SEKARANG</span><span class="t">PER BRAND</span></div><div class="hint">Hanya per brand. Tidak ada cara lihat per sales / ASM / RGM selain mencari satu-satu lewat filter.</div></div>
+ <div class="card"><div class="hd"><span class="tag g">USULAN</span><span class="t">Pilih tampilan, atasan ikut tampil</span></div><div class="hint">BRAND tetap jadi default. Tombol lain menampilkan baris per orang / wilayah, dengan atasannya di kolom sebelah.</div></div>
+</div>
+<div class="card" id="c"><div class="hd"><span class="t">PER <span id="lv">BRAND</span></span><span class="s">jumlah dealer · ikut filter</span></div>
+<div class="seg" id="seg"></div><div class="lab" id="lab"></div><div class="sc"><table><thead id="th"></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div><div class="hint" id="hn"></div></div>
+<div class="card dl" id="dl" style="display:none"><div class="hd"><span class="t">DAFTAR DEALER</span><span class="s" id="dls"></span><button class="x" id="dlx">LEPAS FILTER</button></div><div class="sc"><table><thead><tr><th>KODE</th><th>NAMA DEALER</th><th>REGION</th><th>SUB REGION</th><th>ASM</th><th>SALES</th><th>STATUS</th><th class="n">TERAKHIR ORDER</th></tr></thead><tbody id="dlb"></tbody></table></div></div>
+<script>
+const COLS=['RECOVERY','REACTIVATION','ACTIVATION','RETENTION','BELUM ORDER'];
+/* contoh: sales, asm, rgm, sub region, region, angka per kolom */
+const D=[
+['ARHMAN ISMAIL RATULOLY','ROBBY AGUSTINA','HENDRA SETIA PERMANA','JAWA TIMUR 1','JAWA TIMUR',[6,3,22,120,410]],
+['TYAS SULISTIATI','ROBBY AGUSTINA','HENDRA SETIA PERMANA','JAWA TIMUR 1','JAWA TIMUR',[4,2,15,98,305]],
+['AGUNG EVANDRA','DEDE PUJI IMAN FAUZI','HENDRA SETIA PERMANA','JAWA TIMUR 2','JAWA TIMUR',[9,5,18,75,260]],
+['RIDHO SETIAWAN','DEDE PUJI IMAN FAUZI','HENDRA SETIA PERMANA','JAWA TIMUR 2','JAWA TIMUR',[3,1,9,60,198]],
+['BIBIAN ALPEN','MUHAMMAD SAHHENDRO','ANDI WIRA AGUNG SETIAWAN','JAWA BARAT 1','JAWA BARAT',[12,4,30,140,520]],
+['ROBY AGUSTINA','MUHAMMAD SAHHENDRO','ANDI WIRA AGUNG SETIAWAN','JAWA BARAT 1','JAWA BARAT',[7,3,21,110,330]],
+['TEDY BRAMASTA ALFIANTORO','FAJAR SODIK ABDULLAH','ANDI WIRA AGUNG SETIAWAN','JAWA BARAT 2','JAWA BARAT',[10,5,26,119,320]]];
+/* tampilan: [kolom identitas dari bawah ke atas] — yang dipilih paling kiri, atasan di kanannya */
+const L={BRAND:null,
+ SALES:{h:['SALES','ASM','REGION'],k:r=>[r[0],r[1],r[4]]},
+ ASM:{h:['ASM','SUB REGION','REGION'],k:r=>[r[1],r[3],r[4]]},
+ RGM:{h:['RGM','REGION'],k:r=>[r[2],r[4]]},
+ 'SUB REGION':{h:['SUB REGION','REGION'],k:r=>[r[3],r[4]]},
+ REGION:{h:['REGION'],k:r=>[r[4]]}};
+const B=[['ITEL',[13,12,58,300,1253]],['MOTOPAD',[8,0,4,27,491]],['MOTOROLA',[0,0,1,5,192]],['REALME',[3,5,10,140,910]],['TECNO',[8,3,20,135,1197]],['VILLAON',[33,7,68,155,1484]]];
+const nf=n=>n?n.toLocaleString('id-ID'):'-';let cur='BRAND',pick=null;
+const seg=document.getElementById('seg');Object.keys(L).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{cur=k;pick=null;draw()};seg.appendChild(b)});
+function draw(){[...seg.children].forEach(b=>b.classList.toggle('on',b.textContent===cur));lv.textContent=cur;
+ let heads,rows;
+ if(cur==='BRAND'){heads=['BRAND'];rows=B.map(x=>[[x[0]],x[1]]);lab.textContent='Seperti sekarang.';}
+ else{const c=L[cur],m={};D.forEach(r=>{const key=c.k(r).join('|');const o=m[key]||(m[key]=[c.k(r),[0,0,0,0,0]]);r[5].forEach((v,i)=>o[1][i]+=v)});heads=c.h;rows=Object.values(m);
+  lab.textContent='Atasan ikut tampil: '+c.h.join(' → ')+'. Urut mengikuti kolom atasan lalu nama.';rows.sort((a,b)=>a[0].slice(1).join().localeCompare(b[0].slice(1).join())||a[0][0].localeCompare(b[0][0]))}
+ th.innerHTML='<tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+COLS.map(h=>'<th class="n">'+h+'</th>').join('')+'</tr>';
+ tb.innerHTML=rows.map(r=>'<tr class="row" data-k="'+r[0][0]+'">'+r[0].map(x=>'<td>'+x+'</td>').join('')+r[1].map((v,i)=>'<td class="n'+(i==4?' red':'')+'">'+nf(v)+'</td>').join('')+'</tr>').join('');
+ const t=[0,0,0,0,0];rows.forEach(r=>r[1].forEach((v,i)=>t[i]+=v));
+ tf.innerHTML='<tr><td colspan="'+heads.length+'">TOTAL</td>'+t.map(v=>'<td class="n">'+nf(v)+'</td>').join('')+'</tr>';
+ hn.textContent=cur==='BRAND'?'':'Klik satu baris: Daftar Dealer di bawah menampilkan dealer orang/wilayah itu, layar otomatis scroll ke sana.';
+ tb.querySelectorAll('.row').forEach(tr=>tr.onclick=()=>{tb.querySelectorAll('tr').forEach(x=>x.style.outline='');tr.style.outline='2px solid #0E5BAE';showDl(tr.dataset.k)});}
+const ST=[['RECOVERY','s0'],['REACTIVATION','s1'],['ACTIVATION','s2'],['RETENTION','s3'],['BELUM ORDER','s4']];
+const NM=['TOKO MAJU JAYA','CV SUMBER REZEKI','UD BERKAH SELULAR','TOKO CAHAYA GADGET','PT MITRA KOMUNIKA','TOKO SINAR ABADI'];
+function showDl(k){const sc=cur==='BRAND'?null:cur;let n=cur==='BRAND'?k:k;dl.style.display='block';
+ dls.textContent=(cur==='BRAND'?'BRAND':cur)+' = '+k+' · contoh 6 dari 128 dealer';
+ const r=D[0];dlb.innerHTML=NM.map((x,i)=>{const t=ST[i%5];return '<tr><td>010.'+(401+i*7)+'</td><td>'+x+'</td><td>'+r[4]+'</td><td>'+r[3]+'</td><td>'+r[1]+'</td><td>'+r[0]+'</td><td><span class="st '+t[1]+'">'+t[0]+'</span></td><td class="n">'+(10+i*9)+' hari lalu</td></tr>'}).join('');
+ dl.scrollIntoView({behavior:'smooth',block:'start'})}
+dlx.onclick=()=>{dl.style.display='none';tb.querySelectorAll('tr').forEach(x=>x.style.outline='')};
+draw();
+</script></body></html>

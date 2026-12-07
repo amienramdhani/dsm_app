@@ -190,7 +190,7 @@ function apiAnalisa($token, $period, $selection = null) {
     $noo = ['prev' => $prevP, 'current' => $period, 'months' => $months6, 'pairs' => $pairs];
 
     /* 4) Perpindahan status bulan berjalan (2026-12-02, mockup dsm-analisa-reaktivasi.html) */
-    $move = anaMove_($db, $period, js_keys($inScope), $qtyIn, $cust, $ownerNik, $ownerName, $isClosed, $brands);
+    $move = anaMove_($db, $period, js_keys($inScope), $qtyIn, $cust, $ownerNik, $ownerName, $isClosed, $brands, true);
 
     return ['period' => $period, 'cutoff' => $c['cutoff'], 'closed' => $c['closed'], 'crossSell' => $crossSell, 'reactivation' => $reactivation, 'noo' => $noo, 'move' => $move];
 }
@@ -443,7 +443,7 @@ function apiWeeklySales($token, $period, $selection = null, $brand = null) {
  * PROSPECT/INACTIVE → RECOVERY · IDLE → REACTIVATION · PASSIVE → ACTIVATION · ACTIVE → RETENTION.
  * Belum order: status awal ACTIVE/PASSIVE/IDLE/INACTIVE tanpa ST periode itu (PROSPECT tanpa order tidak ikut; dealer tutup tidak ikut). */
 const ANA_MOVE_MAP = ['PROSPECT' => 'RECOVERY', 'INACTIVE' => 'RECOVERY', 'IDLE' => 'REACTIVATION', 'PASSIVE' => 'ACTIVATION', 'ACTIVE' => 'RETENTION'];
-function anaMove_(array $db, string $period, array $ids, callable $qtyIn, callable $cust, callable $ownerNik, callable $ownerName, callable $isClosed, array $brands): array {
+function anaMove_(array $db, string $period, array $ids, callable $qtyIn, callable $cust, callable $ownerNik, callable $ownerName, callable $isClosed, array $brands, bool $withStat = false): array {
     $L = function_exists('dsLocked_') ? dsLocked_($db, $period) : ['brand' => [], 'months' => []];
     $hide = function_exists('brandHiddenHome_') ? array_flip(brandHiddenHome_()) : [];
     $brands = array_values(array_filter($brands, fn($b) => !isset($hide[js_upper((string) $b)])));
@@ -459,7 +459,23 @@ function anaMove_(array $db, string $period, array $ids, callable $qtyIn, callab
             $rows[] = ['c' => $id, 'n' => $cu['nama'] ?? $id, 'k' => js_or($cu['kota'] ?? null, ''), 'hp' => js_or($cu['hp'] ?? null, ''), 'nik' => (string) $ownerNik($id), 's' => $ownerName($id), 'b' => (string) $b, 'a' => $st, 'now' => $N['brand'][$id][$b][0] ?? DS_NEVER, 'q' => $q, 'cat' => $cat];
         }
     }
-    return ['period' => $period, 'months' => $L['months'] ?? [], 'brands' => $brands, 'rows' => $rows];
+    $out = ['period' => $period, 'months' => $L['months'] ?? [], 'brands' => $brands, 'rows' => $rows];
+    if ($withStat) {
+        // 2026-12-07 ringkasan STATUS DEALER per pemilik (status dikunci tgl 1, sama dengan menu Dealer). Dealer tutup tidak dihitung.
+        // b = '' berarti status gabungan semua brand (per dealer); selain itu per brand. n = jumlah dealer.
+        $agg = [];
+        foreach ($ids as $id) {
+            $id = (string) $id; if ($isClosed($id)) continue; $nik = (string) $ownerNik($id);
+            $k = $nik . "\t\t" . ($L['total'][$id][0] ?? DS_NEVER); $agg[$k] = ($agg[$k] ?? 0) + 1;
+            foreach ($brands as $b) { $k = $nik . "\t" . $b . "\t" . ($L['brand'][$id][$b][0] ?? DS_NEVER); $agg[$k] = ($agg[$k] ?? 0) + 1; }
+        }
+        $st = []; $niks = [];
+        foreach ($agg as $k => $n) { [$nik, $b, $s] = explode("\t", $k); $st[] = ['nik' => $nik, 'b' => $b, 's' => $s, 'n' => $n]; $niks[$nik] = 1; }
+        // Sales nonaktif disembunyikan dari baris SALES (jualannya tetap masuk total ASM/RGM).
+        $ia = []; foreach (array_keys($niks) as $nik) { $pp = $nik !== '' ? PortalCore::person($db['meta']['people'] ?? [], (string) $nik) : null; if ($pp && isInactiveSales_($pp)) $ia[] = (string) $nik; }
+        $out['st'] = $st; $out['ia'] = $ia;
+    }
+    return $out;
 }
 
 /** Download status dealer (cut off tanggal 1 periode yang dipilih) — hak export STATUS. Isi = anaMove_ periode itu. */
