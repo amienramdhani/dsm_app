@@ -325,6 +325,8 @@ final class PortalCore {
             if ($own) { $reg = $own[0]['region']; $sub = $reg; }
         }
         $cfg = js_filter($db['meta']['policies'], fn($c) => $c['period'] === $period && $c['region'] === $reg);
+        // Level ASM: kalau region ini punya set indikator ASM sendiri, ASM dinilai dari set itu (kalau kosong ikut set Sales).
+        if ($owner && ($owner['role'] ?? '') === 'ASM' && !(count($ids) === 1 && (string) reset($ids) === (string) ($owner['nik'] ?? ''))) { $ac = js_filter($db['meta']['asmPolicies'] ?? [], fn($c) => $c['period'] === $period && $c['region'] === $reg); if ($ac) $cfg = $ac; }
         $rows = self::slice($db, $period, $ids); $groups = []; $tentative = false;
         foreach (uniq(array_map(fn($c) => $c['group'], $cfg)) as $group) {
             $weighted = 0; $weights = 0; $pending = false; $indicators = [];
@@ -522,7 +524,7 @@ final class PortalCore {
         $policies = []; $pk = [];
         foreach ($settings['kpi'] as $r) {
             if (!self::active($r['AKTIF'] ?? null)) continue;
-            $p = ['period' => self::month($r['PERIODE'] ?? null), 'region' => text_($r['WILAYAH_KPI'] ?? null), 'group' => text_($r['KELOMPOK_KPI'] ?? null), 'metric' => js_upper(text_($r['METRIK'] ?? null)), 'brand' => text_($r['BRAND'] ?? null)];
+            $p = ['level' => (js_upper(text_($r['LEVEL'] ?? null)) === 'ASM' ? 'ASM' : 'SALES'), 'period' => self::month($r['PERIODE'] ?? null), 'region' => text_($r['WILAYAH_KPI'] ?? null), 'group' => text_($r['KELOMPOK_KPI'] ?? null), 'metric' => js_upper(text_($r['METRIK'] ?? null)), 'brand' => text_($r['BRAND'] ?? null)];
             $p['weight'] = self::number($r['BOBOT'] ?? null); $p['cap'] = self::number($r['BATAS_SKOR'] ?? null);
             $p['indicator'] = text_($r['INDIKATOR_ID'] ?? null); $p['label'] = text_($r['LABEL'] ?? null);
             $p['types'] = uniq(array_values(array_filter(array_map('text_', explode('|', text_($r['TYPE_FILTER'] ?? null))), fn($x) => $x !== '')));
@@ -544,14 +546,14 @@ final class PortalCore {
                 foreach ($products as $x) if ($x['device'] && $x['type'] === $t && ($p['brand'] === 'ALL' || $x['brand'] === $p['brand'])) { $ok = true; break; }
                 if (!$ok) fail_('TYPE_FILTER tidak ditemukan pada brand perangkat.');
             }
-            $k = jkey([$p['period'], $p['region'], $p['group'], $p['metric'], $p['brand'], $p['indicator']]);
+            $k = jkey([$p['level'], $p['period'], $p['region'], $p['group'], $p['metric'], $p['brand'], $p['indicator']]);
             if (isset($pk[$k])) fail_('Indikator KPI duplikat: ' . $k);
             $pk[$k] = true; $policies[] = $p;
         }
         $grouped = [];
-        foreach ($policies as $p) { $k = jkey([$p['period'], $p['region'], $p['group']]); $grouped[$k] = ($grouped[$k] ?? 0) + $p['weight']; }
+        foreach ($policies as $p) { $k = jkey([$p['level'], $p['period'], $p['region'], $p['group']]); $grouped[$k] = ($grouped[$k] ?? 0) + $p['weight']; }
         foreach ($grouped as $k => $v) if (abs($v - 100) > 0.0001) fail_('Bobot indikator per kelompok harus 100: ' . $k . ' = ' . js_str($v));
-        return ['roleSchema' => 2, 'people' => $ps, 'customers' => self::jsOrdered($customers), 'products' => self::jsOrdered($products), 'targets' => $targets, 'policies' => $policies, 'warnings' => uniq($warnings)];
+        return ['roleSchema' => 2, 'people' => $ps, 'customers' => self::jsOrdered($customers), 'products' => self::jsOrdered($products), 'targets' => $targets, 'policies' => array_values(js_filter($policies, fn($c) => $c['level'] !== 'ASM')), 'asmPolicies' => array_values(js_filter($policies, fn($c) => $c['level'] === 'ASM')), 'warnings' => uniq($warnings)];
     }
 
     /** Susun ulang map PHP agar foreach mengikuti urutan Object.keys versi JS (kunci indeks naik dulu). */

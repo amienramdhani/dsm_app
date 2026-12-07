@@ -858,3 +858,9 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - Lihat CHANGELOG. Catatan: Dealer Tutup dan halaman Analisa (tersembunyi) masih membaca kolom REGION master sebagai "sub", jadi dealer baru tampil region besar di sana (sama seperti dealer lama yang sudah dirapikan). Belum diubah.
 
 - 2026-12-07 Page Unresponsive: sudah diperbaiki di index.php (layout thrash tabel lebar). Masih terbuka: History Dealer per Brand dihitung server 8-17 dtk (cache hasil ada, tapi miss setelah publikasi/deploy dan per user); Summary level SALES (ratusan baris) masih berat di browser.
+
+## Atur KPI per LEVEL (Sales / ASM) — sudah dikerjakan 2026-12-07 (belum dites dengan data asli)
+- Mockup disetujui dan "gas": doc/mockup/2026-12-07/dsm-atur-kpi-level.html. Diimplementasikan: kolom LEVEL di KPI_Config (kosong = Sales), meta.asmPolicies, PortalCore::kpi memakai set ASM untuk owner ASM (tim, bukan ASM acting), kolom target ASM ikut di Edit Target, tombol SALES/ASM + SALIN DARI SALES di Atur KPI. Tes: tools/tests/kpi_level_test.php.
+- Maksud: KPI 2027 beda indikator per level (Sales: ST + MOD + Dealer Recovery; ASM: ST + Dealer Activation + Dealer Reactivation; RGM: ST + Dealer Retention), bobot tiap level berdiri sendiri dan harus 100%. Target tetap diinput per sales (semua jenis perpindahan); ASM = jumlah sales; yang dinilai hanya indikator terpilih.
+- Usulan teknis: kolom LEVEL pada KPI_Config (SALES/ASM), set ASM kosong = ikut Sales (bulan lama tidak berubah), tombol SALIN DARI SALES, pola KPI_RGM tetap.
+- Default yang dipakai: satu KELOMPOK per level (bobot dikunci 100 per kelompok), pilihan per brand lewat kolom BRAND seperti sekarang. Belum dicek: tampilan/ekspor lain yang menyusun daftar indikator ASM dari set Sales (Telemarketing, Export, Dealer status) tetap memakai set Sales.

@@ -1481,3 +1481,17 @@ Validation:
 - lib/api_portfolio.php `apiPortfolioTransferCommit`: bila payload `defer` aktif, parts tidak dikirim ke `publish_()` sehingga `publishQueueDeferOk_` bisa menunda; perpindahan tersimpan dulu, publikasi master dikerjakan antrean (cron / kick). Respons membawa `queued`.
 - assets/portfolio_transfer.js: konfirmasi mengirim `defer:true`, tampil kotak status 2 langkah (simpan, publikasi di latar), tombol dikunci selama proses, setelah selesai tombol jadi TUTUP dan chip antrean di-refresh (`pqRefresh`). Versi aset di searchable.js jadi `20261207a`.
 - Catatan jujur: logika defer dicek dari kode (php -l, node --check), DB tes tidak punya sales sehingga commit penuh belum dijalankan; belum dites dengan data asli. Rollback backend tidak lagi mencakup gagal publikasi (antrean coba ulang tiap 5 menit). Tombol COBA PUBLIKASI LAGI dari mockup belum dibuat.
+
+## 2026-12-07 · Notifikasi: Riwayat rapi di HP, popup berlaku sampai default hari ini, font Inter
+- Mockup disetujui: doc/mockup/2026-12-07/dsm-riwayat-notifikasi.html dan dsm-notif-berlaku-sampai.html.
+- assets/notif.js: Riwayat di HP (<=700px) jadi kartu per notifikasi (waktu + badge, judul, isi 2 baris, kotak PENGIRIM/TERKIRIM/DIBUKA, tombol SUDAH BACA / BATALKAN); desktop tetap tabel dengan header abu #E6EBF1, kolom Judul lebar, waktu tidak patah. Badge jadi kotak 4px.
+- "Popup berlaku sampai": default HARI INI (dulu 7 hari, dihitung dari tanggal kirim bila dijadwalkan) + tombol cepat HARI INI / BESOK / 3 HARI / 7 HARI. Batas server (maks 90 hari, tidak sebelum tanggal kirim) tidak diubah.
+- Semua font di menu notifikasi diseragamkan ke Inter (dulu 9 tempat system-ui).
+- Dites di Chromium dengan data tiruan (390 dan 1440, tanpa error console, tanpa scroll horizontal). Belum dites dengan data asli. Aset dimuat lewat index.php (filemtime), tidak perlu naik versi.
+
+## 2026-12-07 · Atur KPI per LEVEL (Sales / ASM)
+- Mockup disetujui ("gas"): doc/mockup/2026-12-07/dsm-atur-kpi-level.html. Latar: KPI 2027 beda indikator per jabatan (Sales: ST + MOD + Dealer Recovery, ASM: ST + Dealer Activation + Dealer Reactivation), bobot tiap level berdiri sendiri.
+- lib/publish.php: KPI_CFG_HEADS + kolom LEVEL (kosong = SALES). lib/core.php `normalize`: baris LEVEL=ASM masuk `meta.asmPolicies`, `meta.policies` hanya Sales (semua pemakai lama tidak berubah); bobot dikunci 100 per level+kelompok. `PortalCore::kpi`: owner ASM (menilai timnya, bukan ASM acting) memakai set ASM region itu bila ada; kosong = ikut set Sales (bulan lama tidak berubah).
+- lib/api_kpi.php: `apiKpiGet` mengirim `asmCfg`; `apiKpiSaveRegion(..., $reason, $level)` menyimpan/menghapus per level (KPI Big Region SALES tetap tidak boleh kosong, set ASM boleh kosong); Edit Target menambah kolom metrik indikator ASM untuk tiap sales (target ASM = jumlah sales). lib/api_export2.php: peringkat nasional level ASM memakai set ASM. lib/api_telemarketing.php: asmPolicies dikosongkan seperti policies.
+- assets/dsm.js: editor Atur KPI region/sub region punya tombol LEVEL SALES / ASM (edit tertahan per level sampai simpan), SALIN DARI SALES, HAPUS SET ASM. assets/ui_rules.css + searchable.js versi `20261207d`.
+- Dites: tools/tests/kpi_level_test.php (5 skenario skor), normalize (pisah Sales/ASM + bobot), UI di Chromium 1440 dan 390 dengan data tiruan (ganti level, salin, simpan mengirim level ASM, muat ulang). Belum dites dengan data dan tampilan asli di server; halaman lain yang menyusun daftar indikator tanpa melewati `kpi()` memakai set Sales.

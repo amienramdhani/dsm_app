@@ -388,7 +388,7 @@ function kpiExportNationalRows_(array $source, string $period, string $level, st
     $rows = [];
     foreach ($people as $p) {
         if ($p['role'] !== $level || $p['nik'] === '-') continue;
-        $team = $level === 'ASM' ? PortalCore::scope($people, $p['nik']) : [$p['nik']]; $k = PortalCore::kpi($db, $period, $team, $p['wilayah'] ?? null);
+        $team = $level === 'ASM' ? PortalCore::scope($people, $p['nik']) : [$p['nik']]; $k = PortalCore::kpi($db, $period, $team, $p['wilayah'] ?? null, $level === 'ASM' ? $p : null);
         $scores = []; $states = [];
         foreach ($k['groups'] ?? [] as $g) { $scores['k' . $g['name']] = $g['score'] ?? null; $states['k' . $g['name']] = ['na' => truthy($g['na'] ?? null), 'pending' => truthy($g['pending'] ?? null)]; }
         $gs = $states['k' . $rankGroup] ?? null; $hasSel = $rankGroup === 'FINAL' || ($gs && !$gs['na']);

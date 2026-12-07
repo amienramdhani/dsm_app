@@ -151,7 +151,7 @@ function publishPrior_(): ?array { return prop_get_('ACTIVE') ? snapshot_() : nu
 function publishLight_(callable $f) { $o = $GLOBALS['DSM_PUBLISH_LIGHT'] ?? false; $GLOBALS['DSM_PUBLISH_LIGHT'] = true; try { return $f(); } finally { $GLOBALS['DSM_PUBLISH_LIGHT'] = $o; } }
 /** Tanda atribusi: isi master yang ikut membentuk angka transaksi/stok. KPI, target, akses admin, dan kontak dealer tidak ikut. */
 function publishAttrSig_(array $meta): string {
-    $m = $meta; foreach (['policies', 'targets', 'rgmPolicies', 'targetBig', 'warnings'] as $k) unset($m[$k]);
+    $m = $meta; foreach (['policies', 'asmPolicies', 'targets', 'rgmPolicies', 'targetBig', 'warnings'] as $k) unset($m[$k]);
     if (isset($m['customers']) && is_array($m['customers'])) foreach ($m['customers'] as $k => $c) if (is_array($c)) { unset($c['alamat'], $c['hp'], $c['pic'], $c['kota']); $m['customers'][$k] = $c; }
     if (isset($m['people']) && is_array($m['people'])) foreach ($m['people'] as $k => $p) if (is_array($p)) { unset($p['adminRegions']); $m['people'][$k] = $p; }
     return hash('sha256', json_encode(PortalCore::jsOrdered($m), JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR));
@@ -386,7 +386,7 @@ function rgmRuleCheck_(array $oldMeta, array $meta): void {
 // KpiAdmin.gs
 // ------------------------------------------------------------------
 
-const KPI_CFG_HEADS = ['PERIODE', 'WILAYAH_KPI', 'KELOMPOK_KPI', 'METRIK', 'BRAND', 'BOBOT', 'BATAS_SKOR', 'INDIKATOR_ID', 'LABEL', 'TYPE_FILTER', 'MIN_QTY_DA', 'AKTIF', 'TYPE_WAJIB', 'MIN_QTY_PER_PROMOTOR'];
+const KPI_CFG_HEADS = ['PERIODE', 'WILAYAH_KPI', 'KELOMPOK_KPI', 'METRIK', 'BRAND', 'BOBOT', 'BATAS_SKOR', 'INDIKATOR_ID', 'LABEL', 'TYPE_FILTER', 'MIN_QTY_DA', 'AKTIF', 'TYPE_WAJIB', 'MIN_QTY_PER_PROMOTOR', 'LEVEL'];
 const KPI_RGM_HEADS = ['PERIODE', 'NIK', 'NAMA', 'KELOMPOK_KPI', 'INDIKATOR_ID', 'LABEL', 'METRIK', 'BRAND', 'TYPE_FILTER', 'BIG_REGIONS', 'BOBOT', 'BATAS_SKOR', 'TARGET', 'MIN_QTY_DA'];
 const KPI_METRIC_COL = ['QTY' => 'ST', 'DA' => 'DA', 'MOD' => 'MOD', 'NOO' => 'NOO', 'IDDLE' => 'IDDLE', 'OMZET' => 'OMZET', 'RECOVERY' => 'RECOVERY', 'REACTIVATION' => 'REACTIVATION', 'ACTIVATION' => 'ACTIVATION', 'RETENTION' => 'RETENTION'];
 

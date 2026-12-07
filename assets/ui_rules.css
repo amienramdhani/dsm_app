@@ -367,3 +367,11 @@ html body #app .panel>.ph,html body #app .panel>summary.ph{display:grid!importan
 html body #app .panel>.ph>h3,html body #app .panel>summary.ph>h3{grid-column:1;grid-row:1;margin:0}
 html body #app .panel>.ph>:is(.hint,.muted,small),html body #app .panel>summary.ph>:is(.hint,.muted,small){grid-column:1;grid-row:2;margin:0!important;text-align:left}
 html body #app .panel>.ph>:not(h3):not(.hint):not(.muted):not(small),html body #app .panel>summary.ph>:not(h3):not(.hint):not(.muted):not(small){grid-row:1 / span 2;align-self:center}
+
+/* Atur KPI: pilihan level SALES / ASM (2026-12-07) */
+html body #app .v6kLv{display:flex;align-items:center;gap:6px;margin:8px 0 2px;padding:0 18px;flex-wrap:wrap}
+html body #app .v6kLv>span{font:700 11px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#33475b;margin-right:2px}
+html body #app .v6kLv .chip{border:1px solid #c6ced8!important;border-radius:6px!important;background:#fff!important;color:#33475b!important;height:30px;padding:0 12px!important;font:700 11.5px Inter,system-ui,sans-serif!important;text-transform:uppercase;box-shadow:none!important}
+html body #app .v6kLv .chip.on{background:#10394e!important;border-color:#10394e!important;color:#fff!important}
+html body #app .v6kLvNote{margin:6px 18px 4px;border-left:4px solid #f0a400;background:#fff8e6;border-radius:6px;padding:7px 10px;font:12px Inter,system-ui,sans-serif;color:#6b4a00}
+html body #app .v6kLvNote.ok{border-left-color:#12866a;background:#e5f6ef;color:#0b5a46}

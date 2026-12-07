@@ -1,0 +1,51 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup Atur KPI per Level</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:13px Inter,system-ui,sans-serif;background:#f1f4f8;color:#1f2d3d;padding:14px}
+.note{color:#6b7c8d;font-size:12px;margin:0 0 12px;max-width:900px}
+.panel{background:#fff;border-radius:12px;box-shadow:0 2px 8px #0001;max-width:1100px;padding:0 0 12px}
+.ph{padding:12px 16px;border-bottom:1px solid #e6ebf1;display:grid;grid-template-columns:1fr auto;column-gap:8px;row-gap:1px;align-items:center}
+.ph h3{margin:0;font-size:15px;text-transform:uppercase;grid-row:1}.ph .hint{grid-row:2;color:#6b7c8d;font-size:11.5px}.ph .pill{grid-row:1/span 2;grid-column:2;background:#e8f0fb;color:#1e5fb8;border-radius:4px;padding:3px 9px;font:700 11px Inter}
+.seg{display:flex;gap:6px;padding:12px 16px 0;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid #c6ced8;border-radius:6px;background:#fff;color:#33475b;height:32px;padding:0 12px;font:700 11.5px Inter,sans-serif;text-transform:uppercase;cursor:pointer}
+.btn.on{background:#10394e;border-color:#10394e;color:#fff}.btn.p{background:#10394e;color:#fff;border-color:#10394e}
+.info{margin:10px 16px 0;border-left:4px solid #f0a400;background:#fff8e6;border-radius:6px;padding:8px 10px;font-size:12px;color:#6b4a00}
+.ok{border-left-color:#12866a;background:#e5f6ef;color:#0b5a46}
+.wrap{margin:10px 16px 0;overflow:auto;border:1px solid #e6ebf1;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:820px}
+th{background:#E6EBF1;text-align:left;padding:7px 10px;font:700 11px Inter;text-transform:uppercase;white-space:nowrap}
+td{padding:6px 10px;border-top:1px solid #e6ebf1}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.fi{height:28px;border:1px solid #c6ced8;border-radius:6px;padding:0 8px;font:12px Inter;width:100%;background:#fff}
+tfoot td{background:#E6EBF1;font-weight:700;border-top:2px solid #15303F;position:sticky;bottom:0}
+.tot.bad{color:#d2453f}.tot.good{color:#12866a}
+.bar{display:flex;gap:8px;padding:12px 16px 0;flex-wrap:wrap}.bar input{flex:1;min-width:220px}
+.lbl{padding:12px 16px 0;font:700 11px Inter;text-transform:uppercase;color:#33475b}
+@media(max-width:600px){body{padding:8px}}
+</style></head><body>
+<p class="note">Usulan: indikator KPI diatur per LEVEL (SALES / ASM) di tiap Region. Bobot tiap level berdiri sendiri dan masing-masing harus 100%. Data contoh mengikuti gambaran KPI 2027 (brand ALL; pilihan per brand tetap lewat kolom BRAND seperti sekarang). Klik tombol SALES / ASM dan SALIN untuk mencoba.</p>
+<div class="panel">
+<div class="ph"><h3>Region Jawa Barat · 2026-12</h3><span class="hint">Berlaku untuk semua sub region yang tidak punya KPI sendiri. Filter TYPE: kosong = semua type.</span><span class="pill" id="cnt">3 indikator</span></div>
+<div class="seg"><span style="font:700 11px Inter;text-transform:uppercase;color:#33475b;margin-right:4px">Level</span><button class="btn on" id="bS">Sales</button><button class="btn" id="bA">ASM</button></div>
+<div id="msg"></div>
+<div class="wrap"><table><thead><tr><th>Kelompok</th><th>Metrik</th><th>Brand</th><th>Filter type</th><th class="n">Min unit</th><th class="n">Bobot %</th><th class="n">Batas skor</th><th>Label</th><th></th></tr></thead><tbody id="tb"></tbody>
+<tfoot><tr><td colspan="5" id="tl">TOTAL BOBOT · SALES</td><td class="n tot" id="tt">100</td><td colspan="3" id="ts"></td></tr></tfoot></table></div>
+<div class="bar"><button class="btn">+ Indikator</button><button class="btn" id="cp">Salin dari Sales</button></div>
+<div class="bar"><input class="fi" placeholder="Alasan perubahan (minimal 5 karakter)"><button class="btn p">Simpan &amp; publish</button></div>
+</div>
+<script>
+var D={S:[['UTAMA','ST ACHIEVEMENT','ALL','',0,50,120,'ST Achievement'],['UTAMA','MOD','ALL','',0,25,120,'MOD'],['UTAMA','DEALER RECOVERY','ALL','',0,25,120,'Dealer Recovery']],
+A:[['UTAMA','ST ACHIEVEMENT','ALL','',0,50,120,'ST Achievement'],['UTAMA','DEALER ACTIVATION','ALL','',0,25,120,'Dealer Activation'],['UTAMA','DEALER REACTIVATION','ALL','',0,25,120,'Dealer Reactivation']]};
+var lv='S',asmEmpty=false;
+function row(r){return '<tr><td><input class="fi" value="'+r[0]+'"></td><td><input class="fi" value="'+r[1]+'"></td><td><input class="fi" value="'+r[2]+'" style="width:70px"></td><td><input class="fi" value="'+r[3]+'" placeholder="semua type"></td><td class="n"><input class="fi" value="'+r[4]+'" style="width:60px;text-align:right"></td><td class="n"><input class="fi" value="'+r[5]+'" style="width:60px;text-align:right"></td><td class="n"><input class="fi" value="'+r[6]+'" style="width:60px;text-align:right"></td><td><input class="fi" value="'+r[7]+'"></td><td><button class="btn" style="height:26px">Hapus</button></td></tr>'}
+function draw(){var rows=(lv==='A'&&asmEmpty)?[]:D[lv],sum=rows.reduce(function(a,r){return a+r[5]},0);
+document.getElementById('tb').innerHTML=rows.map(row).join('')||'<tr><td colspan="9" style="padding:14px">Belum ada indikator ASM.</td></tr>';
+document.getElementById('tl').textContent='TOTAL BOBOT · '+(lv==='S'?'SALES':'ASM');
+var t=document.getElementById('tt');t.textContent=sum;t.className='n tot '+(sum===100?'good':'bad');
+document.getElementById('ts').textContent=sum===100?'Bobot pas 100%':'Harus tepat 100%';
+document.getElementById('cnt').textContent=rows.length+' indikator · '+(lv==='S'?'Sales':'ASM');
+document.getElementById('bS').className='btn'+(lv==='S'?' on':'');document.getElementById('bA').className='btn'+(lv==='A'?' on':'');
+document.getElementById('cp').style.display=lv==='A'?'':'none';
+document.getElementById('msg').innerHTML=(lv==='A'&&asmEmpty)?'<div class="info">Set ASM masih kosong: ASM sementara <b>ikut indikator Sales</b> (sama seperti sekarang). Isi atau salin dari Sales untuk memisahkan.</div>':(lv==='A'?'<div class="info ok">Set ASM berdiri sendiri. Bobot ASM tidak harus sama dengan Sales, total harus 100%.</div>':'');}
+document.getElementById('bS').onclick=function(){lv='S';draw()};document.getElementById('bA').onclick=function(){lv='A';draw()};
+document.getElementById('cp').onclick=function(){D.A=D.S.map(function(r){return r.slice()});asmEmpty=false;draw()};
+asmEmpty=false;draw();
+</script></body></html>

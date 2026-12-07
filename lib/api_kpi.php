@@ -65,10 +65,11 @@ function apiKpiGet($token, $period = null) {
         $period = $periods[0] ?? null;
         foreach ($periods as $p) if (js_some($db['meta']['policies'] ?? [], fn($x) => $x['period'] === $p)) { $period = $p; break; }
     }
-    $cfg = [];
-    foreach ($db['meta']['policies'] ?? [] as $p) {
+    $cfg = []; $asmCfg = [];
+    foreach (array_merge($db['meta']['policies'] ?? [], $db['meta']['asmPolicies'] ?? []) as $p) {
         if ($p['period'] !== $period) continue;
-        $cfg[(string) $p['region']][] = ['group' => $p['group'], 'metric' => $p['metric'], 'brand' => $p['brand'], 'weight' => $p['weight'], 'cap' => $p['cap'], 'indicator' => $p['indicator'] ?? null, 'label' => $p['label'] ?? null, 'types' => js_or($p['types'] ?? null, []), 'minDA' => kpiMinDa_($p), 'must' => js_or($p['must'] ?? null, []), 'perProm' => js_or($p['perProm'] ?? null, 0)];
+        $tgt = (($p['level'] ?? 'SALES') === 'ASM') ? 'asmCfg' : 'cfg';
+        ${$tgt}[(string) $p['region']][] = ['group' => $p['group'], 'metric' => $p['metric'], 'brand' => $p['brand'], 'weight' => $p['weight'], 'cap' => $p['cap'], 'indicator' => $p['indicator'] ?? null, 'label' => $p['label'] ?? null, 'types' => js_or($p['types'] ?? null, []), 'minDA' => kpiMinDa_($p), 'must' => js_or($p['must'] ?? null, []), 'perProm' => js_or($p['perProm'] ?? null, 0)];
     }
     $rgms = [];
     foreach ($db['meta']['people'] as $p) {
@@ -84,7 +85,7 @@ function apiKpiGet($token, $period = null) {
         if ($br === 'ALL') continue;
         foreach (['QTY', 'DA'] as $mt) { $v = rbBigTarget_($db['meta'], $period, $bg, $br, $mt) ?? rbSalesTarget_($db['meta'], $period, $bg, $br, $mt); if ($v > 0) $auto[js_upper($bg) . '|' . $br . '|' . $mt] = $v; }
     }
-    return ['period' => $period, 'periods' => $periods, 'tree' => kpiTree_($db), 'cfg' => js_obj($cfg), 'rgms' => $rgms, 'brands' => $pr['brands'], 'types' => js_obj($pr['types']), 'allBigs' => $allBigs, 'autoMap' => js_obj($auto)];
+    return ['period' => $period, 'periods' => $periods, 'tree' => kpiTree_($db), 'cfg' => js_obj($cfg), 'asmCfg' => js_obj($asmCfg), 'rgms' => $rgms, 'brands' => $pr['brands'], 'types' => js_obj($pr['types']), 'allBigs' => $allBigs, 'autoMap' => js_obj($auto)];
 }
 function kpiCleanRows_($rows): array {
     if (!is_array($rows)) fail_('Data KPI tidak valid.');
@@ -141,9 +142,10 @@ function kpiCommit_(array $u, array $db, array $sheets, string $label, string $r
 }
 function kpiMinCell_(array $r) { return ((in_array($r['metric'], ['DA', 'MOD'], true) && $r['minDA'] != 2) || ($r['metric'] === 'NOO' && $r['minDA'] != 1)) ? $r['minDA'] : ''; }
 
-function apiKpiSaveRegion($token, $period, $region, $rows, $reason = null) {
+function apiKpiSaveRegion($token, $period, $region, $rows, $reason = null, $level = 'SALES') {
     $reason = text_($reason); if (mb_strlen($reason) < 5) fail_('Isi alasan minimal 5 karakter.');
-    return with_lock_(function () use ($token, $period, $region, $rows, $reason) {
+    $level = js_upper(text_($level)) === 'ASM' ? 'ASM' : 'SALES';
+    return with_lock_(function () use ($token, $period, $region, $rows, $reason, $level) {
         $c = kpiSuper_($token); $db = $c['db']; $period = kpiMonth_($period); $region = text_($region);
         if (!preg_match('/^\d{4}-\d{2}$/D', $period)) fail_('Periode harus YYYY-MM.');
         assertPeriodOpen_($period);
@@ -152,11 +154,11 @@ function apiKpiSaveRegion($token, $period, $region, $rows, $reason = null) {
         $isSub = !$node && js_some($tree, fn($t) => js_some($t['subs'], fn($s) => js_upper($s) === js_upper($region)));
         if (!$node && !$isSub) fail_('Region ' . $region . ' tidak ada di Region Map.');
         $clean = kpiCleanRows_($rows);
-        if (!$clean && $node) fail_('KPI Big Region tidak boleh kosong. Kalau mau hapus KPI sub region, buka sub region-nya.');
-        kpiCommit_($c['u'], $db, ['KPI_Config'], 'KPI ' . $region . ' ' . $period . ($clean ? ' (' . count($clean) . ' indikator)' : ' dihapus'), $reason, function () use ($clean, $period, $region, $node) {
+        if (!$clean && $node && $level === 'SALES') fail_('KPI Big Region tidak boleh kosong. Kalau mau hapus KPI sub region, buka sub region-nya.');
+        kpiCommit_($c['u'], $db, ['KPI_Config'], 'KPI ' . ($level === 'ASM' ? 'ASM ' : '') . $region . ' ' . $period . ($clean ? ' (' . count($clean) . ' indikator)' : ' dihapus'), $reason, function () use ($clean, $period, $region, $node, $level) {
             $g = kpiGrid_('KPI_Config', KPI_CFG_HEADS);
-            $g['rows'] = array_values(js_filter($g['rows'], fn($r) => !(kpiMonth_($r['PERIODE'] ?? null) === $period && js_upper(text_($r['WILAYAH_KPI'] ?? null)) === js_upper($region))));
-            foreach ($clean as $r) $g['rows'][] = ['PERIODE' => $period, 'WILAYAH_KPI' => $node ? $node['big'] : $region, 'KELOMPOK_KPI' => $r['group'], 'METRIK' => $r['metric'], 'BRAND' => $r['brand'], 'BOBOT' => $r['weight'], 'BATAS_SKOR' => $r['cap'], 'INDIKATOR_ID' => $r['indicator'], 'LABEL' => $r['label'], 'TYPE_FILTER' => implode('|', $r['types']), 'MIN_QTY_DA' => kpiMinCell_($r), 'AKTIF' => 'TRUE', 'TYPE_WAJIB' => implode('|', $r['must']), 'MIN_QTY_PER_PROMOTOR' => $r['perProm'] ?: ''];
+            $g['rows'] = array_values(js_filter($g['rows'], fn($r) => !(kpiMonth_($r['PERIODE'] ?? null) === $period && js_upper(text_($r['WILAYAH_KPI'] ?? null)) === js_upper($region) && (js_upper(text_($r['LEVEL'] ?? null)) === 'ASM' ? 'ASM' : 'SALES') === $level)));
+            foreach ($clean as $r) $g['rows'][] = ['LEVEL' => $level === 'ASM' ? 'ASM' : '', 'PERIODE' => $period, 'WILAYAH_KPI' => $node ? $node['big'] : $region, 'KELOMPOK_KPI' => $r['group'], 'METRIK' => $r['metric'], 'BRAND' => $r['brand'], 'BOBOT' => $r['weight'], 'BATAS_SKOR' => $r['cap'], 'INDIKATOR_ID' => $r['indicator'], 'LABEL' => $r['label'], 'TYPE_FILTER' => implode('|', $r['types']), 'MIN_QTY_DA' => kpiMinCell_($r), 'AKTIF' => 'TRUE', 'TYPE_WAJIB' => implode('|', $r['must']), 'MIN_QTY_PER_PROMOTOR' => $r['perProm'] ?: ''];
             kpiPut_('KPI_Config', $g);
         });
         return ['ok' => true, 'count' => count($clean)];
@@ -214,6 +216,11 @@ function targetPolicyFor_(array $db, string $period, array $p): array {
     $own = js_filter($all, fn($c) => js_upper(text_($c['region'])) === $sub);
     return $own ?: js_filter($all, fn($c) => $c['region'] === ($p['wilayah'] ?? null));
 }
+function targetAsmPolicyFor_(array $db, string $period, array $p): array {
+    $sub = js_upper(text_(js_or($p['portfolio'] ?? '', $p['region'] ?? ''))); $all = js_filter($db['meta']['asmPolicies'] ?? [], fn($c) => $c['period'] === $period);
+    $own = js_filter($all, fn($c) => js_upper(text_($c['region'])) === $sub);
+    return $own ?: js_filter($all, fn($c) => $c['region'] === ($p['wilayah'] ?? null));
+}
 function targetKey_($metric, $brand, $ind): string { return $metric . '|' . $brand . '|' . js_str(js_or($ind, '')); }
 function targetScope_(array $db, array $u, $big, $sub): array {
     $big = js_upper(text_($big)); $sub = js_upper(text_($sub));
@@ -231,7 +238,7 @@ function apiTargetGet($token, $period = null, $big = null, $sub = null) {
     foreach ($db['meta']['targets'] ?? [] as $t) if ($t['period'] === $period) $tv[(string) $t['nik']][targetKey_($t['metric'], $t['brand'], $t['indicator'] ?? '')] = $t['target'];
     foreach ($ppl as $p) {
         $need = [];
-        foreach (targetPolicyFor_($db, $period, $p) as $c) {
+        foreach (array_merge(targetPolicyFor_($db, $period, $p), targetAsmPolicyFor_($db, $period, $p)) as $c) {
             $k = targetKey_($c['metric'], $c['brand'], $c['indicator'] ?? '');
             if (!isset($cols[$k])) $cols[$k] = ['key' => $k, 'metric' => $c['metric'], 'brand' => $c['brand'], 'indicator' => js_or($c['indicator'] ?? '', ''), 'label' => truthy($c['indicator'] ?? '') ? js_or($c['label'] ?? '', $c['indicator']) : (KPI_METRIC_COL[$c['metric']] . ' ' . $c['brand']), 'types' => js_or($c['types'] ?? null, [])];
             $need[] = $k;

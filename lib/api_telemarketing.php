@@ -101,7 +101,7 @@ function tmScopedSnapshot_(array $db): array {
     $db['meta']['customers']=array_filter($db['meta']['customers'],fn($v,$k)=>isset($customers[$k]),ARRAY_FILTER_USE_BOTH);
     $db['meta']['products']=array_filter($db['meta']['products'],fn($p)=>isset($brands[$p['brand']]));
     // Target summaries must not expose full Sales portfolios for a partial assignment.
-    $db['meta']['targets']=[]; $db['meta']['policies']=[]; $db['meta']['rgmPolicies']=[];
+    $db['meta']['targets']=[]; $db['meta']['policies']=[]; $db['meta']['asmPolicies']=[]; $db['meta']['rgmPolicies']=[];
     foreach ($db['cubes']??[] as $p=>$rows) { $db['cubes'][$p]=tmFilterRows_($rows); foreach($db['cubes'][$p] as $t)$ids[$t['nik']]=true; }
     if (isset($db['stock']['moves'])) $db['stock']['moves']=tmFilterRows_($db['stock']['moves']);
     if (isset($db['stock']['owners'])) $db['stock']['owners']=array_filter($db['stock']['owners'],fn($v,$k)=>isset($customers[$k]),ARRAY_FILTER_USE_BOTH);
