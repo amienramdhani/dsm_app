@@ -498,6 +498,8 @@ function apiDealerStatusExport($token, $period = null, $selection = null, $brand
     $sub = []; $big = []; foreach ($c['people'] as $nk => $pp) { $sub[$nk] = (string) js_or($pp['portfolio'] ?? null, $pp['region'] ?? ''); $big[$nk] = (string) ($pp['wilayah'] ?? ''); }
     $asmOf = function ($nik) use ($c) { $seen = []; $p = anaPerson_($c['people'], $nik); while ($p && !isset($seen[$p['nik'] ?? ''])) { $seen[$p['nik'] ?? ''] = 1; if (($p['role'] ?? '') === 'ASM') return (string) $p['nama']; $p = anaPerson_($c['people'], $p['atasan'] ?? null); } return 'VACANT'; }; $asmC = [];
     foreach ($mv['rows'] as &$r) { $r['reg'] = $big[$r['nik']] ?? ''; $r['sub'] = $sub[$r['nik']] ?? ''; $r['asm'] = $asmC[$r['nik']] ??= $asmOf($r['nik']); } unset($r);
+    // 2026-12-07 Summary Sales di Excel: tandai pemilik (sales) nonaktif supaya barisnya diberi (NONAKTIF), bukan disembunyikan.
+    $iaX = []; $seenN = []; foreach ($mv['rows'] as $r) { $nk = (string) ($r['nik'] ?? ''); if ($nk === '' || isset($seenN[$nk])) continue; $seenN[$nk] = 1; $pp = PortalCore::person($db['meta']['people'] ?? [], $nk); if ($pp && isInactiveSales_($pp)) $iaX[] = $nk; } $mv['ia'] = $iaX;
     $mon = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     $mv['label'] = 'Cut off 1 ' . $mon[(int) substr($period, 5, 2) - 1] . ' ' . substr($period, 0, 4); $mv['cutoff'] = $c['cutoff'];
     audit_($c['u']['nik'] ?? '', 'EXPORT_STATUS', $mv['label'] . ' · ' . count($mv['rows']) . ' baris');

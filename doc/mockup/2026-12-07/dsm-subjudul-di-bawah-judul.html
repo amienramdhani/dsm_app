@@ -1,0 +1,30 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup · Keterangan panel di bawah judul (semua panel)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:13px/1.45 Inter,system-ui,sans-serif;background:#EAF1FA;color:#15303F;padding:16px}
+h1{font-size:16px;margin:0 0 4px}.sub{color:#5B6B7C;font-size:12px;margin:0 0 14px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}@media(max-width:900px){.cmp{grid-template-columns:1fr}}
+.col>.tag{display:inline-block;font-size:10px;font-weight:800;border-radius:4px;padding:2px 6px;margin-bottom:6px}.now{background:#FDE7E7;color:#B42318}.new{background:#E3F4EC;color:#0E7C6B}
+.pn{background:#fff;border:1px solid #E2E9F1;border-radius:10px;box-shadow:0 1px 4px rgba(21,48,63,.08);margin-bottom:10px;overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;padding:10px 12px;flex-wrap:wrap}.ph h3{margin:0;font-size:13px;text-transform:uppercase}.ph .m{color:#5B6B7C;font-size:11px}.ph .r{margin-left:auto}
+.u .ph{display:grid;grid-template-columns:1fr auto;row-gap:2px}.u .ph h3{grid-column:1;grid-row:1}.u .ph .m{grid-column:1;grid-row:2}.u .ph .r{grid-column:2;grid-row:1/span 2;align-self:center}
+.btn{border:1px solid #C9D3DF;background:#fff;border-radius:6px;padding:5px 10px;font-weight:800;font-size:10.5px;text-transform:uppercase;color:#15303F}
+table{width:100%;border-collapse:collapse;font-size:11px}th{background:#E6EBF1;text-align:left;padding:5px 8px;border-bottom:2px solid #15303F;font-weight:800}td{padding:5px 8px;border-bottom:1px solid #E6EBF1}td.n,th.n{text-align:right}
+.note{background:#fff;border:1px solid #E2E9F1;border-radius:10px;padding:12px;font-size:12px}.note b{display:block;margin-bottom:4px}.note li{margin:3px 0}
+</style>
+<h1>KETERANGAN PANEL DI BAWAH JUDUL · SEMUA PANEL</h1>
+<p class="sub">Aturan baru: keterangan/subjudul selalu di bawah judul, tidak pernah di samping. Tombol/chip aksi tetap di kanan atas, sejajar dengan blok judul + keterangan. Contoh di bawah memakai 3 jenis panel yang paling sering muncul.</p>
+
+<div class="cmp"><div class="col"><span class="tag now">SEKARANG</span>
+<div class="pn"><div class="ph"><h3>Daftar Dealer</h3><span class="m">165 baris dealer × brand</span><span class="r btn">LEPAS FILTER</span></div><table><tr><th>KODE</th><th>NAMA DEALER</th><th class="n">ST</th></tr><tr><td>0100</td><td>TOKO S10</td><td class="n">3</td></tr></table></div>
+<div class="pn"><div class="ph"><h3>Per Brand</h3><span class="m">jumlah dealer · ikut filter</span></div><table><tr><th>BRAND</th><th class="n">RECOVERY</th></tr><tr><td>ITEL</td><td class="n">13</td></tr></table></div>
+<div class="pn"><div class="ph"><h3>Early Warning</h3><span class="m">sales dengan pencapaian di bawah 80% · urut terendah</span><span class="r btn">DOWNLOAD</span></div><table><tr><th>SALES</th><th class="n">% ST</th></tr><tr><td>TYAS</td><td class="n">62%</td></tr></table></div></div>
+<div class="col u"><span class="tag new">USULAN</span>
+<div class="pn"><div class="ph"><h3>Daftar Dealer</h3><span class="m">165 baris dealer × brand</span><span class="r btn">LEPAS FILTER</span></div><table><tr><th>KODE</th><th>NAMA DEALER</th><th class="n">ST</th></tr><tr><td>0100</td><td>TOKO S10</td><td class="n">3</td></tr></table></div>
+<div class="pn"><div class="ph"><h3>Per Brand</h3><span class="m">jumlah dealer · ikut filter</span></div><table><tr><th>BRAND</th><th class="n">RECOVERY</th></tr><tr><td>ITEL</td><td class="n">13</td></tr></table></div>
+<div class="pn"><div class="ph"><h3>Early Warning</h3><span class="m">sales dengan pencapaian di bawah 80% · urut terendah</span><span class="r btn">DOWNLOAD</span></div><table><tr><th>SALES</th><th class="n">% ST</th></tr><tr><td>TYAS</td><td class="n">62%</td></tr></table></div></div></div>
+
+<div class="note"><b>Cara menerapkan (setelah lu setuju)</b><ul>
+<li>Satu aturan CSS global untuk kepala panel (`.ph`): judul baris 1, keterangan baris 2, tombol/chip di kanan. Berlaku ke semua panel yang pakai kepala standar (±30 panel), jadi tidak perlu ubah satu-satu.</li>
+<li>Panel yang punya kepala sendiri (Beranda, Brand, Popup dealer) gue cek satu per satu dan dilaporkan mana yang ikut.</li>
+<li>Di HP sudah di bawah judul, jadi tidak berubah. Ukuran huruf dan warna keterangan tetap.</li></ul></div>
+</html>

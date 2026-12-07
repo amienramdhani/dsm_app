@@ -360,3 +360,10 @@ html body #app .v6mvMob p.muted,html body #app .v6mvMob .v6mvLab{font-size:10px!
 :is(#app,.modal) .v6mvShS{white-space:normal}
 :is(#app,.modal) .v6mvShF{position:sticky;bottom:0;background:#fff;padding:8px 0 2px;margin-top:6px}
 :is(#app,.modal) .v6mvShF button{width:100%;height:38px;border:1px solid #C9D6E4;background:#fff;border-radius:6px;font-weight:800;font-size:12px;text-transform:uppercase;color:#15303F}
+
+/* 2026-12-07 Keterangan panel selalu di bawah judul (semua panel, mockup dsm-subjudul-di-bawah-judul.html).
+   Judul baris 1, keterangan baris 2; tombol/chip aksi di kanan, sejajar dua baris itu. Panel lipat (summary.ph) ikut. */
+html body #app .panel>.ph,html body #app .panel>summary.ph{display:grid!important;grid-template-columns:minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:auto;column-gap:8px;row-gap:1px;align-items:center}
+html body #app .panel>.ph>h3,html body #app .panel>summary.ph>h3{grid-column:1;grid-row:1;margin:0}
+html body #app .panel>.ph>:is(.hint,.muted,small),html body #app .panel>summary.ph>:is(.hint,.muted,small){grid-column:1;grid-row:2;margin:0!important;text-align:left}
+html body #app .panel>.ph>:not(h3):not(.hint):not(.muted):not(small),html body #app .panel>summary.ph>:not(h3):not(.hint):not(.muted):not(small){grid-row:1 / span 2;align-self:center}

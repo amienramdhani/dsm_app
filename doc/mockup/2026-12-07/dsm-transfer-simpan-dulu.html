@@ -1,0 +1,43 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup · Alihkan Portofolio: simpan dulu, publikasi di latar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:13px/1.45 Inter,system-ui,sans-serif;background:#EAF1FA;color:#15303F;padding:16px}
+h1{font-size:16px;margin:0 0 4px}.sub{color:#5B6B7C;font-size:12px;margin:0 0 14px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{border:1px solid #C9D3DF;background:#fff;border-radius:6px;padding:8px 14px;font-weight:800;font-size:11px;text-transform:uppercase;cursor:pointer;color:#15303F}.tabs button.on{background:#1E5FB8;border-color:#1E5FB8;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #E2E9F1;border-radius:10px;box-shadow:0 1px 4px rgba(21,48,63,.08);padding:16px}
+.card h2{margin:0 0 2px;font-size:13px;text-transform:uppercase}.card .s{color:#5B6B7C;font-size:11px;margin-bottom:10px}
+.tag{display:inline-block;font-size:10px;font-weight:800;border-radius:4px;padding:2px 6px;margin-bottom:8px}.now{background:#FDE7E7;color:#B42318}.new{background:#E3F4EC;color:#0E7C6B}
+.row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #EEF1F5}.row:first-of-type{border-top:0}
+.ic{flex:0 0 22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:#EEF1F5;color:#8A98A8}
+.row.run .ic{background:#FDEBDD;color:#C2410C}.row.ok .ic{background:#E3F4EC;color:#0E7C6B}.row.run .ic:after{content:'';width:10px;height:10px;border:2px solid #C2410C;border-top-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.row b{display:block;font-size:12px}.row small{color:#5B6B7C;font-size:11px}
+.bar{height:6px;background:#EEF1F5;border-radius:3px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#1E5FB8;transition:width .5s}
+.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.btn{border:1px solid #1E5FB8;background:#1E5FB8;color:#fff;border-radius:6px;padding:8px 14px;font-weight:800;font-size:11px;text-transform:uppercase;cursor:pointer}.btn.s{background:#fff;color:#1E5FB8}.btn:disabled{opacity:.55;cursor:not-allowed}
+.freeze{background:#F5F8FC;border:1px dashed #C9D3DF;border-radius:8px;padding:14px;text-align:center;color:#5B6B7C}
+.chip{display:inline-flex;gap:6px;align-items:center;background:#FDEBDD;color:#C2410C;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:800;margin-top:10px}.chip.ok{background:#E3F4EC;color:#0E7C6B}
+ul{margin:8px 0 0 16px;padding:0;color:#5B6B7C;font-size:11px}
+</style>
+<h1>ALIHKAN PORTOFOLIO · SIMPAN DULU, PUBLIKASI DI LATAR</h1>
+<p class="sub">Tujuan: layar tidak lagi diam dan browser tidak "Page Unresponsive" saat konfirmasi alihkan. Data tersimpan dulu dalam hitungan detik; publikasi (hitung ulang) jalan lewat antrean yang sudah ada.</p>
+<div class="grid">
+<div class="card"><span class="tag now">SEKARANG</span><h2>Alihkan Portofolio</h2><div class="s">Klik KONFIRMASI ALIHKAN → semuanya diproses sekaligus di satu permintaan</div>
+<div class="freeze"><b>Memproses…</b><br>Tombol terkunci, tidak ada keterangan langkah. Bisa 1 menit lebih; di Chrome/Edge sering muncul "Page Unresponsive".</div>
+<div class="btns"><button class="btn" disabled>MEMPROSES…</button></div>
+<ul><li>Simpan dan publikasi dikerjakan bersamaan, jadi harus menunggu keduanya.</li><li>Kalau tab ditutup di tengah jalan, tidak jelas data sudah tersimpan atau belum.</li></ul></div>
+<div class="card"><span class="tag new">USULAN</span><h2>Alihkan Portofolio</h2><div class="s">Dua langkah bertahap, ada keterangan di setiap langkah</div>
+<div id="steps">
+<div class="row" id="s1"><div class="ic">1</div><div><b>SIMPAN PERPINDAHAN</b><small id="t1">Menunggu konfirmasi</small></div></div>
+<div class="row" id="s2"><div class="ic">2</div><div><b>PUBLIKASI DATA</b><small id="t2">Hitung ulang KPI, status, dan ringkasan · jalan di latar belakang</small><div class="bar"><i id="b2"></i></div></div></div>
+</div>
+<div id="chip"></div>
+<div class="btns"><button class="btn s" id="close" disabled>TUTUP</button><button class="btn" id="go">KONFIRMASI ALIHKAN</button></div>
+<ul><li>Tombol terkunci hanya selama langkah 1 (beberapa detik). Setelah "Tersimpan" lu boleh TUTUP, publikasi tetap jalan.</li><li>Status publikasi tampil di chip antrean yang sudah ada; selesai atau gagal ada pesannya.</li><li>Kalau publikasi gagal, data transfer tetap aman dan ada tombol COBA PUBLIKASI LAGI.</li></ul></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);let busy=false;
+function reset(){['s1','s2'].forEach(i=>$(i).className='row');$('t1').textContent='Menunggu konfirmasi';$('b2').style.width='0';$('chip').innerHTML='';$('go').disabled=false;$('close').disabled=true;$('go').textContent='KONFIRMASI ALIHKAN';busy=false;}
+$('go').onclick=()=>{if(busy)return;busy=true;$('go').disabled=true;$('go').textContent='MENYIMPAN…';$('s1').className='row run';$('t1').textContent='Menyimpan 12 dealer ke SALES tujuan…';
+ setTimeout(()=>{$('s1').className='row ok';$('s1').querySelector('.ic').textContent='✓';$('t1').textContent='Tersimpan · 12 dealer berpindah, riwayat tercatat';$('go').textContent='SELESAI DISIMPAN';$('close').disabled=false;
+  $('s2').className='row run';$('chip').innerHTML='<span class="chip">⟳ PUBLIKASI BERJALAN · 1 ANTREAN</span>';let p=0;const iv=setInterval(()=>{p+=12;$('b2').style.width=Math.min(p,100)+'%';if(p>=100){clearInterval(iv);$('s2').className='row ok';$('s2').querySelector('.ic').textContent='✓';$('t2').textContent='Publikasi selesai · data sudah terbaru';$('chip').innerHTML='<span class="chip ok">✓ PUBLIKASI SELESAI</span>';setTimeout(reset,2500);}},600);},1800);};
+$('close').onclick=()=>{$('close').disabled=true;};
+</script></html>

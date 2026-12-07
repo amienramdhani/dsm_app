@@ -1464,3 +1464,20 @@ Validation:
 ## 2026-12-07 · Fix tombol tab Reaktivasi polos di Chrome (cache CSS)
 - Penyebab: assets/searchable.js memuat ui_rules.css dengan versi statis `?v=20261202h`; file berubah beberapa kali tanggal 7 tanpa naik versi, sehingga Chrome memakai salinan lama (tanpa gaya tab PER KATEGORI / PER LEVEL / STATUS DEALER dan tanpa layout berdampingan). Firefox lolos karena revalidasi.
 - Perbaikan: versi naik ke `20261207a`. Aturan: setiap ubah ui_rules.css, naikkan versinya di searchable.js.
+
+## 2026-12-07 · Download Status Dealer: tanpa merge, sheet MATRIX jadi Summary ASM, plus Summary Sales / Sub Region / Region
+- Permintaan Bro Ary (file contoh Status-Dealer-2026-12-2.xlsx). assets/dsm.js `v6StatusXlsx` ditulis ulang: tidak ada mergeCells sama sekali, judul blok pakai Center Across Selection (`centerContinuous`) di RINGKASAN, semua Summary, dan sheet DEALER.
+- Sheet baru (semua bentuk file A/B/C): RINGKASAN, Summary ASM (dulu MATRIX), Summary Sales (REGION|SUB REGION|ASM|SALES), Summary Sub Region (REGION|SUB REGION), Summary Region (REGION). Format blok per brand sama dengan contoh: baris 3 judul center across, baris 4 nama brand di tiap kolom, baris 5 judul kolom, garis kiri/kanan per blok, baris TOTAL abu dengan garis bawah, header beku di baris 5. Tab Summary Sales/Sub Region/Region kuning seperti contoh.
+- Sales nonaktif tampil dengan akhiran (NONAKTIF) di Summary Sales sehingga total sama dengan sheet lain. lib/api_analisa.php `apiDealerStatusExport` kini mengirim `ia` (nik sales nonaktif).
+- Dites: file dibuat dari data tiruan di Chromium, dicek dengan openpyxl (0 merge, alignment centerContinuous, total semua Summary sama). Belum dibuka di Excel asli dan belum dites dengan data asli.
+
+## 2026-12-07 · Keterangan panel selalu di bawah judul (semua panel)
+- Mockup disetujui: doc/mockup/2026-12-07/dsm-subjudul-di-bawah-judul.html ("gas semua").
+- assets/ui_rules.css: satu aturan global untuk kepala panel `.panel>.ph` dan panel lipat `summary.ph`: judul baris 1, keterangan (`.hint`/`.muted`/`small`) baris 2, tombol/chip aksi di kanan. Versi ui_rules.css di searchable.js naik ke 20261207b.
+- Dites: panel contoh (dengan tombol, tanpa keterangan, panel lipat) di 1440 dan 390, keterangan selalu di bawah judul. Belum diaudit satu per satu di semua halaman dengan data asli; panel dengan kepala buatan sendiri (bukan `.ph`) tidak tersentuh.
+
+## 2026-12-07 · Alihkan Portofolio: simpan dulu, publikasi lewat antrean
+- Mockup disetujui: doc/mockup/2026-12-07/dsm-transfer-simpan-dulu.html ("gas semua").
+- lib/api_portfolio.php `apiPortfolioTransferCommit`: bila payload `defer` aktif, parts tidak dikirim ke `publish_()` sehingga `publishQueueDeferOk_` bisa menunda; perpindahan tersimpan dulu, publikasi master dikerjakan antrean (cron / kick). Respons membawa `queued`.
+- assets/portfolio_transfer.js: konfirmasi mengirim `defer:true`, tampil kotak status 2 langkah (simpan, publikasi di latar), tombol dikunci selama proses, setelah selesai tombol jadi TUTUP dan chip antrean di-refresh (`pqRefresh`). Versi aset di searchable.js jadi `20261207a`.
+- Catatan jujur: logika defer dicek dari kode (php -l, node --check), DB tes tidak punya sales sehingga commit penuh belum dijalankan; belum dites dengan data asli. Rollback backend tidak lagi mencakup gagal publikasi (antrean coba ulang tiap 5 menit). Tombol COBA PUBLIKASI LAGI dari mockup belum dibuat.
