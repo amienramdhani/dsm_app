@@ -1460,3 +1460,7 @@ Validation:
 - Perubahan kecil: dsm.js (titles, cabang render, teks subjudul, ikon), telemarketing/tm.js (tmMenuAllowed), topnav.js, index.php (GROUPS), searchable.js (loader v20261207a).
 - Tombol export di halaman lama TIDAK dihapus. Belum ada: ceklis beberapa kartu sekaligus dan filter di dalam kartu (v1 memakai dialog lama); File Backup tetap hanya di Admin.
 - Dites dengan data tiruan di 1440 dan 390 (Admin dan ASM); belum dites dengan data asli, dan scroll ke panel Admin belum dicek di data asli.
+
+## 2026-12-07 · Fix tombol tab Reaktivasi polos di Chrome (cache CSS)
+- Penyebab: assets/searchable.js memuat ui_rules.css dengan versi statis `?v=20261202h`; file berubah beberapa kali tanggal 7 tanpa naik versi, sehingga Chrome memakai salinan lama (tanpa gaya tab PER KATEGORI / PER LEVEL / STATUS DEALER dan tanpa layout berdampingan). Firefox lolos karena revalidasi.
+- Perbaikan: versi naik ke `20261207a`. Aturan: setiap ubah ui_rules.css, naikkan versinya di searchable.js.
