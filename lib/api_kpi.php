@@ -256,10 +256,12 @@ function apiTargetGet($token, $period = null, $big = null, $sub = null) {
         $rows[] = ['nik' => $p['nik'], 'nama' => $p['nama'], 'vac' => (bool) (preg_match('/^VAC/i', (string) $p['nik']) || preg_match('/^VACANT\b/i', (string) $p['nama'])), 'big' => $p['wilayah'] ?? null, 'sub' => text_(js_or($p['portfolio'] ?? '', $p['region'] ?? '')), 'asm' => $a ? $a['nik'] : '', 'asmNama' => $a ? $a['nama'] : '(tanpa ASM)', 'need' => $need, 'vals' => js_obj($tv[(string) $p['nik']] ?? [])];
     }
     // Target per brand berdiri sendiri: semua brand × metrik bisa diisi walau KPI bulan ini belum diatur.
-    foreach (kpiProducts_($db)['brands'] as $bn) foreach (array_keys(KPI_METRIC_COL) as $mt) {
+    // Brand NONAKTIF (menu Brand) tidak ditawarkan sebagai kolom kosong; kolom yang sudah dipakai indikator KPI atau sudah ada isinya tetap tampil.
+    $off = function_exists('brandInactive_') ? array_change_key_case(brandInactive_(), CASE_UPPER) : [];
+    foreach (kpiProducts_($db)['brands'] as $bn) { if (isset($off[js_upper(text_($bn))])) continue; foreach (array_keys(KPI_METRIC_COL) as $mt) {
         $k = targetKey_($mt, $bn, '');
         if (!isset($cols[$k])) $cols[$k] = ['key' => $k, 'metric' => $mt, 'brand' => $bn, 'indicator' => '', 'label' => KPI_METRIC_COL[$mt] . ' ' . $bn, 'extra' => true, 'free' => true];
-    }
+    } }
     $order = ['QTY' => 0, 'DA' => 1, 'MOD' => 1, 'NOO' => 2, 'IDDLE' => 3, 'OMZET' => 4, 'RECOVERY' => 5, 'REACTIVATION' => 6, 'ACTIVATION' => 7, 'RETENTION' => 8];
     $cl = js_sort(array_values($cols), fn($a, $b) => (truthy($a['indicator']) ? 1 : 0) - (truthy($b['indicator']) ? 1 : 0) ?: $order[$a['metric']] - $order[$b['metric']] ?: ($a['brand'] === 'ALL' ? -1 : ($b['brand'] === 'ALL' ? 1 : lc($a['brand'], $b['brand']))));
     $rows = js_sort($rows, fn($a, $b) => lc($a['sub'], $b['sub']) ?: lc($a['asmNama'], $b['asmNama']) ?: ($a['vac'] ? 1 : 0) - ($b['vac'] ? 1 : 0) ?: lc($a['nama'], $b['nama']));

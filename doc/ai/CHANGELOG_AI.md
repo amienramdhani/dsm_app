@@ -1495,3 +1495,8 @@ Validation:
 - lib/api_kpi.php: `apiKpiGet` mengirim `asmCfg`; `apiKpiSaveRegion(..., $reason, $level)` menyimpan/menghapus per level (KPI Big Region SALES tetap tidak boleh kosong, set ASM boleh kosong); Edit Target menambah kolom metrik indikator ASM untuk tiap sales (target ASM = jumlah sales). lib/api_export2.php: peringkat nasional level ASM memakai set ASM. lib/api_telemarketing.php: asmPolicies dikosongkan seperti policies.
 - assets/dsm.js: editor Atur KPI region/sub region punya tombol LEVEL SALES / ASM (edit tertahan per level sampai simpan), SALIN DARI SALES, HAPUS SET ASM. assets/ui_rules.css + searchable.js versi `20261207d`.
 - Dites: tools/tests/kpi_level_test.php (5 skenario skor), normalize (pisah Sales/ASM + bobot), UI di Chromium 1440 dan 390 dengan data tiruan (ganti level, salin, simpan mengirim level ASM, muat ulang). Belum dites dengan data dan tampilan asli di server; halaman lain yang menyusun daftar indikator tanpa melewati `kpi()` memakai set Sales.
+
+## 2026-12-07 · Edit Target: brand nonaktif tidak jadi kolom kosong
+- Laporan Bro Ary (screenshot): di Edit Target kolom brand yang sudah dinonaktifkan di menu Brand masih muncul (ST HONOR, MOTOPAD, dst).
+- lib/api_kpi.php `apiTargetGet`: kolom bebas (brand × metrik) tidak lagi dibuat untuk brand NONAKTIF (`brandInactive_()`). Kolom yang dipakai indikator KPI bulan itu atau yang sudah ada isinya tetap tampil, supaya data lama tidak hilang dari layar. Export template ikut karena memakai daftar kolom yang sama.
+- Belum dites dengan data asli (hanya php -l dan render panel dengan data tiruan). Dropdown brand di Atur KPI belum diubah.
