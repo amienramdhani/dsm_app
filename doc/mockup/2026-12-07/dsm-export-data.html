@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · Mockup EXPORT DATA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:12px/1.45 Inter,system-ui,Arial,sans-serif;background:#F1F5F9;color:#15303F}
+.bar{background:#fff;border-bottom:1px solid #D5DEE8;padding:8px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar b{font-size:11px}.seg{display:flex;gap:4px}.seg button{font:700 10px Inter,Arial;text-transform:uppercase;border:1px solid #C5D0DC;background:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;color:#15303F}
+.seg button.on{background:#0B4F8A;border-color:#0B4F8A;color:#fff}
+#stage{margin:14px auto;max-width:1200px;padding:0 14px}#stage.hp{max-width:390px}
+h1{font-size:16px;margin:0}.sub{font-size:11px;color:#5B6B7A;margin:2px 0 10px}
+.fil{background:#fff;border:1px solid #D5DEE8;border-radius:8px;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.hp .fil{grid-template-columns:1fr 1fr}
+.fil label{font-size:9px;font-weight:800;text-transform:uppercase;color:#5B6B7A;display:block;margin-bottom:3px}
+.fi{width:100%;height:32px;border:1px solid #C5D0DC;border-radius:6px;padding:0 26px 0 8px;font:11px Inter,Arial;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2315303F' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center;appearance:none}
+.grp{margin:14px 0 6px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#15303F;border-left:4px solid #0B4F8A;padding-left:8px}
+.grp.ad{border-color:#C0392B}.grp.ot{border-color:#6B5CC4}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.hp .grid{grid-template-columns:1fr}
+.card{background:#fff;border:1px solid #D5DEE8;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:12px;text-transform:uppercase}.card p{margin:0;font-size:10.5px;color:#5B6B7A}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.hak{font-size:9px;font-weight:800;background:#E6EBF1;color:#15303F;border-radius:4px;padding:2px 6px}
+.hak.ad{background:#FBE5E2;color:#9B2C20}
+.btn{font:800 10px Inter,Arial;text-transform:uppercase;background:#0B4F8A;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
+.opt{display:flex;gap:6px;align-items:center;font-size:10px;color:#15303F}
+.note{background:#E8F4EF;border:1px solid #BFE0D2;border-radius:8px;padding:8px 10px;font-size:10.5px;margin-top:12px}
+.hid{display:none!important}.ch{display:flex;gap:8px;align-items:center}.ck input{width:15px;height:15px;accent-color:#0B4F8A}.fb{align-self:flex-start;font:800 10px Inter,Arial;background:#fff;border:1px solid #C5D0DC;border-radius:6px;padding:5px 9px;cursor:pointer;color:#15303F}.fx{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#F6F9FC;border:1px solid #E3E9F0;border-radius:6px;padding:8px}.fx label{font-size:9px;font-weight:800;text-transform:uppercase;color:#5B6B7A;display:block;margin-bottom:2px}.fx .fi{height:28px}.sel{position:sticky;bottom:0;background:#fff;border:1px solid #D5DEE8;border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:8px;margin-top:12px;box-shadow:0 -4px 12px rgba(21,48,63,.08);flex-wrap:wrap}.sel b{font-size:11px}.sel .g{background:#fff;color:#15303F;border:1px solid #C5D0DC}.prog{margin-top:8px;width:100%;font-size:10.5px}.prog div{display:flex;justify-content:space-between;padding:3px 0;border-top:1px solid #E3E9F0}.ok{color:#0E6E48;font-weight:800}.wt{color:#9A6400;font-weight:800}.chk{font-size:10px;color:#5B6B7A;margin-top:12px}
+table.t{border-collapse:collapse;width:100%;background:#fff;font-size:10.5px;margin-top:6px}.t th{background:#E6EBF1;text-align:left;padding:4px 8px;border:1px solid #D5DEE8}.t td{padding:4px 8px;border:1px solid #E3E9F0}
+</style></head><body>
+<div class="bar"><b>MOCKUP · EXPORT DATA</b><div class="seg" id="roleSeg"><button class="on" data-r="ADMIN">LIHAT SEBAGAI ADMIN</button><button data-r="RGM">LIHAT SEBAGAI RGM</button></div><div class="seg" id="viewSeg"><button class="on" data-v="d">DESKTOP</button><button data-v="h">HP</button></div></div>
+<div id="stage">
+<h1>EXPORT DATA</h1><div class="sub">Semua download dalam satu halaman. Kartu yang tidak ada haknya tidak ditampilkan.</div>
+<div class="fil"><div><label>Periode</label><select class="fi"><option>DESEMBER 2026</option></select></div><div><label>Region</label><select class="fi"><option>Semua Region</option></select></div><div><label>Sub Region</label><select class="fi"><option>Semua Sub Region</option></select></div><div><label>Brand</label><select class="fi"><option>Semua brand</option></select></div></div>
+<div class="grp">DATA BISNIS</div><div class="grid" id="g1"></div>
+<div class="grp ot">DATA TAMBAHAN</div><div class="grid" id="g2"></div>
+<div class="grp ad" id="adH">KHUSUS ADMIN</div><div class="grid" id="g3"></div>
+<div class="sel"><b id="cnt">0 DIPILIH</b><button class="btn g" id="all">PILIH SEMUA</button><button class="btn g" id="none">KOSONGKAN</button><button class="btn" id="dl">DOWNLOAD TERPILIH</button><div class="prog hid" id="prog"></div></div>
+<div class="note">Isi halaman lama TIDAK dihapus: tombol export di Analisa, Dealer, KPI, DOS, Brand, dan Admin tetap ada. Halaman ini hanya tambahan satu pintu.</div>
+</div>
+<script>
+const D=[
+['RINGKASAN','Ringkasan performa sesuai filter di atas.','SUMMARY','b'],
+['BRAND','Data per brand, pilih brand dan indikator.','BRAND','b'],
+['KPI','KPI Sales, ASM, dan RGM periode terpilih.','KPI','b'],
+['DOS','Stok dan hari stok per dealer.','DOS','b'],
+['DAFTAR DEALER','Dealer sesuai Region dan Sub Region.','DEALER','b'],
+['DEALER PERFORM','Performa dealer per brand: ST, SO, omzet per bulan.','DEALER','b'],
+['STATUS DEALER','Status dikunci tanggal 1: ringkasan, matriks, dealer.','STATUS','b'],
+['RAW TRANSAKSI','Transaksi mentah periode terpilih.','RAW','b'],
+['KONTAK DEALER','Nomor HP, alamat, dan PIC dealer.','KONTAK','t'],
+['RIWAYAT PEMILIK DEALER','Pindah pemilik dealer per brand.','RIWAYAT','t'],
+['TARGET','Target Sales, ASM, dan RGM.','TARGET','t'],
+['KPI TELEMARKETING','KPI dan ranking Telemarketing.','KPI','t'],
+['DAFTAR USER DAN PIN','Akun, role, dan status aktif.','ADMIN','a'],
+['SEMUA DEALER (UPDATE MASAL)','Daftar lengkap dealer untuk update masal.','ADMIN','a'],
+['TEMPLATE TRANSFER DEALER','Template Excel Transfer Dealer.','ADMIN','a'],
+['FILE BACKUP','Salinan data sistem terakhir.','ADMIN','a']];
+const F={'RINGKASAN':['Level|Brand,Sales,ASM,RGM,Sub Region,Region'],'BRAND':['Brand|Semua brand','Indikator|ST,SO,Omzet'],'KPI':['Role|Sales,ASM,RGM'],'DOS':['Kondisi|Semua kondisi'],'DAFTAR DEALER':['Status|Semua status','Promotor|Semua'],'DEALER PERFORM':['Bulan awal|Des 2025','Bulan akhir|Des 2026','Cakupan tanggal|Semua tanggal','Indikator|ST,SO,Omzet','Status promotor|Semua','Grade|Semua'],'STATUS DEALER':['Brand|TOTAL','Level|Dealer,Matriks,Ringkasan'],'RAW TRANSAKSI':['Rentang tanggal|23 Nov - 22 Des'],'KONTAK DEALER':['Status|Semua'],'RIWAYAT PEMILIK DEALER':['Bulan|Des 2026'],'TARGET':['Role|Sales,ASM,RGM'],'KPI TELEMARKETING':['Periode|Des 2026']};
+const RGM_OK=['SUMMARY','BRAND','KPI','DEALER','STATUS'];
+let role='ADMIN';
+function draw(){['g1','g2','g3'].forEach(i=>document.getElementById(i).innerHTML='');
+ D.forEach(([t,s,h,g])=>{const ok=role==='ADMIN'||(g!=='a'&&RGM_OK.includes(h));if(!ok)return;
+  const id=g==='b'?'g1':g==='t'?'g2':'g3';
+  document.getElementById(id).insertAdjacentHTML('beforeend',`<div class="card"><div class="ch"><label class="ck"><input type="checkbox" class="pick" data-t="${t}"></label><h3>${t}</h3></div><p>${s}</p>${F[t]?`<button class="fb" type="button">FILTER ▾</button><div class="fx hid">${F[t].map(x=>{const[a,b]=x.split('|');return `<div><label>${a}</label><select class="fi"><option>${b.split(',')[0]}</option></select></div>`}).join('')}</div>`:''}<div class="row"><span class="hak ${g==='a'?'ad':''}">HAK: ${h}</span><button class="btn one" data-t="${t}">DOWNLOAD</button></div></div>`);});
+ const a=role==='ADMIN';document.getElementById('adH').classList.toggle('hid',!a);document.getElementById('g3').classList.toggle('hid',!a);
+ document.getElementById('g2').previousElementSibling.classList.toggle('hid',!document.getElementById('g2').children.length);}
+document.getElementById('roleSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;role=b.dataset.r;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));draw();};
+document.getElementById('viewSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.getElementById('stage').classList.toggle('hp',b.dataset.v==='h');[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));};
+function cnt(){const n=document.querySelectorAll('.pick:checked').length;document.getElementById('cnt').textContent=n+' DIPILIH';}
+document.getElementById('stage').addEventListener('click',e=>{const f=e.target.closest('.fb');if(f){f.nextElementSibling.classList.toggle('hid');return;}if(e.target.classList.contains('pick'))cnt();
+ if(e.target.id==='all'||e.target.id==='none'){document.querySelectorAll('.pick').forEach(c=>c.checked=e.target.id==='all');cnt();}
+ if(e.target.id==='dl'||e.target.classList.contains('one')){const t=e.target.classList.contains('one')?[e.target.dataset.t]:[...document.querySelectorAll('.pick:checked')].map(c=>c.dataset.t);const pr=document.getElementById('prog');if(!t.length){pr.classList.remove('hid');pr.innerHTML='<div>Belum ada yang dipilih.</div>';return;}
+  pr.classList.remove('hid');pr.innerHTML=t.map((x,i)=>`<div><span>${x}</span><span class="${i?'wt':'ok'}">${i?'MENUNGGU':'SIAP DIUNDUH'}</span></div>`).join('');}});
+draw();
+</script></body></html>

@@ -31,6 +31,7 @@
     klaim: '<path d="M9 3h6l1 3h3v15H5V6h3zM9 13l2 2 4-4"/>',
     transfer: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
     koreksi: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    export: '<path d="M12 3v12M7 10l5 5 5-5M5 20h14"/>',
     targetso: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/>',
     informasi: '<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>',
     admin: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
@@ -50,7 +51,7 @@
   var DESC = {
     customer: 'Daftar & status dealer', brand: 'Performa per brand', tim: 'Pencapaian tim sales', dos: 'Stok & hari cukup',
     transaksi: 'Rincian penjualan', analisa: 'Tren & perbandingan', kpi: 'Nilai & bobot KPI', peringkat: 'Ranking sales',
-    presentasi: 'Bahan rapat', transfer: 'Pindah pemilik dealer', koreksi: 'Perbaiki data transaksi', targetso: 'Target sell out',
+    presentasi: 'Bahan rapat', transfer: 'Pindah pemilik dealer', koreksi: 'Perbaiki data transaksi', targetso: 'Target sell out', export: 'Semua download',
     tmactivity: 'Aktivitas telemarketing', tmorder: 'Form order telemarketing', ai: 'Tanya data', informasi: 'Pengumuman',
     klaim: 'Ajukan & approval', admin: 'Pengaturan sistem', beranda: 'Ringkasan'
   };
@@ -58,7 +59,7 @@
   var GROUPS = [
     ['PANTAU', ['customer', 'brand', 'tim', 'dos', 'transaksi', 'tmactivity', 'tmorder']],
     ['ANALISA', ['analisa', 'kpi', 'peringkat', 'presentasi']],
-    ['KERJA', ['transfer', 'koreksi', 'targetso']]
+    ['KERJA', ['transfer', 'koreksi', 'targetso', 'export']]
   ];
   var TOP = ['ai', 'informasi', 'klaim', 'admin'];
   var ACCT = ['perangkat', 'telegram', 'panduan'];

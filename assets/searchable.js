@@ -45,5 +45,6 @@ function dsmSearchable(sel,placeholder){
    .then(()=>load('assets/summary_split.js?v=20261019a','dsmSummarySplitJs'))
    .then(()=>load('assets/cell_inline.js?v=20261019c','dsmCellInlineJs'))
    .then(()=>load('assets/kpikhusus_period.js?v=20261017i','dsmKpiKhususPeriodJs'))
+   .then(()=>load('assets/export_hub.js?v=20261207a','dsmExportHubJs'))
    .catch(e=>console.error('[DSM] gagal memuat revisi Admin',e));
 })();

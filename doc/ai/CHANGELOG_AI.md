@@ -1443,3 +1443,20 @@ Validation:
 - Penyebab (diukur di Chromium dengan profil CPU, data contoh 10 brand x 3 indikator x 13 bulan): skrip "kolom pertama menempel + lebar kolom bisa ditarik" di index.php (blok `.table-scroll>table`) membaca `getComputedStyle(th)` lalu langsung menulis `th.style.position` untuk SETIAP kolom, selang-seling. Itu memaksa hitung ulang gaya per kolom. Tabel summary 30 baris (13.576 sel) memblokir halaman 50,7 detik; 8 baris 19 detik.
 - Perbaikan: semua pembacaan dikerjakan dulu, baru penulisan. Perilaku sama. Setelah perbaikan tugas terpanjang 486 ms (30 baris) dan 200 ms (8 baris).
 - File: index.php saja. Belum dites di data asli; Chrome/Edge user yang mengeluh perlu mencoba lagi. Sisa: tabel sangat besar (level SALES ratusan baris) tetap berat karena skrip lain; belum disentuh.
+
+## 2026-12-07 · Panel PER LEVEL / STATUS DEALER (Analisa › Reaktivasi, desktop): rapikan kepala panel
+- Pilihan BRAND di dalam panel STATUS DEALER dibuang (sudah ada di filter bar atas dan nyambung ke V6MV.b). Hanya desktop; HP tidak diubah.
+- Keterangan ("jumlah dealer · ...") sekarang di bawah judul, bukan di sampingnya; chip "STATUS DIKUNCI" tetap di kanan. File: assets/dsm.js, assets/ui_rules.css (hanya .v6mvX).
+- Permintaan "berlaku untuk semua panel" BELUM dikerjakan: ada ±30 kepala panel `.ph` dengan h3 + .hint sejajar di dsm.js dan file lain. Perlu mockup SEKARANG vs USULAN dulu.
+
+## 2026-12-07 · Analisa › Reaktivasi Dealer: panel level dan DAFTAR DEALER selalu berdampingan (desktop)
+- Permintaan Bro Ary: tabel jangan pindah ke bawah saat level diganti (SALES, ASM, RGM, SUB REGION, REGION).
+- assets/ui_rules.css: `.v6mvG.one` (dipakai selain level BRAND) tidak lagi 1 kolom, tapi 2 kolom (1.15fr : 1.6fr); di layar ≤900px tetap menumpuk. Sel tabel panel level dipaksa `nowrap` supaya baris tidak jadi 2 baris. Kolom yang tidak muat di panel kiri digeser horizontal di dalam panel (header dan TOTAL tetap menempel).
+- Dites di 1440 dan 1920 dengan data tiruan; belum dites dengan data asli.
+
+## 2026-12-07 · Menu baru EXPORT DATA (satu halaman untuk semua download)
+- Mockup disetujui: doc/mockup/2026-12-07/dsm-export-data-v2.html. Menu tampil untuk Admin/Super Admin atau siapa pun yang punya minimal satu hak export (grup KERJA di menu atas, LAINNYA di HP).
+- assets/export_hub.js (baru): kartu DATA BISNIS sesuai hak export (RINGKASAN langsung unduh; BRAND, KPI, DOS, DAFTAR DEALER, DEALER PERFORM, STATUS DEALER membuka dialog export yang sudah ada, jadi filter dan isi file sama persis dengan tombol di halaman lama). KHUSUS ADMIN: RAW TRANSAKSI membuka dialog langsung; Data Master & Target, Daftar User & PIN, Riwayat Pemilik, Template Transfer (dan Kontak Dealer khusus Super Admin) membuka menu Admin lalu menggulir ke panelnya.
+- Perubahan kecil: dsm.js (titles, cabang render, teks subjudul, ikon), telemarketing/tm.js (tmMenuAllowed), topnav.js, index.php (GROUPS), searchable.js (loader v20261207a).
+- Tombol export di halaman lama TIDAK dihapus. Belum ada: ceklis beberapa kartu sekaligus dan filter di dalam kartu (v1 memakai dialog lama); File Backup tetap hanya di Admin.
+- Dites dengan data tiruan di 1440 dan 390 (Admin dan ASM); belum dites dengan data asli, dan scroll ke panel Admin belum dicek di data asli.
