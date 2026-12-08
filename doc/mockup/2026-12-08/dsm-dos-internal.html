@@ -1,0 +1,183 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup DOS Internal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:12px Inter,system-ui,sans-serif;background:#f1f4f8;color:#1f2d3d;padding:14px}
+h2{margin:0 0 2px;font-size:14px;text-transform:uppercase;color:#33475b}h3{margin:0 0 2px;font:700 12.5px Inter;text-transform:uppercase;color:#33475b}
+.sub{color:#6b7c8d;font-size:11.5px;margin:0 0 10px}.note{color:#6b7c8d;font-size:12px;max-width:980px;margin:0 0 12px}
+.tag{display:inline-block;font:800 10px Inter;padding:2px 7px;border-radius:4px;text-transform:uppercase;margin:0 0 8px;background:#dcfce7;color:#166534}
+.seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.seg button{height:32px;border:1px solid #c6ced8;border-radius:6px;background:#fff;color:#33475b;padding:0 14px;font:700 11px Inter;text-transform:uppercase;cursor:pointer}
+.seg button.on{background:#10394E;color:#fff;border-color:#10394E}
+.scr{display:none}.scr.on{display:block}
+.panel{background:#fff;border-radius:12px;padding:14px;box-shadow:0 2px 8px #0001;margin-bottom:18px}
+.cols{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.btn{height:32px;border:1px solid #33475b;border-radius:6px;background:#fff;color:#33475b;padding:0 12px;font:700 11px Inter;text-transform:uppercase;cursor:pointer}
+.btn.p{background:#10394E;color:#fff;border-color:#10394E}.btn.s{height:26px;padding:0 9px;font-size:10.5px}.btn.d{opacity:.45;cursor:not-allowed}.btn.w{border-color:#b42318;color:#b42318}
+.fi{height:32px;border:1px solid #c6ced8;border-radius:6px;padding:0 10px;font:12px Inter;background:#fff;min-width:140px}
+.sel{position:relative;display:inline-block}.sel:after{content:"";position:absolute;right:11px;top:12px;width:6px;height:6px;border-right:2px solid #6b7c8d;border-bottom:2px solid #6b7c8d;transform:rotate(45deg);pointer-events:none}.sel .fi{padding-right:28px;appearance:none;-webkit-appearance:none}
+.lbl{font:700 10.5px Inter;text-transform:uppercase;color:#33475b;margin:10px 0 4px}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px}
+.card{background:#E8F7F1;border-radius:8px;padding:8px 10px;border-left:4px solid #12866A}.card span{display:block;font:700 10px Inter;text-transform:uppercase;color:#33475b}.card b{font:700 17px Inter;color:#1f2d3d}.card small{display:block;color:#6b7c8d;font-size:9.5px}
+.card.w{background:#FDF1E4;border-left-color:#C25A12}
+.wrap{overflow:auto;border:1px solid #d5dce4;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:11px}th{background:#E6EBF1;color:#1f2d3d;text-align:left;font:700 11px Inter;padding:6px 9px;border:1px solid #d5dce4;position:sticky;top:0;z-index:2;white-space:nowrap}
+td{white-space:nowrap;padding:5px 9px;border:1px solid #e2e8ef;font-variant-numeric:tabular-nums}td.n,th.n{text-align:right}
+tfoot td{position:sticky;bottom:0;background:#E6EBF1;font-weight:700;border-top:2px solid #15303F;z-index:2}
+.pill{display:inline-block;white-space:nowrap;font:700 9.5px Inter;border-radius:4px;padding:2px 6px;text-transform:uppercase}.r{background:#fee2e2;color:#991b1b}.y{background:#fef3c7;color:#92400e}.g{background:#dcfce7;color:#166534}.b{background:#E6EBF1;color:#33475b}
+.chip{border:1px solid #c6ced8;border-radius:6px;background:#fff;color:#33475b;height:28px;padding:0 10px;font:700 11px Inter;text-transform:uppercase;cursor:pointer}.chip.on{background:#E6EBF1;border-color:#33475b}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.gate{width:340px;max-width:100%;border:1px solid #d5dce4;border-radius:12px;padding:18px;background:#fff;box-shadow:0 4px 14px #0001;text-align:center}
+.gate .logo{width:44px;height:44px;border-radius:10px;background:#10394E;color:#fff;font:800 14px Inter;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+.pin{display:flex;gap:6px;justify-content:center;margin:12px 0}.pin i{width:36px;height:42px;border:1px solid #c6ced8;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 18px Inter;font-style:normal}
+.slot{border:1px solid #d5dce4;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.slot .hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}.slot .hd b{font:700 12px Inter;text-transform:uppercase;color:#33475b}
+.file{display:flex;align-items:center;gap:8px;border:1px dashed #9fb0c2;border-radius:8px;padding:8px 10px;margin:8px 0;background:#f6f8fb;font-size:11.5px}
+.chk{margin:6px 0 0;padding:0;list-style:none;font-size:11.5px;line-height:1.5}.chk li{padding-left:18px;position:relative}.chk li:before{position:absolute;left:0;font-weight:700}
+.chk .ok:before{content:"✓";color:#12866A}.chk .wn:before{content:"!";color:#C25A12}.chk .er:before{content:"✕";color:#b42318}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:11.5px}.kv span{color:#6b7c8d;font-size:10px;text-transform:uppercase;align-self:center}
+.info{background:#EEF3F8;border-left:4px solid #2E6E9E;border-radius:6px;padding:8px 10px;font-size:11.5px;margin-bottom:10px}
+.warn{background:#FDF1E4;border-left:4px solid #C25A12;border-radius:6px;padding:8px 10px;font-size:11.5px;margin:8px 0}
+.phone{width:390px;max-width:100%;background:#fff;border-radius:16px;padding:10px;box-shadow:0 2px 10px #0002;border:1px solid #d5dce4}
+.fb{width:100%;height:34px;border:0;border-radius:8px;background:linear-gradient(#FFB020,#F07A0C);color:#fff;font:700 12px Inter;text-transform:uppercase;margin-bottom:8px}
+.mini{font-size:10.5px}.mini th{font-size:10.5px;padding:5px 7px}.mini td{padding:4px 7px}
+.dos.hi{color:#b42318;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+</style></head><body>
+<p class="note"><b>Mockup DOS Internal · tahap 1 (DOS by ST).</b> 3 layar: <b>A</b> halaman SCM (PIN, upload, cek otomatis), <b>B</b> halaman lihat untuk divisi lain (PIN, hanya lihat), <b>C</b> kelola PIN di Admin. Halaman untuk RGM di dalam DSM menyusul (tabel B dipakai ulang). Semua angka di sini <b>data contoh</b>, bukan data asli.</p>
+<div class="seg" id="seg"><button class="on" data-s="a">A · HALAMAN SCM</button><button data-s="b">B · HALAMAN LIHAT (DIVISI LAIN)</button><button data-s="c">C · ADMIN KELOLA PIN</button></div>
+
+<!-- ============ A ============ -->
+<div class="scr on" id="a">
+<div class="panel"><span class="tag">Layar A1 · masuk dengan PIN</span>
+<div class="cols"><div class="gate"><div class="logo">DSM</div><h2>DOS Internal · Update Data</h2><p class="sub">Khusus tim SCM. Masukkan PIN pribadi.</p>
+<div class="pin"><i>•</i><i>•</i><i>•</i><i>•</i><i>•</i><i>•</i></div><button class="btn p" style="width:100%">MASUK</button>
+<p class="sub" style="margin:10px 0 0">PIN salah 5 kali: terkunci 15 menit.</p></div>
+<div style="max-width:430px"><h3>Cara kerjanya</h3><p class="sub">Tidak perlu akun DSM</p>
+<div class="kv"><span>PIN</span><div>Satu PIN per orang SCM, dibuat Super Admin. Dicek di server, bukan di file HTML.</div><span>Tercatat</span><div>Setiap upload mencatat nama, waktu, dan jumlah baris.</div><span>Terkunci</span><div>5 kali salah PIN, kunci 15 menit.</div><span>Alamat</span><div>Halaman ada di server DSM (bukan file yang dikirim lewat WhatsApp), jadi tidak ada versi lama yang beredar.</div></div></div></div></div>
+
+<div class="panel"><span class="tag">Layar A2 · halaman upload setelah masuk</span>
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px"><div><h2>DOS Internal · Update Data</h2><p class="sub" style="margin:0">Masuk sebagai <b>Budi (SCM)</b> · data terakhir: 7 Des 2026 17:40</p></div><div><button class="btn s">UNDUH TEMPLATE</button> <button class="btn s">KELUAR</button></div></div>
+<div class="info">Upload tiga file harian di bawah. Tanggal diisi di dalam file (kolom tanggal di template). Brand, type, warna, kategori, dan DEVISI diambil otomatis dari master.</div>
+
+<div class="slot"><div class="hd"><b>1 · Stok</b><span class="pill g">TERBACA</span></div>
+<div class="sub" style="margin:2px 0 0">Kolom: Kode Gudang · Kode Barang · Qty · Tanggal Stok</div>
+<div class="file"><b>stok_08des.xlsx</b><span style="color:#6b7c8d">1.999 baris · tanggal di file: 8 Des 2026</span><span style="flex:1"></span><button class="btn s">GANTI FILE</button></div>
+<ul class="chk"><li class="ok">Kolom lengkap, tanggal seragam di semua baris</li>
+<li class="ok">Total Qty file 48.320 = total di hasil 48.320 (tidak ada unit yang hilang)</li>
+<li class="ok">Dibanding kemarin: 49.105 → 48.320 (−785, −1,6%)</li>
+<li class="wn">16 baris gudang <b>GMKK-JKT</b> dan 2 baris <b>SLUQI</b> belum ada di master gudang <button class="btn s" style="margin-left:6px">LIHAT DAFTAR</button></li>
+<li class="wn">196 kode barang belum ada di master item (408 unit) <button class="btn s" style="margin-left:6px">UNDUH DAFTAR</button></li></ul>
+<div class="sub" style="margin:6px 0 0">Unit yang tidak ketemu di master tetap dihitung, ditampilkan sebagai baris <b>BELUM ADA DI MASTER</b>.</div></div>
+
+<div class="slot"><div class="hd"><b>2 · Incoming PO</b><span class="pill g">TERBACA</span></div>
+<div class="sub" style="margin:2px 0 0">Kolom: Kode Gudang · Kode Barang · Qty · Tanggal Data</div>
+<div class="file"><b>incoming_po_08des.xlsx</b><span style="color:#6b7c8d">28 baris · tanggal di file: 8 Des 2026</span><span style="flex:1"></span><button class="btn s">GANTI FILE</button></div>
+<ul class="chk"><li class="ok">Semua kode barang dan gudang dikenal</li></ul></div>
+
+<div class="slot"><div class="hd"><b>3 · ST 30 hari</b><span class="pill y">PERIKSA PERIODE</span></div>
+<div class="sub" style="margin:2px 0 0">Kolom: Kode Gudang · Kode Barang · Qty · Periode Dari · Periode Sampai</div>
+<div class="file"><b>st_30hari.xlsx</b><span style="color:#6b7c8d">8.208 baris</span><span style="flex:1"></span><button class="btn s">GANTI FILE</button></div>
+<ul class="chk"><li class="ok">Kolom lengkap, periode seragam di semua baris</li>
+<li class="wn">Periode di file: <b>14 Nov – 7 Des 2026 = 24 hari</b> (seharusnya 30 hari). DOS memakai pembagi 30 hari, jadi hasilnya bisa terlihat lebih lambat dari sebenarnya. Cek lagi tarikan dari CSA.</li>
+<li class="wn">Periode berhenti 7 Des, tanggal stok 8 Des (selisih 1 hari, masih wajar)</li></ul></div>
+
+<div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap"><div class="sub" style="margin:0">Ada 1 peringatan periode dan 2 catatan master. Tetap boleh disimpan, catatannya ikut tersimpan.</div>
+<div><button class="btn">BATAL</button> <button class="btn p">SIMPAN DENGAN CATATAN</button></div></div></div>
+
+<div class="panel"><span class="tag">Layar A3 · MASTER (bagian bawah halaman yang sama, jarang diubah)</span>
+<h2>Master</h2><p class="sub">Dirawat SCM. Upload ulang = menggantikan master lama (disimpan versi sebelumnya).</p>
+<div class="wrap"><table><thead><tr><th>MASTER</th><th>ISI</th><th class="n">JUMLAH BARIS</th><th>DIUPDATE</th><th></th></tr></thead><tbody>
+<tr><td>Master Item</td><td>Kode, Item, Brand, Product Group, Type, Warna, Kategori, Kategori Continue/EOL</td><td class="n">3.785</td><td>3 Des 2026 · Budi (SCM)</td><td><button class="btn s">UPLOAD ULANG</button> <button class="btn s">UNDUH TEMPLATE</button></td></tr>
+<tr><td>Master Gudang</td><td>Kode Gudang, Nama Gudang, Region, <b>Devisi (OFFLINE / ONLINE)</b></td><td class="n">957</td><td>1 Des 2026 · Budi (SCM)</td><td><button class="btn s">UPLOAD ULANG</button> <button class="btn s">UNDUH TEMPLATE</button></td></tr>
+<tr><td>Harga Modal</td><td>Brand, Type, Harga Modal (untuk nilai stok)</td><td class="n">412</td><td>26 Nov 2026 · Budi (SCM)</td><td><button class="btn s">UPLOAD ULANG</button> <button class="btn s">UNDUH TEMPLATE</button></td></tr></tbody></table></div>
+<div class="warn"><b>Cek otomatis master saat upload:</b> kode dobel di Master Item (kemarin ada 1), brand di master beda dengan brand di data ST (52 baris), gudang tanpa DEVISI. Semuanya muncul sebagai daftar sebelum disimpan.</div></div>
+</div>
+
+<!-- ============ B ============ -->
+<div class="scr" id="b">
+<div class="panel"><span class="tag">Layar B1 · masuk dengan PIN lihat</span>
+<div class="cols"><div class="gate"><div class="logo">DSM</div><h2>DOS Internal</h2><p class="sub">Khusus divisi yang diberi akses. Masukkan PIN lihat.</p>
+<div class="pin"><i>•</i><i>•</i><i>•</i><i>•</i><i>•</i><i>•</i></div><button class="btn p" style="width:100%">LIHAT DATA</button></div>
+<div style="max-width:430px"><h3>Catatan</h3><p class="sub">Hanya melihat, tidak bisa upload atau mengubah</p>
+<div class="kv"><span>PIN</span><div>Satu PIN bersama untuk divisi lain. Super Admin bisa menggantinya kapan saja (PIN lama langsung mati).</div><span>Data</span><div>Tidak ada nama dealer atau sales, hanya stok, incoming PO, ST, DOS, dan nilai per brand dan type.</div></div></div></div></div>
+
+<div class="panel"><span class="tag">Layar B2 · desktop · hasil DOS (tabel ini dipakai ulang di DSM untuk RGM nanti)</span>
+<h2>DOS Internal</h2><p class="sub">Data per 8 Des 2026 · ST 30 hari: 8 Nov – 7 Des 2026 · diupdate 8 Des 2026 08:10 oleh SCM</p>
+<div class="cards" id="kpi"></div>
+<div class="bar"><button class="chip on" data-dv="ALL">ALL</button><button class="chip" data-dv="OFFLINE">OFFLINE</button><button class="chip" data-dv="ONLINE">ONLINE</button>
+<span class="sel"><select class="fi" id="fbrand"><option>Semua Brand</option><option>ITEL</option><option>TECNO</option><option>INFINIX</option><option>ZTE</option></select></span>
+<input class="fi" id="fq" placeholder="Cari type" style="min-width:180px"><button class="chip on" data-tab="type">PER TYPE</button><button class="chip" data-tab="brand">RINGKASAN &gt;60 HARI</button><span style="flex:1"></span><button class="btn">EXPORT</button></div>
+<div class="wrap" style="max-height:330px"><table id="tb"></table></div>
+<p class="sub" style="margin-top:8px">DOS = (stok + incoming PO) ÷ (ST 30 hari ÷ 30). Merah = lebih dari 60 hari. Baris <b>BELUM ADA DI MASTER</b> muncul kalau ada kode yang belum terdaftar.</p></div>
+
+<div class="panel"><span class="tag">Layar B3 · HP (390px)</span>
+<div class="phone"><h2 style="font-size:13px">DOS Internal</h2><p class="sub">Per 8 Des 2026 · ST 30 hari: 8 Nov – 7 Des 2026</p>
+<div class="two" id="kpim"></div>
+<button class="fb" style="margin-top:8px">FILTER · ALL · 4 BRAND</button>
+<div class="wrap" style="max-height:300px"><table class="mini" id="tbm"></table></div>
+<p class="sub" style="margin-top:6px">Di HP kolom diringkas jadi 4. INCOMING PO dan NILAI STOK dibuka dengan mengetuk baris (bottom sheet), sama seperti tabel HP lain di DSM.</p></div></div>
+</div>
+
+<!-- ============ C ============ -->
+<div class="scr" id="c">
+<div class="panel"><span class="tag">Layar C · Admin › Data &amp; Upload › DOS Internal (khusus Super Admin)</span>
+<h2>DOS Internal · Akses</h2><p class="sub">Kelola PIN upload tim SCM dan PIN lihat untuk divisi lain</p>
+<h3 style="margin-top:6px">PIN upload (per orang SCM)</h3>
+<div class="wrap"><table><thead><tr><th>NAMA</th><th>PIN</th><th>STATUS</th><th>UPLOAD TERAKHIR</th><th class="n">JUMLAH UPLOAD</th><th></th></tr></thead><tbody>
+<tr><td>Budi (SCM)</td><td>••••••</td><td><span class="pill g">AKTIF</span></td><td>8 Des 2026 08:10</td><td class="n">112</td><td><button class="btn s">ATUR ULANG PIN</button> <button class="btn s w">NONAKTIFKAN</button></td></tr>
+<tr><td>Sari (SCM)</td><td>••••••</td><td><span class="pill g">AKTIF</span></td><td>5 Des 2026 16:55</td><td class="n">37</td><td><button class="btn s">ATUR ULANG PIN</button> <button class="btn s w">NONAKTIFKAN</button></td></tr>
+<tr><td>Rizky (SCM)</td><td>••••••</td><td><span class="pill y">TERKUNCI 12 MENIT</span></td><td>—</td><td class="n">0</td><td><button class="btn s">BUKA KUNCI</button> <button class="btn s">ATUR ULANG PIN</button></td></tr></tbody></table></div>
+<div style="margin-top:8px"><button class="btn p">+ TAMBAH ORANG</button></div>
+
+<h3 style="margin-top:16px">PIN lihat (divisi lain)</h3>
+<div class="wrap"><table><thead><tr><th>PIN</th><th>DIGANTI TERAKHIR</th><th class="n">DIPAKAI 7 HARI TERAKHIR</th><th></th></tr></thead><tbody>
+<tr><td>••••••</td><td>1 Des 2026</td><td class="n">23 kali</td><td><button class="btn s">ATUR ULANG PIN</button></td></tr></tbody></table></div>
+<div class="sub" style="margin-top:6px">PIN baru hanya tampil sekali saat dibuat. Kalau lupa, atur ulang. PIN disimpan terenkripsi (tidak bisa dibaca ulang).</div>
+
+<h3 style="margin-top:16px">Log aktivitas</h3>
+<div class="wrap" style="max-height:200px"><table><thead><tr><th>WAKTU</th><th>NAMA</th><th>AKSI</th><th>HASIL</th></tr></thead><tbody>
+<tr><td>8 Des 08:10</td><td>Budi (SCM)</td><td>Upload ST 30 hari</td><td>8.208 baris · 1 peringatan periode</td></tr>
+<tr><td>8 Des 08:07</td><td>Budi (SCM)</td><td>Upload Incoming PO</td><td>28 baris</td></tr>
+<tr><td>8 Des 08:05</td><td>Budi (SCM)</td><td>Upload Stok</td><td>1.999 baris · 2 catatan master</td></tr>
+<tr><td>8 Des 07:58</td><td>Rizky (SCM)</td><td>Masuk</td><td>PIN salah (kali ke-5), terkunci 15 menit</td></tr>
+<tr><td>7 Des 17:21</td><td>Divisi lain</td><td>Lihat data</td><td>—</td></tr></tbody></table></div></div>
+</div>
+
+<script>
+// data contoh: [brand,type,[stokOff,stokOn],[poOff,poOn],[stOff,stOn],hargaModal]
+var D=[["ITEL","A80",1820,140,600,0,2100,260,1350000],["ITEL","P55",940,60,0,0,1500,90,1900000],["ITEL","S25",2210,0,1000,0,1300,0,2200000],
+["TECNO","SPARK 40",1560,210,800,100,1900,410,1900000],["TECNO","POP 9",3100,0,0,0,1200,0,1250000],["TECNO","CAMON 40",420,80,300,0,380,150,3700000],
+["INFINIX","HOT 50",1380,240,0,0,1450,300,2100000],["INFINIX","NOTE 50",760,110,400,0,640,210,3000000],
+["ZTE","BLADE A55",980,0,0,0,160,0,1100000],["ZTE","NUBIA V70",150,30,0,0,40,20,1600000]];
+var dv='ALL',tab='type';
+function f(n){return Math.round(n).toLocaleString('id-ID')}
+function rp(n){return 'Rp '+(n/1e9).toFixed(1).replace('.',',')+' M'}
+function calc(){var b=document.getElementById('fbrand').value,q=document.getElementById('fq').value.toLowerCase(),rows=[];
+D.forEach(function(r){if(b!=='Semua Brand'&&r[0]!==b)return;if(q&&r[1].toLowerCase().indexOf(q)<0)return;
+var i=dv==='ALL'?[0,1]:dv==='OFFLINE'?[0]:[1];var s=0,p=0,t=0;i.forEach(function(k){s+=r[2+k];p+=r[4+k];t+=r[6+k]});
+var dos=t>0?(s+p)/(t/30):0;rows.push({b:r[0],t:r[1],s:s,p:p,t30:t,dos:dos,v:(s+p)*r[8]})});return rows}
+function dosTxt(x,t){return t>0?(x>60?'<span class="dos hi">'+Math.round(x)+'</span>':Math.round(x)):'-'}
+function render(){var rows=calc(),S=0,P=0,T=0,V=0,H=0,HV=0;rows.forEach(function(r){S+=r.s;P+=r.p;T+=r.t30;V+=r.v;if(r.dos>60||(r.t30==0&&r.s+r.p>0)){H+=r.s+r.p;HV+=r.v}});
+var dosAll=T>0?(S+P)/(T/30):0;
+var K=[['STOK',f(S),'unit'],['INCOMING PO',f(P),'unit'],['ST 30 HARI',f(T),'unit'],['DOS',Math.round(dosAll)+' hari',dv],['NILAI STOK',rp(V),'stok + incoming PO'],['LEBIH DARI 60 HARI',f(H)+' unit',rp(HV)]];
+document.getElementById('kpi').innerHTML=K.map(function(k,i){return '<div class="card'+(i==5?' w':'')+'"><span>'+k[0]+'</span><b>'+k[1]+'</b><small>'+k[2]+'</small></div>'}).join('');
+document.getElementById('kpim').innerHTML=K.slice(0,6).map(function(k,i){return '<div class="card'+(i==5?' w':'')+'"><span>'+k[0]+'</span><b style="font-size:15px">'+k[1]+'</b><small>'+k[2]+'</small></div>'}).join('');
+var h,body,foot;
+if(tab==='type'){h='<tr><th>BRAND</th><th>TYPE</th><th class="n">STOK</th><th class="n">INCOMING PO</th><th class="n">ST 30 HARI</th><th class="n">DOS</th><th class="n">NILAI STOK</th></tr>';
+body=rows.map(function(r){return '<tr><td>'+r.b+'</td><td>'+r.t+'</td><td class="n">'+f(r.s)+'</td><td class="n">'+f(r.p)+'</td><td class="n">'+f(r.t30)+'</td><td class="n">'+dosTxt(r.dos,r.t30)+'</td><td class="n">'+f(r.v)+'</td></tr>'}).join('');
+body+='<tr><td>TANPA MASTER</td><td>BELUM ADA DI MASTER</td><td class="n">408</td><td class="n">0</td><td class="n">0</td><td class="n">-</td><td class="n">-</td></tr>';
+foot='<tr><td colspan="2">TOTAL</td><td class="n">'+f(S+408)+'</td><td class="n">'+f(P)+'</td><td class="n">'+f(T)+'</td><td class="n">'+Math.round(dosAll)+'</td><td class="n">'+f(V)+'</td></tr>';
+var hm='<tr><th>TYPE</th><th class="n">STOK</th><th class="n">ST 30 HARI</th><th class="n">DOS</th></tr>',bm=rows.map(function(r){return '<tr><td>'+r.b+' '+r.t+'</td><td class="n">'+f(r.s)+'</td><td class="n">'+f(r.t30)+'</td><td class="n">'+dosTxt(r.dos,r.t30)+'</td></tr>'}).join('');
+document.getElementById('tbm').innerHTML='<thead>'+hm+'</thead><tbody>'+bm+'</tbody><tfoot><tr><td>TOTAL</td><td class="n">'+f(S)+'</td><td class="n">'+f(T)+'</td><td class="n">'+Math.round(dosAll)+'</td></tr></tfoot>';
+}else{h='<tr><th>BRAND</th><th class="n">JUMLAH TYPE LEBIH DARI 60 HARI</th><th class="n">UNIT LEBIH DARI 60 HARI</th><th class="n">NILAI LEBIH DARI 60 HARI</th><th class="n">PORSI DARI NILAI STOK BRAND</th></tr>';
+var g={};rows.forEach(function(r){var o=g[r.b]||(g[r.b]={n:0,u:0,v:0,tv:0});o.tv+=r.v;if(r.dos>60||(r.t30==0&&r.s+r.p>0)){o.n++;o.u+=r.s+r.p;o.v+=r.v}});
+var N=0,U=0,VV=0,TV=0;body=Object.keys(g).map(function(k){var o=g[k];N+=o.n;U+=o.u;VV+=o.v;TV+=o.tv;return '<tr><td>'+k+'</td><td class="n">'+o.n+'</td><td class="n">'+f(o.u)+'</td><td class="n">'+f(o.v)+'</td><td class="n">'+Math.round(o.tv?o.v/o.tv*100:0)+'%</td></tr>'}).join('');
+foot='<tr><td>TOTAL</td><td class="n">'+N+'</td><td class="n">'+f(U)+'</td><td class="n">'+f(VV)+'</td><td class="n">'+Math.round(TV?VV/TV*100:0)+'%</td></tr>';
+document.getElementById('tbm').innerHTML='<thead><tr><th>BRAND</th><th class="n">UNIT LEBIH DARI 60 HARI</th></tr></thead><tbody>'+body.replace(/<td class="n">\d+<\/td><td class="n">([\d.]+)<\/td><td class="n">[\d.]+<\/td><td class="n">\d+%<\/td>/g,'<td class="n">$1</td>')+'</tbody>'}
+document.getElementById('tb').innerHTML='<thead>'+h+'</thead><tbody>'+body+'</tbody><tfoot>'+foot+'</tfoot>'}
+document.querySelectorAll('[data-dv]').forEach(function(b){b.onclick=function(){dv=b.dataset.dv;document.querySelectorAll('[data-dv]').forEach(function(x){x.classList.toggle('on',x===b)});render()}});
+document.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('on',x===b)});render()}});
+document.getElementById('fbrand').onchange=render;document.getElementById('fq').oninput=render;
+document.querySelectorAll('#seg button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#seg button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.scr').forEach(function(s){s.classList.toggle('on',s.id===b.dataset.s)})}});
+render();
+</script></body></html>

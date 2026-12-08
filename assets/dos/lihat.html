@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>DOS Internal · Lihat</title><link rel="stylesheet" href="dos.css?v=20261208a"></head>
+<body><div class="wrapx" id="app"></div>
+<script src="../generator/xlsx.lib.js"></script><script src="dos_core.js?v=20261208a"></script><script src="dos_view.js?v=20261208a"></script>
+<script>
+(function(){
+var app=document.getElementById('app'),K='dosViewTok';DOS.endpoint='../../dos.php';
+function gate(msg){
+ app.innerHTML='<div class="gate"><div class="logo">DSM</div><h2>DOS Internal</h2><p class="sub">Halaman lihat. Masukkan PIN dari tim SCM.</p><input id="pin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••"><div class="err" id="err">'+DOS.E(msg||'')+'</div><button class="btn p" id="go" style="width:100%">MASUK</button></div>';
+ var pin=document.getElementById('pin'),go=document.getElementById('go');pin.focus();
+ function run(){var v=pin.value.trim();if(!/^\d{6}$/.test(v)){document.getElementById('err').textContent='PIN harus 6 angka.';return}
+  go.disabled=true;go.textContent='MEMERIKSA…';
+  DOS.api('login',{pin:v},'').then(function(r){if(r.role!=='view'){throw new Error('PIN ini untuk tim SCM. Buka halaman SCM.')}try{sessionStorage.setItem(K,r.t)}catch(e){}DOS.token=r.t;load()}).catch(function(e){gate(e.message)})}
+ go.onclick=run;pin.onkeydown=function(e){if(e.key==='Enter')run()};
+}
+function load(){
+ app.innerHTML='<div class="panel"><div class="ld">Memuat data DOS…</div></div>';
+ DOS.api('data',{}).then(function(d){
+  app.innerHTML='<div class="top"><div class="lg"><i>DSM</i><div><b>DOS Internal</b><small>Hanya lihat</small></div></div><button class="btn s" id="out">KELUAR</button></div><div id="v"></div>';
+  document.getElementById('out').onclick=function(){try{sessionStorage.removeItem(K)}catch(e){}DOS.token='';gate('')};
+  DOS.mountView(document.getElementById('v'),d);
+ }).catch(function(e){try{sessionStorage.removeItem(K)}catch(x){}gate(e.expired?'Sesi habis. Masukkan PIN lagi.':e.message)});
+}
+var t='';try{t=sessionStorage.getItem(K)||''}catch(e){}
+if(t){DOS.token=t;load()}else gate('');
+})();
+</script></body></html>

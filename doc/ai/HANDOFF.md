@@ -36,6 +36,7 @@ External AI chat memory, old ZIP packages, and `/home/claude/run` are supporting
 - 2026-10-19: Fase 3 langkah 2 selesai di kode (BELUM TERUJI): `lib/tx_effective.php` + panggilan di `publish_`. Rancangan Phase 3 disetujui user. Berikutnya langkah 3 (tabel pengecualian + menu KOREKSI TRANSAKSI). Transfer masih menulis ulang partisi ST sampai langkah 5.
 
 - 2026-12-07: Analisa › Reaktivasi: ringkasan per level + tab STATUS DEALER sudah dikode (BELUM dites dengan data asli). Terbuka: Dealer Tutup (api_tutup.php) dan halaman Analisa lama membaca kolom REGION customer sebagai sub region (dealer baru bisa tampil region besar); belum diubah, menunggu persetujuan.
+- 2026-12-08: Cek Region Dealer (Admin › Region › Wilayah) sudah dikode, BELUM dites dengan data asli. Panduan sudah dibuat. Opsi PERBAIKI cuma menyimpan wilayah tambahan; koreksi region dan ganti sales lewat form dealer. Ambang dugaan kota (4 dealer, 80%) perlu dicek ke data asli.
 
 ---
 
@@ -864,3 +865,7 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - Maksud: KPI 2027 beda indikator per level (Sales: ST + MOD + Dealer Recovery; ASM: ST + Dealer Activation + Dealer Reactivation; RGM: ST + Dealer Retention), bobot tiap level berdiri sendiri dan harus 100%. Target tetap diinput per sales (semua jenis perpindahan); ASM = jumlah sales; yang dinilai hanya indikator terpilih.
 - Usulan teknis: kolom LEVEL pada KPI_Config (SALES/ASM), set ASM kosong = ikut Sales (bulan lama tidak berubah), tombol SALIN DARI SALES, pola KPI_RGM tetap.
 - Default yang dipakai: satu KELOMPOK per level (bobot dikunci 100 per kelompok), pilihan per brand lewat kolom BRAND seperti sekarang. Belum dicek: tampilan/ekspor lain yang menyusun daftar indikator ASM dari set Sales (Telemarketing, Export, Dealer status) tetap memakai set Sales.
+
+## DOS Internal (2026-12-08) - status
+- Tahap 1 selesai dikodekan (lihat CHANGELOG_AI). Belum dites dengan data asli SCM dan belum dideploy. storage/dos harus bisa ditulis web server (git-ignored, dilindungi storage/.htaccess).
+- Menyusul: halaman RGM ke atas di dalam DSM; tahap 2 (Motopad per region, STOCK DL/DOS DL, ST 14D). Pertanyaan terbuka: arti "-S" dan NEW/OLD Motopad.

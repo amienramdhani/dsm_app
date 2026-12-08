@@ -275,3 +275,45 @@ t.tag='DIPERBARUI';
 t.langkah=Object.assign({'Popup':['Centang TAMPILKAN SEBAGAI POPUP (bawaan sudah tercentang). Isi pesan boleh sampai 500 karakter.','Isi tanggal berakhir popup (maksimal 90 hari).','Centang KIRIM NOTIFIKASI HP JUGA hanya bila notifikasi HP sudah aktif.','Di tab Riwayat, tekan SUDAH BACA untuk melihat siapa yang sudah dan belum membaca, atau HENTIKAN POPUP.']},t.langkah);
 t.baca=[['Popup','Muncul saat penerima membuka DSM, di browser maupun aplikasi terpasang, tanpa izin notifikasi. Tetap muncul sampai diklik SUDAH BACA, tanggal berakhir lewat, atau dihentikan pengirim.'],['Sudah baca','Artinya tombol SUDAH BACA sudah ditekan.']].concat(t.baca||[]);
 })();
+
+/* 2026-12-08 Cek Region Dealer */
+(function(){
+const G=window.DSM_GUIDE;if(!G||G.topics.some(t=>t.id==='a-cek-region'))return;
+G.topics.push({id:'a-cek-region',group:'admin',title:'Cek Region Dealer',roles:['ADMIN','SUPER ADMIN'],ik:'🧭',sub:'Temukan dealer yang region-nya tidak sejalan',tag:'BARU',
+ intro:'Admin › Region › Cek Region Dealer. Menampilkan dealer yang region master, region default, atau region sales-nya tidak sejalan. Menu ini hanya menampilkan; data tidak berubah sampai Super Admin memperbaikinya.',
+ langkah:{
+  'Memeriksa':['Buka Admin › Region › Cek Region Dealer. Daftar langsung terisi.','Baris merah artinya hampir pasti perlu tindakan. Baris kuning hanya dugaan.','Persempit dengan kolom cari, filter Region, Sub Region, atau tombol jenis masalah.','EXPORT mengunduh daftar sesuai filter yang sedang dipakai.'],
+  'Memperbaiki (Super Admin)':['Tekan PERBAIKI pada baris merah. Baca kotak Masalah dan pilihan yang diberi tanda DISARANKAN.','Pilihan Tambah wilayah tambahan: isi tanggal berlaku dan alasan (minimal 5 karakter), lalu SIMPAN. Baris hilang dari daftar bila sudah sejalan.','Pilihan lain (koreksi region, ubah REGION master, ganti sales) membuka form dealer. Simpan dari form itu; sistem menampilkan dampaknya dulu.','Untuk baris kuning tekan BUKA DEALER, cek dulu, dan jangan diubah kalau datanya memang benar.']},
+ baca:[
+  ['Region master','Kolom REGION pada master dealer.'],
+  ['Region default','Region yang dipakai untuk menghitung dealer ini. Urutannya: koreksi region yang pernah disimpan, lalu routing dealer, lalu wilayah sales pemegangnya. Jadi region default ikut sales, bukan ikut lokasi dealer.'],
+  ['Region sales','Wilayah utama sales ditambah wilayah tambahan yang sedang berlaku.'],
+  ['Master ≠ default (merah)','REGION di master berbeda dari region default. Saran: samakan ke region yang dianggap benar (dari kota dan master).'],
+  ['Default di luar region sales (merah)','Region default dealer tidak termasuk wilayah sales pemegangnya. Saran: tambah wilayah tambahan ke sales, atau ganti sales.'],
+  ['Dugaan kota (kuning)','SUB REGION dealer berbeda dari mayoritas dealer lain di kota yang sama (kota minimal 4 dealer dan 80% sepakat). Ini tebakan dari data, bukan kepastian.'],
+  ['Yang tidak ikut dicek','Dealer yang sudah ditandai tutup.']],
+ kasus:'Dealer di Banjarmasin tercatat default Sulawesi Selatan karena sales pemegangnya memegang Sulawesi Selatan. Setelah region dealer dikoreksi ke Kalimantan, dealer ini muncul merah (default di luar region sales). Pilih Tambah wilayah tambahan Kalimantan bila sales yang sama tetap memegangnya, atau ganti sales.',
+ faq:[
+  ['Siapa yang bisa melihat dan memperbaiki?','Admin dan Super Admin bisa melihat semua dealer untuk saling mengecek. Tombol PERBAIKI hanya aktif untuk Super Admin.'],
+  ['Apakah menu ini mengubah data sendiri?','Tidak. Hanya pilihan Tambah wilayah tambahan yang disimpan langsung dari sini, dan itu atas keputusan Super Admin. Pilihan lain dikerjakan di form dealer.'],
+  ['Baris tidak hilang setelah diperbaiki?','Tekan MUAT ULANG. Koreksi region di form dealer diproses di server dan butuh beberapa menit.'],
+  ['Apa bedanya dengan Validasi region dealer?','Validasi lama hanya membandingkan region default dengan wilayah sales. Menu ini juga memeriksa region master, wilayah tambahan, dan dugaan dari kota, serta memberi saran.']]});
+})();
+
+/* 2026-12-08 DOS Internal */
+(function(){
+const G=window.DSM_GUIDE;if(!G||G.topics.some(t=>t.id==='a-dos-internal'))return;
+G.topics.push({id:'a-dos-internal',group:'admin',title:'DOS Internal (SCM)',roles:['SUPER ADMIN'],ik:'📦',sub:'Halaman DOS harian tim SCM dan PIN akses',tag:'BARU',
+ intro:'Admin › Data & Upload › DOS Internal. DOS Internal adalah halaman terpisah (tanpa login DSM) untuk tim SCM mengunggah stok, incoming PO, dan ST 30 hari tiap hari. Hasilnya dihitung di browser dan bisa dilihat divisi lain lewat PIN lihat. Data disimpan sebagai file di server, bukan di database.',
+ langkah:{
+  'Menyiapkan akses':['Buka panel DOS Internal. Tambahkan akun untuk tiap anggota SCM; PIN 6 angka tampil sekali, catat dan berikan ke orangnya.','Buat PIN lihat (satu PIN bersama) untuk divisi lain.','Berikan alamat halaman: dos-scm.php untuk SCM, dos-lihat.php untuk divisi lain (tampil di panel).','PIN lupa atau bocor: tekan PIN BARU. PIN lama langsung tidak berlaku.'],
+  'Dipakai SCM sehari-hari':['Masuk dengan PIN pribadi. Unggah Master Item, Master Gudang (Company dan Devisi), dan Harga Modal di menu MASTER.','Tiap hari: UPDATE DATA, unggah Stok, Incoming PO, ST 30 hari, baca catatan validasi, lalu SIMPAN.','LIHAT HASIL menampilkan tabel per type dan per warna; SALIN FOTO, SIMPAN FOTO, dan EXPORT EXCEL tersedia.','Salah unggah? RIWAYAT › PULIHKAN (tersimpan 30 hari).']},
+ baca:[
+  ['DOS','(stok + incoming PO) ÷ (ST 30 hari ÷ 30), basis ST.'],
+  ['Baris merah','DOS lebih dari 60 hari, atau ada stok tapi ST 30 hari 0 (DOS tampil "-").'],
+  ['Kunci PIN','5 kali salah PIN mengunci alamat IP itu 15 menit (per IP, bukan per orang). Super Admin bisa BUKA KUNCI.'],
+  ['Setelan tampilan','SCM memilih Product Group yang boleh dilihat. Group yang disembunyikan hilang dari tabel, foto, export, dan total.']],
+ kasus:'Divisi Sales minta lihat DOS ITEL. Beri PIN lihat dan alamat dos-lihat.php. Mereka pilih brand, lalu SALIN FOTO dan tempel di WhatsApp tanpa menyimpan file.',
+ faq:[['Apakah data DOS ada di database DSM?','Tidak. File disimpan di storage/dos pada server dan tidak ikut backup database.'],['Kenapa ada baris BELUM ADA DI MASTER?','Kode barang di file belum ada di Master Item. Unitnya tetap dihitung; lengkapi lewat menu PERLU DIISI.']],
+ });
+})();

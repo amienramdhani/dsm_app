@@ -1,0 +1,159 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup DOS Internal v4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:12px Inter,system-ui,sans-serif;background:#f1f4f8;color:#1f2d3d;padding:14px}
+h2{margin:0 0 2px;font-size:14px;text-transform:uppercase;color:#33475b}h3{margin:0 0 2px;font:700 12.5px Inter;text-transform:uppercase;color:#33475b}
+.sub{color:#6b7c8d;font-size:11.5px;margin:0 0 10px}.note{color:#6b7c8d;font-size:12px;max-width:980px;margin:0 0 12px}
+.tag{display:inline-block;font:800 10px Inter;padding:2px 7px;border-radius:4px;text-transform:uppercase;margin:0 0 8px;background:#dcfce7;color:#166534}
+.seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.seg button{height:32px;border:1px solid #c6ced8;border-radius:6px;background:#fff;color:#33475b;padding:0 14px;font:700 11px Inter;text-transform:uppercase;cursor:pointer}
+.seg button.on{background:#10394E;color:#fff;border-color:#10394E}
+.scr{display:none}.scr.on{display:block}
+.panel{background:#fff;border-radius:12px;padding:14px;box-shadow:0 2px 8px #0001;margin-bottom:18px}
+.cols{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.btn{height:32px;border:1px solid #33475b;border-radius:6px;background:#fff;color:#33475b;padding:0 12px;font:700 11px Inter;text-transform:uppercase;cursor:pointer}
+.btn.p{background:#10394E;color:#fff;border-color:#10394E}.btn.s{height:26px;padding:0 9px;font-size:10.5px}.btn.d{opacity:.45;cursor:not-allowed}.btn.w{border-color:#b42318;color:#b42318}
+.fi{height:32px;border:1px solid #c6ced8;border-radius:6px;padding:0 10px;font:12px Inter;background:#fff;min-width:140px}
+.sel{position:relative;display:inline-block}.sel:after{content:"";position:absolute;right:11px;top:12px;width:6px;height:6px;border-right:2px solid #6b7c8d;border-bottom:2px solid #6b7c8d;transform:rotate(45deg);pointer-events:none}.sel .fi{padding-right:28px;appearance:none;-webkit-appearance:none}
+.lbl{font:700 10.5px Inter;text-transform:uppercase;color:#33475b;margin:10px 0 4px}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px}
+.card{background:#E8F7F1;border-radius:8px;padding:8px 10px;border-left:4px solid #12866A}.card span{display:block;font:700 10px Inter;text-transform:uppercase;color:#33475b}.card b{font:700 17px Inter;color:#1f2d3d}.card small{display:block;color:#6b7c8d;font-size:9.5px}
+.card.w{background:#FDF1E4;border-left-color:#C25A12}
+.wrap{overflow:auto;border:1px solid #d5dce4;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:11px}th{background:#E6EBF1;color:#1f2d3d;text-align:left;font:700 11px Inter;padding:6px 9px;border:1px solid #d5dce4;position:sticky;top:0;z-index:2;white-space:nowrap}
+td{white-space:nowrap;padding:5px 9px;border:1px solid #e2e8ef;font-variant-numeric:tabular-nums}td.n,th.n{text-align:right}
+tfoot td{position:sticky;bottom:0;background:#E6EBF1;font-weight:700;border-top:2px solid #15303F;z-index:2}
+.pill{display:inline-block;white-space:nowrap;font:700 9.5px Inter;border-radius:4px;padding:2px 6px;text-transform:uppercase}.r{background:#fee2e2;color:#991b1b}.y{background:#fef3c7;color:#92400e}.g{background:#dcfce7;color:#166534}.b{background:#E6EBF1;color:#33475b}
+.chip{border:1px solid #c6ced8;border-radius:6px;background:#fff;color:#33475b;height:28px;padding:0 10px;font:700 11px Inter;text-transform:uppercase;cursor:pointer}.chip.on{background:#E6EBF1;border-color:#33475b}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.gate{width:340px;max-width:100%;border:1px solid #d5dce4;border-radius:12px;padding:18px;background:#fff;box-shadow:0 4px 14px #0001;text-align:center}
+.gate .logo{width:44px;height:44px;border-radius:10px;background:#10394E;color:#fff;font:800 14px Inter;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+.pin{display:flex;gap:6px;justify-content:center;margin:12px 0}.pin i{width:36px;height:42px;border:1px solid #c6ced8;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 18px Inter;font-style:normal}
+.slot{border:1px solid #d5dce4;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.slot .hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}.slot .hd b{font:700 12px Inter;text-transform:uppercase;color:#33475b}
+.file{display:flex;align-items:center;gap:8px;border:1px dashed #9fb0c2;border-radius:8px;padding:8px 10px;margin:8px 0;background:#f6f8fb;font-size:11.5px}
+.chk{margin:6px 0 0;padding:0;list-style:none;font-size:11.5px;line-height:1.5}.chk li{padding-left:18px;position:relative}.chk li:before{position:absolute;left:0;font-weight:700}
+.chk .ok:before{content:"✓";color:#12866A}.chk .wn:before{content:"!";color:#C25A12}.chk .er:before{content:"✕";color:#b42318}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:11.5px}.kv span{color:#6b7c8d;font-size:10px;text-transform:uppercase;align-self:center}
+.info{background:#EEF3F8;border-left:4px solid #2E6E9E;border-radius:6px;padding:8px 10px;font-size:11.5px;margin-bottom:10px}
+.warn{background:#FDF1E4;border-left:4px solid #C25A12;border-radius:6px;padding:8px 10px;font-size:11.5px;margin:8px 0}
+.phone{width:390px;max-width:100%;background:#fff;border-radius:16px;padding:10px;box-shadow:0 2px 10px #0002;border:1px solid #d5dce4}
+.fb{width:100%;height:34px;border:0;border-radius:8px;background:linear-gradient(#FFB020,#F07A0C);color:#fff;font:700 12px Inter;text-transform:uppercase;margin-bottom:8px}
+.mini{font-size:10.5px}.mini th{font-size:10.5px;padding:5px 7px}.mini td{padding:4px 7px}
+.dos.hi{color:#b42318;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+.grp th{text-align:center}.gA{background:#D6EFE3!important}.gO{background:#FFE7BD!important}.gN{background:#FFF6C2!important}
+th.sk,td.sk{position:sticky;left:0;z-index:3;background:#fff;min-width:72px;width:72px}th.sk{background:#E6EBF1;z-index:4}th.sk2,td.sk2{left:72px;min-width:96px;width:96px}td.sk2{z-index:3}th.sk2{z-index:4}th.kt,td.kt{min-width:88px}
+tr.red td{color:#b42318}tr.red td.sk,tr.red td.sk2{color:#b42318}
+tfoot td.sk,tfoot td.sk2{background:#E6EBF1}
+.foto{border:2px dashed #9fb0c2;border-radius:10px;padding:10px;background:#fafbfd}.foto .ttl{font:800 13px Inter;text-transform:uppercase;color:#10394E}
+.gb{border-left:2px solid #15303F!important}tr.sub td{background:#FFF3D6;font-weight:700;color:#1f2d3d}.foto table{zoom:.74}.foto th.sk,.foto td.sk{position:static}
+.sw{position:relative;display:inline-block;width:34px;height:18px}.sw input{opacity:0;width:0;height:0}.sw i{position:absolute;inset:0;background:#c6ced8;border-radius:9px;transition:.15s}.sw i:before{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;background:#fff;border-radius:50%;transition:.15s}.sw input:checked+i{background:#12866A}.sw input:checked+i:before{left:18px}.sw input:disabled+i{opacity:.4}
+.pgw{position:relative;display:inline-block}.pgl{display:none;position:absolute;z-index:20;top:36px;right:0;width:230px;background:#fff;border:1px solid #c6ced8;border-radius:8px;box-shadow:0 6px 18px #0002;padding:8px}.pgl.on{display:block}.pgl label{display:flex;gap:8px;align-items:center;padding:4px 2px;font-size:11.5px}.pgl small{display:block;color:#6b7c8d;font-size:10px;margin:4px 0 0}
+</style></head>
+<body>
+<p class="note"><b>Mockup DOS Internal · revisi v4.</b> Baru di v4: <b>(1) Setelan tampilan di halaman SCM</b> (SCM memilih Product Group apa saja yang boleh tampil; berlaku juga untuk menu DSM dan halaman PIN divisi lain), <b>(2) filter Product Group</b> di halaman lihat (default HANDPHONE + TABLET, bebas pilih dalam daftar dari SCM), <b>(3) tombol KOLOM: GUDANG / TYPE</b> di tab PER WARNA &amp; GUDANG. Sisanya sama dengan v3. Data contoh.</p>
+<div class="seg" id="seg"><button class="on" data-s="b">B · HALAMAN LIHAT</button><button data-s="a">A4 · SETELAN TAMPILAN (SCM)</button></div>
+<div class="scr on" id="b">
+<div class="panel"><span class="tag">Layar B2 v3 · desktop</span>
+<h2>DOS Internal</h2><p class="sub">Data per 8 Des 2026 · ST 30 hari: 8 Nov – 7 Des 2026 · diupdate 8 Des 2026 08:10 oleh SCM</p>
+<div class="cards" id="kpi"></div>
+<div class="bar"><span class="sel"><select class="fi" id="fbrand"><option>ITEL</option><option>TECNO</option><option>INFINIX</option><option>ZTE</option></select></span>
+<input class="fi" id="fq" placeholder="Cari type" style="min-width:160px">
+<button class="chip on" data-tab="type">PER TYPE</button><button class="chip" data-tab="warna">PER WARNA &amp; GUDANG</button><button class="chip" data-tab="brand">RINGKASAN &gt;60 HARI</button><span id="kol" style="display:none;gap:6px"><button class="chip on" data-kol="g">KOLOM: GUDANG</button><button class="chip" data-kol="t">KOLOM: TYPE</button></span><span style="flex:1"></span>
+<span class="sel"><select class="fi" style="min-width:130px"><option>Semua Company</option><option>PT MSI</option><option>CV TOP</option></select></span><span class="pgw"><button class="btn" id="pgb">PRODUCT GROUP: HANDPHONE, TABLET ▾</button><div class="pgl" id="pgl"><label><input type="checkbox" checked> HANDPHONE</label><label><input type="checkbox" checked> TABLET</label><label><input type="checkbox"> LAPTOP</label><label><input type="checkbox"> ACCESSORIES</label><small>Daftar ini mengikuti setelan SCM. GIFT dan AKTIVA tidak tersedia.</small></div></span><button class="btn">EXPORT EXCEL</button><button class="btn">SALIN FOTO</button><button class="btn p">SIMPAN FOTO</button></div>
+<div class="wrap" style="max-height:360px"><table id="tb"></table></div>
+<p class="sub" style="margin-top:8px">Merah = DOS lebih dari 60 hari, atau ada stok tapi tidak ada ST 30 hari (DOS tampil "-" tapi barisnya merah, jadi tidak terlewat dan kolom tidak melebar). SALIN FOTO / SIMPAN FOTO mengikuti tab yang aktif: tab PER TYPE = foto "MONITORING DOS", tab PER WARNA &amp; GUDANG = foto pivot, satu gambar per brand seperti report di grup. Pilihan "Semua brand" menghasilkan satu gambar per brand dalam satu ZIP.</p></div>
+
+<div class="panel"><span class="tag">Hasil SIMPAN FOTO (gambar PNG, contoh brand ITEL)</span>
+<div class="foto"><div class="ttl">MONITORING DOS ITEL · PT MSI · 8 DESEMBER 2026</div><div class="sub" style="margin:2px 0 8px">Data stok per 8 Des 2026 · ST 30 hari: 8 Nov – 7 Des 2026 · diupdate 8 Des 2026 08:10</div><div class="wrap" style="border:0"><table id="tbf"></table></div></div>
+<p class="sub" style="margin:8px 0 0">SALIN FOTO menaruh gambar di clipboard, tinggal tempel (paste) di WhatsApp atau PPT tanpa menyimpan file. Kalau browser tidak mengizinkan, otomatis jatuh ke SIMPAN FOTO.</p><p class="sub" style="margin-top:6px">Judul brand, tanggal stok, dan periode ST ikut tercetak di gambar, jadi foto tetap bisa dibaca benar walau beredar berhari-hari. Label kolom tanggal otomatis (di Excel sekarang kadang masih "7 OKTOBER").</p></div>
+
+<div class="panel"><span class="tag">Hasil foto tab PER WARNA &amp; GUDANG (contoh brand ITEL)</span><div class="foto"><div class="ttl">ITEL · STOK PER WARNA &amp; GUDANG · PT MSI · 8 DESEMBER 2026</div><div class="sub" style="margin:2px 0 8px">Data stok per 8 Des 2026 · diupdate 8 Des 2026 08:10</div><div class="wrap" style="border:0"><table id="tbf2"></table></div></div></div>
+<div class="panel"><span class="tag">Layar B3 v3 · HP (390px)</span>
+<div class="phone"><h2 style="font-size:13px">DOS Internal · ITEL</h2><p class="sub">Per 8 Des 2026 · ST 30 hari: 8 Nov – 7 Des 2026</p>
+<div class="bar" style="margin-bottom:6px"><button class="chip on" data-dv="ALL">ALL</button><button class="chip" data-dv="OFFLINE">OFFLINE</button><button class="chip" data-dv="ONLINE">ONLINE</button></div>
+<div class="wrap" style="max-height:260px"><table class="mini" id="tbm"></table></div>
+<div style="display:flex;gap:6px;margin-top:8px"><button class="btn" style="flex:1">EXCEL</button><button class="btn" style="flex:1">SALIN FOTO</button><button class="btn p" style="flex:1">SIMPAN FOTO</button></div>
+<p class="sub" style="margin-top:6px">Di HP tetap satu kelompok per layar (toggle). Gambar hasil SIMPAN FOTO tetap lengkap ALL + OFFLINE + ONLINE.</p></div></div></div>
+<div class="scr" id="a"><div class="panel"><span class="tag">Layar A4 · halaman SCM › setelan tampilan (bawah halaman upload)</span>
+<h2>Setelan tampilan</h2><p class="sub">Menentukan Product Group yang boleh dilihat. Berlaku untuk halaman PIN divisi lain dan menu DSM (RGM ke atas).</p>
+<div class="wrap"><table><thead><tr><th>PRODUCT GROUP</th><th class="n">BARIS STOK DI DATA TERAKHIR</th><th>TAMPILKAN DI HALAMAN LIHAT</th><th>TERPILIH SECARA DEFAULT</th></tr></thead><tbody>
+<tr><td>HANDPHONE</td><td class="n">1.005</td><td><label class="sw"><input type="checkbox" checked><i></i></label></td><td><label class="sw"><input type="checkbox" checked><i></i></label></td></tr>
+<tr><td>TABLET</td><td class="n">259</td><td><label class="sw"><input type="checkbox" checked><i></i></label></td><td><label class="sw"><input type="checkbox" checked><i></i></label></td></tr>
+<tr><td>LAPTOP</td><td class="n">4</td><td><label class="sw"><input type="checkbox" checked><i></i></label></td><td><label class="sw"><input type="checkbox"><i></i></label></td></tr>
+<tr><td>ACCESSORIES</td><td class="n">123</td><td><label class="sw"><input type="checkbox" checked><i></i></label></td><td><label class="sw"><input type="checkbox"><i></i></label></td></tr>
+<tr><td>GIFT</td><td class="n">222</td><td><label class="sw"><input type="checkbox"><i></i></label></td><td><label class="sw"><input type="checkbox" disabled><i></i></label></td></tr>
+<tr><td>AKTIVA</td><td class="n">385</td><td><label class="sw"><input type="checkbox"><i></i></label></td><td><label class="sw"><input type="checkbox" disabled><i></i></label></td></tr>
+<tr><td>OTHERS, COMPUTER, MATERIAL, POSM</td><td class="n">1</td><td><label class="sw"><input type="checkbox"><i></i></label></td><td><label class="sw"><input type="checkbox" disabled><i></i></label></td></tr></tbody></table></div>
+<div class="info" style="margin-top:10px">Yang tidak ditampilkan tidak muncul di tabel, kartu, foto, maupun export, dan tidak masuk total. Pengguna di halaman lihat bebas memilih Product Group, tapi hanya dari yang ditampilkan di sini. Default hanya bisa dipilih dari yang ditampilkan.</div>
+<div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap"><div class="sub" style="margin:0">Perubahan tercatat di log: nama, waktu, dan isi perubahan. Angka baris contoh diambil dari Excel 7 Des.</div><div><button class="btn">BATAL</button> <button class="btn p">SIMPAN SETELAN</button></div></div></div></div>
+<script>
+var D=[["ITEL","A80","CONTINUE",1820,140,600,0,2100,260,1350000],["ITEL","P55","CONTINUE",940,60,0,0,1500,90,1900000],["ITEL","S25","NEW",2210,0,1000,0,1300,0,2200000],["ITEL","A90","NEW",300,40,0,0,0,0,1500000],
+["TECNO","SPARK 40","CONTINUE",1560,210,800,100,1900,410,1900000],["TECNO","POP 9","CONTINUE",3100,0,0,0,1200,0,1250000],["TECNO","CAMON 40","NEW",420,80,300,0,380,150,3700000],
+["INFINIX","HOT 50","CONTINUE",1380,240,0,0,1450,300,2100000],["INFINIX","NOTE 50","NEW",760,110,400,0,640,210,3000000],
+["ZTE","BLADE A55","CONTINUE",980,0,0,0,160,0,1100000],["ZTE","NUBIA V70","NEW",150,30,0,0,40,20,1600000]];
+var tab='type',dv='ALL';
+function f(n){return Math.round(n).toLocaleString('id-ID')}
+function rp(n){return 'Rp '+(n/1e9).toFixed(1).replace('.',',')+' M'}
+function dosv(s,p,t){return t>0?(s+p)/(t/30):0}
+function red(s,p,t){return (s+p)>0&&(t==0||dosv(s,p,t)>60)}
+function dt(s,p,t){return t>0?Math.round(dosv(s,p,t)):'-'}
+function rows(){var b=document.getElementById('fbrand').value,q=document.getElementById('fq').value.toLowerCase();return D.filter(function(r){return r[0]===b&&(!q||r[1].toLowerCase().indexOf(q)>=0)})}
+function grp(rs){var T=[0,0,0,0,0,0,0,0,0,0,0,0,0],L=['STOK','INCOMING PO','ST 30 HARI','DOS'];
+var h='<thead><tr class="grp"><th rowspan="2" class="sk">BRAND</th><th rowspan="2" class="sk sk2">TYPE</th><th rowspan="2" class="kt">KATEGORI</th><th colspan="4" class="gA">ALL</th><th colspan="4" class="gO gb">OFFLINE</th><th colspan="4" class="gN gb">ONLINE</th><th colspan="5" class="gb">NILAI</th></tr><tr>'+
+L.map(function(x){return '<th class="n gA">'+x+'</th>'}).join('')+L.map(function(x,i){return '<th class="n gO'+(i==0?' gb':'')+'">'+x+'</th>'}).join('')+L.map(function(x,i){return '<th class="n gN'+(i==0?' gb':'')+'">'+x+'</th>'}).join('')+
+'<th class="n gb">HARGA MODAL</th><th class="n">STOK + INCOMING PO</th><th class="n">NILAI STOK ALL</th><th class="n">NILAI STOK OFFLINE</th><th class="n">NILAI STOK ONLINE</th></tr></thead>';
+var b=rs.map(function(r){var so=r[3],sn=r[4],po=r[5],pn=r[6],to=r[7],tn=r[8],h=r[9],sa=so+sn,pa=po+pn,ta=to+tn;
+[sa,pa,ta,so,po,to,sn,pn,tn].forEach(function(v,i){T[i]+=v});T[9]+=(so+po)*h;T[10]+=(sn+pn)*h;T[11]+=sa+pa;T[12]+=(sa+pa)*h;
+return '<tr class="'+(red(sa,pa,ta)?'red':'')+'"><td class="sk">'+r[0]+'</td><td class="sk sk2">'+r[1]+'</td><td class="kt">'+r[2]+'</td>'+
+'<td class="n">'+f(sa)+'</td><td class="n">'+(pa?f(pa):'-')+'</td><td class="n">'+(ta?f(ta):'-')+'</td><td class="n">'+dt(sa,pa,ta)+'</td>'+
+'<td class="n gb">'+f(so)+'</td><td class="n">'+(po?f(po):'-')+'</td><td class="n">'+(to?f(to):'-')+'</td><td class="n">'+dt(so,po,to)+'</td>'+
+'<td class="n gb">'+(sn?f(sn):'-')+'</td><td class="n">'+(pn?f(pn):'-')+'</td><td class="n">'+(tn?f(tn):'-')+'</td><td class="n">'+dt(sn,pn,tn)+'</td>'+
+'<td class="n gb">'+f(h)+'</td><td class="n">'+f(sa+pa)+'</td><td class="n">'+f((sa+pa)*h)+'</td><td class="n">'+f((so+po)*h)+'</td><td class="n">'+(sn+pn?f((sn+pn)*h):'-')+'</td></tr>'}).join('');
+var ft='<tfoot><tr><td class="sk">TOTAL</td><td class="sk sk2"></td><td></td><td class="n">'+f(T[0])+'</td><td class="n">'+f(T[1])+'</td><td class="n">'+f(T[2])+'</td><td class="n">'+Math.round(dosv(T[0],T[1],T[2]))+'</td><td class="n gb">'+f(T[3])+'</td><td class="n">'+f(T[4])+'</td><td class="n">'+f(T[5])+'</td><td class="n">'+Math.round(dosv(T[3],T[4],T[5]))+'</td><td class="n gb">'+f(T[6])+'</td><td class="n">'+f(T[7])+'</td><td class="n">'+f(T[8])+'</td><td class="n">'+Math.round(dosv(T[6],T[7],T[8]))+'</td><td class="n gb"></td><td class="n">'+f(T[11])+'</td><td class="n">'+f(T[12])+'</td><td class="n">'+f(T[9])+'</td><td class="n">'+f(T[10])+'</td></tr></tfoot>';
+return {h:h,b:b,f:ft,T:T}}
+var G=['GMJKT','GMMKS','GMSBY','GMMDO','GMPLU'],W=[.35,.2,.18,.15,.12],CW=[['BLACK',.5],['BLUE',.3],['GOLD',.2]];
+function split(n,w){var a=w.map(function(x){return Math.floor(n*x)}),s=a.reduce(function(x,y){return x+y},0);a[0]+=n-s;return a}
+function warna(rs){var h='<thead><tr class="grp"><th rowspan="2" class="sk">BRAND</th><th rowspan="2" class="sk sk2">TYPE</th><th rowspan="2" class="kt">KATEGORI</th><th rowspan="2">WARNA</th><th colspan="5" class="gO">STOK OFFLINE</th><th class="gN gb">STOK ONLINE</th><th rowspan="2" class="n gb">TOTAL</th></tr><tr>'+G.map(function(g){return '<th class="n gO">'+g+'</th>'}).join('')+'<th class="n gN gb">GBO</th></tr></thead>',b='',gt=[0,0,0,0,0,0];
+var kat=[];rs.forEach(function(r){if(kat.indexOf(r[2])<0)kat.push(r[2])});
+kat.forEach(function(k){var kt=[0,0,0,0,0,0];
+rs.filter(function(r){return r[2]===k}).forEach(function(r){var off=split(r[3],W),on=r[4],cw=CW.map(function(x){return x[1]});
+CW.forEach(function(c,ci){var vals=off.map(function(v){return split(v,cw)[ci]}),vo=split(on,cw)[ci],tot=vals.reduce(function(x,y){return x+y},0)+vo;
+vals.forEach(function(v,i){kt[i]+=v});kt[5]+=vo;
+b+='<tr><td class="sk">'+r[0]+'</td><td class="sk sk2">'+r[1]+'</td><td class="kt">'+k+'</td><td>'+c[0]+'</td>'+vals.map(function(v){return '<td class="n">'+(v?f(v):'')+'</td>'}).join('')+'<td class="n gb">'+(vo?f(vo):'')+'</td><td class="n gb">'+f(tot)+'</td></tr>'})});
+kt.forEach(function(v,i){gt[i]+=v});
+b+='<tr class="sub"><td class="sk" colspan="1">'+k+' TOTAL</td><td class="sk sk2"></td><td class="kt"></td><td></td>'+kt.slice(0,5).map(function(v){return '<td class="n">'+f(v)+'</td>'}).join('')+'<td class="n gb">'+f(kt[5])+'</td><td class="n gb">'+f(kt.reduce(function(x,y){return x+y},0))+'</td></tr>'});
+return h+'<tbody>'+b+'</tbody><tfoot><tr><td class="sk">TOTAL</td><td class="sk sk2"></td><td class="kt"></td><td></td>'+gt.slice(0,5).map(function(v){return '<td class="n">'+f(v)+'</td>'}).join('')+'<td class="n gb">'+f(gt[5])+'</td><td class="n gb">'+f(gt.reduce(function(x,y){return x+y},0))+'</td></tr></tfoot>'}
+function render(){var rs=rows(),g=grp(rs),T=g.T;
+var K=[['STOK',f(T[0]),'unit'],['INCOMING PO',f(T[1]),'unit'],['ST 30 HARI',f(T[2]),'unit'],['DOS',Math.round(dosv(T[0],T[1],T[2]))+' hari','ALL'],['NILAI STOK',rp(T[12]),'stok + incoming PO']];
+var H=0;rs.forEach(function(r){var sa=r[3]+r[4],pa=r[5]+r[6],ta=r[7]+r[8];if(red(sa,pa,ta))H+=sa+pa});K.push(['LEBIH DARI 60 HARI',f(H)+' unit','termasuk belum bergerak']);
+document.getElementById('kpi').innerHTML=K.map(function(k,i){return '<div class="card'+(i==5?' w':'')+'"><span>'+k[0]+'</span><b>'+k[1]+'</b><small>'+k[2]+'</small></div>'}).join('');
+if(tab==='type'){document.getElementById('kol').style.display='none';document.getElementById('tb').innerHTML=g.h+'<tbody>'+g.b+'</tbody>'+g.f;}
+else if(tab==='warna'){document.getElementById('tb').innerHTML=(kol==='g'?warna(rs):warnaT(rs));document.getElementById('kol').style.display='inline-flex';}
+else{document.getElementById('kol').style.display='none';var o='<thead><tr><th>BRAND</th><th class="n">JUMLAH TYPE LEBIH DARI 60 HARI</th><th class="n">UNIT LEBIH DARI 60 HARI</th><th class="n">NILAI LEBIH DARI 60 HARI</th></tr></thead><tbody>',bs={};
+D.forEach(function(r){var s=r[3]+r[4],p=r[5]+r[6],t=r[7]+r[8],x=bs[r[0]]||(bs[r[0]]={n:0,u:0,v:0});if(red(s,p,t)){x.n++;x.u+=s+p;x.v+=(s+p)*r[9]}});
+var N=0,U=0,Vv=0;Object.keys(bs).forEach(function(k){var x=bs[k];N+=x.n;U+=x.u;Vv+=x.v;o+='<tr><td>'+k+'</td><td class="n">'+x.n+'</td><td class="n">'+f(x.u)+'</td><td class="n">'+f(x.v)+'</td></tr>'});
+document.getElementById('tb').innerHTML=o+'</tbody><tfoot><tr><td>TOTAL</td><td class="n">'+N+'</td><td class="n">'+f(U)+'</td><td class="n">'+f(Vv)+'</td></tr></tfoot>'}
+var it=D.filter(function(r){return r[0]==='ITEL'}),gi=grp(it);document.getElementById('tbf').innerHTML=gi.h+'<tbody>'+gi.b+'</tbody>'+gi.f;document.getElementById('tbf2').innerHTML=warna(it);
+var mi=dv==='ALL'?[0,1]:dv==='OFFLINE'?[0]:[1],mb='',ms=0,mt=0,mp=0;
+it.forEach(function(r){var s=0,p=0,t=0;mi.forEach(function(k){s+=r[3+k];p+=r[5+k];t+=r[7+k]});ms+=s;mp+=p;mt+=t;mb+='<tr class="'+(red(s,p,t)?'red':'')+'"><td>'+r[1]+'</td><td class="n">'+f(s)+'</td><td class="n">'+f(t)+'</td><td class="n">'+dt(s,p,t)+'</td></tr>'});
+document.getElementById('tbm').innerHTML='<thead><tr><th>TYPE</th><th class="n">STOK</th><th class="n">ST 30 HARI</th><th class="n">DOS</th></tr></thead><tbody>'+mb+'</tbody><tfoot><tr><td>TOTAL</td><td class="n">'+f(ms)+'</td><td class="n">'+f(mt)+'</td><td class="n">'+Math.round(dosv(ms,mp,mt))+'</td></tr></tfoot>'}
+document.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('on',x===b)});render()}});
+document.querySelectorAll('[data-dv]').forEach(function(b){b.onclick=function(){dv=b.dataset.dv;document.querySelectorAll('[data-dv]').forEach(function(x){x.classList.toggle('on',x===b)});render()}});
+document.getElementById('fbrand').onchange=render;document.getElementById('fq').oninput=render;
+var kol='g';
+function warnaT(rs){var ty=rs.map(function(r){return r[1]}),gl=G.concat(['GBO']),cw=CW.map(function(x){return x[1]});
+var h='<thead><tr class="grp"><th rowspan="2" class="sk">GUDANG</th><th rowspan="2" class="sk sk2">WARNA</th><th colspan="'+ty.length+'" class="gO">TYPE</th><th rowspan="2" class="n gb">TOTAL</th></tr><tr>'+rs.map(function(r){return '<th class="n gO">'+r[1]+'</th>'}).join('')+'</tr></thead>',b='',gt=ty.map(function(){return 0});
+gl.forEach(function(g,gi){var st=ty.map(function(){return 0});
+CW.forEach(function(c,ci){var tot=0;var cells=rs.map(function(r,ti){var v=gi<5?split(split(r[3],W)[gi],cw)[ci]:split(r[4],cw)[ci];tot+=v;st[ti]+=v;gt[ti]+=v;return '<td class="n">'+(v?f(v):'')+'</td>'}).join('');
+b+='<tr><td class="sk">'+g+'</td><td class="sk sk2">'+c[0]+'</td>'+cells+'<td class="n gb">'+f(tot)+'</td></tr>'});
+b+='<tr class="sub"><td class="sk">'+g+' TOTAL</td><td class="sk sk2"></td>'+st.map(function(v){return '<td class="n">'+f(v)+'</td>'}).join('')+'<td class="n gb">'+f(st.reduce(function(x,y){return x+y},0))+'</td></tr>'});
+return h+'<tbody>'+b+'</tbody><tfoot><tr><td class="sk">TOTAL</td><td class="sk sk2"></td>'+gt.map(function(v){return '<td class="n">'+f(v)+'</td>'}).join('')+'<td class="n gb">'+f(gt.reduce(function(x,y){return x+y},0))+'</td></tr></tfoot>'}
+document.querySelectorAll('[data-kol]').forEach(function(b){b.onclick=function(){kol=b.dataset.kol;document.querySelectorAll('[data-kol]').forEach(function(x){x.classList.toggle('on',x===b)});render()}});
+document.getElementById('pgb').onclick=function(e){e.stopPropagation();document.getElementById('pgl').classList.toggle('on')};
+document.getElementById('pgl').onclick=function(e){e.stopPropagation();var n=[];this.querySelectorAll('label').forEach(function(l){if(l.querySelector('input').checked)n.push(l.textContent.trim())});document.getElementById('pgb').textContent='PRODUCT GROUP: '+(n.join(', ')||'PILIH')+' ▾'};
+document.addEventListener('click',function(){document.getElementById('pgl').classList.remove('on')});
+document.querySelectorAll('#seg button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#seg button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.scr').forEach(function(z){z.classList.toggle('on',z.id===b.dataset.s)})}});
+render();
+</script></body></html>

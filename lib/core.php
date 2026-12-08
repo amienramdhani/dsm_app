@@ -419,7 +419,7 @@ final class PortalCore {
             }
             // Aturan Status Dealer (Paket 2): satu sumber status, dari seluruh transaksi dealer. Tidak dipakai KPI.
             $ds = null;
-            if (function_exists('dsDealer_')) { $ds = dsDealer_($db, $period, (string) $id); $status = $ds['status']; foreach ($bs as $b => $_) $bs[$b] = $ds['bs'][$b] ?? $bs[$b]; foreach ($ds['bs'] as $b => $v) if (!isset($bs[$b]) && in_array($b, $brands, true)) $bs[$b] = $v; }
+            if (function_exists('dsDealer_')) { $ds = dsDealer_($db, $period, (string) $id); $status = $ds['status']; foreach ($bs as $b => $_) $bs[$b] = $ds['bs'][$b] ?? DS_NEVER; /* brand tanpa jejak di jendela/basis = PROSPECT; jangan bocorkan status lama (PASIF/AKTIF/BULAN) */ foreach ($ds['bs'] as $b => $v) if (!isset($bs[$b]) && in_array($b, $brands, true)) $bs[$b] = $v; }
             $customers[] = ['id' => $id, 'nama' => js_or($c['nama'] ?? null, 'Master belum tersedia'), 'nik' => js_or($c['nik'] ?? null, $current[0]['nik'] ?? null), 'region' => $c['region'] ?? '', 'kota' => $c['kota'] ?? '', 'alamat' => $c['alamat'] ?? '', 'hp' => $c['hp'] ?? '', 'status' => $status, 'bs' => js_obj($bs), 'bsr' => js_obj($bsr), 'ds' => $ds ? ['pola' => $ds['pola'], 'gap' => $ds['gap'] ?? null, 'noo' => $ds['noo'] ?? false, 'order' => $ds['order'], 'bc' => js_obj($ds['bc'])] : null, 'last' => $last, 'jeda' => $last ? (int) floor($cutDays - iso_days($last)) : null, 'current' => self::metrics($current, $db, $period), 'previous' => self::metrics($old, $db, $pp), 'brands' => array_map(fn($b) => array_merge(['brand' => $b], self::metrics($current, $db, $period, $b)), $brands)];
         }
         $types = [];

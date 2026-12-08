@@ -7,7 +7,7 @@ const T=(re,kw,o)=>Object.assign({re,kw},o||{});
 const GROUPS=[
  ['ap','Approval','#E5354E','✅','Persetujuan menunggu',[['',[T(/^approval/i,'setuju persetujuan approve')]]]],
  ['h','Data Harian','#F07A0C','📊','Upload & publikasi data',[
-  ['DATA MASUK',[T(/generator sell thru/i,'st raw screening filter beda pemegang olah'),T(/upload regional/i,'sell thru sell out harian st so upload'),T(/^publikasi data/i,'publikasi antrean publish tahan cron perbarui')]],
+  ['DATA MASUK',[T(/generator sell thru/i,'st raw screening filter beda pemegang olah'),T(/upload regional/i,'sell thru sell out harian st so upload'),T(/^publikasi data/i,'publikasi antrean publish tahan cron perbarui'),T(/dos internal/i,'scm stok pin divisi lihat dos harian')]],
   ['HATI-HATI',[T(/pemulihan regional/i,'restore rollback kembalikan',{w:1})]]]],
  ['d','Dealer','#0E9F6E','🏪','Data & kepemilikan dealer',[
   ['SERING DIPAKAI',[T(/cari & edit dealer/i,'customer toko kontak sales edit'),T(/^tambah dealer/i,'customer baru noo'),T(/^upload massal dealer/i,'customer massal tambah edit upload bulk dealer field kontak telepon alamat pic hp'),T(/upload dealer/i,'customer massal tambah edit upload'),T(/bulk edit customer/i,'dealer massal field'),T(/update kontak/i,'kontak telepon alamat pic massal hp')]],
@@ -17,7 +17,7 @@ const GROUPS=[
   ['SEMUA SETELAN BRAND',[T(/brand & klasifikasi/i,'brand aktif kelas klasifikasi'),T(/aturan status dealer/i,'ambang status dealer pola brand'),T(/brand · ambang/i,'ambang status dealer brand'),T(/pic dealer/i,'pic sales brand'),T(/product rules|aturan produk/i,'aturan produk brand type'),T(/master product/i,'type barang produk brand')]],
   ['TERKAIT',[T(null,'',{link:'region per brand',label:'Region per brand & target Big Region',sub:'Ada di tab KPI & Target'})]]]],
  ['r','Region','#0891B2','🗺️','Wilayah, sub region, kelengkapan',[
-  ['WILAYAH',[T(/region map/i,'wilayah peta region'),T(/big region per dealer/i,'wilayah region'),T(/validasi region dealer/i,'cek curiga beda wilayah sales'),T(/sub region/i,'asm rgm atasan wilayah vacant jadwal'),T(/wilayah tambahan/i,'multi region lebih dari satu region sales asm pegang 2 region luar area')]],
+  ['WILAYAH',[T(/region map/i,'wilayah peta region'),T(/big region per dealer/i,'wilayah region'),T(/validasi region dealer/i,'cek curiga beda wilayah sales'),T(/sub region/i,'asm rgm atasan wilayah vacant jadwal'),T(/wilayah tambahan/i,'multi region lebih dari satu region sales asm pegang 2 region luar area'),T(/cek region dealer/i,'validasi cek beda region master default sales kota dugaan perbaiki dealer salah region')]],
   ['KELENGKAPAN DATA',[T(/kelengkapan data per region/i,'lengkap region belum upload'),T(/peta kelengkapan/i,'kalender lengkap tanggal')]],
   ['TERKAIT',[T(null,'',{link:'region per brand',label:'Region per brand & target Big Region',sub:'Ada di tab KPI & Target'})]]]],
  ['kt','KPI & Target','#7C4DCE','🎯','Target & indikator',[

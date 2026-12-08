@@ -1,0 +1,112 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup Menu SCM DOS Internal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:12px Inter,system-ui,sans-serif;background:#f1f4f8;color:#1f2d3d;padding:14px}
+h2{margin:0 0 2px;font-size:14px;text-transform:uppercase;color:#33475b}h3{margin:0 0 2px;font:700 12.5px Inter;text-transform:uppercase;color:#33475b}
+.sub{color:#6b7c8d;font-size:11.5px;margin:0 0 10px}.note{color:#6b7c8d;font-size:12px;max-width:980px;margin:0 0 12px}
+.tag{display:inline-block;font:800 10px Inter;padding:2px 7px;border-radius:4px;text-transform:uppercase;margin:0 0 8px;background:#dcfce7;color:#166534}
+.seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.seg button{height:32px;border:1px solid #c6ced8;border-radius:6px;background:#fff;color:#33475b;padding:0 14px;font:700 11px Inter;text-transform:uppercase;cursor:pointer}
+.seg button.on{background:#10394E;color:#fff;border-color:#10394E}
+.scr{display:none}.scr.on{display:block}
+.panel{background:#fff;border-radius:12px;padding:14px;box-shadow:0 2px 8px #0001;margin-bottom:18px}
+.cols{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.btn{height:32px;border:1px solid #33475b;border-radius:6px;background:#fff;color:#33475b;padding:0 12px;font:700 11px Inter;text-transform:uppercase;cursor:pointer}
+.btn.p{background:#10394E;color:#fff;border-color:#10394E}.btn.s{height:26px;padding:0 9px;font-size:10.5px}.btn.d{opacity:.45;cursor:not-allowed}.btn.w{border-color:#b42318;color:#b42318}
+.fi{height:32px;border:1px solid #c6ced8;border-radius:6px;padding:0 10px;font:12px Inter;background:#fff;min-width:140px}
+.sel{position:relative;display:inline-block}.sel:after{content:"";position:absolute;right:11px;top:12px;width:6px;height:6px;border-right:2px solid #6b7c8d;border-bottom:2px solid #6b7c8d;transform:rotate(45deg);pointer-events:none}.sel .fi{padding-right:28px;appearance:none;-webkit-appearance:none}
+.lbl{font:700 10.5px Inter;text-transform:uppercase;color:#33475b;margin:10px 0 4px}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px}
+.card{background:#E8F7F1;border-radius:8px;padding:8px 10px;border-left:4px solid #12866A}.card span{display:block;font:700 10px Inter;text-transform:uppercase;color:#33475b}.card b{font:700 17px Inter;color:#1f2d3d}.card small{display:block;color:#6b7c8d;font-size:9.5px}
+.card.w{background:#FDF1E4;border-left-color:#C25A12}
+.wrap{overflow:auto;border:1px solid #d5dce4;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:11px}th{background:#E6EBF1;color:#1f2d3d;text-align:left;font:700 11px Inter;padding:6px 9px;border:1px solid #d5dce4;position:sticky;top:0;z-index:2;white-space:nowrap}
+td{white-space:nowrap;padding:5px 9px;border:1px solid #e2e8ef;font-variant-numeric:tabular-nums}td.n,th.n{text-align:right}
+tfoot td{position:sticky;bottom:0;background:#E6EBF1;font-weight:700;border-top:2px solid #15303F;z-index:2}
+.pill{display:inline-block;white-space:nowrap;font:700 9.5px Inter;border-radius:4px;padding:2px 6px;text-transform:uppercase}.r{background:#fee2e2;color:#991b1b}.y{background:#fef3c7;color:#92400e}.g{background:#dcfce7;color:#166534}.b{background:#E6EBF1;color:#33475b}
+.chip{border:1px solid #c6ced8;border-radius:6px;background:#fff;color:#33475b;height:28px;padding:0 10px;font:700 11px Inter;text-transform:uppercase;cursor:pointer}.chip.on{background:#E6EBF1;border-color:#33475b}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.gate{width:340px;max-width:100%;border:1px solid #d5dce4;border-radius:12px;padding:18px;background:#fff;box-shadow:0 4px 14px #0001;text-align:center}
+.gate .logo{width:44px;height:44px;border-radius:10px;background:#10394E;color:#fff;font:800 14px Inter;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+.pin{display:flex;gap:6px;justify-content:center;margin:12px 0}.pin i{width:36px;height:42px;border:1px solid #c6ced8;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 18px Inter;font-style:normal}
+.slot{border:1px solid #d5dce4;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.slot .hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}.slot .hd b{font:700 12px Inter;text-transform:uppercase;color:#33475b}
+.file{display:flex;align-items:center;gap:8px;border:1px dashed #9fb0c2;border-radius:8px;padding:8px 10px;margin:8px 0;background:#f6f8fb;font-size:11.5px}
+.chk{margin:6px 0 0;padding:0;list-style:none;font-size:11.5px;line-height:1.5}.chk li{padding-left:18px;position:relative}.chk li:before{position:absolute;left:0;font-weight:700}
+.chk .ok:before{content:"✓";color:#12866A}.chk .wn:before{content:"!";color:#C25A12}.chk .er:before{content:"✕";color:#b42318}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:11.5px}.kv span{color:#6b7c8d;font-size:10px;text-transform:uppercase;align-self:center}
+.info{background:#EEF3F8;border-left:4px solid #2E6E9E;border-radius:6px;padding:8px 10px;font-size:11.5px;margin-bottom:10px}
+.warn{background:#FDF1E4;border-left:4px solid #C25A12;border-radius:6px;padding:8px 10px;font-size:11.5px;margin:8px 0}
+.phone{width:390px;max-width:100%;background:#fff;border-radius:16px;padding:10px;box-shadow:0 2px 10px #0002;border:1px solid #d5dce4}
+.fb{width:100%;height:34px;border:0;border-radius:8px;background:linear-gradient(#FFB020,#F07A0C);color:#fff;font:700 12px Inter;text-transform:uppercase;margin-bottom:8px}
+.mini{font-size:10.5px}.mini th{font-size:10.5px;padding:5px 7px}.mini td{padding:4px 7px}
+.dos.hi{color:#b42318;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start;margin-bottom:10px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid #E6EBF1;margin-bottom:12px;padding-bottom:0}
+.tabs button{border:0;background:none;padding:9px 12px;font:700 11px Inter;text-transform:uppercase;color:#6b7c8d;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button.on{color:#10394E;border-bottom-color:#10394E}.bdg{display:inline-block;min-width:16px;height:16px;border-radius:8px;background:#C25A12;color:#fff;font:700 9.5px Inter;line-height:16px;text-align:center;margin-left:5px;padding:0 4px}
+.pane{display:none}.pane.on{display:block}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.st .card span{display:block}
+.card.o{background:#FDF1E4;border-left-color:#C25A12}
+.sw{position:relative;display:inline-block;width:34px;height:18px}.sw input{opacity:0;width:0;height:0}.sw i{position:absolute;inset:0;background:#c6ced8;border-radius:9px}.sw i:before{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;background:#fff;border-radius:50%}.sw input:checked+i{background:#12866A}.sw input:checked+i:before{left:18px}
+.rec{background:#dcfce7;color:#166534;font:800 9px Inter;border-radius:4px;padding:1px 5px;margin-left:6px;text-transform:uppercase}
+@media(max-width:700px){.st{grid-template-columns:1fr}}
+</style></head><body>
+<p class="note"><b>Mockup menu halaman SCM (DOS Internal).</b> 7 menu, urut dari yang dipakai tiap hari ke yang jarang. Ketuk menu di tab untuk melihat isinya. Data contoh. Halaman ini hanya bisa dibuka dengan PIN, tanpa akun DSM.</p>
+<div class="panel"><span class="tag">Halaman SCM · desktop dan HP</span>
+<div class="top"><div><h2>DOS Internal · SCM</h2><p class="sub" style="margin:0">Masuk sebagai <b>Budi (SCM)</b> · data terakhir 8 Des 2026 08:10</p></div></div>
+<div class="tabs" id="tabs"><button class="on" data-p="p1">UPDATE DATA</button><button data-p="p2">LIHAT HASIL</button><button data-p="p3">PERLU DIISI<span class="bdg">2</span></button><button data-p="p4">MASTER</button><button data-p="p5">RIWAYAT</button><button data-p="p6">SETELAN TAMPILAN</button><button data-p="p7">AKUN &amp; BANTUAN</button></div>
+
+<div class="pane on" id="p1"><span class="rec">Dipakai tiap hari</span>
+<div class="st"><div class="card"><span>Stok</span><b style="font-size:14px">Sudah · 08:05</b><small>1.999 baris · tanggal 8 Des</small></div><div class="card"><span>Incoming PO</span><b style="font-size:14px">Sudah · 08:07</b><small>28 baris · tanggal 8 Des</small></div><div class="card o"><span>ST 30 hari</span><b style="font-size:14px">Belum hari ini</b><small>Terakhir 7 Des (8 Nov – 7 Des)</small></div></div>
+<div class="sub">Tiga kotak upload, cek otomatis, lalu SIMPAN DENGAN CATATAN (layar A2 di mockup sebelumnya). Kartu status di atas supaya SCM langsung tahu mana yang belum diupdate hari ini.</div>
+<div class="slot"><div class="hd"><b>3 · ST 30 hari</b><span class="pill y">BELUM DIUPLOAD</span></div><div class="file" style="justify-content:center;color:#6b7c8d">Tarik file ke sini atau <button class="btn s">PILIH FILE</button> <button class="btn s">UNDUH TEMPLATE</button></div></div></div>
+
+<div class="pane" id="p2"><span class="rec">Dipakai tiap hari</span>
+<div class="sub">SCM melihat hasil persis seperti yang dilihat divisi lain, jadi bisa memeriksa dan langsung SALIN FOTO / SIMPAN FOTO untuk report di grup.</div>
+<div class="wrap"><table><thead><tr><th>BRAND</th><th>TYPE</th><th>KATEGORI</th><th class="n">STOK</th><th class="n">INCOMING PO</th><th class="n">ST 30 HARI</th><th class="n">DOS</th></tr></thead><tbody><tr><td>ITEL</td><td>A80</td><td>CONTINUE</td><td class="n">1.960</td><td class="n">600</td><td class="n">2.360</td><td class="n">33</td></tr><tr><td>ITEL</td><td>P55</td><td>CONTINUE</td><td class="n">1.000</td><td class="n">-</td><td class="n">1.590</td><td class="n">19</td></tr></tbody></table></div>
+<div class="sub" style="margin-top:6px">Isi lengkap sama dengan layar B (ALL, OFFLINE, ONLINE, tab per warna, EXPORT EXCEL, SALIN FOTO, SIMPAN FOTO).</div></div>
+
+<div class="pane" id="p3"><span class="rec">Baru · membantu SCM</span>
+<div class="sub">Daftar kerja otomatis: kode barang dan gudang yang muncul di data tapi belum ada di master. Setelah master diisi dan di-upload, daftar ini berkurang sendiri.</div>
+<div class="bar"><button class="chip on">SEMUA (2)</button><button class="chip">KODE BARANG (1)</button><button class="chip">GUDANG (1)</button><span style="flex:1"></span><button class="btn">UNDUH DAFTAR</button></div>
+<div class="wrap"><table><thead><tr><th>JENIS</th><th>KODE</th><th>NAMA DI DATA</th><th class="n">UNIT</th><th class="n">BARIS</th><th>PERTAMA MUNCUL</th><th>YANG PERLU DIISI</th></tr></thead><tbody>
+<tr><td><span class="pill y">GUDANG</span></td><td>GMKK-JKT</td><td>-</td><td class="n">22</td><td class="n">16</td><td>5 Des 2026</td><td>Company, Devisi, Region di Master Gudang</td></tr>
+<tr><td><span class="pill y">KODE BARANG</span></td><td>5000123</td><td>-</td><td class="n">18</td><td class="n">3</td><td>2 Des 2026</td><td>Brand, Type, Warna, Kategori di Master Item</td></tr></tbody></table></div>
+<div class="sub" style="margin-top:6px">Contoh hanya 2 baris. Hari ini di Excel ada 196 kode dan 2 gudang yang belum terdaftar. Barang tanpa master tetap dihitung di baris "BELUM ADA DI MASTER".</div></div>
+
+<div class="pane" id="p4"><span class="rec">Jarang</span>
+<div class="wrap"><table><thead><tr><th>MASTER</th><th>ISI</th><th class="n">JUMLAH BARIS</th><th>DIUPDATE</th><th></th></tr></thead><tbody>
+<tr><td>Master Item</td><td>Kode, Item, Brand, Product Group, Type, Warna, Kategori</td><td class="n">3.785</td><td>3 Des · Budi</td><td><button class="btn s">UPLOAD ULANG</button> <button class="btn s">UNDUH TEMPLATE</button> <button class="btn s">UNDUH ISI SAAT INI</button></td></tr>
+<tr><td>Master Gudang</td><td>Kode Gudang, Nama Gudang, Region, <b>Company</b>, Devisi</td><td class="n">957</td><td>1 Des · Budi</td><td><button class="btn s">UPLOAD ULANG</button> <button class="btn s">UNDUH TEMPLATE</button> <button class="btn s">UNDUH ISI SAAT INI</button></td></tr>
+<tr><td>Harga Modal</td><td>Brand, Type, Harga Modal</td><td class="n">412</td><td>26 Nov · Budi</td><td><button class="btn s">UPLOAD ULANG</button> <button class="btn s">UNDUH TEMPLATE</button> <button class="btn s">UNDUH ISI SAAT INI</button></td></tr></tbody></table></div>
+<div class="warn"><b>Aman dari salah upload:</b> upload master menampilkan dulu perbandingan (baris baru, hilang, berubah) sebelum menggantikan yang lama, dan versi sebelumnya tetap tersimpan (lihat menu RIWAYAT).</div></div>
+
+<div class="pane" id="p5"><span class="rec">Baru · pengaman</span>
+<div class="sub">Setiap upload tersimpan sebagai versi. Kalau salah upload, SCM bisa memulihkan versi sebelumnya sendiri.</div>
+<div class="wrap"><table><thead><tr><th>WAKTU</th><th>NAMA</th><th>ISI</th><th>HASIL</th><th>STATUS</th><th></th></tr></thead><tbody>
+<tr><td>8 Des 08:10</td><td>Budi (SCM)</td><td>ST 30 hari · 14 Nov – 7 Des</td><td>8.208 baris · 1 peringatan</td><td><span class="pill g">AKTIF</span></td><td></td></tr>
+<tr><td>8 Des 08:07</td><td>Budi (SCM)</td><td>Incoming PO · 8 Des</td><td>28 baris</td><td><span class="pill g">AKTIF</span></td><td></td></tr>
+<tr><td>8 Des 08:05</td><td>Budi (SCM)</td><td>Stok · 8 Des</td><td>1.999 baris</td><td><span class="pill g">AKTIF</span></td><td></td></tr>
+<tr><td>7 Des 17:40</td><td>Sari (SCM)</td><td>Stok · 7 Des</td><td>2.011 baris</td><td><span class="pill b">SEBELUMNYA</span></td><td><button class="btn s">PULIHKAN</button></td></tr>
+<tr><td>7 Des 17:21</td><td>Sari (SCM)</td><td>ST 30 hari · 8 Nov – 7 Des</td><td>8.190 baris</td><td><span class="pill b">SEBELUMNYA</span></td><td><button class="btn s">PULIHKAN</button></td></tr></tbody></table></div>
+<div class="sub" style="margin-top:6px">Versi harian disimpan 30 hari (cukup untuk perbandingan "dibanding kemarin"), lalu dibersihkan supaya server tidak berat.</div></div>
+
+<div class="pane" id="p6"><span class="rec">Jarang</span>
+<div class="sub">Pilih Product Group yang boleh dilihat dan yang terpilih default. Berlaku untuk halaman PIN divisi lain dan menu DSM (layar A4 di v4).</div>
+<div class="wrap"><table><thead><tr><th>PRODUCT GROUP</th><th>TAMPILKAN</th><th>DEFAULT</th></tr></thead><tbody><tr><td>HANDPHONE</td><td><label class="sw"><input type="checkbox" checked><i></i></label></td><td><label class="sw"><input type="checkbox" checked><i></i></label></td></tr><tr><td>TABLET</td><td><label class="sw"><input type="checkbox" checked><i></i></label></td><td><label class="sw"><input type="checkbox" checked><i></i></label></td></tr><tr><td>GIFT</td><td><label class="sw"><input type="checkbox"><i></i></label></td><td>-</td></tr></tbody></table></div></div>
+
+<div class="pane" id="p7"><span class="rec">Pelengkap</span>
+<div class="kv" style="max-width:640px"><span>Ganti PIN saya</span><div>PIN lama, PIN baru, ulangi PIN baru. <button class="btn s">GANTI PIN</button></div>
+<span>Template</span><div>Template Stok, Incoming PO, ST 30 hari, dan tiga master dalam satu tempat. <button class="btn s">UNDUH SEMUA TEMPLATE</button></div>
+<span>Panduan</span><div>Langkah upload harian, arti peringatan, dan cara mengisi master (isi sama dengan menu Panduan di DSM). <button class="btn s">BUKA PANDUAN</button></div>
+<span>Keluar</span><div>Sesi otomatis keluar setelah 30 menit tidak aktif. <button class="btn s">KELUAR</button></div></div></div>
+</div>
+
+<div class="panel"><span class="tag">Catatan rancangan</span>
+<div class="kv"><span>Urutan</span><div>Harian di kiri (UPDATE DATA, LIHAT HASIL), perbaikan di tengah (PERLU DIISI, MASTER), pengaman dan pengaturan di kanan.</div>
+<span>Badge angka</span><div>Muncul di PERLU DIISI selama masih ada kode atau gudang tanpa master, supaya tidak terlewat.</div>
+<span>Yang bukan di sini</span><div>Kelola PIN orang SCM dan PIN lihat tetap di Admin (Super Admin), supaya SCM tidak bisa menambah akses sendiri.</div></div></div>
+<script>document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id===b.dataset.p)})}});</script></body></html>

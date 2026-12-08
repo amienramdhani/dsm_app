@@ -1,0 +1,61 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup Cek Region Dealer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:12px Inter,system-ui,sans-serif;background:#f1f4f8;color:#1f2d3d;padding:16px}
+h2{margin:0 0 4px;font-size:14px;text-transform:uppercase;color:#33475b}.note{color:#6b7c8d;font-size:12px;margin:0 0 14px;max-width:900px}
+.tag{display:inline-block;font:800 10px Inter;padding:2px 7px;border-radius:4px;text-transform:uppercase;margin:0 0 8px}.new{background:#dcfce7;color:#166534}
+.panel{background:#fff;border-radius:12px;padding:14px;box-shadow:0 2px 8px #0001;margin-bottom:22px}
+.sub{color:#6b7c8d;font-size:11.5px;margin:0 0 10px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.card{background:#E8F7F1;border-radius:8px;padding:8px 10px;border-left:4px solid #12866A}.card span{display:block;font:700 10px Inter;text-transform:uppercase;color:#33475b}.card b{font:700 18px Inter;color:#1f2d3d}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.fi{height:32px;border:1px solid #c6ced8;border-radius:6px;padding:0 10px;font:12px Inter;background:#fff;min-width:150px}
+.sel{position:relative}.sel:after{content:"";position:absolute;right:11px;top:12px;width:6px;height:6px;border-right:2px solid #6b7c8d;border-bottom:2px solid #6b7c8d;transform:rotate(45deg)}.sel .fi{padding-right:28px;appearance:none}
+.btn{height:32px;border:1px solid #33475b;border-radius:6px;background:#fff;color:#33475b;padding:0 12px;font:700 11px Inter;text-transform:uppercase}
+.btn.p{background:#10394E;color:#fff;border-color:#10394E}.btn.s{height:26px;padding:0 9px}
+.chip{border:1px solid #c6ced8;border-radius:6px;background:#fff;color:#33475b;height:28px;padding:0 10px;font:700 11px Inter;text-transform:uppercase}.chip.on{background:#E6EBF1;border-color:#33475b}
+.wrap{overflow:auto;max-height:340px;border:1px solid #d5dce4;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:11px}th{background:#E6EBF1;color:#1f2d3d;text-align:left;font:700 11px Inter;padding:6px 9px;border:1px solid #d5dce4;position:sticky;top:0}
+td{padding:5px 9px;border:1px solid #e2e8ef;font-variant-numeric:tabular-nums;vertical-align:top}td small{display:block;color:#6b7c8d;font-size:9.5px}
+.pill{display:inline-block;font:700 9.5px Inter;border-radius:4px;padding:2px 6px;text-transform:uppercase}.r{background:#fee2e2;color:#991b1b}.y{background:#fef3c7;color:#92400e}.g{background:#e0e7ff;color:#3730a3}
+.bad{color:#b42318;font-weight:400}
+.phone{width:390px;max-width:100%;background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px #0001}
+.pc{border:1px solid #d5dce4;border-left:4px solid #D2453F;border-radius:8px;padding:8px 10px;margin-bottom:8px}.pc.y{border-left-color:#F0A400;background:#fff}
+.pc b{font:700 12px Inter}.pc small{display:block;color:#6b7c8d;font-size:10px}.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:6px 0;font-size:11px}.kv span{color:#6b7c8d;font-size:10px;text-transform:uppercase;font-weight:700}
+.fb{width:100%;height:34px;border:0;border-radius:8px;background:linear-gradient(#FFB020,#F07A0C);color:#fff;font:700 12px Inter;text-transform:uppercase;margin-bottom:8px}
+.cols{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+</style></head><body>
+<p class="note">Menu baru di ADMIN, tab DEALER: <b>CEK REGION DEALER</b>. Cuma menampilkan dealer yang perlu dicek. Tidak mengubah data apa pun; perbaikannya tetap lewat form dealer yang sudah ada (PINDAH REGION / KOREKSI SALAH INPUT, atau tambah WILAYAH TAMBAHAN sales). Contoh data di bawah karangan untuk gambaran, kecuali baris SINAR JAYA yang diambil dari kasus nyata.</p>
+
+<div class="panel"><span class="tag new">Usulan · desktop</span>
+<h2>Cek Region Dealer</h2><p class="sub">Dealer yang region default, region master, atau region sales-nya tidak sejalan</p>
+<div class="cards"><div class="card"><span>Perlu dicek</span><b>14</b></div><div class="card"><span>Master ≠ default</span><b>3</b></div><div class="card"><span>Default di luar region sales</span><b>9</b></div><div class="card"><span>Dugaan dari kota</span><b>2</b></div></div>
+<div class="bar"><input class="fi" placeholder="Cari kode / nama dealer / kota" style="min-width:230px">
+<div class="sel"><select class="fi"><option>Semua Region</option></select></div><div class="sel"><select class="fi"><option>Semua Sub Region</option></select></div>
+<button class="chip on">Semua</button><button class="chip">Master ≠ default</button><button class="chip">Default di luar region sales</button><button class="chip">Dugaan dari kota</button>
+<span style="flex:1"></span><button class="btn">EXPORT</button><button class="btn p">MUAT ULANG</button></div>
+<div class="wrap"><table><thead><tr><th>KODE</th><th>NAMA DEALER</th><th>KOTA</th><th>REGION MASTER</th><th>REGION DEFAULT</th><th>SALES</th><th>REGION SALES</th><th>MASALAH</th><th></th></tr></thead><tbody>
+<tr><td>319.568</td><td>PT. SINAR JAYA SELULAR</td><td>BANJARMASIN</td><td>KALIMANTAN<small>KALIMANTAN SELATAN</small></td><td>KALIMANTAN</td><td>HENDRA SETIA PERMANA<small>2024.08.13.01</small></td><td class="bad">SULAWESI SELATAN</td><td><span class="pill r">Default di luar region sales</span></td><td><button class="btn s">BUKA DEALER</button></td></tr>
+<tr><td>008.338</td><td>ADELIA CELL</td><td>PONTIANAK</td><td class="bad">KALIMANTAN</td><td class="bad">JAWA TENGAH</td><td>BUDI SANTOSO<small>2023.03.01.02</small></td><td>JAWA TENGAH</td><td><span class="pill r">Master ≠ default</span><span class="pill y">Dugaan kota</span></td><td><button class="btn s">BUKA DEALER</button></td></tr>
+<tr><td>112.045</td><td>CV. MAJU MAKMUR</td><td>MAKASSAR</td><td>SULAWESI SELATAN</td><td>SULAWESI SELATAN</td><td>RINA WULANDARI<small>2022.11.07.01</small></td><td class="bad">JAWA TIMUR<small>+ tambahan: –</small></td><td><span class="pill r">Default di luar region sales</span></td><td><button class="btn s">BUKA DEALER</button></td></tr>
+<tr><td>204.771</td><td>TOKO BERKAH GADGET</td><td>SURABAYA</td><td>JAWA TIMUR<small>JAWA TIMUR 1</small></td><td>JAWA TIMUR</td><td>DIMAS PRAKOSO<small>2024.01.15.03</small></td><td>JAWA TIMUR</td><td><span class="pill y">Dugaan kota</span><small>Kota SURABAYA umumnya JAWA TIMUR 2</small></td><td><button class="btn s">BUKA DEALER</button></td></tr>
+</tbody></table></div>
+<p class="sub" style="margin-top:8px">Tombol BUKA DEALER membuka form dealer (tab Dealer di Admin) pada dealer itu, jadi koreksi dilakukan di tempat yang sama seperti sekarang. Angka merah = sumber ketidakcocokan. REGION SALES menampilkan wilayah utama dan, bila ada, wilayah tambahan.</p>
+</div>
+
+<div class="panel"><span class="tag new">Usulan · HP 390px</span>
+<div class="cols"><div class="phone"><h2>Cek Region Dealer</h2><p class="sub">Dealer yang perlu dicek</p>
+<button class="fb">FILTER · 1 · 14 dealer</button>
+<div class="pc"><b>319.568 · PT. SINAR JAYA SELULAR</b><small>BANJARMASIN</small>
+<div class="kv"><span>Master</span><div>KALIMANTAN</div><span>Default</span><div>KALIMANTAN</div><span>Sales</span><div>HENDRA SETIA PERMANA · <b class="bad">SULAWESI SELATAN</b></div></div>
+<span class="pill r">Default di luar region sales</span> <button class="btn s" style="float:right">BUKA DEALER</button><div style="clear:both"></div></div>
+<div class="pc"><b>008.338 · ADELIA CELL</b><small>PONTIANAK</small>
+<div class="kv"><span>Master</span><div class="bad">KALIMANTAN</div><span>Default</span><div class="bad">JAWA TENGAH</div><span>Sales</span><div>BUDI SANTOSO · JAWA TENGAH</div></div>
+<span class="pill r">Master ≠ default</span> <button class="btn s" style="float:right">BUKA DEALER</button><div style="clear:both"></div></div>
+<div class="pc y"><b>204.771 · TOKO BERKAH GADGET</b><small>SURABAYA</small>
+<div class="kv"><span>Master</span><div>JAWA TIMUR 1</div><span>Default</span><div>JAWA TIMUR</div></div>
+<span class="pill y">Dugaan kota</span> <button class="btn s" style="float:right">BUKA DEALER</button><div style="clear:both"></div></div>
+</div>
+<div style="max-width:420px"><h2>Aturan tanda</h2>
+<p class="sub"><span class="pill r">Merah</span> Master ≠ default, atau default tidak ada di region yang dipegang sales (utama + tambahan). Hampir pasti perlu tindakan.<br><br><span class="pill y">Kuning</span> Dugaan dari kota: kota dealer biasanya masuk SUB REGION lain berdasarkan mayoritas dealer di kota itu. Bisa saja benar, makanya cuma "dugaan".<br><br>Dealer yang tutup tidak ikut diperiksa. Dibatasi Admin sesuai wewenang wilayahnya; Super Admin melihat semua.</p></div></div>
+</div>
+</body></html>

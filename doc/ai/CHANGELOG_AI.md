@@ -1500,3 +1500,28 @@ Validation:
 - Laporan Bro Ary (screenshot): di Edit Target kolom brand yang sudah dinonaktifkan di menu Brand masih muncul (ST HONOR, MOTOPAD, dst).
 - lib/api_kpi.php `apiTargetGet`: kolom bebas (brand × metrik) tidak lagi dibuat untuk brand NONAKTIF (`brandInactive_()`). Kolom yang dipakai indikator KPI bulan itu atau yang sudah ada isinya tetap tampil, supaya data lama tidak hilang dari layar. Export template ikut karena memakai daftar kolom yang sama.
 - Belum dites dengan data asli (hanya php -l dan render panel dengan data tiruan). Dropdown brand di Atur KPI belum diubah.
+
+## 2026-12-08 · Cek Region Dealer (Admin › Region)
+- Permintaan Bro Ary: pengecekan dealer yang region master, region default, dan region sales-nya tidak sejalan (kasus SINAR JAYA 319.568: default Sulawesi Selatan karena sales maintain-nya pegang Sulawesi Selatan). Mockup v3 disetujui ("gas"): doc/mockup/2026-12-08/dsm-cek-region-dealer-v3.html.
+- lib/region_check.php (baru, hanya membaca): `apiRegionCheckList`. Per KODE CUSTOMER induk, dealer tutup dilewati. Tanda: MASTER_BEDA (REGION master != region default hasil RegionCore::route), DEFAULT_LUAR_SALES (default tidak ada di wilayah utama + wilayah tambahan aktif sales), DUGAAN_KOTA (SUB REGION master beda dari mayoritas kota; kota minimal 4 dealer dan 80% sepakat). Saran perbaikan dihitung dari data. Admin dan Super Admin boleh melihat; `canFix` hanya Super Admin. Didaftarkan di api.php (DSM_ALLOWED, read-only).
+- assets/region_check.js (baru): panel, kartu ringkasan, filter (cari, Region, Sub Region, chip masalah), tabel desktop, kartu HP, EXPORT (CSV di browser, ikut filter), layar PERBAIKI. Hanya satu perbaikan yang disimpan langsung dari sini: tambah wilayah tambahan (apiExtraRegionSave). Koreksi/pindah region dan ganti sales SENGAJA hanya membuka form dealer yang sudah ada (butuh pratinjau dampak, proses latar 1-5 menit, dan aturan Transfer per brand).
+- Dipasang: assets/dsm.js (panggilan panel), assets/searchable.js (muat + versi aset), assets/admin_revision.js (grup REGION › WILAYAH).
+- Tes: tools/tests/region_check_test.php (9 lulus, data buatan; menemukan dan memperbaiki bug kode induk jadi int karena kunci array). UI dites dengan rpc tiruan di Chromium desktop 1440 dan HP 390 (filter, layar PERBAIKI, simpan, export, tombol terkunci untuk Admin, buka form dealer). BELUM dites dengan data asli dan belum dilihat di dalam Admin sungguhan (tab/folding).
+- panduan-content.js: topik Panduan "Cek Region Dealer" (Admin, tag BARU). Aturan Bro Ary: tiap fitur baru yang bermanfaat diberi Panduan.
+- Catatan: panel lama "Validasi region dealer" (Super Admin) masih ada dan tidak diubah; panel baru adalah versi yang lebih lengkap.
+
+## 2026-12-08 · Status dealer per brand: tidak ada lagi status lama "PASIF" di kartu
+- Laporan Bro Ary (screenshot HP, Dealer › ITEL): muncul kartu "PASIF 1" di samping PASSIVE/IDLE/INACTIVE/PROSPECT. Rumus status baru (lib/dealer_status.php) tidak pernah menghasilkan PASIF; angka itu bocoran status LAMA (`$bs` di lib/core.php) untuk dealer-brand yang pernah order sebelum basis data (Jan 2026) tapi tidak ada jejak di jendela pola baru, sehingga `$ds['bs'][$b]` kosong dan jatuh ke nilai lama.
+- lib/core.php: bila status baru tersedia, brand tanpa jejak = `DS_NEVER` (PROSPECT) sesuai aturan "belum pernah ambil brand ini sejak basis data". Status lama (PASIF/AKTIF/BULAN/IDLE) tidak lagi bocor ke kartu atau filter.
+- Belum dites dengan data asli (cek: kartu PASIF hilang dan PROSPECT ITEL bertambah 1). Laporan harus dibangun ulang (publish/refresh) supaya angka berubah.
+
+## 2026-12-08 · DOS Internal tahap 1 (halaman SCM + halaman Lihat + panel Admin)
+- Keputusan Bro Ary: data DOS tidak di database; file di server (storage/dos, git-ignored), dihitung di browser (pola Generator ST). SCM tanpa login DSM, PIN pribadi 6 angka; divisi lain pakai PIN lihat. Halaman RGM ke atas di dalam DSM MENYUSUL (belum dibuat).
+- Backend: lib/dos_internal.php (PIN HMAC+PEPPER, token bertanda tangan 30 menit geser, kunci 5 salah PIN = 15 menit PER IP (bukan per orang), riwayat 30 hari + PULIHKAN, master item/gudang/harga, setelan Product Group, filter Product Group di server untuk peran lihat, log), dos.php (endpoint mandiri POST), api.php (apiDosAdmin, apiDosAdminSave: Super Admin; fungsi tulis diblokir di Demo).
+- Frontend assets/dos/: dos_core.js (baca xlsx/csv, alias header, validasi, hitung DOS = (stok+PO)/(ST30/30), merah bila DOS>60 atau ada stok tapi ST 0, model tabel -> HTML/canvas PNG/Excel/ZIP), dos_view.js (tabel PER TYPE, PER WARNA & GUDANG, RINGKASAN >60 HARI, SALIN FOTO, SIMPAN FOTO, EXPORT EXCEL), scm.html/scm.js (7 menu), lihat.html, dos.css. Panel Admin: assets/dos_admin.js (Admin > Data & Upload > DOS Internal), dipasang di dsm.js, searchable.js, admin_revision.js. Panduan: topik a-dos-internal.
+- Beda dari mockup: kunci PIN per IP; kolom PERTAMA MUNCUL di PERLU DIISI diganti DITEMUKAN DI; gudang yang belum ada di master hanya terhitung di ALL.
+- Tes: tools/tests/dos_internal_test.php (38 lulus); e2e Chromium dengan php -S + data tiruan (upload master & harian, validasi, tabel, foto PNG, ZIP, Excel, HP 390) tanpa error console. BELUM dites: data asli SCM, panel Admin di aplikasi DSM (hanya php + node --check), SALIN FOTO ke clipboard (browser headless), server produksi.
+- Ditunda tahap 2: STOCK MOTOPAD per region (arti "-S" dan NEW/OLD belum jelas), STOCK DL/DOS DL, ST 14D, halaman RGM di DSM.
+
+## 2026-12-08 · Alamat pendek DOS Internal
+- dos-scm.php dan dos-lihat.php (root): redirect 302 ke assets/dos/scm.html dan lihat.html. Tanpa ubah .htaccess. Panel Admin dos_admin.js menampilkan alamat pendek.
