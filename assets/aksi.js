@@ -5,7 +5,7 @@
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const N = n => (typeof num === 'function' ? num(Math.round(n)) : String(Math.round(n)));
   const P = n => Math.round(n) + '%';
-  const IND = [['st', 'SELL THRU', 'unit'], ['da', 'DEALER AKTIF', 'dealer'], ['noo', 'NOO (DEALER BARU)', '']];
+  const IND = [['st', 'SELL THRU', 'unit'], ['da', 'MOD', 'dealer'], ['noo', 'NOO (DEALER BARU)', '']];
 
   function css() {
     if (document.getElementById('aksiCss')) return;

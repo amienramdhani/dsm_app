@@ -8,7 +8,7 @@ const TOT='__TOTAL__';
 const S={bi:0,tab:0,indEW:'ST',indPI:'ST',sel:null,cache:{},pop:false,tm:'w',ct:'b'};
 const W={good:'Tembus',warn:'Mengejar',bad:'Tertinggal',na:'Tanpa target'},CL={good:'ok',warn:'warn',bad:'bad',na:'na'};
 const COL={good:'#12866A',warn:'#C28A00',bad:'#D2453F',na:'#6B7785'};
-const IND={ST:{n:'SELL THRU',t:'target',a:'qty'},DA:{n:'DEALER AKTIF',t:'targetDA',a:'da'},NOO:{n:'NOO',t:'targetNOO',a:'noo'},SO:{n:'SELL OUT',t:null,a:'sellout'},OM:{n:'OMZET',t:null,a:'omzet',rp:true}};
+const IND={ST:{n:'SELL THRU',t:'target',a:'qty'},DA:{n:'MOD',t:'targetDA',a:'da'},NOO:{n:'NOO',t:'targetNOO',a:'noo'},SO:{n:'SELL OUT',t:null,a:'sellout'},OM:{n:'OMZET',t:null,a:'omzet',rp:true}};
 const EWM={ST:'QTY',DA:'DA',NOO:'NOO'},UNIT={QTY:'unit',DA:'dealer',NOO:'NOO'};
 const pc=n=>n==null?'—':pct(n);
 const nz=n=>Number(n)||0;
@@ -172,13 +172,13 @@ function bindJump(el){const sc=el.querySelector('.tvSc');if(!sc)return;el.queryS
 function drawPT(rowsAll){const total=rowsAll.find(x=>x.nama==='Total'),rows=cleanTeamRows(rowsAll),el=$('tvBody');
  if(!rows.length){el.innerHTML='<div class="empty">Tidak ada data pada cakupan ini.</div>';return;}
  let gi=0;const grp=(t,c,n,cls)=>`<th class="bg ${cls} bsep" data-g="${gi++}" colspan="${n}">${t}</th>`;
- const head=`<tr><th rowspan="2" class="tvLead">NAMA</th>${isMobile()?'':`<th rowspan="2">${esc(bossHead()).toUpperCase()}</th><th rowspan="2">Region</th>`}${grp('SELL THRU','',5,'b1')}${grp('DEALER AKTIF','',5,'b2')}${grp('NOO','',2,'b3')}${grp('SELL OUT','',1,'b4')}${grp('OMZET','',1,'bo')}</tr><tr>${subHead('ST',true)}${subHead('DA',true)}<th class="n bsep">TARGET</th><th class="n">AKTUAL</th><th class="n bsep">AKTUAL</th><th class="n bsep">AKTUAL</th></tr>`;
+ const head=`<tr><th rowspan="2" class="tvLead">NAMA</th>${isMobile()?'':`<th rowspan="2">${esc(bossHead()).toUpperCase()}</th><th rowspan="2">Region</th>`}${grp('SELL THRU','',5,'b1')}${grp('MOD','',5,'b2')}${grp('NOO','',2,'b3')}${grp('SELL OUT','',1,'b4')}${grp('OMZET','',1,'bo')}</tr><tr>${subHead('ST',true)}${subHead('DA',true)}<th class="n bsep">TARGET</th><th class="n">AKTUAL</th><th class="n bsep">AKTUAL</th><th class="n bsep">AKTUAL</th></tr>`;
  /* SO & OMZET hanya kolom AKTUAL */
  const only=(p,ind)=>`<td class="n bsep"><b>${fmt(p.total?.[IND[ind].a],ind)}</b></td>`;
  const rowCells=p=>cellsFor(p,'ST',true)+cellsFor(p,'DA',true)+(()=>{const tt=nz(p.targetNOO?.value);return `<td class="n bsep">${tt>0?num(tt):'—'}</td><td class="n"><b>${num(p.total?.noo)}</b></td>`;})()+only(p,'SO')+only(p,'OM');
  const body=rows.map(p=>`<tr><td class="nm">${nmH(p)}</td>${isMobile()?'':`<td>${bossTxt(p)}</td><td>${esc(p.region)}</td>`}${rowCells(p)}</tr>`).join('');
  const foot=total?`<tfoot><tr><td colspan="${isMobile()?1:3}">Total · ${rows.length} ${esc(teamLevel==='SALES'?'Sales':teamLevel)}</td>${rowCells(total)}</tr></tfoot>`:'';
- el.innerHTML=(isMobile()?jumpChips(['SELL THRU','DEALER AKTIF','NOO','SELL OUT','OMZET']):'')+`<div class="tvCard"><div class="tvSc"><table class="tvT"><thead>${head}</thead><tbody>${body}</tbody>${foot}</table></div>${isMobile()?'':'<div class="tvHint tvPad">↔ geser ke samping jika tabel melebar · kolom pertama tetap menempel</div>'}</div>`;if(isMobile())bindJump(el);}
+ el.innerHTML=(isMobile()?jumpChips(['SELL THRU','MOD','NOO','SELL OUT','OMZET']):'')+`<div class="tvCard"><div class="tvSc"><table class="tvT"><thead>${head}</thead><tbody>${body}</tbody>${foot}</table></div>${isMobile()?'':'<div class="tvHint tvPad">↔ geser ke samping jika tabel melebar · kolom pertama tetap menempel</div>'}</div>`;if(isMobile())bindJump(el);}
 /* ---------- tab PER INDIKATOR ---------- */
 function drawPI(packs){const el=$('tvBody'),map=new Map();
  packs.forEach(b=>b.rows.forEach(p=>{if(!map.has(p.nik))map.set(p.nik,{p:{},lead:p});map.get(p.nik).p[b.brand]=p;}));

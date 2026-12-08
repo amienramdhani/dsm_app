@@ -1557,3 +1557,17 @@ Validation:
 - assets/owner_history.js: kolom "Big Region / Region" jadi "Region / Sub Region" (aturan istilah wilayah; mockup memang memakainya); grid `.ohWrap` diberi `minmax(0,1fr)` supaya tabel lebar tidak melebarkan filter di HP 390 (tabel menggeser horizontal di dalam kotaknya); filter satu kolom bila sempit. searchable.js: versi owner_history naik ke 20261208b.
 - Dicek di Chromium 390x844 dan 1440x900 dengan dsm.css + table_head.css + ui_rules.css asli: tanpa scroll horizontal pada body, tanpa overlap, tombol 32px sudut 6px, tanpa error console. CSV export tidak diubah (header BIG REGION/REGION tetap, aturan: export tidak diubah).
 - Catatan: panel Riwayat Transfer (tombol BATALKAN PER DEALER dan layar pratinjau) dibuat tanpa mockup HTML terpisah (disetujui lewat deskripsi teks + "gas"); perlu persetujuan visual Bro Ary setelah deploy.
+
+## 2026-12-08 · Transfer Dealer: default dealer ikut pindah walau brand terbagi ke beberapa sales
+- Masalah: dealer 320.420 sudah pindah ke HASANUDIN, tapi NIK SALES DEFAULT / FALLBACK dan kolom SALES tetap VACANT. Aturan lama (`canAll`) hanya memindahkan default bila SEMUA brand pindah ke satu orang.
+- lib/api_dealer_transfer_direct.php: fungsi murni `dtdMoveDefault_` (default = sumber dan sesudah transfer sumber tidak memegang brand apa pun di dealer itu → true). Baris per-brand pertama diberi `MOVE_DEFAULT`. Brand milik sales lain tidak disentuh.
+- lib/bulk.php: `transferRows_` membawa `moveDefault`; helper `transferDefaultHistory_` (murni) dan `transferMoveDefault_` (Master_Customer NIK SALES + Dealer_Assignment_History, SUMBER TRANSFER_DEFAULT); `apiCommitDealerTransfer` memanggilnya, publish dan undo `published` ikut aktif.
+- Tes: tools/tests/transfer_move_default_test.php (8 pass, data sintetis). Belum dites dengan data asli.
+- Dealer yang sudah telanjur kena (default masih VACANT) tidak diubah otomatis; perbaikan manual lewat Cari & Edit Dealer.
+
+## 2026-12-08 · Istilah "Dealer Aktif" diganti "MOD" (Monthly Ordering Dealer) di tampilan
+- Hanya teks tampilan: Beranda/Tim/Brand/Analisa, Early Warning, Perbandingan, Heatmap, Telemarketing, KPI Khusus, export Excel (nama sheet dan baris ringkasan), template upload (keterangan), jawaban dan chip AI, Panduan. Rumus, kode internal `DA`, database, dan nama kolom upload TIDAK berubah.
+- index.php: pengenal warna indikator tabel (tInd/tTitleInd) mengenali header "MOD" (tetap warna tosca/DA).
+- AI: router mengenali kata "mod" selain "dealer aktif"; glossary menjelaskan MOD = Monthly Ordering Dealer (dulu Dealer Aktif).
+- Atur KPI: metrik DA tampil "MOD", metrik MOD lama tampil "MOD (ST min N)" (hitungan sama dengan DA min 2). Panduan diperbarui.
+- Kata "dealer aktif" generik dalam kalimat (mis. "dealer aktif di brand lain") sengaja tidak diganti.

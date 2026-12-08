@@ -80,7 +80,7 @@ t('pulihkan versi yang sudah aktif ditolak', thrown(fn() => dosApi_('restore', [
 t('id riwayat aneh ditolak', thrown(fn() => dosApi_('restore', ['t' => $t, 'id' => '../pins'])) !== '');
 
 // --- PIN: ganti sendiri, reset, nonaktif
-$m = thrown(fn() => dosApi_('pin', ['t' => $t, 'old' => '999999', 'new' => '123456'])); t('PIN lama salah ditolak', $m === 'PIN lama salah.');
+$m = thrown(fn() => dosApi_('pin', ['t' => $t, 'old' => '999999', 'new' => '864209'])); t('PIN lama salah ditolak', $m === 'PIN lama salah.');
 dosApi_('pin', ['t' => $t, 'old' => $pin, 'new' => '246810']);
 t('token lama mati setelah ganti PIN', thrown(fn() => dosApi_('data', ['t' => $t])) !== '');
 $t = dosApi_('login', ['pin' => '246810'])['t']; t('login dengan PIN baru', dosApi_('ping', ['t' => $t])['role'] === 'scm');
@@ -91,5 +91,17 @@ apiDosAdminSave('x', ['op' => 'active', 'id' => $id, 'active' => false]);
 t('akun nonaktif tidak bisa masuk', thrown(fn() => dosApi_('login', ['pin' => $np])) !== '');
 $ROLE = 'ADMIN'; t('Admin biasa tidak boleh kelola PIN', strpos(thrown(fn() => apiDosAdmin('x')), 'Super Admin') !== false);
 t('log tercatat', count(dosRead_(DSM_STORAGE . '/dos/log.json')) > 8);
+
+// --- PIN ketikan sendiri
+$ROLE = 'SUPER ADMIN';
+foreach (['123456', '111111', '654321', '121212', '123123', '12345', 'abcdef'] as $w) t("PIN lemah/salah ditolak: $w", thrown(fn() => apiDosAdminSave('x', ['op' => 'add', 'nama' => 'Lemah', 'pin' => $w])) !== '');
+$r = apiDosAdminSave('x', ['op' => 'add', 'nama' => 'Sari', 'pin' => '482915']);
+t('PIN ketikan dipakai, tidak dikembalikan', $r['pin'] === null && $r['custom'] === true && dosApi_('login', ['pin' => '482915'])['role'] === 'scm');
+t('PIN ketikan harus unik', strpos(thrown(fn() => apiDosAdminSave('x', ['op' => 'add', 'nama' => 'Dobel', 'pin' => '482915'])), 'tidak bisa dipakai') !== false);
+$r = apiDosAdminSave('x', ['op' => 'viewReset', 'pin' => '739215']); t('PIN lihat ketikan', $r['pin'] === null && dosApi_('login', ['pin' => '739215'])['role'] === 'view');
+$sid = null; foreach (apiDosAdmin('x')['scm'] as $a) if ($a['nama'] === 'Sari') $sid = $a['id'];
+apiDosAdminSave('x', ['op' => 'reset', 'id' => $sid, 'pin' => '905173']); t('reset PIN ketikan', dosApi_('login', ['pin' => '905173'])['role'] === 'scm');
+$r = apiDosAdminSave('x', ['op' => 'reset', 'id' => $sid]); t('reset kosong = otomatis', preg_match('/^\d{6}$/', (string) $r['pin']) === 1);
+$m = thrown(fn() => dosApi_('pin', ['t' => dosApi_('login', ['pin' => $r['pin']])['t'], 'old' => $r['pin'], 'new' => '111111'])); t('ganti PIN sendiri ke PIN lemah ditolak', strpos($m, 'mudah ditebak') !== false);
 
 echo "\n$ok lulus, $bad gagal\n"; exec('rm -rf ' . escapeshellarg($tmp)); exit($bad ? 1 : 0);

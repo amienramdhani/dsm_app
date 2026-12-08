@@ -560,7 +560,7 @@ function apiExportSummary($token, $period = null, $selection = null) {
     $tST = $tv($report['brandTotals']['target'] ?? null); $tDA = $tv($report['brandTotals']['targetDA'] ?? null); $tNOO = $tv($targetNOO);
     $rows = [
         ['SELL THRU', $tST, $T['qty'], $ach($T['qty'], $tST), $pa ? $P['qty'] : null, exportGrowth_($T['qty'], $P['qty'] ?? null, $pa)],
-        ['DEALER AKTIF', $tDA, $T['da'], $ach($T['da'], $tDA), $pa ? $P['da'] : null, exportGrowth_($T['da'], $P['da'] ?? null, $pa)],
+        ['MOD', $tDA, $T['da'], $ach($T['da'], $tDA), $pa ? $P['da'] : null, exportGrowth_($T['da'], $P['da'] ?? null, $pa)],
         ['NOO', $tNOO, $T['noo'], $ach($T['noo'], $tNOO), $pa ? $P['noo'] : null, exportGrowth_($T['noo'], $P['noo'] ?? null, $pa)],
         ['SELL OUT', null, $T['sellout'], null, $prevSo, exportGrowth_($T['sellout'], $prevSo, $pa && $prevSo !== null)],
         ['OMZET', null, $T['omzet'], null, $pa ? $P['omzet'] : null, exportGrowth_($T['omzet'], $P['omzet'] ?? null, $pa)],

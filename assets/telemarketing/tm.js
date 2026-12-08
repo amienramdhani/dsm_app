@@ -172,7 +172,7 @@ function tmDefaultIndicator(){return {id:(crypto.randomUUID?crypto.randomUUID():
 async function tmKpiEditor(p,period,a){
  let cfg=await rpc('apiTMKpiSettings',TOKEN,p.nik,period),ind=structuredClone(cfg.indicators.length?cfg.indicators:[tmDefaultIndicator()]),reason='',busy=false;
  const opened=new Set(),numeric=['weight','cap','target','actual','minQty'];
- const metrics=[{value:'QTY',label:'SELL THRU'},{value:'DA',label:'Dealer Aktif'},{value:'NOO',label:'NOO'},{value:'IDDLE',label:'Dealer IDDLE'},{value:'OMZET',label:'OMZET'},{value:'MANUAL',label:'Khusus manual'}];
+ const metrics=[{value:'QTY',label:'SELL THRU'},{value:'DA',label:'MOD'},{value:'NOO',label:'NOO'},{value:'IDDLE',label:'Dealer IDDLE'},{value:'OMZET',label:'OMZET'},{value:'MANUAL',label:'Khusus manual'}];
  const names={group:'Kelompok',metric:'Metrik',brand:'Brand',types:'Filter TYPE',minQty:'Minimum unit',weight:'Bobot',cap:'Batas skor',target:'Target',actual:'Aktual',source:'Sumber aktual',label:'Label',inherit:'Target dari Sales',salesIndicator:'ID indikator Sales',logic:'Gabungan aturan',requirements:'Aturan minimum'};
  const normalize=i=>({...i,types:i.types||[],requirements:i.requirements||[]});ind=ind.map(normalize);
  const field=(k,n)=>`data-tm-ki="${k}" data-n="${n}" aria-label="${names[k]} indikator ${n+1}"`;

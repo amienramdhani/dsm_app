@@ -543,7 +543,7 @@ function transferRows_(array $rows, array $db, array $u): array {
         if(!$olds) fail_('Baris '.($i+2).': PIC saat ini tidak ditemukan.');
         if(js_every(array_values($olds),fn($o)=>$o['nik']===$nik)) fail_('Baris '.($i+2).': Sales tujuan sama dengan PIC saat ini.');
         $labels=array_values(array_unique(array_map(fn($o)=>dealerBrandOwnerLabel_($o),array_values($olds)))); $oldBigs=array_values(array_unique(array_filter(array_map(fn($o)=>$o['big'],array_values($olds)))));
-        $out[]=['dealer'=>$dealer,'nama'=>js_or($c['nama']??null,$dealer),'brand'=>$brand,'oldNik'=>count($labels)===1?reset($olds)['nik']:'MULTI','oldName'=>implode(' / ',$labels),'newNik'=>$nik,'newName'=>text_($p['nama']??null),'date'=>$date,'note'=>$note,'oldBig'=>implode(' / ',$oldBigs),'newBig'=>text_($p['wilayah']??null),'cross'=>js_some($oldBigs,fn($x)=>js_upper($x)!==js_upper(text_($p['wilayah']??null))),'brands'=>$checkBrands];
+        $out[]=['dealer'=>$dealer,'nama'=>js_or($c['nama']??null,$dealer),'brand'=>$brand,'oldNik'=>count($labels)===1?reset($olds)['nik']:'MULTI','oldName'=>implode(' / ',$labels),'newNik'=>$nik,'newName'=>text_($p['nama']??null),'date'=>$date,'note'=>$note,'oldBig'=>implode(' / ',$oldBigs),'newBig'=>text_($p['wilayah']??null),'cross'=>js_some($oldBigs,fn($x)=>js_upper($x)!==js_upper(text_($p['wilayah']??null))),'brands'=>$checkBrands,'moveDefault'=>(!empty($r['MOVE_DEFAULT'])&&$brand!=='ALL')];
     }
     return $out;
 }
@@ -572,20 +572,37 @@ function apiTransferRejected($token, $id) {
     $s = readJson_($ptr); if ($s['actor'] !== $u['nik']) fail_('Bukan pratinjau Anda.'); if (empty($s['rejected'])) fail_('Tidak ada baris ditolak.');
     return rejectBase64_('Transfer-Dealer.xlsx', js_or($s['heads'] ?? null, TRANSFER_HEADERS), $s['rejected']);
 }
+/** Riwayat generik dealer sesudah default dipindah ke $newNik pada $date (murni). Meniru blok BRAND=ALL: tutup baris aktif (atau seed pemilik lama), tambah baris baru. */
+function transferDefaultHistory_(array $hist, string $dealer, string $newNik, string $date, string $note, string $master, string $actor, string $now): array {
+    $active = null; foreach ($hist as $i => $h) if (text_($h['KODE CUSTOMER'] ?? null) === $dealer && text_($h['BERLAKU_SAMPAI'] ?? null) === '') $active = $i;
+    if ($active !== null) $hist[$active]['BERLAKU_SAMPAI'] = dayAfter_($date, -1);
+    else $hist[] = ['KODE CUSTOMER'=>$dealer,'NIK SALES'=>$master,'BERLAKU_MULAI'=>'','BERLAKU_SAMPAI'=>dayAfter_($date, -1),'SUMBER'=>'SEED','NOTE'=>'Owner sebelum default dealer dipindah','UPDATED_BY'=>$actor,'UPDATED_AT'=>$now];
+    $hist[] = ['KODE CUSTOMER'=>$dealer,'NIK SALES'=>$newNik,'BERLAKU_MULAI'=>$date,'BERLAKU_SAMPAI'=>'','SUMBER'=>'TRANSFER_DEFAULT','NOTE'=>$note,'UPDATED_BY'=>$actor,'UPDATED_AT'=>$now];
+    return $hist;
+}
+/** Pindahkan HANYA default dealer (NIK SALES di Master_Customer + riwayat generik), tanpa menyentuh penugasan per brand. */
+function transferMoveDefault_(array $db, array $u, string $dealer, string $newNik, string $date, string $note): void {
+    $g = readGrid_('Master_Customer'); $heads = array_map('text_', $g[0]); $objects = table_('Master_Customer'); $master = dbaMasterNik_($db, $dealer);
+    foreach ($objects as &$c) if (text_($c['KODE CUSTOMER'] ?? null) === $dealer) $c['NIK SALES'] = $newNik; unset($c);
+    putTable_('Master_Customer', $heads, array_map(fn($r) => array_map(fn($h) => $r[$h] ?? '', $heads), $objects));
+    $history = transferDefaultHistory_(optionalTable_('Dealer_Assignment_History'), $dealer, $newNik, $date, $note, $master, $u['nik'], iso_now());
+    putTable_('Dealer_Assignment_History', ASSIGNMENT_HEADERS, array_map(fn($r) => array_map(fn($h) => $r[$h] ?? '', ASSIGNMENT_HEADERS), $history));
+}
 function apiCommitDealerTransfer($token, $id, $reason = null) {
     $reason=text_($reason); if(mb_strlen($reason)<5) fail_('Isi alasan minimal 5 karakter.');
     return with_lock_(function()use($token,$id,$reason){
         $db=snapshot_();$u=adminGuard_($token,$db);$ptr=prop_get_('TRANSFER_STAGE_'.js_str($id));if(!$ptr)fail_('Pratinjau tidak tersedia.');$s=readJson_($ptr);if($s['actor']!==$u['nik']||$s['base']!==$db['id']||now_ms()-$s['created']>3600000)fail_('Data berubah/pratinjau kedaluwarsa.');
-        $rows=transferRows_($s['rows'],$db,$u);$beforeCustomer=readGrid_('Master_Customer');$beforeLegacy=readGrid_('Dealer_Assignment_History');$beforeBrand=readGrid_(DBA_SHEET);checkpoint_($u['nik'],'Transfer dealer per brand '.count($rows).' · '.$reason);$allChanged=false;$logs=[];
+        $rows=transferRows_($s['rows'],$db,$u);$beforeCustomer=readGrid_('Master_Customer');$beforeLegacy=readGrid_('Dealer_Assignment_History');$beforeBrand=readGrid_(DBA_SHEET);checkpoint_($u['nik'],'Transfer dealer per brand '.count($rows).' · '.$reason);$allChanged=false;$defChanged=false;$logs=[];
         try{
             foreach($rows as $t){
                 foreach($t['brands'] as $b){$r=dbaSet_($db,$u,$t['dealer'],$b,$t['newNik'],$t['date'],js_or($t['note'],$reason),'BULK_TRANSFER');$logs[]=$t['dealer'].' · '.$b.' · '.dealerBrandOwnerLabel_($r['before']).' → '.dealerBrandOwnerLabel_($r['after']).' · '.$t['date'];}
                 if($t['brand']==='ALL'){$allChanged=true;$heads=array_map('text_',$beforeCustomer[0]);$objects=table_('Master_Customer');foreach($objects as &$c)if(text_($c['KODE CUSTOMER']??null)===$t['dealer'])$c['NIK SALES']=$t['newNik'];unset($c);putTable_('Master_Customer',$heads,array_map(fn($r)=>array_map(fn($h)=>$r[$h]??'',$heads),$objects));
                     $history=optionalTable_('Dealer_Assignment_History');$now=iso_now();$active=null;foreach($history as $i=>$h)if(text_($h['KODE CUSTOMER']??null)===$t['dealer']&&text_($h['BERLAKU_SAMPAI']??null)==='')$active=$i;if($active!==null)$history[$active]['BERLAKU_SAMPAI']=dayAfter_($t['date'],-1);else $history[]=['KODE CUSTOMER'=>$t['dealer'],'NIK SALES'=>dbaMasterNik_($db,$t['dealer']),'BERLAKU_MULAI'=>'','BERLAKU_SAMPAI'=>dayAfter_($t['date'],-1),'SUMBER'=>'SEED','NOTE'=>'Owner sebelum transfer semua brand','UPDATED_BY'=>$u['nik'],'UPDATED_AT'=>$now];$history[]=['KODE CUSTOMER'=>$t['dealer'],'NIK SALES'=>$t['newNik'],'BERLAKU_MULAI'=>$t['date'],'BERLAKU_SAMPAI'=>'','SUMBER'=>'BULK_TRANSFER_ALL','NOTE'=>js_or($t['note'],$reason),'UPDATED_BY'=>$u['nik'],'UPDATED_AT'=>$now];putTable_('Dealer_Assignment_History',ASSIGNMENT_HEADERS,array_map(fn($r)=>array_map(fn($h)=>$r[$h]??'',ASSIGNMENT_HEADERS),$history));
                 }
+                if(!empty($t['moveDefault'])){transferMoveDefault_($db,$u,$t['dealer'],$t['newNik'],$t['date'],js_or($t['note'],$reason));$defChanged=true;$logs[]=$t['dealer'].' · DEFAULT → '.$t['newNik'].' · '.$t['date'];}
             }
-            if($allChanged){$meta=meta_();validateConfigChange_($db,$meta);publish_($meta,$db['raw'],$db['coverage'],$u['nik'],'DEALER_TRANSFER_ALL '.count($rows).' '.$reason);}
-            audit_($u['nik'],'DEALER_BRAND_TRANSFER',implode(' | ',array_slice($logs,0,80)).(count($logs)>80?' …':'').' · '.$reason);if(function_exists('undoRegister_'))undoRegister_('TRANSFER','Transfer Dealer · '.count($rows).' dealer · '.count($logs).' assignment brand',$u,['Master_Customer'=>$beforeCustomer,'Dealer_Assignment_History'=>$beforeLegacy,DBA_SHEET=>$beforeBrand],['published'=>$allChanged,'date'=>$rows[0]['date']??'','reason'=>$reason]);prop_delete_('TRANSFER_STAGE_'.$id);return['updated'=>count($rows),'assignments'=>count($logs),'allBrand'=>$allChanged];
+            if($allChanged||$defChanged){$meta=meta_();validateConfigChange_($db,$meta);publish_($meta,$db['raw'],$db['coverage'],$u['nik'],'DEALER_TRANSFER_ALL '.count($rows).' '.$reason);}
+            audit_($u['nik'],'DEALER_BRAND_TRANSFER',implode(' | ',array_slice($logs,0,80)).(count($logs)>80?' …':'').' · '.$reason);if(function_exists('undoRegister_'))undoRegister_('TRANSFER','Transfer Dealer · '.count($rows).' dealer · '.count($logs).' assignment brand',$u,['Master_Customer'=>$beforeCustomer,'Dealer_Assignment_History'=>$beforeLegacy,DBA_SHEET=>$beforeBrand],['published'=>($allChanged||$defChanged),'date'=>$rows[0]['date']??'','reason'=>$reason]);prop_delete_('TRANSFER_STAGE_'.$id);return['updated'=>count($rows),'assignments'=>count($logs),'allBrand'=>$allChanged];
         }catch(Throwable $e){if($beforeCustomer)restoreGrid_('Master_Customer',$beforeCustomer);if($beforeLegacy)restoreGrid_('Dealer_Assignment_History',$beforeLegacy);elseif(sheet_exists_('Dealer_Assignment_History'))deleteSheet_('Dealer_Assignment_History');if($beforeBrand)restoreGrid_(DBA_SHEET,$beforeBrand);elseif(sheet_exists_(DBA_SHEET))deleteSheet_(DBA_SHEET);throw $e;}
     });
 }

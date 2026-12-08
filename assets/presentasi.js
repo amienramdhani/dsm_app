@@ -2,7 +2,7 @@
    Tahap 1: review bulanan dari modul Beranda. Teks edit disimpan di perangkat ini (localStorage). */
 (function(){
 const COL={st:'#1E5FB8',so:'#C25A12',da:'#0E7C6B',noo:'#6D3FD8',om:'#9A6400'};
-const LBL={st:'ST (SELL THRU)',so:'SO (SELL OUT)',da:'DEALER AKTIF',noo:'NOO',om:'OMZET'};
+const LBL={st:'ST (SELL THRU)',so:'SO (SELL OUT)',da:'MOD',noo:'NOO',om:'OMZET'};
 const P={d:null,key:'',slides:[],on:new Set(),cur:0,ov:{},custom:[],st:null};
 const fm=(v,i)=>i==='om'?moneyShort(v):num(Math.round(v));
 const fu=(v,i)=>fm(v,i)+(i==='st'||i==='so'?' unit':'');

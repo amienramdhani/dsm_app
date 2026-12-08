@@ -50,7 +50,7 @@ tmKpiEditor=async function(p,period,a){
  let cfg=await rpc('apiTMKpiSettings',TOKEN,p.nik,period);
  let rows=structuredClone(cfg.indicators.length?cfg.indicators:[tmDefaultIndicator()]),reason='';
  const allBrands=['ALL',...a.brands],typesByBrand=a.typesByBrand||{},allTypes=a.types||[];
- const metrics=[{value:'QTY',label:'Sell Thru'},{value:'DA',label:'Dealer Aktif'},{value:'NOO',label:'NOO'},{value:'IDDLE',label:'Dealer IDDLE'},{value:'OMZET',label:'Omzet'},{value:'MANUAL',label:'KPI khusus'}];
+ const metrics=[{value:'QTY',label:'Sell Thru'},{value:'DA',label:'MOD'},{value:'NOO',label:'NOO'},{value:'IDDLE',label:'Dealer IDDLE'},{value:'OMZET',label:'Omzet'},{value:'MANUAL',label:'KPI khusus'}];
  const numeric=['weight','cap','target','actual','minQty','perProm'];
  let groups=[...new Set(['KPI ALL BRAND',...a.brands.map(b=>'KPI '+b),...rows.map(r=>r.group)])];
  const normalize=r=>{r.types||=[];r.requirements||=[];r.minQty??=r.metric==='DA'?2:1;r.source||='AUTO';r.cap??=100;r.perProm??=3;r.group||='KPI ALL BRAND';r.variant||='BASIC';r.scopeMode||='PAIR';r.scopeDealers||=[];r.scopeDealersText=r.scopeDealers.join(', ');return r;};

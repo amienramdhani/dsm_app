@@ -6,7 +6,7 @@
    AI tidak belajar sendiri; semua berlaku setelah disimpan Super Admin. */
 
 const AI_TARGETS = ['perf_summary' => 'Ringkasan (ST, SO, DA, NOO, run rate)', 'brand_type' => 'Brand & type', 'brand_achievement' => 'Capaian per brand', 'early_warning' => 'Early warning tim', 'dealer_not_order' => 'Dealer belum order',
-    'dealer_priority' => 'Dealer prioritas kunjungan', 'dealer_potential' => 'Dealer potensi Dealer Aktif', 'dos_risk' => 'Stok / DOS', 'dos_detail' => 'DOS per brand/type/dealer', 'kpi_detail' => 'Rincian KPI', 'kpi_team' => 'KPI tim', 'transactions' => 'Rincian transaksi per tanggal', 'da_noo_cumulative' => 'DA & NOO kumulatif per tanggal', 'stock_insight' => 'Stok lanjutan', 'daily_sales' => 'Penjualan harian', 'dealer_insight' => 'Analisis dealer', 'ranking' => 'Ranking & perbandingan', 'day_pattern' => 'Pola hari', 'focus_plan' => 'Saran fokus', 'top_type' => 'TYPE terlaris',
+    'dealer_priority' => 'Dealer prioritas kunjungan', 'dealer_potential' => 'Dealer potensi MOD', 'dos_risk' => 'Stok / DOS', 'dos_detail' => 'DOS per brand/type/dealer', 'kpi_detail' => 'Rincian KPI', 'kpi_team' => 'KPI tim', 'transactions' => 'Rincian transaksi per tanggal', 'da_noo_cumulative' => 'DA & NOO kumulatif per tanggal', 'stock_insight' => 'Stok lanjutan', 'daily_sales' => 'Penjualan harian', 'dealer_insight' => 'Analisis dealer', 'ranking' => 'Ranking & perbandingan', 'day_pattern' => 'Pola hari', 'focus_plan' => 'Saran fokus', 'top_type' => 'TYPE terlaris',
     'weekly_trend' => 'Tren mingguan', 'glossary' => 'Penjelasan istilah'];
 const AI_KNOW_MAX = 2000;
 

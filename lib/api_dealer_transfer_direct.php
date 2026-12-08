@@ -196,6 +196,18 @@ function apiDealerTransferDirectList($token,$sourceNik) {
     ];
 }
 
+/**
+ * Apakah DEFAULT dealer (master + riwayat generik) ikut pindah ke penerima walau dealer tidak berpindah penuh?
+ * Ya bila default sekarang = sumber dan SESUDAH transfer sumber tidak memegang brand apa pun di dealer itu.
+ * (Brand yang dipegang sales lain tidak menghalangi; brand milik mereka tidak disentuh.)
+ * @param callable $ownerOf fn(string $brand): string — NIK pemilik brand pada tanggal efektif sebelum transfer
+ */
+function dtdMoveDefault_(array $primary, array $owned, string $newNik, string $sourceNik, string $masterNik, callable $ownerOf): bool {
+    if ($masterNik !== $sourceNik || !$owned) return false;
+    foreach ($primary as $pb) { $own = in_array($pb, $owned, true) ? $newNik : $ownerOf($pb); if ($own === $sourceNik) return false; }
+    return true;
+}
+
 function dtdBuildStage_(array $db,array $u,string $sourceNik,$items,$date,$reason,bool $persist): array {
     dtdSource_($db,$u,$sourceNik);
     $date = PortalCore::iso($date); $reason = text_($reason);
@@ -236,9 +248,11 @@ function dtdBuildStage_(array $db,array $u,string $sourceNik,$items,$date,$reaso
         // Bila masih split, assignment per-brand dipertahankan (tidak di-flatten).
         $consolidated=true; foreach ($primary as $pb) { $own=in_array($pb,$owned,true)?$newNik:dealerBrandOwner_($db,$dealer,$pb,$date,$idx)['nik']; if ($own!==$newNik) { $consolidated=false; break; } }
         $canAll=$consolidated || (count($owned)===count($primary) && dbaMasterNik_($db,$dealer)===$sourceNik);
-        $hints[$dealer]=['all'=>$canAll,'masterName'=>text_(PortalCore::person($db['meta']['people'],$canAll?$newNik:dbaMasterNik_($db,$dealer))['nama']??'')];
+        /* 2026-12-08: default dealer ikut pindah bila sumber tidak memegang brand apa pun lagi (brand milik sales lain tidak menghalangi). Dulu hanya bila SEMUA brand pindah ke satu orang, sehingga dealer yang brand-nya terbagi tetap tercatat di VACANT. */
+        $moveDef=!$canAll && dtdMoveDefault_($primary,$owned,$newNik,$sourceNik,dbaMasterNik_($db,$dealer),fn($pb)=>dealerBrandOwner_($db,$dealer,$pb,$date,$idx)['nik']);
+        $hints[$dealer]=['all'=>$canAll||$moveDef,'masterName'=>text_(PortalCore::person($db['meta']['people'],($canAll||$moveDef)?$newNik:dbaMasterNik_($db,$dealer))['nama']??'')];
         if ($canAll) $raw[]=['KODE CUSTOMER'=>$dealer,'BRAND'=>'ALL','NEW_SALES_NIK'=>$newNik,'EFFECTIVE_DATE'=>$date,'NOTE'=>$reason];
-        else foreach ($owned as $brand) $raw[]=['KODE CUSTOMER'=>$dealer,'BRAND'=>$brand,'NEW_SALES_NIK'=>$newNik,'EFFECTIVE_DATE'=>$date,'NOTE'=>$reason];
+        else { $firstB=true; foreach ($owned as $brand) { $raw[]=['KODE CUSTOMER'=>$dealer,'BRAND'=>$brand,'NEW_SALES_NIK'=>$newNik,'EFFECTIVE_DATE'=>$date,'NOTE'=>$reason]+($moveDef&&$firstB?['MOVE_DEFAULT'=>1]:[]); $firstB=false; } }
         $dealerCount++;
     }
     $preview=transferRows_($raw,$db,$u); $assignments=0; foreach($preview as $r)$assignments+=count($r['brands']??[]);

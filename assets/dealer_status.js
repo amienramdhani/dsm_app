@@ -62,7 +62,7 @@
       <div class="dsMc"><div class="dsMh"><b>ORDER BULAN INI${b === 'TOTAL' ? '' : ' · ' + esc(b)}</b><small>${num(nAll)} dealer</small></div>
         <div class="dsMo"><div><span>DEALER BERTRANSAKSI ${M} · unik</span><div class="n">${num(nd)}</div></div><div class="r">belum order<br><b>${num(Math.max(0, nAll - nOrder))}</b></div></div>
         <div class="dsMp"><i style="width:${nAll ? Math.round(nd / nAll * 1000) / 10 : 0}%"></i></div>
-        <div class="dsMt">${b === 'TOTAL' ? `<span data-dsi="total">Dealer aktif KPI semua brand: ${num(nPair)} ⓘ</span>` : `<span data-dsi="brand">= DA KPI ${esc(b)} · ${num(nOrder - nDA)} order di bawah minimal ⓘ</span>`}${nNoo ? `<span class="noo">NOO ${M}: ${num(nNoo)} dealer unik</span>` : ''}</div></div>
+        <div class="dsMt">${b === 'TOTAL' ? `<span data-dsi="total">MOD KPI semua brand: ${num(nPair)} ⓘ</span>` : `<span data-dsi="brand">= DA KPI ${esc(b)} · ${num(nOrder - nDA)} order di bawah minimal ⓘ</span>`}${nNoo ? `<span class="noo">NOO ${M}: ${num(nNoo)} dealer unik</span>` : ''}</div></div>
       <div class="dsMc"><div class="dsMh"><b>STATUS POLA ${rule().win} BULAN · ${m0}–${m1} <span class="dsI" data-dsi="status">i</span></b><small>ketuk untuk saring</small></div>
         <div class="dsMbar">${bar}</div><div class="dsMl${one ? ' dim' : ''}">${rows}</div>
         <p class="dsMn">Basis ST qty 2026 · untuk analisa, tidak mempengaruhi KPI</p></div></div>`;

@@ -91,7 +91,7 @@ function kpiSheet(sh,ttl,sub,list,first,valsFn,groupKey){
  [2,3,4,5,6].forEach(c=>sh.widths[c]=c===2?16:22);for(let c=7;c<80;c++)sh.widths[c]=11;
 }
 
-/* ---------- Sheet target brand (Target Sales / Dealer Aktif / NOO) ---------- */
+/* ---------- Sheet target brand (Target Sales / MOD / NOO) ---------- */
 function brandSheet(sh,ttl,list1,list2,brands,kt,kc,kl){
  title(sh,ttl,'Brand yang punya target di bulan itu · target kosong = 0 · % achv apa adanya (tanpa batas 120%) · LMTD = bulan lalu pada tanggal yang sama');
  const growth=[];let r=5;
@@ -163,11 +163,11 @@ function notesSheet(sh,d){
   'Kelompok dan indikator KPI mengikuti kebijakan yang berlaku pada periode ini, sehingga kolom bisa berbeda tiap bulan dan tiap wilayah.',
   'SKOR indikator = MIN(capaian, batas) × bobot. Batas capaian mengikuti setelan KPI di aplikasi (umumnya 120%). Indikator dengan target 0 tidak diwajibkan dan tidak masuk penyebut.',
   'TOTAL kelompok = jumlah skor ÷ jumlah bobot indikator yang berlaku. KPI AKHIR = rata-rata total kelompok yang berlaku.',
-  'Dealer Aktif: dealer yang order minimal 2 unit pada brand terkait di periode berjalan (sesuai aturan aplikasi). NOO: dealer yang pertama kali order brand tersebut di periode ini.',
+  'MOD: dealer yang order minimal 2 unit pada brand terkait di periode berjalan (sesuai aturan aplikasi). NOO: dealer yang pertama kali order brand tersebut di periode ini.',
   'DA dengan promotor: ACC minimal jumlah promotor × batas per promotor; tanpa promotor memakai minimum unit indikator.',
   'ASM yang merangkap Sales muncul di sheet Sales (penjualan sendiri, nama merah) dan di sheet ASM (akumulasi tim).',
   'Sheet Telemarketing dikelompokkan berdasarkan atasan utama. Sheet Validasi Dealer berisi Sales (jabatan Sales); validasi ASM dan RGM dibuka lewat aplikasi (Peringkat, Cari & Kroscek KPI).',
-  'Persen pada Target Sales, Dealer Aktif, dan NOO tidak dibatasi 120%.'].forEach((t,i)=>sh.set(4+i,2,'- '+t,{wrap:0}));
+  'Persen pada Target Sales, MOD, dan NOO tidak dibatasi 120%.'].forEach((t,i)=>sh.set(4+i,2,'- '+t,{wrap:0}));
  sh.widths[2]=140;
 }
 
@@ -183,10 +183,10 @@ window.kpiExportBuild=function(d){
  kb(T,'Pencapaian KPI Telemarketing (per atasan utama)',d.tele,['REGION','AREA','NAMA','ATASAN UTAMA','RGM'],'tele',p=>p.atasan);
  rgmSheet(R,d,per);
  brandSheet(TS,'Target Sell Thru per Sales per Brand (di luar KPI)',d.sales,d.asm,d.brands,'tq','cq','lq');
- brandSheet(DA,'Dealer Aktif per Sales per Brand (di luar KPI)',d.sales,d.asm,d.brands,'td','cd','ld');
+ brandSheet(DA,'MOD per Sales per Brand (di luar KPI)',d.sales,d.asm,d.brands,'td','cd','ld');
  brandSheet(NO,'NOO per Sales per Brand (di luar KPI)',d.sales,d.asm,d.brands,'tn','cn','ln');
  validasiSheet(V,d.validation);notesSheet(C,d);
- return {names:['Sales','ASM','Telemarketing','RGM','Target Sales','Dealer Aktif','NOO','Validasi Dealer','Catatan'],sheets:[S,A,T,R,TS,DA,NO,V,C].map(s=>s.xml()),styles:st.xml()};
+ return {names:['Sales','ASM','Telemarketing','RGM','Target Sales','MOD','NOO','Validasi Dealer','Catatan'],sheets:[S,A,T,R,TS,DA,NO,V,C].map(s=>s.xml()),styles:st.xml()};
 };
 window.kpiExportButton=function(v){
  if(!['ADMIN','SUPER ADMIN'].includes(BOOT?.user?.role)||!v)return;

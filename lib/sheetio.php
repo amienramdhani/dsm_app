@@ -1202,7 +1202,7 @@ const TEMPLATE_GUIDE = [
     'ex' => [['2026-10', 'JABAR TIMUR', 'SELL THRU', 'QTY', 'ALL', '50', '120', 'TRUE', '', 'QTY All Brand', '', ''],
          ['2026-10', 'JABAR TIMUR', 'SELL THRU', 'QTY', 'ITEL', '30', '120', 'TRUE', '', 'QTY Itel', '', ''],
          ['2026-10', 'JABAR TIMUR', 'SELL THRU', 'QTY', 'ITEL', '20', '120', 'TRUE', 'ITEL_SPARK', 'QTY Itel Spark 20', 'SPARK 20|SPARK 20 PRO', ''],
-         ['2026-10', 'JABAR TIMUR', 'COVERAGE', 'DA', 'ALL', '60', '110', 'TRUE', '', 'Dealer Aktif', '', ''],
+         ['2026-10', 'JABAR TIMUR', 'COVERAGE', 'DA', 'ALL', '60', '110', 'TRUE', '', 'MOD', '', ''],
          ['2026-10', 'JABAR TIMUR', 'COVERAGE', 'DA', 'VILLAON', '40', '110', 'TRUE', 'DA_VILLAON_3', 'DA Villaon min 3 unit', '', '3'],
          ['2026-10', 'JABAR TIMUR', 'EKSPANSI', 'NOO', 'ALL', '100', '100', 'TRUE', '', 'NOO All Brand', '', '']],
     'extra' => [[ 'title' => 'Contoh target untuk indikator khusus (diisi di Target Khusus KPI)', 'heads' => ['PERIODE', 'NIK', 'BRAND', 'METRIK', 'INDIKATOR_ID', 'TARGET'],
@@ -1215,7 +1215,7 @@ const TEMPLATE_GUIDE = [
   'Region_Map' => [ 'title' => 'Region Map', 'cols' => [
     ['REGION', 'Nama region / sub region operasional', 'CIREBON'],
     ['WILAYAH_KPI', 'Big Region tempat region itu bernaung', 'JABAR TIMUR'],
-    ['KANAL', 'Kosong = penjualan sales. ONLINE = penjualan online (ikut total nasional untuk RGM ke atas, tidak dihitung DEALER AKTIF / NOO / SELL OUT / ranking / KPI)', 'ONLINE']],
+    ['KANAL', 'Kosong = penjualan sales. ONLINE = penjualan online (ikut total nasional untuk RGM ke atas, tidak dihitung MOD / NOO / SELL OUT / ranking / KPI)', 'ONLINE']],
     'ex' => [['CIREBON', 'JABAR TIMUR', ''], ['KUNINGAN', 'JABAR TIMUR', ''], ['ONLINE TECNO', 'ONLINE TECNO', 'ONLINE']] ],
   'DOS_Config' => [ 'title' => 'Batas DOS', 'cols' => [
     ['WILAYAH', 'Big Region, atau ALL untuk default semua wilayah', 'ALL'],
