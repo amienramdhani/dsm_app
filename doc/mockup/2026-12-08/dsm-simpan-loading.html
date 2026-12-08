@@ -1,0 +1,43 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSM · Loading SIMPAN & PUBLISH (Atur KPI, Target, dll)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F3F6FA;font:13px Inter,system-ui,sans-serif;color:#15303F;padding:20px}
+h1{font-size:16px;margin:0 0 4px}p.s{margin:0 0 16px;color:#5B6B7A;font-size:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;max-width:1000px}
+.c{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(20,40,60,.1);padding:16px}
+.c h2{font-size:12px;margin:0 0 10px;letter-spacing:.04em}.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;margin-right:6px}
+.now{background:#FDE8E8;color:#B3203A}.new{background:#DFF5EC;color:#0E7C6B}
+label{font-size:10.5px;font-weight:700;color:#5B6B7A;letter-spacing:.05em;display:block;margin-bottom:4px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input{flex:1;min-width:160px;height:32px;border:1px solid #CBD5E0;border-radius:6px;padding:0 10px;font:12px Inter}
+.btn{height:32px;padding:0 16px;border:0;border-radius:6px;background:#0F5CA8;color:#fff;font:700 11px Inter;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.btn[disabled]{background:#8FA9C4;cursor:not-allowed}
+small.m{font-size:11px;color:#5B6B7A}
+.box{margin-top:10px;border:1px solid #D5E3F2;background:#F1F7FD;border-radius:8px;padding:10px 12px}
+.box b{font-size:12px}.bar{height:5px;border-radius:3px;background:#DCE6F2;overflow:hidden;margin:8px 0 6px;position:relative}
+.bar i{position:absolute;top:0;bottom:0;width:35%;background:#0F5CA8;border-radius:3px;animation:mv 1.2s ease-in-out infinite}
+@keyframes mv{0%{left:-35%}100%{left:100%}}
+.sp{display:inline-block;width:11px;height:11px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:rt .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes rt{to{transform:rotate(360deg)}}
+.ok{border-color:#BFE3CC;background:#EEF9F2;color:#15803d}.er{border-color:#F3C3C3;background:#FDF0F0;color:#B91C1C}
+.demo{margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap}.demo .btn{background:#EEF2F7;color:#15303F;border:1px solid #CBD5E0}
+</style></head><body>
+<h1>LOADING SIMPAN &amp; PUBLISH</h1>
+<p class="s">Berlaku untuk semua tombol simpan yang memicu publish: Atur KPI, Target, Upload dealer, Koreksi transaksi, Gabung akun, Edit dealer. Cakupan = semua tombol itu; tidak mengubah layout lain.</p>
+<div class="g">
+ <div class="c"><h2><span class="tag now">SEKARANG</span>Atur KPI (setelah klik SIMPAN)</h2>
+  <label>ALASAN PERUBAHAN</label><div class="row"><input value="KPI Sumatera"><button class="btn">SIMPAN &amp; PUBLISH</button><small class="m">Menyimpan &amp; publish…</small></div>
+  <p class="s" style="margin-top:12px">Hanya teks kecil abu-abu di pojok. Tombol tidak terkunci (bisa ke-klik dua kali), tidak ada indikator jalan, tidak ada petunjuk lama proses. Terlihat seperti hang.</p></div>
+ <div class="c"><h2><span class="tag new">USULAN</span>Klik SIMPAN lalu coba tombol demo</h2>
+  <label>ALASAN PERUBAHAN</label><div class="row"><input value="KPI Sumatera"><button class="btn" id="go">SIMPAN &amp; PUBLISH</button></div>
+  <div id="st"></div>
+  <div class="demo"><button class="btn" onclick="run('run')">DEMO PROSES</button><button class="btn" onclick="run('ok')">DEMO BERHASIL</button><button class="btn" onclick="run('er')">DEMO GAGAL</button></div>
+  <p class="s" style="margin-top:12px">Saat jalan: tombol terkunci + spinner, batang berjalan, detik berjalan, pesan "jangan tutup halaman". Selesai: kotak hijau (jumlah indikator tersimpan) atau merah (pesan error, tombol aktif lagi). Batang berjalan memang tidak menunjukkan persen karena prosesnya satu langkah di server; tidak ada angka palsu.</p></div>
+</div>
+<script>
+let t=null;function run(m){const b=document.getElementById('go'),s=document.getElementById('st');clearInterval(t);
+ if(m==='run'){let n=0;b.disabled=true;b.innerHTML='<span class="sp"></span>MENYIMPAN &amp; PUBLISH…';
+  const d=()=>s.innerHTML='<div class="box"><b>Menyimpan KPI dan mempublish data ulang…</b><div class="bar"><i></i></div><small class="m">'+n+' detik · jangan tutup atau pindah halaman sampai selesai</small></div>';d();t=setInterval(()=>{n++;d()},1000);}
+ else{b.disabled=false;b.innerHTML='SIMPAN &amp; PUBLISH';s.innerHTML=m==='ok'?'<div class="box ok"><b>✓ Tersimpan (24 indikator) · data selesai dipublish dalam 38 detik.</b></div>':'<div class="box er"><b>Gagal menyimpan: bobot TECNO harus tepat 100%. Tidak ada yang berubah.</b></div>';}}
+document.getElementById('go').onclick=()=>run('run');
+</script></body></html>

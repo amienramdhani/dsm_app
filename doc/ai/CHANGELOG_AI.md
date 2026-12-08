@@ -1571,3 +1571,11 @@ Validation:
 - AI: router mengenali kata "mod" selain "dealer aktif"; glossary menjelaskan MOD = Monthly Ordering Dealer (dulu Dealer Aktif).
 - Atur KPI: metrik DA tampil "MOD", metrik MOD lama tampil "MOD (ST min N)" (hitungan sama dengan DA min 2). Panduan diperbarui.
 - Kata "dealer aktif" generik dalam kalimat (mis. "dealer aktif di brand lain") sengaja tidak diganti.
+
+## 2026-12-08 · Atur KPI: pilihan MOD ganda dirapikan + ukur waktu simpan
+- assets/dsm.js: dropdown metrik hanya menampilkan "MOD" (yang punya pilihan jenis DA Biasa / DAQ / DA IoT). Pilihan "MOD (ST min N)" lama disembunyikan kecuali baris itu sudah memakainya (data lama tetap jalan).
+- lib/api_kpi.php + assets/dsm.js: simpan KPI mengembalikan waktu (ms) tahap simpan/validasi/publish; pesan sukses menampilkan "publish N dtk". Tujuannya mengukur penyebab simpan KPI terasa freeze (belum ada perbaikan kecepatan).
+
+## 2026-12-08 · Edit Target: judul kolom "UNDEFINED" diperbaiki
+- assets/dsm.js (v6TDraw): peta judul kolom hanya mengenal QTY/DA/NOO/IDDLE/OMZET, sehingga indikator MOD (ST min N), Dealer Recovery, Reactivation, Activation, Retention tampil "UNDEFINED <BRAND>". Peta dilengkapi dan disamakan dengan nama di Atur KPI (DA tampil MOD); ada cadangan nama metrik bila ada jenis baru. Pilihan metrik di keterangan "KPI belum diatur" ikut memakai nama yang sama.
+- Hanya teks judul; kunci kolom, data, dan simpan target tidak berubah. Header file Excel template (DA/MOD) sengaja tidak diubah karena dipakai pencocokan saat import.

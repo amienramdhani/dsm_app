@@ -131,9 +131,10 @@ function kpiCommit_(array $u, array $db, array $sheets, string $label, string $r
     $before = []; foreach ($sheets as $s) $before[$s] = readGrid_($s);
     checkpoint_($u['nik'], $label . ' · ' . $reason);
     try {
-        $fn();
-        $meta = meta_(); validateConfigChange_($db, $meta);
+        $t0 = microtime(true); $fn(); $t1 = microtime(true);
+        $meta = meta_(); validateConfigChange_($db, $meta); $t2 = microtime(true);
         publishLight_(fn() => publish_($meta, $db['raw'], $db['coverage'], $u['nik'], $label . ' · ' . $reason));
+        $GLOBALS['kpiTiming'] = ['save' => (int)(($t1 - $t0) * 1000), 'validate' => (int)(($t2 - $t1) * 1000), 'publish' => (int)((microtime(true) - $t2) * 1000)];
     } catch (Throwable $e) {
         foreach ($sheets as $s) { if ($before[$s]) restoreGrid_($s, $before[$s]); else deleteSheet_($s); }
         throw $e;
@@ -161,7 +162,7 @@ function apiKpiSaveRegion($token, $period, $region, $rows, $reason = null, $leve
             foreach ($clean as $r) $g['rows'][] = ['LEVEL' => $level === 'ASM' ? 'ASM' : '', 'PERIODE' => $period, 'WILAYAH_KPI' => $node ? $node['big'] : $region, 'KELOMPOK_KPI' => $r['group'], 'METRIK' => $r['metric'], 'BRAND' => $r['brand'], 'BOBOT' => $r['weight'], 'BATAS_SKOR' => $r['cap'], 'INDIKATOR_ID' => $r['indicator'], 'LABEL' => $r['label'], 'TYPE_FILTER' => implode('|', $r['types']), 'MIN_QTY_DA' => kpiMinCell_($r), 'AKTIF' => 'TRUE', 'TYPE_WAJIB' => implode('|', $r['must']), 'MIN_QTY_PER_PROMOTOR' => $r['perProm'] ?: ''];
             kpiPut_('KPI_Config', $g);
         });
-        return ['ok' => true, 'count' => count($clean)];
+        return ['ok' => true, 'count' => count($clean), 'ms' => $GLOBALS['kpiTiming'] ?? null];
     });
 }
 function apiKpiSaveRgm($token, $period, $nik, $rows, $reason = null) {
@@ -177,7 +178,7 @@ function apiKpiSaveRgm($token, $period, $nik, $rows, $reason = null) {
             foreach ($clean as $r) $g['rows'][] = ['PERIODE' => $period, 'NIK' => $nik, 'NAMA' => $p['nama'], 'KELOMPOK_KPI' => $r['group'], 'INDIKATOR_ID' => $r['indicator'], 'LABEL' => $r['label'], 'METRIK' => $r['metric'], 'BRAND' => $r['brand'], 'TYPE_FILTER' => implode('|', $r['types']), 'BIG_REGIONS' => implode('|', $r['bigs']), 'BOBOT' => $r['weight'], 'BATAS_SKOR' => $r['cap'], 'TARGET' => $r['target'] === null ? '' : $r['target'], 'MIN_QTY_DA' => kpiMinCell_($r)];
             kpiPut_('KPI_RGM', $g);
         });
-        return ['ok' => true, 'count' => count($clean)];
+        return ['ok' => true, 'count' => count($clean), 'ms' => $GLOBALS['kpiTiming'] ?? null];
     });
 }
 function apiKpiCopy($token, $from, $to, $reason = null) {
