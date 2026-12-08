@@ -317,3 +317,42 @@ G.topics.push({id:'a-dos-internal',group:'admin',title:'DOS Internal (SCM)',role
  faq:[['Apakah data DOS ada di database DSM?','Tidak. File disimpan di storage/dos pada server dan tidak ikut backup database.'],['Kenapa ada baris BELUM ADA DI MASTER?','Kode barang di file belum ada di Master Item. Unitnya tetap dihitung; lengkapi lewat menu PERLU DIISI.']],
  });
 })();
+
+/* 2026-12-08 Riwayat Transfer: batalkan per dealer */
+(function(){
+const G=window.DSM_GUIDE;if(!G||G.topics.some(t=>t.id==='a-batal-per-dealer'))return;
+G.topics.push({id:'a-batal-per-dealer',group:'admin',title:'Riwayat Transfer: batalkan per dealer',roles:['ADMIN','SUPER ADMIN'],ik:'↩',sub:'Kembalikan dealer yang salah dipindah tanpa membatalkan perubahan lain',tag:'BARU',
+ intro:'Admin › Dealer › Riwayat Transfer. Tombol BATALKAN PER DEALER mengembalikan dealer milik satu entri ke pemilik sebelumnya, tanpa menyentuh entri lain yang lebih baru. Tombol BATALKAN PERUBAHAN INI yang lama (membatalkan seluruh entri, hanya yang paling baru) tetap ada.',
+ langkah:{
+  'Mengembalikan dealer yang salah':['Buka Riwayat Transfer, cari entri yang salah (nama sales, jumlah dealer, tanggal efektif), lalu tekan BATALKAN PER DEALER.','Baca pratinjau: tiap dealer menampilkan PEMILIK SEKARANG dan KEMBALI KE.','Hilangkan centang dealer yang tidak ingin dikembalikan. Isi alasan (minimal 5 karakter), lalu tekan BATALKAN DEALER TERPILIH.','Tunggu sampai selesai; data dipublish ulang otomatis.']},
+ baca:[
+  ['Dikembalikan','Dealer belum diubah lagi sesudah entri itu. Baris kepemilikannya dikembalikan persis seperti sebelum entri.'],
+  ['Dilewati','Dealer sudah dipindah lagi oleh perubahan yang lebih baru. Tidak disentuh supaya pengalihan yang benar tidak rusak; alasan dan pemilik terbarunya tertulis di pratinjau.'],
+  ['Aktifkan lagi akun','Muncul untuk entri Resign yang menonaktifkan akun Sales. Bila dicentang, akun aktif lagi dan tanda resign dihapus. Perangkat yang sudah dicabut harus login ulang.'],
+  ['Target','Target yang ikut dipindahkan entri itu TIDAK dikembalikan otomatis; atur lewat menu Target. Aktual MTD mengikuti pemilik dealer sehingga ikut kembali.']],
+ kasus:[
+  ['Hanya sebagian dealer yang kembali','Sisanya dilewati karena sudah dipindah lagi. Batalkan entri yang lebih baru untuk dealer itu dulu, atau pindahkan lewat Transfer Dealer.'],
+  ['Perubahan tidak ada di Riwayat Transfer','Perubahan dari upload Excel atau PIC Dealer Brand tidak tercatat di riwayat ini dan tidak bisa dibatalkan dari sini.']],
+ faq:[
+  ['Berapa entri yang tersimpan?','30 entri terakhir. Pembatalan per dealer bisa dipakai untuk semuanya yang belum dibatalkan seluruhnya.'],
+  ['Apakah ada jejaknya?','Ya. Ada backup sebelum jalan dan tercatat di log audit.']]});
+})();
+
+/* 2026-12-08 Riwayat pemilik dealer: kembalikan ke pemilik periode lalu */
+(function(){
+const G=window.DSM_GUIDE;if(!G||G.topics.some(t=>t.id==='a-kembalikan-pemilik'))return;
+G.topics.push({id:'a-kembalikan-pemilik',group:'admin',title:'Riwayat pemilik dealer: kembalikan ke periode lalu',roles:['ADMIN','SUPER ADMIN'],ik:'↩',sub:'Balikkan pemilik dealer-brand ke posisi bulan sebelumnya',tag:'BARU',
+ intro:'Admin › Dealer › Riwayat pemilik dealer. Pilih dealer dan periode bulan lalu, lihat siapa pemiliknya saat itu dibanding sekarang, lalu kembalikan yang salah dengan satu tombol. Cocok untuk assignment yang salah dari upload atau PIC Dealer Brand, yang tidak ada di Riwayat Transfer.',
+ langkah:{
+  'Mengembalikan pemilik ke bulan lalu':['Ketik kode atau nama dealer, lalu pilih PERIODE bulan lalu (mis. 2026-11). Posisi yang tampil adalah akhir bulan itu.','Baris yang pemiliknya berbeda dari sekarang disorot dan sudah tercentang. Hilangkan centang pada yang tidak ingin dikembalikan.','Tekan KEMBALIKAN KE PEMILIK PERIODE INI dan baca pratinjau: PEMILIK SEKARANG, KEMBALI KE, dan PERUBAHAN YANG HILANG (siapa menginput, kapan, sumbernya).','Isi alasan (minimal 5 karakter), tekan KEMBALIKAN, lalu tunggu sampai data selesai dipublish ulang.']},
+ baca:[
+  ['Perubahan yang hilang','Semua penugasan dealer-brand sesudah akhir bulan itu dihapus, termasuk yang benar. Bila ada lebih dari satu, pratinjau memberi peringatan; cek dulu sebelum konfirmasi.'],
+  ['Dilewati','Dealer-brand yang pemiliknya sudah sama, di luar kewenangan Admin, atau tidak bisa dipulihkan otomatis tidak diproses; alasannya tertulis di pratinjau.'],
+  ['Aktual dan target','Aktual mengikuti pemilik yang dikembalikan. Target tidak ikut berpindah; atur lewat menu Target.']],
+ kasus:[
+  ['Hasilnya tercatat di mana?','Di Riwayat Transfer sebagai "Kembalikan Pemilik". Backup otomatis dibuat sebelum jalan dan ada di log audit.'],
+  ['Mau dibatalkan lagi?','Pakai BATALKAN PER DEALER di Riwayat Transfer pada entri itu.']],
+ faq:[
+  ['Bisa untuk bulan berjalan?','Tidak. Hanya bulan yang sudah lewat. Untuk bulan berjalan pakai Transfer Dealer.'],
+  ['Bulan lalu belum dikunci, apakah tetap bisa dipilih?','Ya, 6 bulan terakhir bisa dipilih. Pemilik dihitung ulang dari riwayat penugasan; jabatan dan region memakai data terkini.']]});
+})();

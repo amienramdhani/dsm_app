@@ -76,6 +76,22 @@ function dosPinNew_(array $pins): string {
     for ($i = 0; $i < 200; $i++) { $pin = (string) random_int(100000, 999999); if (!dosPinFindAny_($pins, $pin)) return $pin; }
     fail_('Gagal membuat PIN unik, coba lagi.');
 }
+function dosPinWeak_(string $p): bool {
+    if (preg_match('/^(\d)\1{5}$/', $p) || preg_match('/^(\d{2})\1\1$/', $p) || preg_match('/^(\d{3})\1$/', $p)) return true;
+    $a = true; $d = true;
+    for ($i = 1; $i < 6; $i++) { if ((int) $p[$i] !== ((int) $p[$i - 1] + 1) % 10) $a = false; if ((int) $p[$i] !== ((int) $p[$i - 1] + 9) % 10) $d = false; }
+    return $a || $d;
+}
+/* PIN ketikan Super Admin atau SCM sendiri: 6 angka, tidak mudah ditebak, unik. Kosong = dibuatkan otomatis (dikembalikan sebagai $gen). */
+function dosPinChoose_(array $pins, $typed, ?bool &$gen = null): string {
+    $t = trim((string) $typed);
+    if ($t === '') { $gen = true; return dosPinNew_($pins); }
+    $gen = false;
+    if (!preg_match('/^\d{6}$/', $t)) fail_('PIN harus 6 angka.');
+    if (dosPinWeak_($t)) fail_('PIN terlalu mudah ditebak (angka sama, berurutan, atau berulang). Pilih angka lain.');
+    if (dosPinFindAny_($pins, $t)) fail_('PIN ini tidak bisa dipakai. Pilih angka lain.');
+    return $t;
+}
 function dosPinEntry_(string $pin): array { $salt = bin2hex(random_bytes(8)); return ['salt' => $salt, 'hash' => dosPinHash_($pin, $salt)]; }
 
 function dosFailGet_(string $ip): array { $f = dosRead_(dosDir_() . '/fail.json', []); return $f[$ip] ?? ['n' => 0, 'until' => 0]; }
@@ -332,6 +348,7 @@ function dosApi_(string $a, array $in): array {
 
 function dosChangeOwnPin_(array $auth, string $old, string $new): array {
     if (!preg_match('/^\d{6}$/', $new)) fail_('PIN baru harus 6 angka.');
+    if (dosPinWeak_($new)) fail_('PIN terlalu mudah ditebak (angka sama, berurutan, atau berulang). Pilih angka lain.');
     return dosLock_(function () use ($auth, $old, $new) {
         $pins = dosPins_(); $i = null;
         foreach ($pins['scm'] as $k => $p) if ((string) $p['id'] === $auth['id']) $i = $k;
@@ -361,25 +378,25 @@ function dosAdminState_(): array {
 function apiDosAdmin($token) { dosAdminGuard_($token); return dosAdminState_(); }
 function apiDosAdminSave($token, $in) {
     $u = dosAdminGuard_($token); $in = is_array($in) ? $in : [];
-    $op = (string) ($in['op'] ?? ''); $who = 'Super Admin ' . (string) ($u['nama'] ?? $u['nik']); $pin = null;
-    dosLock_(function () use ($op, $in, $who, &$pin) {
+    $op = (string) ($in['op'] ?? ''); $who = 'Super Admin ' . (string) ($u['nama'] ?? $u['nik']); $pin = null; $gen = true;
+    dosLock_(function () use ($op, $in, $who, &$pin, &$gen) {
         $pins = dosPins_();
         if ($op === 'add') {
             $nama = dosT_($in['nama'] ?? '', 60); if (mb_strlen($nama) < 2) fail_('Nama minimal 2 huruf.');
-            $pin = dosPinNew_($pins);
+            $pin = dosPinChoose_($pins, $in['pin'] ?? '', $gen);
             $pins['scm'][] = ['id' => 's' . bin2hex(random_bytes(4)), 'nama' => $nama, 'active' => true, 'at' => date('c'), 'last' => '', 'count' => 0, 'ver' => 1] + dosPinEntry_($pin);
             dosLog_($who, 'Tambah orang SCM', $nama);
         } elseif ($op === 'reset' || $op === 'active') {
             $f = false;
             foreach ($pins['scm'] as &$p) if ((string) $p['id'] === (string) ($in['id'] ?? '')) {
                 $f = true;
-                if ($op === 'reset') { $pin = dosPinNew_($pins); $p = array_merge($p, dosPinEntry_($pin), ['ver' => (int) ($p['ver'] ?? 0) + 1]); dosLog_($who, 'Atur ulang PIN', (string) $p['nama']); }
+                if ($op === 'reset') { $pin = dosPinChoose_($pins, $in['pin'] ?? '', $gen); $p = array_merge($p, dosPinEntry_($pin), ['ver' => (int) ($p['ver'] ?? 0) + 1]); dosLog_($who, 'Atur ulang PIN', (string) $p['nama']); }
                 else { $p['active'] = !empty($in['active']); dosLog_($who, !empty($in['active']) ? 'Aktifkan akun SCM' : 'Nonaktifkan akun SCM', (string) $p['nama']); }
             }
             unset($p);
             if (!$f) fail_('Akun SCM tidak ditemukan.');
         } elseif ($op === 'viewReset') {
-            $pin = dosPinNew_($pins);
+            $pin = dosPinChoose_($pins, $in['pin'] ?? '', $gen);
             $pins['view'] = dosPinEntry_($pin) + ['ver' => (int) ($pins['view']['ver'] ?? 0) + 1, 'at' => date('c'), 'by' => $who];
             dosLog_($who, 'Atur ulang PIN lihat', '');
         } elseif ($op === 'unlock') {
@@ -389,5 +406,5 @@ function apiDosAdminSave($token, $in) {
         } else fail_('Perintah tidak dikenal.');
         dosPinsSave_($pins);
     });
-    return ['pin' => $pin, 'state' => dosAdminState_()];
+    return ['pin' => $gen ? $pin : null, 'custom' => $pin !== null && !$gen, 'state' => dosAdminState_()];
 }

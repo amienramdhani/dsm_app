@@ -64,6 +64,8 @@ function apiOwnerHistoryBoot($token) {
     $cur = jkt_date('Y-m'); $periods = [];
     foreach ($snaps as $s) $periods[$s['period']] = ['period' => $s['period'], 'locked' => true, 'asof' => $s['asof'], 'takenAt' => $s['taken_at'], 'rows' => (int) $s['total_rows']];
     if (!isset($periods[$cur])) $periods[$cur] = ['period' => $cur, 'locked' => false, 'asof' => jkt_date('Y-m-d'), 'takenAt' => '', 'rows' => 0];
+    /* 2026-12-08: 6 bulan lalu yang belum dikunci/belum punya foto ikut bisa dipilih. Pemilik dihitung ulang dari penugasan berlaku-tanggal (posisi akhir bulan); jabatan dan region memakai data terkini. */
+    for ($i = 1; $i <= 6; $i++) { $pp = (new DateTimeImmutable($cur . '-01', jkt_tz_()))->modify("-$i month")->format('Y-m'); if (!isset($periods[$pp])) $periods[$pp] = ['period' => $pp, 'locked' => false, 'past' => true, 'asof' => ohAsof_($pp), 'takenAt' => '', 'rows' => 0]; }
     $list = array_values($periods); usort($list, fn($a, $b) => strcmp($b['period'], $a['period']));
     return ['periods' => $list, 'period' => $cur, 'brands' => array_map(fn($b) => js_upper(text_($b)), function_exists('anaDeviceBrands_') ? anaDeviceBrands_($meta) : [])];
 }
@@ -89,12 +91,14 @@ function ohRows_(array $db, array $u, string $period, array $dealers, string $br
         $ctx = ohCtx_($meta); $asof = ohAsof_($period); $brands = $brandFilter !== '' ? [$brandFilter] : array_map(fn($b) => js_upper(text_($b)), anaDeviceBrands_($meta));
         foreach ($dealers as $d) foreach ($brands as $b) { $o = ohOwner_($ctx, $d, $b, $asof); if ($o['nik'] === '') continue; $rows[] = ['dealer' => $d, 'brand' => $b] + $o; }
     }
+    $past = strcmp($period, jkt_date('Y-m')) < 0; $nowCtx = $past ? ohCtx_($meta) : null; $today = jkt_date('Y-m-d');
     foreach ($rows as $r) {
         if ($sc !== null && !isset($sc[(string) $r['nik']])) continue;
         $c = $meta['customers'][$r['dealer']] ?? [];
-        $out[] = ['dealer' => $r['dealer'], 'dealerNama' => text_($c['nama'] ?? ''), 'kota' => text_($c['kota'] ?? ''), 'brand' => $r['brand'], 'nik' => $r['nik'], 'nama' => $r['nama'], 'role' => $r['role'], 'big' => $r['big'], 'region' => $r['region'], 'atasan' => $r['atasan'], 'src' => $r['src']];
+        $nw = $past ? ohOwner_($nowCtx, $r['dealer'], $r['brand'], $today) : null;
+        $out[] = ($past ? ['nowNik' => $nw['nik'], 'nowNama' => $nw['nama']] : []) + ['dealer' => $r['dealer'], 'dealerNama' => text_($c['nama'] ?? ''), 'kota' => text_($c['kota'] ?? ''), 'brand' => $r['brand'], 'nik' => $r['nik'], 'nama' => $r['nama'], 'role' => $r['role'], 'big' => $r['big'], 'region' => $r['region'], 'atasan' => $r['atasan'], 'src' => $r['src']];
     }
-    return ['rows' => $out, 'locked' => (bool) $sm, 'asof' => $sm ? $sm['asof'] : ohAsof_($period), 'takenAt' => $sm ? $sm['taken_at'] : ''];
+    return ['rows' => $out, 'past' => $past, 'locked' => (bool) $sm, 'asof' => $sm ? $sm['asof'] : ohAsof_($period), 'takenAt' => $sm ? $sm['taken_at'] : ''];
 }
 
 function apiOwnerHistory($token, $f = null) {

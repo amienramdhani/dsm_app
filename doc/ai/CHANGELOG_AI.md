@@ -1525,3 +1525,35 @@ Validation:
 
 ## 2026-12-08 · Alamat pendek DOS Internal
 - dos-scm.php dan dos-lihat.php (root): redirect 302 ke assets/dos/scm.html dan lihat.html. Tanpa ubah .htaccess. Panel Admin dos_admin.js menampilkan alamat pendek.
+
+## 2026-12-08 · DOS Internal: PIN ketikan sendiri + panel Admin dirapikan
+- Permintaan Bro Ary: PIN bisa dibuat sendiri, bukan hanya generate; panel Admin jelek dan font tidak konsisten (mockup: doc/mockup/2026-12-08/dsm-dos-admin-panel.html, "gas").
+- lib/dos_internal.php: `dosPinChoose_` (PIN kosong = otomatis; diketik = 6 angka, unik, ditolak bila mudah ditebak: angka sama, berurutan naik/turun, berulang 12 12 12 / 123 123), dipakai op add, reset, viewReset. Ganti PIN sendiri oleh SCM juga menolak PIN lemah. Balasan: `pin` hanya bila otomatis, `custom` bila diketik.
+- assets/dos_admin.js ditulis ulang: kartu mint, alamat halaman dengan tombol SALIN, tabel gaya abu, pill status, kotak PIN BARU, popup PIN dengan SALIN PIN. Semua font Inter dipaksa; isi tabel 11px sama dengan header (CSS DSM menimpa ukuran, dilawan dengan selector #app #main #view). searchable.js: versi aset dos_admin naik ke 20261208b.
+- Tes: tools/tests/dos_internal_test.php 51 lulus. Panel dirender dengan CSS asli DSM (index.php) di Chromium 1440 dan 390 dengan rpc tiruan: satu keluarga font, tanpa error console, tanpa scroll horizontal. Belum dites di aplikasi DSM sungguhan.
+
+## 2026-12-08 · Riwayat Transfer: batalkan PER DEALER
+- Permintaan Bro Ary: membatalkan satu entri lama (mis. urutan ke-10) tanpa ikut membatalkan entri yang lebih baru; pratinjau harus menampilkan dealer kembali ke siapa ("gas").
+- lib/transfer_undo.php: `undoScan_` (dealer yang berubah vs foto `before` entri; OK = punya baris tulisan entri itu dan tidak ada yang lebih baru, KONFLIK = sudah diubah lagi), `undoApply_` (kembalikan baris DBA, Dealer_Assignment_History, dan NIK di Master_Customer hanya untuk dealer terpilih), `apiTransferUndoPreview`, `apiTransferUndoSelective` (checkpoint, publish ulang, audit TRANSFER_UNDO_DEALER, rollback bila gagal). Opsi aktifkan lagi akun Sales untuk entri Resign (NIK sumber dicari dari Portfolio_Exit yang ditulis entri itu). UNDO_KEEP 15 → 30. Daftar riwayat menambah flag `selective`.
+- api.php: dua RPC baru terdaftar (Selective juga di DSM_WRITE_FNS, diblokir di Demo). assets/dsm.js: tombol BATALKAN PER DEALER dan layar pratinjau (openUndoDealer). panduan-content.js: topik "Riwayat Transfer: batalkan per dealer".
+- Batasan: target (Target_Input/Target_Periode/_kk_target) TIDAK dikembalikan; dealer yang berubah tanpa jejak waktu (edit master manual) tidak disentuh; perubahan dari upload Excel atau PIC Dealer Brand tidak ada di riwayat.
+- Tes: tools/tests/transfer_undo_selective_test.php (12 lulus, grid buatan). UI dirender di Chromium dengan rpc tiruan. BELUM dites dengan data asli dan server: coba satu entri dulu, baca pratinjau sebelum konfirmasi.
+
+
+## 2026-12-08 · Riwayat pemilik dealer: bisa pilih 6 bulan lalu
+- Laporan Bro Ary: dropdown PERIODE hanya menampilkan bulan berjalan (bulan lalu belum dikunci dan belum punya foto). lib/owner_snapshot.php `apiOwnerHistoryBoot` menambah 6 bulan terakhir yang belum dikunci; backend memang sudah menghitung periode belum dikunci dari penugasan berlaku-tanggal (posisi akhir bulan), jadi tidak ada perubahan hitungan.
+- assets/owner_history.js: label "belum dikunci" dan keterangan "DIHITUNG ULANG DARI RIWAYAT PENUGASAN · POSISI AKHIR BULAN · JABATAN DAN REGION DATA TERKINI" untuk bulan lalu. Pemilik (NIK) sesuai penugasan berlaku-tanggal; nama jabatan dan region memakai data terkini.
+- Belum dites dengan data asli (cek dealer 320.887 pada periode 2026-11).
+
+## 2026-12-08 · Riwayat pemilik dealer: KEMBALIKAN KE PEMILIK PERIODE INI
+- Permintaan Bro Ary (mockup doc/mockup/2026-12-08/dsm-owner-history-kembalikan.html, "gas"): assignment salah dari upload/PIC Dealer Brand tidak ada di Riwayat Transfer dan belum ada fitur hapus assignment; panel Riwayat pemilik dealer dapat tombol pengembalian ke posisi akhir bulan lalu.
+- lib/owner_restore.php (baru): `orRestoreDealer_` murni (hapus penugasan dealer-brand ACTIVE dengan mulai > akhir periode, buka lagi baris yang berlaku saat itu dan dicap pelaku/waktu; bila pemilik periode itu hanya terbaca dari Dealer_Assignment_History/master, riwayat generik dealer dibereskan sama dan NIK master hanya diubah bila diisi oleh perubahan yang dihapus; hasil disimulasikan, yang tidak bisa dipulihkan dilewati), `apiOwnerRestorePreview`, `apiOwnerRestoreApply` (checkpoint, publish ulang, audit OWNER_RESTORE, rollback bila gagal, terdaftar di Riwayat Transfer sebagai TRANSFER sehingga bisa dibatalkan per dealer). Hanya periode yang sudah lewat; maksimal 400 dealer-brand; Admin biasa dibatasi kewenangan pemilik asal dan tujuan.
+- lib/owner_snapshot.php: boot memuat 6 bulan lalu; ohRows_ menambah `past`, `nowNik`, `nowNama` untuk periode lalu. api.php: 2 RPC (Apply di DSM_WRITE_FNS, diblokir Demo).
+- assets/owner_history.js: kolom PEMILIK PERIODE INI dan PEMILIK SEKARANG, kotak centang, tombol KEMBALIKAN KE PEMILIK PERIODE INI, layar pratinjau. Tombol kotak 32px sudut 6px (bukan kapsul), dropdown pakai dsmSearchable (gaya DSM). assets/dsm.js: tombol batalkan per dealer juga dikotakkan. panduan-content.js: topik baru. searchable.js: versi owner_history naik.
+- Tes: tools/tests/owner_restore_test.php (12 lulus, data buatan, termasuk VAC lalu THEO, riwayat generik, master tidak ditimpa). UI dirender dengan CSS asli DSM di Chromium. BELUM dites dengan data asli dan server: cek satu dealer dulu (320.887 periode 2026-11) dan baca pratinjau.
+
+
+## 2026-12-08 · Riwayat pemilik dealer: audit dsm-ui (label wilayah + HP 390)
+- assets/owner_history.js: kolom "Big Region / Region" jadi "Region / Sub Region" (aturan istilah wilayah; mockup memang memakainya); grid `.ohWrap` diberi `minmax(0,1fr)` supaya tabel lebar tidak melebarkan filter di HP 390 (tabel menggeser horizontal di dalam kotaknya); filter satu kolom bila sempit. searchable.js: versi owner_history naik ke 20261208b.
+- Dicek di Chromium 390x844 dan 1440x900 dengan dsm.css + table_head.css + ui_rules.css asli: tanpa scroll horizontal pada body, tanpa overlap, tombol 32px sudut 6px, tanpa error console. CSV export tidak diubah (header BIG REGION/REGION tetap, aturan: export tidak diubah).
+- Catatan: panel Riwayat Transfer (tombol BATALKAN PER DEALER dan layar pratinjau) dibuat tanpa mockup HTML terpisah (disetujui lewat deskripsi teks + "gas"); perlu persetujuan visual Bro Ary setelah deploy.
