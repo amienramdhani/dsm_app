@@ -248,6 +248,8 @@ function apiTargetGet($token, $period = null, $big = null, $sub = null) {
     $ppl = targetScope_($db, $u, $big, $sub); $cols = []; $rows = []; $tv = [];
     foreach ($db['meta']['targets'] ?? [] as $t) if ($t['period'] === $period) $tv[(string) $t['nik']][targetKey_($t['metric'], $t['brand'], $t['indicator'] ?? '')] = $t['target'];
     foreach ($ppl as $p) {
+        // 9 Des 2026: sales berakun NONAKTIF tidak tampil di Edit Target, kecuali periode ini sudah ada isi targetnya (supaya total ASM tidak berubah diam-diam).
+        if (function_exists('isInactiveSales_') && isInactiveSales_($p) && empty($tv[(string) $p['nik']])) continue;
         $need = [];
         foreach (array_merge(targetPolicyFor_($db, $period, $p), targetAsmPolicyFor_($db, $period, $p)) as $c) {
             $k = targetKey_($c['metric'], $c['brand'], $c['indicator'] ?? '');

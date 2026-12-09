@@ -465,7 +465,9 @@ function targetInputCols_(array $heads): array {
         if (isset($seen[$h])) fail_('Target_Input: kolom "' . $h . '" dobel (kolom ' . $seen[$h] . ' dan ' . ($i + 1) . ').');
         $seen[$h] = $i + 1;
         if (in_array($h, TARGET_INPUT_FIXED, true)) continue;
-        if (!preg_match('/^(ST|DA|NOO|IDDLE|OMZET|SO) (.+)$/u', $h, $m)) fail_('Target_Input: header "' . $h . '" tidak dikenali. Pakai format ST <BRAND>, DA <BRAND>, NOO <BRAND>, IDDLE <BRAND>, OMZET <BRAND>, atau SO <BRAND>.');
+        // 9 Des 2026: semua metrik di TARGET_INPUT_METRIC dikenali (dulu RECOVERY/REACTIVATION/ACTIVATION/RETENTION/MOD ditolak walau ditulis sendiri oleh Edit Target).
+        $keys = array_keys(TARGET_INPUT_METRIC); usort($keys, fn($a, $b) => strlen($b) - strlen($a));
+        if (!preg_match('/^(' . implode('|', array_map(fn($k) => preg_quote($k, '/'), $keys)) . ') (.+)$/u', $h, $m)) fail_('Target_Input: header "' . $h . '" tidak dikenali. Pakai format <METRIK> <BRAND>, metrik: ' . implode(', ', array_keys(TARGET_INPUT_METRIC)) . '.');
         $cols[] = ['i' => $i, 'metric' => TARGET_INPUT_METRIC[$m[1]], 'brand' => js_trim($m[2])];
     }
     foreach (['PERIODE TARGET', 'NIK SALES'] as $k) if (!isset($seen[$k])) fail_('Target_Input: kolom wajib ' . $k . ' tidak ada.');
