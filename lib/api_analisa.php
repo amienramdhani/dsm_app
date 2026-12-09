@@ -445,7 +445,7 @@ function apiWeeklySales($token, $period, $selection = null, $brand = null) {
 const ANA_MOVE_MAP = ['PROSPECT' => 'RECOVERY', 'INACTIVE' => 'RECOVERY', 'IDLE' => 'REACTIVATION', 'PASSIVE' => 'ACTIVATION', 'ACTIVE' => 'RETENTION'];
 function anaMove_(array $db, string $period, array $ids, callable $qtyIn, callable $cust, callable $ownerNik, callable $ownerName, callable $isClosed, array $brands, bool $withStat = false): array {
     $L = function_exists('dsLocked_') ? dsLocked_($db, $period) : ['brand' => [], 'months' => []];
-    $hide = function_exists('brandHiddenHome_') ? array_flip(brandHiddenHome_()) : [];
+    $hide = function_exists('brandHidden_') ? array_flip(brandHidden_()) : [];
     $brands = array_values(array_filter($brands, fn($b) => !isset($hide[js_upper((string) $b)])));
     // 2026-12-02 status bulan ini = rumus status yang sama, jendela digeser memasukkan transaksi bulan berjalan (P-2..P).
     $N = function_exists('dsComputeRaw_') ? PortalCore::memo('anaMoveNow', PortalCore::vid($db) . '|' . $period, fn() => dsComputeRaw_(dsBase_($db), dsPm_(dsMi_($period) + 1))) : ['brand' => []];

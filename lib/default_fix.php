@@ -32,13 +32,14 @@ function dfPlan_(array $dealers): array {
 }
 
 function dfGather_(array $db): array {
-    $today = jkt_date('Y-m-d'); $idx = dbaIndex_(); $out = [];
-    foreach ($idx as $dealer => $byBrand) {
-        $c = $db['meta']['customers'][$dealer] ?? null; if (!$c) continue;
-        $owners = []; // hanya brand yang punya penugasan aktif hari ini
-        foreach ($byBrand as $brand => $_) { $a = dbaAt_($idx, (string) $dealer, (string) $brand, $today); if ($a) $owners[$brand] = (string) $a['nik']; }
-        if (!$owners) continue;
-        $out[(string) $dealer] = ['nama' => js_or(text_($c['nama'] ?? null), (string) $dealer), 'area' => text_($c['region'] ?? $c['portfolio'] ?? null), 'master' => dbaMasterNik_($db, (string) $dealer), 'owners' => $owners];
+    // 9 Des 2026: brand tanpa PIC yang PERNAH DIJUAL dealer jatuh ke default → default masih memegangnya → bukan basi.
+    $today = jkt_date('Y-m-d'); $idx = dbaIndex_(); $primary = dbaPrimaryBrands_(); $st = dtdStEver_($db); $out = [];
+    foreach ($idx as $dealer => $_) {
+        $dealer = (string) $dealer; $c = $db['meta']['customers'][$dealer] ?? null; if (!$c) continue;
+        $master = dbaMasterNik_($db, $dealer); $owners = [];
+        // Brand dihitung bila punya PIC aktif ATAU pernah ada ST di dealer ini. Brand yang belum pernah dijual dealer tidak membuat default "masih dipakai".
+        foreach ($primary as $b) { $a = dbaAt_($idx, $dealer, $b, $today); if ($a) $owners[$b] = (string) $a['nik']; elseif (isset($st[$dealer][$b])) $owners[$b] = $master; }
+        $out[$dealer] = ['nama' => js_or(text_($c['nama'] ?? null), $dealer), 'area' => text_($c['region'] ?? $c['portfolio'] ?? null), 'master' => $master, 'owners' => $owners];
     }
     return $out;
 }

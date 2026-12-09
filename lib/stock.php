@@ -164,7 +164,7 @@ final class StockCore {
         }
         $filter = $filter ?? [];
         /* 2026-12-01 brand yang disembunyikan di Beranda tidak tampil & tidak dihitung di DOS (hanya bila pemanggil minta hideHome). */
-        if (truthy($filter['hideHome'] ?? null) && function_exists('brandHiddenHome_')) { $hh = array_flip(brandHiddenHome_()); if ($hh) $rows = array_values(array_filter($rows, fn($r) => !isset($hh[js_upper((string) $r['brand'])]))); }
+        if (truthy($filter['hideHome'] ?? null) && function_exists('brandHidden_')) { $hh = array_flip(brandHidden_()); if ($hh) $rows = array_values(array_filter($rows, fn($r) => !isset($hh[js_upper((string) $r['brand'])]))); }
         $q = isset($filter['query']) && truthy($filter['query']) ? js_lower(js_str($filter['query'])) : null;
         $rows = js_filter($rows, fn($r) => (!truthy($filter['region'] ?? null) || $filter['region'] === 'ALL' || $r['big'] === $filter['region']) && (!truthy($filter['subRegion'] ?? null) || $filter['subRegion'] === 'ALL' || $r['region'] === $filter['subRegion']) && (!truthy($filter['brand'] ?? null) || $filter['brand'] === 'ALL' || $r['brand'] === $filter['brand']) && (!truthy($filter['type'] ?? null) || $filter['type'] === 'ALL' || $r['type'] === $filter['type']) && (!truthy($filter['status'] ?? null) || $filter['status'] === 'ALL' || $r['status'] === $filter['status']) && ($q === null || str_contains(js_lower($r['nama'] . ' ' . $r['customer'] . ' ' . $r['type'] . ' ' . $r['sales']), $q)));
         $rows = js_sort($rows, fn($a, $b) => lc($a['nama'], $b['nama']) ?: lc($a['brand'], $b['brand']) ?: lc($a['type'], $b['type']));

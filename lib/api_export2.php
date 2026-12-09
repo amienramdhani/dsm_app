@@ -31,7 +31,8 @@ function brandExportSalesFor_(array $db, array $u): array {
 function apiBrandExportOptions($token) {
     $db = snapshot_(); $u = exportGuard_($token, 'BRAND', $db); $access = brandExportAccess_($db, $u); $sales = brandExportSalesFor_($db, $u); $subs = [];
     foreach ($access['subParents'] as $big) { $x = []; foreach ($sales as $p) if (($p['wilayah'] ?? null) === $big) { $s = brandExportSubRegion_($p); if ($s !== '') $x[] = $s; } $subs[$big] = uniqSorted_($x); }
-    return ['brands' => brandExportDeviceBrands_($db['meta']), 'bigRegions' => $access['big'], 'subParents' => $access['subParents'], 'subRegions' => js_obj($subs), 'defaultBig' => in_array($u['wilayah'] ?? null, $access['subParents'], true) ? $u['wilayah'] : ($access['subParents'][0] ?? '')];
+    $hb = array_flip(brandHidden_()); $subs = array_map(fn($l) => regionKeepSub_($db['meta'], $l), $subs); $sp = regionKeepBig_($db['meta'], $access['subParents']);
+    return ['brands' => array_values(array_filter(brandExportDeviceBrands_($db['meta']), fn($b) => !isset($hb[js_upper($b)]))), 'bigRegions' => regionKeepBig_($db['meta'], $access['big']), 'subParents' => $sp, 'subRegions' => js_obj(array_intersect_key($subs, array_flip($sp))), 'defaultBig' => in_array($u['wilayah'] ?? null, $access['subParents'], true) ? $u['wilayah'] : ($access['subParents'][0] ?? '')];
 }
 function brandExportParseList_($value, string $label): array {
     if (!is_array($value) || !array_is_list($value)) fail_($label . ' tidak valid.');
@@ -192,7 +193,7 @@ function apiBrandExportData($token, $period = null, $selection = null) {
 // ---------------- DOS export ----------------
 function dosExportGuard_($token, array $db): array { return exportGuard_($token, 'DOS', $db); }
 /* 2026-12-01 brand tersembunyi di Beranda tidak ikut export DOS (samakan dengan halaman DOS). */
-function dosExportBrands_(array $meta): array { $hh = function_exists('brandHiddenHome_') ? array_flip(brandHiddenHome_()) : []; return array_values(array_filter(brandExportDeviceBrands_($meta), fn($b) => !isset($hh[js_upper((string) $b)]))); }
+function dosExportBrands_(array $meta): array { $hh = function_exists('brandHidden_') ? array_flip(brandHidden_()) : []; return array_values(array_filter(brandExportDeviceBrands_($meta), fn($b) => !isset($hh[js_upper((string) $b)]))); }
 function dosExportSub_($p): string { $p = is_array($p) ? $p : []; return text_(js_or($p['portfolio'] ?? null, $p['region'] ?? null)); }
 function dosExportAccess_(array $db, array $u): array {
     $people = $db['meta']['people']; $sales = array_values(js_filter($people, fn($p) => truthy($p['sales'] ?? null))); $allBig = RegionCore::regions($db['meta']);
@@ -205,7 +206,8 @@ function dosExportAccess_(array $db, array $u): array {
 }
 function apiDOSExportOptions($token) {
     $db = snapshot_(); $u = dosExportGuard_($token, $db); $a = dosExportAccess_($db, $u);
-    return ['brands' => dosExportBrands_($db['meta']), 'bigRegions' => $a['bigs'], 'subParents' => $a['bigs'], 'subRegions' => js_obj($a['subs']), 'defaultBig' => in_array($u['wilayah'] ?? null, $a['bigs'], true) ? $u['wilayah'] : ($a['bigs'][0] ?? '')];
+    $bg = regionKeepBig_($db['meta'], $a['bigs']); $ss = []; foreach ($a['subs'] as $k => $l) if (in_array($k, $bg, true)) $ss[$k] = regionKeepSub_($db['meta'], (array) $l);
+    return ['brands' => dosExportBrands_($db['meta']), 'bigRegions' => $bg, 'subParents' => $bg, 'subRegions' => js_obj($ss), 'defaultBig' => in_array($u['wilayah'] ?? null, $a['bigs'], true) ? $u['wilayah'] : ($a['bigs'][0] ?? '')];
 }
 function dosExportPerson_(array $people, $nik) { return js_find($people, fn($p) => $p['nik'] === $nik); }
 function dosExportScope_(array $db, array $u, array $selection): array {
@@ -476,7 +478,7 @@ function apiDOS($token, $period = null, $selection = null, $filter = null, $page
         $totOut = []; foreach ($tot as $b => $t) { $okAvg = $wr ? $t['okSo'] / $soD : null; $totOut[$b] = ['st' => $t['st'], 'so' => $t['so'], 'stock' => $t['stock'], 'sellout' => $t['sellout'], 'dos' => $cov && $okAvg > 0 ? $t['ok'] / $okAvg : null, 'nST' => $t['nST'], 'nSO' => $t['nSO'], 'nStock' => $t['nStock'], 'nSell' => $t['nSell']]; }
         $count = count($dl); $n = pageIdx_($page, $count, $size);
         return ['ready' => true, 'view' => 'WIDE', 'asof' => $r['asof'], 'from' => $r['from'], 'stCut' => $r['stCut'], 'soCut' => $r['soCut'], 'soDays' => $soD, 'basis' => $r['basis'], 'base' => StockCore::BASE, 'total' => $r['total'], 'regions' => $r['regions'] ?? [], 'regionBrands' => js_obj([]),
-            'wideBrands' => $brands, 'wideBrand' => $oneB, 'hideBrands' => function_exists('brandHiddenHome_') ? brandHiddenHome_() : [], 'wideTotal' => js_obj($totOut), 'wide' => truthy($f['all'] ?? null) ? $dl : array_slice($dl, $n * $size, $size), 'count' => $count, 'page' => $n, 'pageSize' => $size, 'rows' => [], 'brands' => $r['brands'], 'statusCount' => js_obj([]), 'covered' => $cov, 'windowReady' => $wr, 'zeroAssumed' => $r['zeroAssumed'] ?? false, 'regionStatus' => $r['regionStatus'] ?? []];
+            'wideBrands' => $brands, 'wideBrand' => $oneB, 'hideBrands' => function_exists('brandHidden_') ? brandHidden_() : [], 'wideTotal' => js_obj($totOut), 'wide' => truthy($f['all'] ?? null) ? $dl : array_slice($dl, $n * $size, $size), 'count' => $count, 'page' => $n, 'pageSize' => $size, 'rows' => [], 'brands' => $r['brands'], 'statusCount' => js_obj([]), 'covered' => $cov, 'windowReady' => $wr, 'zeroAssumed' => $r['zeroAssumed'] ?? false, 'regionStatus' => $r['regionStatus'] ?? []];
     }
     if (($f['view'] ?? null) === 'BRAND') { $r['brands'] = sortRecords_($r['brands'], $f['sort'] ?? null, [fn($t) => $t['nama'], fn($t) => $t['brand'], fn($t) => $t['stock'], fn($t) => $t['sellout'], fn($t) => $t['avg'], fn($t) => $t['dos'], fn($t) => $t['low']]); $count = count($r['brands']); }
     else { $r['rows'] = sortRecords_($r['rows'], $f['sort'] ?? null, [fn($t) => $t['nama'], fn($t) => $t['sales'], fn($t) => $t['brand'], fn($t) => $t['type'], fn($t) => $t['stock'], fn($t) => $t['sellout'], fn($t) => $t['avg'], fn($t) => $t['dos'], fn($t) => $t['status']]); $count = count($r['rows']); }
@@ -485,7 +487,7 @@ function apiDOS($token, $period = null, $selection = null, $filter = null, $page
     foreach ($r['rows'] as $x) { $rk = (string) ($top ? $x['big'] : $x['region']); $b = (string) $x['brand']; if (!isset($rb[$rk][$b])) $rb[$rk][$b] = ['brand' => $b, 'stock' => 0, 'sellout' => 0, 'ok' => 0, 'okSo' => 0, 'low' => 0, 'd' => []];
         $a = &$rb[$rk][$b]; $a['stock'] += $x['stock']; $a['sellout'] += $x['sellout']; if (($x['status'] ?? '') !== 'PERLU CEK DATA') { $a['ok'] += $x['stock']; $a['okSo'] += $x['sellout']; } if (in_array($x['status'] ?? '', ['MENIPIS', 'HABIS'], true)) $a['low']++; $a['d'][(string) $x['customer']] = 1; unset($a); }
     $out = []; foreach ($rb as $rk => $bs) { $out[$rk] = array_values(array_map(fn($a) => ['brand' => $a['brand'], 'stock' => $a['stock'], 'sellout' => $a['sellout'], 'avg' => $wr ? $a['sellout'] / $soD : null, 'dos' => $cov && $wr && $a['okSo'] > 0 ? $a['ok'] / ($a['okSo'] / $soD) : null, 'low' => $a['low'], 'dealerCount' => count($a['d'])], $bs)); }
-    $r['regionBrands'] = js_obj($out); $r['hideBrands'] = function_exists('brandHiddenHome_') ? brandHiddenHome_() : [];
+    $r['regionBrands'] = js_obj($out); $r['hideBrands'] = function_exists('brandHidden_') ? brandHidden_() : [];
     if (($f['view'] ?? null) !== 'BRAND') {
         /* v7 DOS (mockup 2026-11-24 dsm-dos-opsi): jumlah per kondisi + urutan bawaan kondisi terparah dulu */
         $sc = []; foreach ($r['rows'] as $t) { $k = (string) ($t['status'] ?? ''); if ($k !== '') $sc[$k] = ($sc[$k] ?? 0) + 1; } $r['statusCount'] = js_obj($sc);

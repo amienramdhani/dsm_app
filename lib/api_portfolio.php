@@ -148,6 +148,7 @@ function ptVacCreate_($token,$sourceNik,?string $wantName,bool $shareOk=false){
     });
 }
 function ptConflicts_(array $dealers, array $eff): ?array {
+    return null; // 9 Des 2026: perubahan yang lebih baru kini ditangani otomatis di ptAssignDealer_, tidak perlu peringatan/penolakan.
     $ids=[]; foreach($dealers as $d)$ids[$d['dealer']]=1; if(!$ids)return null;
     $latest=''; $hit=[];
     foreach(dbaRows_() as $r){ if($r['status']!=='ACTIVE'||!isset($ids[$r['dealer']]))continue; if(strcmp($r['from'],$eff['date'])>0){ $hit[$r['dealer']]=1; if(strcmp($r['from'],$latest)>0)$latest=$r['from']; } }
@@ -198,14 +199,24 @@ function ptMoveKk_(string $src,array $alloc,string $actor):void{
     if(function_exists('kkReset_'))kkReset_();
 }
 function ptAssignDealer_(array $db,array $u,string $src,string $dealer,string $to,string $date,string $reason,bool $future):int{
-    $n=0;$idx=dbaIndex_();foreach(dbaPrimaryBrands_() as $b){$o=dealerBrandOwner_($db,$dealer,$b,$date,$idx);if($o['nik']!==$src)continue;dbaSet_($db,$u,$dealer,$b,$to,$date,$reason,'PORTFOLIO_TRANSFER',$future);$idx=dbaIndex_();$n++;}
-    $gi=portfolioAssignmentIndex_();$master=dbaMasterNik_($db,$dealer);if(portfolioOwnerAt_($gi,$dealer,$date,$master)===$src){$hist=optionalTable_('Dealer_Assignment_History');$next=[];$now=iso_now();
-        foreach($hist as $h){if(text_($h['KODE CUSTOMER']??'')!==$dealer){$next[]=$h;continue;}$f=text_($h['BERLAKU_MULAI']??'');$t=text_($h['BERLAKU_SAMPAI']??'');if($f!==''&&$f>$date&&($t===''||$t>=$date))fail_('Sudah ada assignment dealer masa depan: '.$dealer);if($f===$date)continue;if($f!==''&&$f<$date&&($t===''||$t>=$date))$h['BERLAKU_SAMPAI']=dayAfter_($date,-1);$next[]=$h;}
-        $hasBase=false;foreach($next as $h)if(text_($h['KODE CUSTOMER']??'')===$dealer&&text_($h['NIK SALES']??'')===$src&&text_($h['BERLAKU_SAMPAI']??'')===dayAfter_($date,-1)){$hasBase=true;break;}
-        if(!$hasBase&&$master===$src)$next[]=['KODE CUSTOMER'=>$dealer,'NIK SALES'=>$src,'BERLAKU_MULAI'=>'','BERLAKU_SAMPAI'=>dayAfter_($date,-1),'SUMBER'=>'SEED','NOTE'=>'Owner sebelum alih portofolio','UPDATED_BY'=>$u['nik'],'UPDATED_AT'=>$now];
-        $next[]=['KODE CUSTOMER'=>$dealer,'NIK SALES'=>$to,'BERLAKU_MULAI'=>$date,'BERLAKU_SAMPAI'=>'','SUMBER'=>'PORTFOLIO_TRANSFER','NOTE'=>$reason,'UPDATED_BY'=>$u['nik'],'UPDATED_AT'=>$now];
+    /* 9 Des 2026: "pindah ya pindah". Dealer-brand yang baru dipegang sumber SESUDAH tanggal efektif (mis. masuk VACANT 12-04) ikut pindah mulai tanggal itu;
+       perubahan masa depan milik sumber/penerima diganti, milik orang lain dipertahankan (assignment baru berhenti sehari sebelumnya). Tidak lagi ditolak. */
+    $today=jkt_date('Y-m-d');$n=0;$idx=dbaIndex_();
+    foreach(dbaPrimaryBrands_() as $b){$o=dealerBrandOwner_($db,$dealer,$b,$date,$idx);$f=$o['nik']===$src?$date:'';
+        if($f===''){foreach($idx[$dealer][$b]??[] as $r)if($r['status']==='ACTIVE'&&$r['nik']===$src&&$r['from']>$date&&($f===''||$r['from']<$f))$f=$r['from'];}
+        if($f==='')continue;dbaSet_($db,$u,$dealer,$b,$to,$f,$reason,'PORTFOLIO_TRANSFER',$future||$f>$today,[$src]);$idx=dbaIndex_();$n++;}
+    $gi=portfolioAssignmentIndex_();$master=dbaMasterNik_($db,$dealer);$gd=portfolioOwnerAt_($gi,$dealer,$date,$master)===$src?$date:'';
+    $hist=optionalTable_('Dealer_Assignment_History');
+    if($gd===''){foreach($hist as $h)if(text_($h['KODE CUSTOMER']??'')===$dealer&&text_($h['NIK SALES']??'')===$src){$f=text_($h['BERLAKU_MULAI']??'');if($f!==''&&$f>$date&&($gd===''||$f<$gd))$gd=$f;}}
+    if($gd!==''){$next=[];$now=iso_now();$clip='';
+        foreach($hist as $h){if(text_($h['KODE CUSTOMER']??'')!==$dealer){$next[]=$h;continue;}$f=text_($h['BERLAKU_MULAI']??'');$t=text_($h['BERLAKU_SAMPAI']??'');$hn=text_($h['NIK SALES']??'');
+            if($f!==''&&$f>$gd){if($hn===$src||$hn===$to)continue;if($clip===''||$f<$clip)$clip=$f;$next[]=$h;continue;}
+            if($f===$gd)continue;if($f!==''&&$f<$gd&&($t===''||$t>=$gd))$h['BERLAKU_SAMPAI']=dayAfter_($gd,-1);$next[]=$h;}
+        $hasBase=false;foreach($next as $h)if(text_($h['KODE CUSTOMER']??'')===$dealer&&text_($h['NIK SALES']??'')===$src&&text_($h['BERLAKU_SAMPAI']??'')===dayAfter_($gd,-1)){$hasBase=true;break;}
+        if(!$hasBase&&$master===$src&&$gd===$date)$next[]=['KODE CUSTOMER'=>$dealer,'NIK SALES'=>$src,'BERLAKU_MULAI'=>'','BERLAKU_SAMPAI'=>dayAfter_($gd,-1),'SUMBER'=>'SEED','NOTE'=>'Owner sebelum alih portofolio','UPDATED_BY'=>$u['nik'],'UPDATED_AT'=>$now];
+        $next[]=['KODE CUSTOMER'=>$dealer,'NIK SALES'=>$to,'BERLAKU_MULAI'=>$gd,'BERLAKU_SAMPAI'=>$clip!==''?dayAfter_($clip,-1):'','SUMBER'=>'PORTFOLIO_TRANSFER','NOTE'=>$reason,'UPDATED_BY'=>$u['nik'],'UPDATED_AT'=>$now];
         putTable_('Dealer_Assignment_History',ASSIGNMENT_HEADERS,array_map(fn($r)=>array_map(fn($h)=>$r[$h]??'',ASSIGNMENT_HEADERS),$next));
-        if(!$future&&$master===$src){$g=readGrid_('Master_Customer');$heads=array_map('text_',$g[0]);$rows=table_('Master_Customer');foreach($rows as &$r)if(text_($r['KODE CUSTOMER']??'')===$dealer)$r['NIK SALES']=$to;unset($r);putTable_('Master_Customer',$heads,array_map(fn($r)=>array_map(fn($h)=>$r[$h]??'',$heads),$rows));}}
+        if(!$future&&$master===$src&&$clip===''){$g=readGrid_('Master_Customer');$heads=array_map('text_',$g[0]);$rows=table_('Master_Customer');foreach($rows as &$r)if(text_($r['KODE CUSTOMER']??'')===$dealer)$r['NIK SALES']=$to;unset($r);putTable_('Master_Customer',$heads,array_map(fn($r)=>array_map(fn($h)=>$r[$h]??'',$heads),$rows));}}
     return $n;
 }
 function ptPartsForPublish_(array $db,array $meta,string $period,?array $acc=null): ?array {

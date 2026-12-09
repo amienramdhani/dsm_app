@@ -564,7 +564,7 @@ function apiExec($token, $period, $selection = null) {
     }
     // Brand yang dinonaktifkan di menu Admin Brand disembunyikan dari chip/kolom Beranda (walau masih ada penjualan di periode ini). Total tetap menghitung semua brand.
     $shownBrands = $brands;
-    if (function_exists('brandHiddenHome_') && ($hh = brandHiddenHome_())) $shownBrands = array_values(array_filter($shownBrands, fn($b) => !in_array(js_upper($b), $hh, true)));
+    if (function_exists('brandHidden_') && ($hh = brandHidden_())) $shownBrands = array_values(array_filter($shownBrands, fn($b) => !in_array(js_upper($b), $hh, true)));
     if (function_exists('brandInactive_')) {
         $off = array_change_key_case(brandInactive_(), CASE_UPPER);
         if ($off) {

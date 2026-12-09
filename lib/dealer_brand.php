@@ -78,7 +78,7 @@ function dbaWrite_(array $rows): void {
     putTable_(DBA_SHEET, DBA_HEADS, $out);
 }
 /** Set one effective-dated assignment. Returns before/after owner. */
-function dbaSet_(array $db, array $u, string $dealer, string $brand, string $nik, string $from, string $note, string $source = 'MANUAL', bool $allowFuture = false, bool $replaceFuture = false): array {
+function dbaSet_(array $db, array $u, string $dealer, string $brand, string $nik, string $from, string $note, string $source = 'MANUAL', bool $allowFuture = false, $replaceFuture = false): array {
     $dealer = function_exists('custInduk_') ? custInduk_($db['meta'], text_($dealer)) : text_($dealer); $brand = js_upper(text_($brand)); $nik = text_($nik); $from = PortalCore::iso($from);
     if ($dealer === '' || !isset($db['meta']['customers'][$dealer])) fail_('Dealer tidak ditemukan: ' . $dealer);
     if (!in_array($brand, dbaPrimaryBrands_(), true)) fail_('Brand tidak valid: ' . $brand);
@@ -93,15 +93,21 @@ function dbaSet_(array $db, array $u, string $dealer, string $brand, string $nik
         if ($r['dealer'] === $dealer && $r['brand'] === $brand && $r['status'] === 'ACTIVE' && $r['from'] < $from && ($r['to'] === '' || $r['to'] >= $from)) $r['to'] = dbaDayBefore_($from);
         $next[] = $r;
     }
-    if ($replaceFuture) foreach ($next as &$r) if ($r['dealer']===$dealer && $r['brand']===$brand && $r['status']==='ACTIVE' && $r['from'] > $from) { $r['status'] = 'REPLACED'; $r['note'] = trim($r['note'] . ' · diganti transfer ' . $from . ' (' . $nik . ')'); } unset($r); // 8 Des 2026: transfer terbaru menang, assignment masa depan tidak lagi memblokir
-    foreach ($next as $r) if ($r['dealer']===$dealer && $r['brand']===$brand && $r['status']==='ACTIVE' && $r['from'] > $from && ($r['to']==='' || $r['to'] >= $from)) fail_('Sudah ada assignment masa depan untuk ' . $dealer . ' · ' . $brand . ' mulai ' . $r['from'] . '. Hapus/perbaiki assignment itu dulu.');
+    $clipTo = '';
+    if (is_array($replaceFuture)) { // 9 Des 2026 (Alihkan Portofolio): baris masa depan milik sumber/penerima diganti; milik orang lain dipertahankan, assignment baru berhenti sehari sebelumnya.
+        foreach ($next as &$r) if ($r['dealer']===$dealer && $r['brand']===$brand && $r['status']==='ACTIVE' && $r['from'] > $from) {
+            if (in_array($r['nik'], $replaceFuture, true) || $r['nik'] === $nik) { $r['status'] = 'REPLACED'; $r['note'] = trim($r['note'] . ' · diganti alih portofolio ' . $from . ' (' . $nik . ')'); }
+            elseif ($clipTo === '' || $r['from'] < $clipTo) $clipTo = $r['from'];
+        } unset($r);
+    } elseif ($replaceFuture) foreach ($next as &$r) if ($r['dealer']===$dealer && $r['brand']===$brand && $r['status']==='ACTIVE' && $r['from'] > $from) { $r['status'] = 'REPLACED'; $r['note'] = trim($r['note'] . ' · diganti transfer ' . $from . ' (' . $nik . ')'); } unset($r); // 8 Des 2026: transfer terbaru menang, assignment masa depan tidak lagi memblokir
+    if ($clipTo === '') foreach ($next as $r) if ($r['dealer']===$dealer && $r['brand']===$brand && $r['status']==='ACTIVE' && $r['from'] > $from && ($r['to']==='' || $r['to'] >= $from)) fail_('Sudah ada assignment masa depan untuk ' . $dealer . ' · ' . $brand . ' mulai ' . $r['from'] . '. Hapus/perbaiki assignment itu dulu.');
     if ($before['source'] === 'MASTER_CUSTOMER' && $before['nik'] !== '') {
         $periods = js_sort_default(array_map('strval', js_keys($db['coverage'] ?? [])));
         $baselineFrom = $periods ? ((string)$periods[0] . '-01') : dbaCutover_();
         foreach ($next as $r) if ($r['dealer']===$dealer && $r['brand']===$brand && $r['status']==='ACTIVE' && $r['to']!=='' && $r['to'] < $from && $r['to'] >= $baselineFrom) $baselineFrom = dbaDayAfter_($r['to']);
         if ($baselineFrom < $from) $next[] = ['dealer'=>$dealer,'brand'=>$brand,'nik'=>$before['nik'],'from'=>$baselineFrom,'to'=>dbaDayBefore_($from),'status'=>'ACTIVE','note'=>'BASELINE MASTER CUSTOMER','by'=>$u['nik'],'at'=>iso_now()];
     }
-    $next[] = ['dealer'=>$dealer,'brand'=>$brand,'nik'=>$nik,'from'=>$from,'to'=>'','status'=>'ACTIVE','note'=>trim($source . ($note!=='' ? ' · '.$note : '')),'by'=>$u['nik'],'at'=>iso_now()];
+    $next[] = ['dealer'=>$dealer,'brand'=>$brand,'nik'=>$nik,'from'=>$from,'to'=>$clipTo !== '' ? dbaDayBefore_($clipTo) : '','status'=>'ACTIVE','note'=>trim($source . ($note!=='' ? ' · '.$note : '')),'by'=>$u['nik'],'at'=>iso_now()];
     dbaWrite_($next);
     return ['before'=>$before,'after'=>dealerBrandOwner_($db,$dealer,$brand,$from,dbaIndex_($next))];
 }

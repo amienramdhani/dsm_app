@@ -21,6 +21,11 @@ function kpiTree_(array $db): array {
     foreach ($keys as $b) $out[] = ['big' => $b, 'subs' => js_sort_default($tree[$b])];
     return $out;
 }
+/** 9 Des 2026: brand NONAKTIF tidak ditawarkan di pilihan Atur KPI, kecuali sudah dipakai indikator (supaya baris lama tidak kosong). */
+function kpiBrandsShown_(array $brands, array $cfgs): array {
+    $off = function_exists('brandInactive_') ? array_change_key_case(brandInactive_(), CASE_UPPER) : []; if (!$off) return $brands; $js = json_encode($cfgs, JSON_UNESCAPED_UNICODE);
+    return array_values(array_filter($brands, fn($b) => !isset($off[js_upper((string) $b)]) || strpos($js, '"' . $b . '"') !== false));
+}
 function kpiProducts_(array $db): array {
     // Produk INACTIVE tetap ada di meta agar histori/transaksi lama selalu dikenali,
     // tetapi tidak ditawarkan sebagai pilihan TYPE baru di editor KPI.
@@ -85,7 +90,7 @@ function apiKpiGet($token, $period = null) {
         if ($br === 'ALL') continue;
         foreach (['QTY', 'DA'] as $mt) { $v = rbBigTarget_($db['meta'], $period, $bg, $br, $mt) ?? rbSalesTarget_($db['meta'], $period, $bg, $br, $mt); if ($v > 0) $auto[js_upper($bg) . '|' . $br . '|' . $mt] = $v; }
     }
-    return ['period' => $period, 'periods' => $periods, 'tree' => kpiTree_($db), 'cfg' => js_obj($cfg), 'asmCfg' => js_obj($asmCfg), 'rgms' => $rgms, 'brands' => $pr['brands'], 'types' => js_obj($pr['types']), 'allBigs' => $allBigs, 'autoMap' => js_obj($auto)];
+    return ['period' => $period, 'periods' => $periods, 'tree' => kpiTree_($db), 'cfg' => js_obj($cfg), 'asmCfg' => js_obj($asmCfg), 'rgms' => $rgms, 'brands' => kpiBrandsShown_($pr['brands'], [$cfg, $asmCfg]), 'types' => js_obj($pr['types']), 'allBigs' => $allBigs, 'autoMap' => js_obj($auto)];
 }
 function kpiCleanRows_($rows): array {
     if (!is_array($rows)) fail_('Data KPI tidak valid.');
@@ -263,6 +268,8 @@ function apiTargetGet($token, $period = null, $big = null, $sub = null) {
         $k = targetKey_($mt, $bn, '');
         if (!isset($cols[$k])) $cols[$k] = ['key' => $k, 'metric' => $mt, 'brand' => $bn, 'indicator' => '', 'label' => KPI_METRIC_COL[$mt] . ' ' . $bn, 'extra' => true, 'free' => true];
     } }
+    // 9 Des 2026: kolom brand NONAKTIF disembunyikan walau sudah ada isinya; kecuali masih dipakai indikator KPI periode ini (targetnya wajib bisa diisi).
+    foreach ($cols as $k => $c) if (isset($off[js_upper(text_($c['brand'] ?? ''))]) && !truthy($c['indicator'] ?? null)) unset($cols[$k]);
     $order = ['QTY' => 0, 'DA' => 1, 'MOD' => 1, 'NOO' => 2, 'IDDLE' => 3, 'OMZET' => 4, 'RECOVERY' => 5, 'REACTIVATION' => 6, 'ACTIVATION' => 7, 'RETENTION' => 8];
     $cl = js_sort(array_values($cols), fn($a, $b) => (truthy($a['indicator']) ? 1 : 0) - (truthy($b['indicator']) ? 1 : 0) ?: $order[$a['metric']] - $order[$b['metric']] ?: ($a['brand'] === 'ALL' ? -1 : ($b['brand'] === 'ALL' ? 1 : lc($a['brand'], $b['brand']))));
     $rows = js_sort($rows, fn($a, $b) => lc($a['sub'], $b['sub']) ?: lc($a['asmNama'], $b['asmNama']) ?: ($a['vac'] ? 1 : 0) - ($b['vac'] ? 1 : 0) ?: lc($a['nama'], $b['nama']));

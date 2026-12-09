@@ -1586,3 +1586,9 @@ Validation:
 - ST Generator: pemegang = pemilik PER BRAND (apiGenData.owners), bukan default dealer.
 - Baru: lib/default_fix.php + panel Admin › Dealer › Perbaiki default dealer (Super Admin; preview, alasan, undo via Riwayat transfer).
 - Tes: tools/tests/transfer_role_test.php (ASM/RGM/ADMIN/SUPER ADMIN), transfer_skip_test.php, default_fix_test.php.
+
+## 2026-12-09 · Perbaiki default dealer (bug + tampilan) & Alihkan Portofolio tanpa peringatan "perubahan lebih baru"
+- FIX default_fix: brand tanpa PIC ikut dihitung (jatuh ke default). Dealer yang default-nya masih memegang brand fallback TIDAK lagi diusulkan (contoh 028.128 hanya VILLAON ber-PIC).
+- Panel Perbaiki default dealer disamakan dengan mockup (header abu #E6EBF1, kolom checkbox kecil, NIK kecil di bawah nama, "pegang N brand", BATAL + PERBAIKI, timer simpan).
+- Alihkan Portofolio: dealer yang baru dipegang sumber sesudah tanggal efektif (mis. masuk VACANT 12-04) ikut pindah mulai tanggal itu; perubahan masa depan milik sumber/penerima diganti, milik orang lain dipertahankan (assignment baru dipotong sehari sebelumnya). Peringatan "Ada perubahan pemilik yang lebih baru" dihapus (ptConflicts_ → null). dbaSet_ $replaceFuture menerima array NIK.
+- Tes: tools/tests/dba_set_future_test.php.

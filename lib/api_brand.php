@@ -23,6 +23,19 @@ function brandInactive_(): array { $o = []; foreach (brandMaster_() as $k => $v)
 function brandGuard_($token): array { return guard_($token, true); }
 /** Brand yang disembunyikan dari chip Beranda (tetap aktif: tetap bisa diupload & masuk laporan). Disimpan di _props agar tidak mengubah tabel Master_Brand. */
 function brandHiddenHome_(): array { $j = json_decode((string) (prop_get_('BRAND_HIDE_HOME') ?? '[]'), true); return is_array($j) ? array_values(array_unique(array_map('js_upper', array_map('strval', $j)))) : []; }
+/** 9 Des 2026: brand NONAKTIF (Admin › Brand) disembunyikan dari semua daftar pilihan, sama seperti brand yang disembunyikan dari Beranda. Data lama tetap dihitung. */
+function brandHidden_(): array { return array_values(array_unique(array_merge(brandHiddenHome_(), array_map('js_upper', array_map('strval', array_keys(brandInactive_())))))); }
+/** 9 Des 2026: region/sub region tanpa Sales aktif (selain VACANT & akun nonaktif) disembunyikan dari daftar pilihan. ['big'=>[...], 'sub'=>[...]] yang MASIH dipakai. */
+function regionLive_(array $meta): array {
+    static $memo = null; if ($memo !== null) return $memo; $big = []; $sub = [];
+    foreach ($meta['people'] ?? [] as $p) {
+        if (($p['role'] ?? '') !== 'SALES' || !truthy($p['sales'] ?? null) || preg_match('/^VAC/i', (string) ($p['nik'] ?? '')) || (function_exists('isInactiveSales_') && isInactiveSales_($p))) continue;
+        $w = text_($p['wilayah'] ?? null); if ($w !== '') $big[$w] = true; $sr = text_(js_or($p['portfolio'] ?? null, $p['region'] ?? null)); if ($sr !== '') $sub[$sr] = true;
+    }
+    return $memo = ['big' => $big, 'sub' => $sub];
+}
+function regionKeepBig_(array $meta, array $list): array { $l = regionLive_($meta)['big']; return array_values(array_filter($list, fn($x) => isset($l[(string) $x]))); }
+function regionKeepSub_(array $meta, array $list): array { $l = regionLive_($meta)['sub']; return array_values(array_filter($list, fn($x) => isset($l[(string) $x]))); }
 function apiBrandHomeSet($token, $brand = null, $show = null) {
     $u = brandGuard_($token); $brand = js_upper(text_($brand)); if ($brand === '') fail_('Brand kosong.');
     return with_lock_(function () use ($u, $brand, $show) {
