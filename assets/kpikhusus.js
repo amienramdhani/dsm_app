@@ -129,8 +129,11 @@
     CP = { q: '', picked: new Set(), rules: true, over: false };
     S.tab = 'edit'; flash(null); app(); window.scrollTo?.({ top: ($('kkApp')?.getBoundingClientRect().top || 0) + window.scrollY - 80, behavior: 'smooth' });
   }
+  /* 9 Des 2026: indikator dealer + BATAS MINIMAL/MAKSIMAL per indikator (non-DOS). */
+  const KKM = { ST: 'ST', SO: 'SO', DA: 'MOD', NOO: 'NOO', ACTIVATION: 'DEALER ACTIVATION', REACTIVATION: 'DEALER REACTIVATION', RECOVERY: 'DEALER RECOVERY', RETENTION: 'DEALER RETENTION', IDDLE: 'DEALER IDDLE', DOS: 'DOS' };
+  const KKCOL = { NOO: 'NOO', ACTIVATION: 'Dealer Activation', REACTIVATION: 'Dealer Reactivation', RECOVERY: 'Dealer Recovery', RETENTION: 'Dealer Retention', IDDLE: 'Dealer IDDLE' };
   function normItem(x) {
-    const it = { ...x };
+    const it = { ...x }; if (it.m !== 'DOS') { it.min = it.min ?? 0; it.max = it.max ?? 120; }
     if (it.m === 'SO' || it.m === 'DOS') { it.basis = it.basis || 'MTD'; if (it.basis === 'R30') it.n = it.n || 30; it.cats = [...(it.cats || [])]; }
     if (it.m === 'DA') { it.mode = it.mode || 'biasa'; it.minDA = it.minDA || 2; it.must = [...(it.must || [])]; it.perProm = it.perProm || 3; }
     if (it.m === 'DOS') { it.ruleMode = it.rule ? 'custom' : 'default'; it.rule = it.rule ? toUi(it.rule) : toUi(KK.rule); }
@@ -146,8 +149,9 @@
   const chipsHtml = (list, picked, i, k, empty) => list.length ? `<div class="kkChips">${list.map(g => `<button type="button" data-act="chip" data-i="${i}" data-k="${k}" data-v="${E(g)}" class="${picked.includes(g) ? 'on' : ''}">${E(g)}</button>`).join('')}</div>` : `<div class="kkNote">${empty}</div>`;
   function itemHtml(it, i) {
     const brands = KK.brands, b = it.b;
-    const head = `<div class="kkLn"><span class="kkTy ${it.m}">${it.m}</span><select class="fi g" data-f="b" data-i="${i}"><option value="ALL" ${b === 'ALL' ? 'selected' : ''}>Semua Brand</option>${brands.map(x => `<option ${b === x ? 'selected' : ''}>${E(x)}</option>`).join('')}</select><input class="fi" style="width:80px" type="number" min="0" step="0.5" data-f="w" data-live="1" data-i="${i}" value="${it.w}" aria-label="Bobot"><span class="nt">%</span>${it.m === 'SO' || it.m === 'DOS' ? `<select class="fi" data-f="basis" data-i="${i}"><option value="MTD" ${it.basis !== 'R30' ? 'selected' : ''}>Bulan Berjalan</option><option value="R30" ${it.basis === 'R30' ? 'selected' : ''}>N Hari Terakhir</option></select>${it.basis === 'R30' ? `<input class="fi" type="number" min="3" max="90" style="width:64px" data-f="n" data-i="${i}" value="${it.n || 30}" title="Jumlah hari (3–90)"><span class="kkSub">hari</span>` : ''}` : ''}<button type="button" class="kkX" data-act="delI" data-i="${i}" aria-label="Hapus">✕</button></div>`;
+    const head = `<div class="kkLn"><span class="kkTy ${it.m}">${KKM[it.m] || it.m}</span><select class="fi g" data-f="b" data-i="${i}"><option value="ALL" ${b === 'ALL' ? 'selected' : ''}>Semua Brand</option>${brands.map(x => `<option ${b === x ? 'selected' : ''}>${E(x)}</option>`).join('')}</select><input class="fi" style="width:80px" type="number" min="0" step="0.5" data-f="w" data-live="1" data-i="${i}" value="${it.w}" aria-label="Bobot"><span class="nt">%</span>${it.m !== 'DOS' ? `<small class="nt" style="margin-left:8px">BATAS MINIMAL</small><input class="fi" style="width:64px" type="number" min="0" step="1" data-f="min" data-i="${i}" value="${it.min ?? 0}" title="Capai di bawah angka ini → skor 0"><span class="nt">%</span><small class="nt" style="margin-left:6px">BATAS MAKSIMAL</small><input class="fi" style="width:64px" type="number" min="1" step="1" data-f="max" data-i="${i}" value="${it.max ?? 120}"><span class="nt">%</span>` : ''}${it.m === 'SO' || it.m === 'DOS' ? `<select class="fi" data-f="basis" data-i="${i}"><option value="MTD" ${it.basis !== 'R30' ? 'selected' : ''}>Bulan Berjalan</option><option value="R30" ${it.basis === 'R30' ? 'selected' : ''}>N Hari Terakhir</option></select>${it.basis === 'R30' ? `<input class="fi" type="number" min="3" max="90" style="width:64px" data-f="n" data-i="${i}" value="${it.n || 30}" title="Jumlah hari (3–90)"><span class="kkSub">hari</span>` : ''}` : ''}<button type="button" class="kkX" data-act="delI" data-i="${i}" aria-label="Hapus">✕</button></div>`;
     let body = '';
+    if (KKCOL[it.m]) body = `<small class="nt">Target diisi di Edit Target (kolom ${KKCOL[it.m]}). Untuk ASM = jumlah target sales di bawahnya.</small>`;
     if (it.m === 'ST') body = `<small class="nt">Target diisi di Edit Target (kolom ST reguler) · semua dealer, tanpa filter grade.</small>`;
     if (it.m === 'SO') body = `<div><span class="kkLbl" style="margin:0 0 4px">Grade dealer</span>${chipsHtml(gradesFor(b), it.cats, i, 'cats', 'Master Grade belum terisi untuk brand ini, semua dealer ikut dihitung.')}${it.cats.length ? '' : (gradesFor(b).length ? '<small class="nt">Tidak ada yang dipilih = semua grade.</small>' : '')}</div><small class="nt">Target SO diisi di tab Target SO.</small>`;
     if (it.m === 'DA') {
@@ -165,7 +169,7 @@
     }
     return `<div class="kkInd ${it.m === 'DOS' ? 'dos' : ''}">${head}${body}</div>`;
   }
-  function totalHtml() { const t = total(), ok = Math.abs(t - 100) < 1e-4; return `<div class="kkTot ${ok ? '' : 'bad'}" id="kkTot"><span>Total Bobot (ST + SO + DA + DOS)</span><span>${+t.toFixed(2)}% ${ok ? '✓' : '(harus 100%)'}</span></div>`; }
+  function totalHtml() { const t = total(), ok = Math.abs(t - 100) < 1e-4; return `<div class="kkTot ${ok ? '' : 'bad'}" id="kkTot"><span>Total Bobot (semua indikator + DOS)</span><span>${+t.toFixed(2)}% ${ok ? '✓' : '(harus 100%)'}</span></div>`; }
   function cpHtml() {
     const p = EDIT.p; if (!p.config) return '<div class="kkNote">Simpan konfigurasi dulu, setelah itu bisa disalin ke ' + (p.role === 'ASM' ? 'ASM' : 'sales') + ' lain.</div>';
     const q = CP.q.toLowerCase(), list = KK.people.filter(x => x.role === p.role && x.nik !== p.nik && (!q || (x.nama + ' ' + x.area).toLowerCase().includes(q))).slice(0, 150);
@@ -189,16 +193,16 @@
       <div class="kkNote" id="kkEff" style="background:#EEF4FD;border-color:#D7E2F0;color:#1E3A66">${effTxt}</div>
       <label class="kkLbl">Indikator dan bobot · total 100%</label>
       ${EDIT.items.map(itemHtml).join('')}
-      <div class="kkLn" style="margin:8px 0"><button class="chip" type="button" data-act="addI" data-m="ST">+ Tambah ST</button><button class="chip" type="button" data-act="addI" data-m="SO">+ Tambah SO</button><button class="chip" type="button" data-act="addI" data-m="DA">+ Tambah DA</button><button class="chip" type="button" data-act="addI" data-m="DOS">+ Tambah DOS</button></div>
+      <div class="kkLn" style="margin:8px 0"><button class="chip" type="button" data-act="addI" data-m="ST">+ Tambah ST</button><button class="chip" type="button" data-act="addI" data-m="SO">+ Tambah SO</button><button class="chip" type="button" data-act="addI" data-m="DA">+ Tambah MOD</button><button class="chip" type="button" data-act="addI" data-m="NOO">+ Tambah NOO</button><button class="chip" type="button" data-act="addI" data-m="ACTIVATION">+ Tambah Dealer Activation</button><button class="chip" type="button" data-act="addI" data-m="REACTIVATION">+ Tambah Dealer Reactivation</button><button class="chip" type="button" data-act="addI" data-m="RECOVERY">+ Tambah Dealer Recovery</button><button class="chip" type="button" data-act="addI" data-m="RETENTION">+ Tambah Dealer Retention</button><button class="chip" type="button" data-act="addI" data-m="IDDLE">+ Tambah Dealer IDDLE</button><button class="chip" type="button" data-act="addI" data-m="DOS">+ Tambah DOS</button></div>
       ${totalHtml()}
-      <div class="kkNote">Skor kelompok = jumlah (capaian × bobot) untuk ST, SO, dan DA, ditambah poin semua baris DOS (dijumlahkan langsung dari tabel). Minimal 0. Indikator tanpa target tidak dihitung dan bobotnya dibagi ulang.${dosMax ? ` Poin DOS maksimal gabungan saat ini: <b>+${+dosMax.toFixed(2)}</b>.` : ''}</div>
+      <div class="kkNote">Skor kelompok = jumlah (capaian × bobot) untuk indikator selain DOS (capaian di bawah BATAS MINIMAL = 0, dibatasi BATAS MAKSIMAL), ditambah poin semua baris DOS (dijumlahkan langsung dari tabel). Minimal 0. Indikator tanpa target tidak dihitung dan bobotnya dibagi ulang.${dosMax ? ` Poin DOS maksimal gabungan saat ini: <b>+${+dosMax.toFixed(2)}</b>.` : ''}</div>
       <label class="kkLbl">Alasan perubahan</label><input class="fi" id="kkReason" data-live="reason" placeholder="Minimal 5 karakter" value="${E(EDIT.reason)}" style="width:100%">
       <div class="kkLn" style="margin-top:10px"><button class="chip" type="button" data-act="prev">Pratinjau</button><button class="chip primary" type="button" data-act="save">Simpan</button>${p.config ? '<button class="chip" type="button" data-act="del" style="color:#B3203A">Hapus Konfigurasi</button>' : ''}</div>
       <div id="kkMsg">${EDIT.prev || ''}</div>
       ${cpHtml()}`;
   }
   const payload = () => ({ replace: EDIT.replace, replaces: EDIT.replace ? EDIT.replaces : '', items: EDIT.items.map(i => {
-    const o = { m: i.m, b: i.b, w: parseFloat(i.w) || 0 };
+    const o = { m: i.m, b: i.b, w: parseFloat(i.w) || 0 }; if (i.m !== 'DOS') { o.min = parseFloat(i.min) || 0; o.max = parseFloat(i.max) || 120; }
     if (i.m === 'SO' || i.m === 'DOS') { o.basis = i.basis || 'MTD'; if (o.basis === 'R30') o.n = i.n || 30; o.cats = i.cats; }
     if (i.m === 'DA') { o.minDA = +i.minDA || 2; o.mode = i.mode; o.must = i.must; o.perProm = +i.perProm || 3; }
     if (i.m === 'DOS' && i.ruleMode === 'custom') o.rule = { tiers: i.rule.tiers.map(t => ({ from: +t.from, pts: +t.pts })), stok0: +i.rule.stok0, noSo: +i.rule.noSo };
@@ -258,6 +262,7 @@
   function onInput(e) {
     const t = e.target, f = t.dataset.f, live = t.dataset.live;
     if (live === 'reason' && EDIT) { EDIT.reason = t.value; return; }
+    if ((f === 'min' || f === 'max') && EDIT) { EDIT.items[+t.dataset.i][f] = t.value; return; }
     if (f === 'w' && EDIT) { const i = +t.dataset.i; EDIT.items[i].w = parseFloat(t.value) || 0; const tot = $('kkTot'); if (tot) tot.outerHTML = totalHtml(); if (EDIT.items[i].m === 'DOS') { const r = ruleOf(i), mx = ruleMax(r), ok = Math.abs((+t.value || 0) - mx) < 1e-9, pill = $('kkMx' + i); if (pill) { pill.className = ok ? 'kkOk' : 'kkWarn'; pill.textContent = ok ? 'Bobot sesuai poin maks +' + mx : 'Poin maks +' + mx + ', bobot ' + (+t.value || 0); } } return; }
     if (t.id === 'kkQ') { S.q = t.value; const b = $('kkTabBody'); const pos = t.selectionStart; b.innerHTML = listHtml(); const n = $('kkQ'); n.focus(); n.setSelectionRange(pos, pos); return; }
     if (t.id === 'kkDlQ' && S.dl) { S.dl.q = t.value; const pos = t.selectionStart; $('kkDl').innerHTML = dlHtml(); const n = $('kkDlQ'); n.focus(); n.setSelectionRange(pos, pos); return; }

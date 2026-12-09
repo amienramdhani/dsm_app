@@ -13,6 +13,9 @@
 
 const KK_GROUP = 'KPI KHUSUS';
 const KK_CAP = 120;
+const KK_METRICS = ['ST', 'SO', 'DA', 'NOO', 'ACTIVATION', 'REACTIVATION', 'RECOVERY', 'RETENTION', 'IDDLE', 'DOS'];
+const KK_MOVE_LABEL = ['NOO' => 'NOO', 'ACTIVATION' => 'Dealer Activation', 'REACTIVATION' => 'Dealer Reactivation', 'RECOVERY' => 'Dealer Recovery', 'RETENTION' => 'Dealer Retention', 'IDDLE' => 'Dealer IDDLE'];
+function kkScore_(float $ach, array $it): float { $mn = (float) ($it['min'] ?? 0); if ($mn > 0 && $ach < $mn) return 0.0; return min((float) ($it['max'] ?? KK_CAP), max(0, $ach)); }
 const KK_VER = 2;
 
 function kkSchema_(): void {
@@ -143,7 +146,8 @@ function kkItemLabel_(array $it): string {
         case 'ST': return 'ST ' . $b;
         case 'SO': return 'Sell Out ' . $b;
         case 'DA': return kkDaLabel_($it) . ($it['b'] === 'ALL' ? ' · Semua Brand' : '');
-        default: return 'DOS ' . $b;
+        case 'DOS': return 'DOS ' . $b;
+        default: return isset(KK_MOVE_LABEL[$it['m']]) ? KK_MOVE_LABEL[$it['m']] . ' ' . $b : 'DOS ' . $b;
     }
 }
 
@@ -164,10 +168,15 @@ function kkClean_(array $db, string $period, array $p, $in): array {
         $x = is_array($x) ? $x : []; $line = 'Indikator ' . ($i + 1) . ': ';
         $m = js_upper(text_($x['m'] ?? '')); $b = js_upper(text_($x['b'] ?? 'ALL')); if ($b === '') $b = 'ALL';
         $wt = kpiNum_($x['w'] ?? null);
-        if (!in_array($m, ['ST', 'SO', 'DA', 'DOS'], true)) fail_($line . 'pilih ST, SO, DA, atau DOS.');
+        if (!in_array($m, KK_METRICS, true)) fail_($line . 'pilih indikator yang tersedia.');
         if ($b !== 'ALL' && !in_array($b, $brands, true)) fail_($line . 'brand tidak dikenal.');
         if (!is_numeric($wt) || !is_finite((float) $wt) || !($wt > 0)) fail_($line . 'bobot harus > 0.');
         $it = ['m' => $m, 'b' => $b, 'w' => (float) $wt];
+        if ($m !== 'DOS') { // 9 Des 2026: BATAS MINIMAL / MAKSIMAL per indikator
+            $mn = kpiNum_($x['min'] ?? null); $mx = kpiNum_($x['max'] ?? null);
+            $it['min'] = is_numeric($mn) && $mn > 0 ? (float) $mn : 0.0; $it['max'] = is_numeric($mx) && $mx > 0 ? (float) $mx : (float) KK_CAP;
+            if ($it['min'] >= $it['max']) fail_($line . 'BATAS MINIMAL harus lebih kecil dari BATAS MAKSIMAL.');
+        }
         if ($m === 'SO' || $m === 'DOS') {
             $basis = js_upper(text_($x['basis'] ?? 'MTD')); $it['basis'] = in_array($basis, ['MTD', 'R30'], true) ? $basis : 'MTD';
             if ($it['basis'] === 'R30') { $n = (int) ($x['n'] ?? 30); if ($n < 3 || $n > 90) fail_($line . 'jumlah hari harus 3–90.'); $it['n'] = $n; }
@@ -283,7 +292,7 @@ function kkCompute_(array $db, string $period, array $ids, array $cfg): array {
     $indicators = [];
     foreach ($cfg['items'] as $it) {
         $b = $it['b']; $m = $it['m']; $ind = kkItemLabel_($it);
-        $base = ['indicator' => $m . '_' . $b . ($m === 'DA' ? '_' . ($it['id'] ?: 'REG') : ''), 'label' => $ind, 'types' => [], 'minDA' => $m === 'DA' ? $it['minDA'] : null, 'metric' => $m, 'brand' => $b, 'weight' => $it['w'], 'cap' => $m === 'DOS' ? null : KK_CAP, 'iddlePairs' => null, 'target' => null, 'actual' => null, 'ach' => null, 'score' => null, 'state' => 'BERLAKU'];
+        $base = ['indicator' => $m . '_' . $b . ($m === 'DA' ? '_' . ($it['id'] ?: 'REG') : ''), 'label' => $ind, 'types' => [], 'minDA' => $m === 'DA' ? $it['minDA'] : null, 'metric' => $m, 'brand' => $b, 'weight' => $it['w'], 'cap' => $m === 'DOS' ? null : (float) ($it['max'] ?? KK_CAP), 'min' => $m === 'DOS' ? 0 : (float) ($it['min'] ?? 0), 'iddlePairs' => null, 'target' => null, 'actual' => null, 'ach' => null, 'score' => null, 'state' => 'BERLAKU'];
         if ($m === 'ST' || $m === 'DA') {
             $rows = $rows ?? PortalCore::slice($db, $period, $ids);
             $t = PortalCore::target($db['meta'], $period, $ids, $b, $m === 'ST' ? 'QTY' : 'DA', $m === 'DA' ? $it['id'] : '');
@@ -291,7 +300,17 @@ function kkCompute_(array $db, string $period, array $ids, array $cfg): array {
             $actual = $m === 'ST' ? $a['qty'] : $a['da'];
             $base['actual'] = $actual; $base['target'] = $t['value']; $base['daId'] = $m === 'DA' ? $it['id'] : null;
             if (!($t['value'] > 0)) $base['state'] = 'TARGET BELUM DIISI';
-            else { $base['ach'] = $actual / $t['value'] * 100; $base['score'] = min(KK_CAP, max(0, $base['ach'])); }
+            else { $base['ach'] = $actual / $t['value'] * 100; $base['score'] = kkScore_($base['ach'], $it); $base['belowMin'] = ($it['min'] ?? 0) > 0 && $base['ach'] < $it['min']; }
+            $indicators[] = $base; continue;
+        }
+        if (isset(KK_MOVE_LABEL[$m])) { // 9 Des 2026: NOO, Dealer Activation/Reactivation/Recovery/Retention, IDDLE — rumus sama dengan KPI biasa
+            $rows = $rows ?? PortalCore::slice($db, $period, $ids); $pairs = null;
+            $t = PortalCore::target($db['meta'], $period, $ids, $b, $m, '');
+            $actual = $m === 'NOO' ? PortalCore::metrics($rows, $db, $period, $b, 2, 1, [], 0)['noo'] : ($m === 'IDDLE' ? PortalCore::dealerIddle($rows, $db, $period, $b, $pairs) : PortalCore::dealerMove($rows, $db, $period, $b, $m));
+            $base['actual'] = $actual; $base['target'] = $t['value'];
+            if (!($t['value'] > 0)) $base['state'] = 'TARGET BELUM DIISI';
+            elseif ($actual === null) $base['state'] = 'HISTORI ST BELUM LENGKAP';
+            else { $base['ach'] = $actual / $t['value'] * 100; $base['score'] = kkScore_($base['ach'], $it); $base['belowMin'] = ($it['min'] ?? 0) > 0 && $base['ach'] < $it['min']; }
             $indicators[] = $base; continue;
         }
         if (!$ctx) { $indicators[] = ['state' => 'SELL OUT BELUM DIPUBLIKASIKAN'] + $base; continue; }
@@ -305,16 +324,16 @@ function kkCompute_(array $db, string $period, array $ids, array $cfg): array {
         if ($m === 'SO') {
             $dtPlan = ($basis === 'MTD' && function_exists('dtgSubjectPlan_')) ? dtgSubjectPlan_($db, $period, $ids, $b, $it['cats'] ?? []) : [];
             if ($dtPlan) {
-                $dv = dtgScoreCompute_($db, $dtPlan, $b, $ctx['asof'], (float) KK_CAP);
+                $dv = dtgScoreCompute_($db, $dtPlan, $b, $ctx['asof'], (float) ($it['max'] ?? KK_CAP));
                 $base['actual'] = $dv['actual']; $base['target'] = $dv['target']; $base['targetSource'] = 'DEALER'; $base['dealerTargets'] = $dv['dealers']; $base['excluded'] = $dv['excluded'];
                 if (!($dv['target'] > 0)) $base['state'] = 'TARGET SO BELUM DIISI';
-                else { $base['ach'] = $dv['contrib'] / $dv['target'] * 100; $base['score'] = min(KK_CAP, max(0, $base['ach'])); }
+                else { $base['ach'] = $dv['contrib'] / $dv['target'] * 100; $base['score'] = kkScore_($base['ach'], $it); $base['belowMin'] = ($it['min'] ?? 0) > 0 && $base['ach'] < $it['min']; }
                 $indicators[] = $base; continue;
             }
             $t = kkSoTarget_($db, $period, $ids, $b);
             $base['actual'] = $so; $base['target'] = $t['value']; $base['targetSource'] = $t['manual'] ? ($t['upload'] ? 'CAMPUR' : 'MANUAL') : ($t['upload'] ? 'UPLOAD' : null);
             if (!($t['value'] > 0)) $base['state'] = 'TARGET SO BELUM DIISI';
-            else { $base['ach'] = $so / $t['value'] * 100; $base['score'] = min(KK_CAP, max(0, $base['ach'])); }
+            else { $base['ach'] = $so / $t['value'] * 100; $base['score'] = kkScore_($base['ach'], $it); $base['belowMin'] = ($it['min'] ?? 0) > 0 && $base['ach'] < $it['min']; }
         } else {
             $rule = kkRuleFor_($period, $it); $r = kkDosPoints_($stock, $so, $days, $rule);
             $base['actual'] = $r['dos']; $base['score'] = $r['points'];
@@ -368,6 +387,7 @@ function kkTargetNeeds_(string $period, string $nik): array {
     if (!$cfg) return $o;
     foreach ($cfg['items'] as $it) {
         if ($it['m'] === 'ST') $o[] = ['metric' => 'QTY', 'brand' => $it['b'], 'indicator' => '', 'label' => 'ST ' . $it['b']];
+        elseif (isset(KK_MOVE_LABEL[$it['m']])) $o[] = ['metric' => $it['m'], 'brand' => $it['b'], 'indicator' => '', 'label' => KK_MOVE_LABEL[$it['m']] . ' ' . $it['b']];
         elseif ($it['m'] === 'DA') { $id = $it['id'] ?? kkDaId_($it); $o[] = ['metric' => 'DA', 'brand' => $it['b'], 'indicator' => $id, 'label' => $id === '' ? 'DA ' . $it['b'] : kkDaLabel_($it)]; }
     }
     return $o;

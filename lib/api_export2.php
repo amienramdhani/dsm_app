@@ -244,7 +244,7 @@ function dosExportSum_(array $items): array {
     foreach ($items as $i) { $x['st'] += $i['st']; $x['so'] += $i['so']; $x['stock'] += $i['stock']; $x['so30'] += $i['so30']; $x['bad'] = $x['bad'] || $i['bad']; }
     $x['dos'] = !$x['bad'] && $x['so30'] > 0 ? (int) jsRound_($x['stock'] / ($x['so30'] / 30)) : 0; return $x;
 }
-function dosExportDealerRows_(array $db, string $period, array $scope, string $brand): array {
+function dosExportDealerRows_(array $db, string $period, array $scope, string $brand, int $soDays = 30): array {
     $ids = js_set($scope['ids']); $people = $db['meta']['people']; $products = $db['meta']['products'];
     $t0 = []; foreach ($products as $p) if (truthy($p['device'] ?? null) && $p['brand'] === $brand) { $x = text_(js_or($p['type'] ?? null, js_or($p['nama'] ?? null, $p['id'] ?? null))); if ($x !== '') $t0[] = $x; }
     $types = uniqSorted_($t0);
@@ -252,13 +252,15 @@ function dosExportDealerRows_(array $db, string $period, array $scope, string $b
     $dealers = js_sort($dealers, function ($a, $b) { $r = lcn_(js_or($a['nama'] ?? null, ''), js_or($b['nama'] ?? null, '')); return $r ?: lcn_((string) $a['id'], (string) $b['id']); });
     $dealerSet = []; foreach ($dealers as $c) $dealerSet[(string) $c['id']] = true;
     $asof = $db['coverage'][$period]['cutoff'] ?? null; if (!$asof) fail_('Cutoff DOS belum tersedia untuk periode pilihan.');
-    $from = StockCore::shift($asof, -29);
+    $from = StockCore::shift($asof, -($soDays - 1)); // 9 Des 2026: basis SO bisa 7/14/30/60 hari
     // Kosong dianggap 0: tidak lagi memblokir (lihat StockCore::calculate).
     $covered = true;
     $windowReady = $from !== '' && $from >= StockCore::BASE;
     $map = []; foreach ($dealers as $c) { $m = []; foreach ($types as $t) $m['k' . $t] = dosExportBlank_($t); $map['k' . $c['id']] = $m; }
     // DSM v5: saldo per dealer × SKU dari MySQL (sejak baseline sampai $asof)
-    foreach (stockBalance_($db, $asof, $from) as $t) {
+    // 9 Des 2026: saldo dihitung SEKALI per export (dulu per brand → export banyak brand sangat lama/time-out).
+    $ck0 = $asof . '|' . $from; if (!isset($GLOBALS['DOS_EXP_BAL'][$ck0])) $GLOBALS['DOS_EXP_BAL'] = [$ck0 => stockBalance_($db, $asof, $from)];
+    foreach ($GLOBALS['DOS_EXP_BAL'][$ck0] as $t) {
         if (!isset($dealerSet[(string) $t['customer']]) || !$t['n']) continue;
         $p = $products[$t['sku']] ?? null; if (!$p || !truthy($p['device'] ?? null) || $p['brand'] !== $brand) continue;
         $type = js_or(text_(js_or($p['type'] ?? null, js_or($p['nama'] ?? null, $t['sku']))), 'TANPA TYPE');
@@ -267,7 +269,9 @@ function dosExportDealerRows_(array $db, string $period, array $scope, string $b
         $x = &$map[$ck]['k' . $type]; $x['st'] += $t['st']; $x['so'] += $t['out']; $x['so30'] += $t['sellout']; unset($x);
     }
     $types = sortStr_($types);
-    $calc = function (array $x) use ($covered, $windowReady): array { $x['stock'] = $x['st'] - $x['so']; $x['bad'] = $x['stock'] < 0 || !$covered || !$windowReady; $x['dos'] = !$x['bad'] && $x['so30'] > 0 ? (int) jsRound_($x['stock'] / ($x['so30'] / 30)) : 0; return $x; };
+    // 9 Des 2026: type tanpa ST, SO, maupun stok di seluruh dealer cakupan tidak ikut export (kolom kosong semua).
+    $types = array_values(array_filter($types, function ($t) use ($map) { foreach ($map as $m) { $x = $m['k' . $t] ?? null; if ($x && ($x['st'] != 0 || $x['so'] != 0 || $x['so30'] != 0)) return true; } return false; }));
+    $calc = function (array $x) use ($covered, $windowReady, $soDays): array { $x['stock'] = $x['st'] - $x['so']; $x['bad'] = $x['stock'] < 0 || !$covered || !$windowReady; $x['dos'] = !$x['bad'] && $x['so30'] > 0 ? (int) jsRound_($x['stock'] / ($x['so30'] / $soDays)) : 0; return $x; };
     $rows = [];
     foreach ($dealers as $c) {
         $ck = 'k' . $c['id']; $items = [];
@@ -294,10 +298,11 @@ function apiDOSExportData($token, $period = null, $selection = null) {
     usort($brands, fn($a, $b) => lc($a, $b));
     $db = coverageView_($source, $period, $scope['ids'], 'PAIR', null);
     if (truthy($db['missingST'] ?? null) || truthy($db['missingSO'] ?? null)) fail_('Menunggu ST dan SO seluruh region dalam pilihan. Pilih cakupan lebih kecil atau lengkapi data.');
-    $sheets = array_map(fn($b) => dosExportDealerRows_($db, $period, $scope, $b), $brands);
+    $soDays = (int) ($selection['soDays'] ?? 30); if (!in_array($soDays, [7, 14, 30, 60], true)) $soDays = 30;
+    $sheets = array_map(fn($b) => dosExportDealerRows_($db, $period, $scope, $b, $soDays), $brands);
     audit_($u['nik'], 'DOS_XLSX_EXPORT', $period . ' ' . $scope['level'] . ' ' . $scope['label'] . ' ' . implode('|', $brands));
     $cut = $db['coverage'][$period]['cutoff'] ?? null;
-    return ['name' => 'DOS-' . $period . '-' . $scope['level'] . '.xlsx', 'period' => $period, 'level' => $scope['level'], 'scopeLabel' => $scope['label'], 'asof' => $cut ?: null, 'from' => StockCore::shift($cut ?: $period . '-01', -29), 'sheets' => $sheets];
+    return ['name' => 'DOS-' . $period . '-' . $scope['level'] . '.xlsx', 'period' => $period, 'level' => $scope['level'], 'scopeLabel' => $scope['label'], 'asof' => $cut ?: null, 'from' => StockCore::shift($cut ?: $period . '-01', -($soDays - 1)), 'soDays' => $soDays, 'sheets' => $sheets];
 }
 function jsRound_($x) { return floor($x + 0.5); }
 
