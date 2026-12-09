@@ -433,7 +433,7 @@ function rgmPolicies_(array $meta): array {
         if ($c['group'] === '') fail_($line . 'KELOMPOK_KPI kosong.');
         if (!in_array($c['metric'], ['QTY', 'DA', 'MOD', 'NOO', 'IDDLE', 'OMZET', 'RECOVERY', 'REACTIVATION', 'ACTIVATION', 'RETENTION'], true)) fail_($line . 'METRIK harus QTY/DA/MOD/NOO/IDDLE/OMZET/RECOVERY/REACTIVATION/ACTIVATION/RETENTION.');
         $gt0 = fn($x) => $x !== null && !(is_float($x) && is_nan($x)) && $x > 0;
-        if (!$gt0($c['weight']) || !$gt0($c['cap'])) fail_($line . 'BOBOT dan BATAS_SKOR harus > 0.');
+        if (!($c['weight'] !== null && $c['weight'] >= 0) || !$gt0($c['cap'])) fail_($line . 'BOBOT harus ≥ 0 dan BATAS_SKOR harus > 0.'); // 9 Des 2026: bobot 0 = indikator info
         if ($c['target'] !== null && ((is_float($c['target']) && is_nan($c['target'])) || $c['target'] < 0)) fail_($line . 'TARGET tidak valid.');
         if ($c['metric'] === 'IDDLE' && $c['minDA'] != 1) fail_($line . 'Dealer IDDLE memakai minimum 1 unit net.');
         if ($c['metric'] === 'IDDLE' && $c['label'] === '') $c['label'] = 'Dealer IDDLE ' . $c['brand'];

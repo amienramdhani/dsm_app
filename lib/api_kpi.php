@@ -92,7 +92,7 @@ function apiKpiGet($token, $period = null) {
     }
     return ['period' => $period, 'periods' => $periods, 'tree' => kpiTree_($db), 'cfg' => js_obj($cfg), 'asmCfg' => js_obj($asmCfg), 'rgms' => $rgms, 'brands' => kpiBrandsShown_($pr['brands'], [$cfg, $asmCfg]), 'types' => js_obj($pr['types']), 'allBigs' => $allBigs, 'autoMap' => js_obj($auto)];
 }
-function kpiCleanRows_($rows): array {
+function kpiCleanRows_($rows, bool $zeroOk = false): array {
     if (!is_array($rows)) fail_('Data KPI tidak valid.');
     $rows = array_values($rows);
     if (count($rows) > 60) fail_('Maksimal 60 indikator.');
@@ -115,7 +115,7 @@ function kpiCleanRows_($rows): array {
             if ($r['minDA'] != 1) fail_($line . 'Dealer IDDLE memakai minimum 1 unit net.');
             if ($r['label'] === '') $r['label'] = 'Dealer IDDLE ' . $r['brand'];
         }
-        if (!($r['weight'] > 0)) fail_($line . 'bobot harus > 0.');
+        if (!($r['weight'] > 0) && !($zeroOk && $r['weight'] !== null && (float) $r['weight'] == 0.0)) fail_($line . ($zeroOk ? 'bobot harus ≥ 0.' : 'bobot harus > 0.')); // 9 Des 2026: KPI RGM boleh bobot 0 = indikator info (target terlihat, tidak masuk skor)
         if (!($r['cap'] > 0)) $r['cap'] = 120;
         if (!($r['min'] > 0)) $r['min'] = 0; if ($r['min'] >= $r['cap']) fail_($line . 'BATAS MINIMAL harus lebih kecil dari BATAS MAKSIMAL.');
         if ($r['minDA'] < 1 || floor($r['minDA']) != $r['minDA']) fail_($line . 'minimal unit harus bilangan bulat ≥ 1.');
@@ -180,7 +180,7 @@ function apiKpiSaveRgm($token, $period, $nik, $rows, $reason = null) {
     return with_lock_(function () use ($token, $period, $nik, $rows, $reason) {
         $c = kpiSuper_($token); $db = $c['db']; $period = kpiMonth_($period); $nik = text_($nik); assertPeriodOpen_($period);
         $p = PortalCore::person($db['meta']['people'], $nik); if (!$p || $p['role'] !== 'RGM') fail_('NIK ' . $nik . ' bukan RGM.');
-        $clean = kpiCleanRows_($rows);
+        $clean = kpiCleanRows_($rows, true);
         foreach ($clean as $i => $r) if ($r['target'] !== null && (kn_nan($r['target']) || $r['target'] < 0)) fail_('Indikator ' . ($i + 1) . ': target tidak valid.');
         kpiCommit_($c['u'], $db, ['KPI_RGM'], 'KPI RGM ' . $p['nama'] . ' ' . $period . ($clean ? ' (' . count($clean) . ' indikator)' : ' dihapus → ikut KPI Big Region'), $reason, function () use ($clean, $period, $nik, $p) {
             $g = kpiGrid_('KPI_RGM', KPI_RGM_HEADS);

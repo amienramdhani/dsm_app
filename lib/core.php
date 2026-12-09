@@ -345,6 +345,7 @@ final class PortalCore {
                 elseif ($t['value'] > 0 && $c['metric'] === 'IDDLE' && $actual === null) { $state = 'HISTORI ST BELUM LENGKAP'; $pending = true; $tentative = true; }
                 elseif ($t['value'] > 0) {
                     $ach = $actual / $t['value'] * 100; $score = self::kpiScore($ach, $c); $weighted += $score * $c['weight']; $weights += $c['weight'];
+                    if (!((float) $c['weight'] > 0)) { $state = 'INFO · tidak masuk bobot'; $score = null; }
                     if ($c['metric'] === 'NOO' && $a['nooPending']) { $state = 'SEMENTARA · verifikasi retur'; $tentative = true; }
                 } else { $state = 'TIDAK DIWAJIBKAN'; }
                 $indicators[] = ['indicator' => $c['indicator'] ?? null, 'label' => js_or($c['label'] ?? null, $c['metric'] === 'IDDLE' ? 'Dealer IDDLE ' . $c['brand'] : (isset(self::MOVE_METRICS[$c['metric']]) ? self::MOVE_METRICS[$c['metric']] . ' ' . $c['brand'] : null)), 'types' => $types, 'minDA' => js_or($c['minDA'] ?? null, 2), 'metric' => $c['metric'], 'brand' => $c['brand'], 'weight' => $c['weight'], 'cap' => $c['cap'], 'min' => (float) ($c['min'] ?? 0), 'belowMin' => $ach !== null && ($c['min'] ?? 0) > 0 && $ach < $c['min'], 'target' => $t['value'], 'actual' => $actual, 'iddlePairs' => $iddlePairs, 'ach' => $ach, 'score' => $score, 'state' => $state];
