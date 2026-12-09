@@ -528,7 +528,7 @@ final class PortalCore {
         foreach ($settings['kpi'] as $r) {
             if (!self::active($r['AKTIF'] ?? null)) continue;
             $p = ['level' => (js_upper(text_($r['LEVEL'] ?? null)) === 'ASM' ? 'ASM' : 'SALES'), 'period' => self::month($r['PERIODE'] ?? null), 'region' => text_($r['WILAYAH_KPI'] ?? null), 'group' => text_($r['KELOMPOK_KPI'] ?? null), 'metric' => js_upper(text_($r['METRIK'] ?? null)), 'brand' => text_($r['BRAND'] ?? null)];
-            $p['weight'] = self::number($r['BOBOT'] ?? null); $p['cap'] = self::number($r['BATAS_SKOR'] ?? null); $p['min'] = (float) (self::number($r['BATAS_MIN'] ?? null) ?? 0);
+            $p['weight'] = self::number($r['BOBOT'] ?? null); $p['cap'] = self::number($r['BATAS_SKOR'] ?? null); $p['min'] = trim((string) ($r['BATAS_MIN'] ?? '')) === '' ? 0.0 : (float) self::number($r['BATAS_MIN']); // kosong = 0 (tanpa batas minimal)
             $p['indicator'] = text_($r['INDIKATOR_ID'] ?? null); $p['label'] = text_($r['LABEL'] ?? null);
             $p['types'] = uniq(array_values(array_filter(array_map('text_', explode('|', text_($r['TYPE_FILTER'] ?? null))), fn($x) => $x !== '')));
             $p['minDA'] = text_($r['MIN_QTY_DA'] ?? null) !== '' ? self::number($r['MIN_QTY_DA']) : ($p['metric'] === 'IDDLE' ? 1 : 2);
