@@ -125,7 +125,7 @@
     const jenis = r => (r.kind === 'KHUSUS' ? '<span class="ntB k">KHUSUS</span>' : '<span class="ntB o">OTOMATIS</span>') + ' ' + badge(r);
     const terkirim = r => (r.popup && !r.push ? 'Popup' : r.sent + '/' + r.recipients);
     const bodyTxt = r => E(r.body.length > 90 ? r.body.slice(0, 90) + '…' : r.body);
-    const readBtn = r => (r.popup && r.status === 'TERKIRIM' ? `<button type="button" class="ntSq" data-act="readers" data-id="${r.id}">Sudah baca ${r.dibaca}/${r.recipients}</button>` : '');
+    const readBtn = r => (r.popup && r.status === 'TERKIRIM' ? `<button type="button" class="ntSq" data-act="readers" data-id="${r.id}">Sudah baca ${r.dibaca}/${r.recipients}</button>` : '') + (r.popup && r.kind === 'KHUSUS' ? ` <button type="button" class="ntSq" data-act="pview" data-id="${r.id}" style="border-color:#1E5FB8;color:#1E5FB8;background:#eef4fb">Lihat tampilan</button>` : '');
     const cancelBtn = r => (r.status === 'JADWAL' ? `<button type="button" class="ntSq" data-act="cancel" data-id="${r.id}">Batalkan</button>` : '');
     const cards = HIS.map(r => `<div class="ntCd ${r.kind === 'KHUSUS' ? '' : 'o'}"><div class="r1"><span>${E(r.at.slice(0, 16))}</span><span>${jenis(r)}</span></div><div class="t">${E(r.title)}</div><div class="d">${bodyTxt(r)}</div><div class="m"><div><span>Pengirim</span><b>${E(r.sender)}</b></div><div><span>Terkirim</span><b>${terkirim(r)}</b></div><div><span>Dibuka</span><b>${r.opened}</b></div></div>${readBtn(r)}${cancelBtn(r)}</div>`).join('') || '<p>Belum ada notifikasi.</p>';
     return `<table class="ntTb"><thead><tr><th>Waktu</th><th>Judul</th><th>Pengirim</th><th>Terkirim</th><th>Dibuka</th><th>Jenis</th><th></th></tr></thead><tbody>${HIS.map(r => `<tr><td class="nw">${E(r.at.slice(0, 16))}</td><td data-nolabel style="min-width:260px"><b>${E(r.title)}</b><small style="display:block;margin-top:2px">${bodyTxt(r)}</small>${readBtn(r) ? `<div style="margin-top:5px">${readBtn(r)}</div>` : ''}</td><td>${E(r.sender)}</td><td class="nw">${terkirim(r)}</td><td>${r.opened}</td><td>${jenis(r)}</td><td>${cancelBtn(r)}</td></tr>`).join('') || '<tr><td colspan="7">Belum ada notifikasi.</td></tr>'}</tbody></table><div class="ntCards">${cards}</div><div id="ntMsg">${S.msg || ''}</div>`;
@@ -148,6 +148,7 @@
 
   async function onClick(e) {
     const t = e.target; if (!$('ntApp') || !$('ntApp').contains(t)) return;
+    const pv = t.closest('[data-act="pview"]'); if (pv) { const m = (HIS || []).find(x => String(x.id) === pv.dataset.id); if (m) popPreview(m); return; }
     const tab = t.closest('[data-nt]'); if (tab) { S.tab = tab.dataset.nt; S.msg = null; S.rd = null; if (S.tab === 'riw') HIS = null; draw(); preview(); return; }
     const tt = t.closest('[data-tt]'); if (tt) { S.ttype = tt.dataset.tt; S.cnt = null; draw(); preview(); return; }
     const mu = t.closest('[data-multi]'); if (mu) { const [ac, k] = mu.dataset.multi.split(':'), set = k === 'role' ? S.roles : S.regions; set.clear(); if (ac === 'all') Object.keys(k === 'role' ? NT.roles : NT.regions).forEach(x => set.add(x)); S.cnt = null; draw(); preview(); return; }
@@ -199,10 +200,13 @@
   /* Popup di dalam aplikasi: dicek saat aplikasi dibuka dan saat kembali ke aplikasi. */
   let popQ = [], popToken = '', popAt = 0;
   const popClose = () => { const o = document.getElementById('ntPop'); if (o) o.remove(); };
+  /* Satu sumber tampilan popup: dipakai penerima dan pratinjau di Riwayat (9 Des 2026). */
+  function popHtml(m, n, pv) { return `<div class="box" role="dialog" aria-modal="true" aria-labelledby="ntPopT" data-nolabel>${pv ? '<div style="background:#fff7e0;color:#7a4b00;font-size:10.5px;font-weight:700;padding:6px 14px">PRATINJAU · tampilan penerima (tidak tercatat dibaca)</div>' : ''}<div class="h"><b id="ntPopT">${E(m.title)}</b><small>Dari ${E(m.sender)} · ${E(tglID(m.at))}${n > 1 ? ' · 1 dari ' + n : ''}</small></div><div class="c">${m.image ? `<img src="notif_img.php?f=${encodeURIComponent(m.image)}" alt="">` : ''}<p>${E(m.body)}</p></div><div class="f"><button type="button">SUDAH BACA</button><small>${pv ? 'Pratinjau: klik tombol untuk menutup.' : 'Kalau aplikasi ditutup tanpa klik, popup muncul lagi.'}</small></div></div>`; }
+  function popPreview(m) { popClose(); const o = document.createElement('div'); o.id = 'ntPop'; o.innerHTML = popHtml(m, 1, true); document.body.appendChild(o); o.querySelector('button').onclick = popClose; o.addEventListener('click', e => { if (e.target === o) popClose(); }); }
   function popShow() {
     popClose(); const m = popQ[0]; if (!m || popToken !== TOKEN) return;
     const o = document.createElement('div'); o.id = 'ntPop';
-    o.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="ntPopT" data-nolabel><div class="h"><b id="ntPopT">${E(m.title)}</b><small>Dari ${E(m.sender)} · ${E(tglID(m.at))}${popQ.length > 1 ? ' · 1 dari ' + popQ.length : ''}</small></div><div class="c">${m.image ? `<img src="notif_img.php?f=${encodeURIComponent(m.image)}" alt="">` : ''}<p>${E(m.body)}</p></div><div class="f"><button type="button">SUDAH BACA</button><small>Kalau aplikasi ditutup tanpa klik, popup muncul lagi.</small></div></div>`;
+    o.innerHTML = popHtml(m, popQ.length);
     document.body.appendChild(o);
     const btn = o.querySelector('button');
     btn.onclick = async () => {

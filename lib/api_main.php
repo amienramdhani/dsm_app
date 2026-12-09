@@ -130,6 +130,7 @@ function apiDashboard($token, $period, $selection) {
     unset($t);
     $dev = []; foreach ($db['meta']['products'] as $p) if (truthy($p['device'] ?? false)) $dev[] = $p['brand'];
     $result['deviceBrands'] = js_sort_default(uniq($dev));
+    $result['hideBrands'] = function_exists('brandHidden_') ? brandHidden_() : []; // 9 Des 2026: brand nonaktif/tersembunyi tidak ditawarkan di pilihan (export dealer/history, dll.)
     $result['brandTotals'] = ['target' => combinedTarget_(array_map(fn($b) => $b['target'], $result['brands'])), 'targetDA' => combinedTarget_(array_map(fn($b) => $b['targetDA'], $result['brands'])), 'targetNOO' => combinedTarget_(array_map(fn($b) => $b['targetNOO'], $result['brands']))];
     $bh = [];
     foreach ($result['brands'] as $b) {

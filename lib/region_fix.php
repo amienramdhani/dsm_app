@@ -21,6 +21,8 @@ function rfLocked_(): array {
 
 /** Siapkan: validasi + daftar bulan & baris yang akan dipindah. */
 function rfPlan_(array $db, array $a): array {
+    // 9 Des 2026: perubahan master (mis. pisah toko) yang belum terpublikasi membuat pengelompokan induk di snapshot masih lama → koreksi bisa ikut memindahkan toko lain.
+    if (function_exists('pqQueue_') && pqQueue_()) fail_('Masih ada publikasi dalam antrean. Tunggu sampai selesai (Admin › Publikasi data), lalu ulangi koreksi region.');
     $id = text_($a['dealer'] ?? null); $big = text_($a['big'] ?? null); $date = PortalCore::iso($a['date'] ?? null);
     if ($id === '' || !isset($db['meta']['customers'][$id])) fail_('Dealer ' . $id . ' tidak ditemukan.');
     $bigs = array_map('js_upper', $db['meta']['regionList'] ?? []);

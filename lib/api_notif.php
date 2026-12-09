@@ -183,7 +183,7 @@ function apiNotifTest($token, $p = null) {
 function apiNotifHistory($token, $limit = 50) {
     ntSchema_(); $u = guard_($token); $limit = max(1, min(200, (int) $limit)); $super = $u['role'] === 'SUPER ADMIN';
     $op = '(SELECT COUNT(*) FROM _nt_log l WHERE l.msg_id=m.id AND l.opened_at<>\'\')';
-    $q = db_()->prepare("SELECT m.id,m.kind,m.rule_key,m.sender,m.title,m.body,m.recipients,m.sent,m.status,m.send_at,m.created_at,m.popup,m.popup_until,m.push,$op AS opened,(SELECT COUNT(*) FROM _nt_log l2 WHERE l2.msg_id=m.id AND l2.read_at<>'') AS dibaca FROM _nt_msg m WHERE m.kind='KHUSUS'" . ($super ? '' : ' AND m.sender=?') . " ORDER BY m.id DESC LIMIT $limit");
+    $q = db_()->prepare("SELECT m.id,m.kind,m.rule_key,m.sender,m.title,m.body,m.image,m.recipients,m.sent,m.status,m.send_at,m.created_at,m.popup,m.popup_until,m.push,$op AS opened,(SELECT COUNT(*) FROM _nt_log l2 WHERE l2.msg_id=m.id AND l2.read_at<>'') AS dibaca FROM _nt_msg m WHERE m.kind='KHUSUS'" . ($super ? '' : ' AND m.sender=?') . " ORDER BY m.id DESC LIMIT $limit");
     $q->execute($super ? [] : [(string) $u['nik']]); $rows = $q->fetchAll();
     if ($super) { // pesan otomatis dirangkum per aturan per hari agar riwayat tidak penuh
         $a = db_()->query("SELECT MAX(m.id) AS id,'OTOMATIS' AS kind,m.rule_key,'SISTEM' AS sender,MAX(m.title) AS title,MAX(m.body) AS body,SUM(m.recipients) AS recipients,SUM(m.sent) AS sent,'TERKIRIM' AS status,'' AS send_at,MAX(m.created_at) AS created_at,SUM($op) AS opened,COUNT(*) AS n FROM _nt_msg m WHERE m.kind='OTOMATIS' GROUP BY m.rule_key,SUBSTR(m.created_at,1,10) ORDER BY id DESC LIMIT $limit");
@@ -191,7 +191,7 @@ function apiNotifHistory($token, $limit = 50) {
         usort($rows, fn($x, $y) => strcmp($y['created_at'], $x['created_at'])); $rows = array_slice($rows, 0, $limit);
     }
     $db = snapshot_(); $out = [];
-    foreach ($rows as $r) { $s = PortalCore::person($db['meta']['people'], $r['sender']); $out[] = ['popup' => (int) ($r['popup'] ?? 0), 'until' => (string) ($r['popup_until'] ?? ''), 'push' => (int) ($r['push'] ?? 1), 'dibaca' => (int) ($r['dibaca'] ?? 0), 'id' => (int) $r['id'], 'kind' => $r['kind'], 'rule' => $r['rule_key'], 'sender' => $s['nama'] ?? $r['sender'], 'title' => $r['title'], 'body' => $r['body'], 'recipients' => (int) $r['recipients'], 'sent' => (int) $r['sent'], 'opened' => (int) $r['opened'], 'status' => $r['status'], 'sendAt' => $r['send_at'], 'at' => $r['created_at']]; }
+    foreach ($rows as $r) { $s = PortalCore::person($db['meta']['people'], $r['sender']); $out[] = ['popup' => (int) ($r['popup'] ?? 0), 'until' => (string) ($r['popup_until'] ?? ''), 'push' => (int) ($r['push'] ?? 1), 'dibaca' => (int) ($r['dibaca'] ?? 0), 'id' => (int) $r['id'], 'kind' => $r['kind'], 'rule' => $r['rule_key'], 'sender' => $s['nama'] ?? $r['sender'], 'title' => $r['title'], 'body' => $r['body'], 'image' => (string) ($r['image'] ?? ''), 'recipients' => (int) $r['recipients'], 'sent' => (int) $r['sent'], 'opened' => (int) $r['opened'], 'status' => $r['status'], 'sendAt' => $r['send_at'], 'at' => $r['created_at']]; }
     return ['rows' => $out];
 }
 
