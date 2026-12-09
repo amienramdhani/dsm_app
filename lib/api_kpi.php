@@ -150,7 +150,7 @@ function kpiMinCell_(array $r) { return ((in_array($r['metric'], ['DA', 'MOD'], 
 
 function apiKpiSaveRegion($token, $period, $region, $rows, $reason = null, $level = 'SALES') {
     $reason = text_($reason); if (mb_strlen($reason) < 5) fail_('Isi alasan minimal 5 karakter.');
-    $level = js_upper(text_($level)) === 'ASM' ? 'ASM' : 'SALES';
+    $lvU = js_upper(text_($level)); $level = $lvU === 'ASM' ? 'ASM' : ($lvU === 'BOTH' ? 'BOTH' : 'SALES');
     return with_lock_(function () use ($token, $period, $region, $rows, $reason, $level) {
         $c = kpiSuper_($token); $db = $c['db']; $period = kpiMonth_($period); $region = text_($region);
         if (!preg_match('/^\d{4}-\d{2}$/D', $period)) fail_('Periode harus YYYY-MM.');
@@ -159,15 +159,19 @@ function apiKpiSaveRegion($token, $period, $region, $rows, $reason = null, $leve
         foreach ($tree as $t) if (js_upper($t['big']) === js_upper($region)) { $node = $t; break; }
         $isSub = !$node && js_some($tree, fn($t) => js_some($t['subs'], fn($s) => js_upper($s) === js_upper($region)));
         if (!$node && !$isSub) fail_('Region ' . $region . ' tidak ada di Region Map.');
-        $clean = kpiCleanRows_($rows);
-        if (!$clean && $node && $level === 'SALES') fail_('KPI Big Region tidak boleh kosong. Kalau mau hapus KPI sub region, buka sub region-nya.');
-        kpiCommit_($c['u'], $db, ['KPI_Config'], 'KPI ' . ($level === 'ASM' ? 'ASM ' : '') . $region . ' ' . $period . ($clean ? ' (' . count($clean) . ' indikator)' : ' dihapus'), $reason, function () use ($clean, $period, $region, $node, $level) {
+        // 9 Des 2026: level BOTH = simpan set SALES + ASM sekaligus dalam satu commit/publish (gagal satu → tidak ada yang tersimpan).
+        $sets = $level === 'BOTH' ? ['SALES' => kpiCleanRows_(is_array($rows) ? ($rows['SALES'] ?? []) : []), 'ASM' => kpiCleanRows_(is_array($rows) ? ($rows['ASM'] ?? []) : [])] : [$level => kpiCleanRows_($rows)];
+        if (isset($sets['SALES']) && !$sets['SALES'] && $node) fail_('KPI Big Region tidak boleh kosong. Kalau mau hapus KPI sub region, buka sub region-nya.');
+        $nAll = array_sum(array_map('count', $sets)); $clean = $sets[array_key_first($sets)];
+        kpiCommit_($c['u'], $db, ['KPI_Config'], 'KPI ' . ($level === 'ASM' ? 'ASM ' : ($level === 'BOTH' ? 'SALES+ASM ' : '')) . $region . ' ' . $period . ($nAll ? ' (' . $nAll . ' indikator)' : ' dihapus'), $reason, function () use ($sets, $period, $region, $node) {
             $g = kpiGrid_('KPI_Config', KPI_CFG_HEADS);
+            foreach ($sets as $level => $clean) {
             $g['rows'] = array_values(js_filter($g['rows'], fn($r) => !(kpiMonth_($r['PERIODE'] ?? null) === $period && js_upper(text_($r['WILAYAH_KPI'] ?? null)) === js_upper($region) && (js_upper(text_($r['LEVEL'] ?? null)) === 'ASM' ? 'ASM' : 'SALES') === $level)));
             foreach ($clean as $r) $g['rows'][] = ['LEVEL' => $level === 'ASM' ? 'ASM' : '', 'PERIODE' => $period, 'WILAYAH_KPI' => $node ? $node['big'] : $region, 'KELOMPOK_KPI' => $r['group'], 'METRIK' => $r['metric'], 'BRAND' => $r['brand'], 'BOBOT' => $r['weight'], 'BATAS_SKOR' => $r['cap'], 'INDIKATOR_ID' => $r['indicator'], 'LABEL' => $r['label'], 'TYPE_FILTER' => implode('|', $r['types']), 'MIN_QTY_DA' => kpiMinCell_($r), 'AKTIF' => 'TRUE', 'TYPE_WAJIB' => implode('|', $r['must']), 'MIN_QTY_PER_PROMOTOR' => $r['perProm'] ?: ''];
+            }
             kpiPut_('KPI_Config', $g);
         });
-        return ['ok' => true, 'count' => count($clean), 'ms' => $GLOBALS['kpiTiming'] ?? null];
+        return ['ok' => true, 'count' => $nAll ?? count($clean), 'ms' => $GLOBALS['kpiTiming'] ?? null];
     });
 }
 function apiKpiSaveRgm($token, $period, $nik, $rows, $reason = null) {

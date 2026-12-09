@@ -3651,3 +3651,34 @@ html body #app #view #v6xnatheatpanel.dsmFold.open>.v6xsec{margin-top:0!importan
  #demoBanner .demoPop b{display:block;font-size:12px;color:#1B2A3A}#demoBanner .demoPop span{display:block;color:#5B6B7C;margin:3px 0 8px;font-size:11px}
  #demoBanner .demoPop .demoBack{width:100%;height:32px;border:1px solid #10394E;background:#10394E;color:#fff;border-radius:6px;font:700 11px system-ui,sans-serif;text-transform:uppercase;cursor:pointer}
 }
+
+/* 9 Des 2026 · rapikan Atur KPI & Edit Target (mockup dsm-atur-kpi-rapi-v2 / dsm-edit-target-rapi-v2) */
+html body .v6rSub{color:#64748b!important;font-size:11px!important;margin:0 0 10px!important}
+html body .v6rBar{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:flex-end!important;margin:0 0 10px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body .v6rBar>label{display:flex!important;flex-direction:column!important;gap:3px!important;font-size:10px!important;font-weight:700!important;color:#475569!important;text-transform:uppercase;margin:0!important;width:auto!important;min-width:150px}
+html body .v6rBar>label:has(#v6tQ){min-width:200px}
+html body .v6rBar .v6rBtn{height:32px!important;width:auto!important;flex:none!important;padding:0 14px!important;border-radius:6px!important;font-weight:700!important;font-size:11px!important;text-transform:uppercase;display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap}
+html body .v6rBar .chip.v6rBtn:not(.primary){background:#e8edf2!important;color:#10394E!important;border:0!important}
+html body .v6rBar .chip.primary.v6rBtn{background:#10394E!important;color:#fff!important;border:0!important}
+html body .v6rSp{flex:1 1 auto!important;min-width:8px}
+html body .v6rTabs{display:inline-flex!important;gap:4px!important;margin-right:6px;align-self:flex-end}
+html body .v6rTabs .chip{height:32px!important;border-radius:6px!important;font-weight:700!important;font-size:11px!important;padding:0 12px!important;background:#e8edf2!important;color:#10394E!important;border:0!important;opacity:1!important}
+html body .v6rTabs .chip.on{background:#10394E!important;color:#fff!important}
+html body .v6rInfo{display:flex!important;gap:12px!important;align-items:center!important;flex-wrap:wrap;font-size:11px!important;color:#475569!important;margin:4px 0 8px!important}
+html body .v6rChk{display:inline-flex!important;gap:6px!important;align-items:center!important;font-weight:700!important;font-size:11px!important;color:#1b2733!important;cursor:pointer;margin:0!important}
+html body .v6rChk input{margin:0!important;position:static!important}
+/* Atur KPI editor */
+html body .v6kTable{width:100%!important}
+html body .v6kEditorScroll{width:100%!important}
+html body .v6kLv{display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:wrap}
+html body .v6kActInline{display:inline-flex!important;gap:6px!important;margin:0!important;padding:0!important;background:none!important;border:0!important}
+html body #v6kMain .v6kActInline .chip,html body #v6kMain .v6kActInline button{height:28px!important;border-radius:6px!important;font-weight:700!important;font-size:11px!important;text-transform:uppercase;background:#10394E!important;color:#fff!important;border:0!important}
+html body .v6kDot{display:none;width:7px;height:7px;border-radius:50%;background:#F0A400;margin-left:6px;vertical-align:middle}
+html body .v6kDot.on{display:inline-block}
+html body details.v6kRuleHelp{background:#f1f5fb!important;border-radius:6px!important;padding:8px 10px!important;font-size:11px!important;margin:10px 0 0!important}
+html body details.v6kRuleHelp summary{cursor:pointer;color:#1E5FB8}
+html body details.v6kRuleHelp p{margin:6px 0 0!important}
+html body .v6kSaveArea{display:flex!important;gap:8px!important;align-items:flex-end!important;flex-wrap:wrap;border-top:1px solid #e3e8ee;padding-top:12px!important;margin-top:12px!important;background:none!important}
+html body .v6kSaveArea>label{flex:1 1 260px!important;display:flex!important;flex-direction:column!important;gap:3px;font-size:10px!important;font-weight:700!important;text-transform:uppercase;color:#475569}
+html body .v6kSaveArea #v6kSave{height:32px!important;width:auto!important;flex:none!important;padding:0 16px!important;border-radius:6px!important;background:#10394E!important;color:#fff!important;border:0!important;font-weight:700!important;text-transform:uppercase;font-size:11px!important}
+html body .v6kSaveArea #v6kSave:disabled{opacity:.45!important}
