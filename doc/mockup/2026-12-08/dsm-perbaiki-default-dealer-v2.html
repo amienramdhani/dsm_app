@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PERBAIKI DEFAULT DEALER</title>
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:#f4f6f9;margin:0;padding:16px;color:#1b2733;font-size:12px}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 4px #0001;padding:14px;max-width:980px;margin:0 auto 14px}
+h2{margin:0 0 2px;font-size:14px}.sub{color:#64748b;margin:0 0 10px;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:11px}th{background:#E6EBF1;text-align:left;padding:5px 8px;border:1px solid #d3dae3}
+td{padding:4px 8px;border:1px solid #e3e8ee;vertical-align:top}small{color:#64748b;display:block;font-size:9.5px}
+.ok{border-left:4px solid #12866A}.man{border-left:4px solid #F0A400}
+button{border:0;border-radius:6px;padding:7px 14px;font-weight:700;font-size:11px;text-transform:uppercase;background:#10394E;color:#fff}
+button.g{background:#e8edf2;color:#10394E}.bar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+input[type=text]{border:1px solid #cbd5e0;border-radius:6px;padding:6px 8px;flex:1;min-width:200px}
+select{border:1px solid #cbd5e0;border-radius:6px;padding:4px 6px;font-size:11px}
+.note{background:#fff7e0;border-radius:6px;padding:8px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="card"><h2>PERBAIKI DEFAULT DEALER</h2>
+<p class="sub">Dealer yang semua brand-nya sudah dipegang sales lain, tapi NIK SALES default masih orang lama. Hanya default yang dipindah; pemilik per brand, target, dan KPI tidak berubah.</p>
+<div class="note">3 dari 41 dealer contoh · centang yang mau diperbaiki · baris kuning harus dipilih sales-nya dulu</div>
+<table><tr><th><input type=checkbox checked></th><th>KODE</th><th>NAMA DEALER</th><th>REGION</th><th>DEFAULT SEKARANG</th><th>BRAND DIPEGANG</th><th>DEFAULT BARU</th></tr>
+<tr class="ok"><td><input type=checkbox checked></td><td>320.218</td><td>CONTOH DEALER A</td><td>JAWA TIMUR 1</td><td>SALES LAMA<small>NIK lama</small></td><td>REALME · SAMSUNG: RIDHO ALFIAN<br>ITEL: GROSS-NAS</td><td><b>RIDHO ALFIAN</b><small>pegang 2 brand</small></td></tr>
+<tr class="ok"><td><input type=checkbox checked></td><td>318.042</td><td>CONTOH DEALER B</td><td>JAWA TIMUR 1</td><td>SALES LAMA</td><td>VIVO · OPPO: DEBI BIBIAN ALPEN</td><td><b>DEBI BIBIAN ALPEN</b><small>pegang 2 brand</small></td></tr>
+<tr class="man"><td><input type=checkbox></td><td>321.161</td><td>CONTOH DEALER C</td><td>JAWA TIMUR 2</td><td>VAC-JAKARTA</td><td>ITEL: SALES X<br>REALME: SALES Y</td><td><select><option>— PILIH SALES —</option><option>SALES X</option><option>SALES Y</option></select><small>seri, pilih manual</small></td></tr></table>
+<div class="bar"><input type="text" placeholder="Alasan (minimal 5 karakter)"><button class="g">BATAL</button><button>PERBAIKI 2 DEALER</button></div></div>
+<div class="card"><h2>SESUDAH DIPERBAIKI</h2><p class="sub">Hasil bisa dibatalkan lewat tombol BATALKAN di riwayat transfer (sama seperti transfer lain).</p></div>
+</body>
+</html>

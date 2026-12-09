@@ -356,3 +356,18 @@ G.topics.push({id:'a-kembalikan-pemilik',group:'admin',title:'Riwayat pemilik de
   ['Bisa untuk bulan berjalan?','Tidak. Hanya bulan yang sudah lewat. Untuk bulan berjalan pakai Transfer Dealer.'],
   ['Bulan lalu belum dikunci, apakah tetap bisa dipilih?','Ya, 6 bulan terakhir bisa dipilih. Pemilik dihitung ulang dari riwayat penugasan; jabatan dan region memakai data terkini.']]});
 })();
+
+/* 2026-12-08 Perbaiki default dealer + transfer yang sudah sesuai tidak ditolak */
+(function(){
+const G=window.DSM_GUIDE;if(!G||G.topics.some(t=>t.id==='a-perbaiki-default'))return;
+G.topics.push({id:'a-perbaiki-default',group:'admin',title:'Perbaiki default dealer & aturan sales fallback',roles:['SUPER ADMIN'],ik:'🛠',sub:'Betulkan NIK SALES default yang masih orang lama',tag:'BARU',
+ intro:'Admin › Dealer › Perbaiki default dealer. Default (NIK SALES di Master Customer) hanya cadangan untuk brand yang belum punya PIC per brand. KPI dan aktual tetap mengikuti pemilik per brand. Panel ini mencari dealer yang semua brand-nya sudah dipegang sales lain tetapi default-nya masih orang lama, lalu memindahkannya.',
+ langkah:{
+  'Memperbaiki default':['Tekan CEK DAFTAR. Muncul dealer yang default-nya basi, dengan usulan DEFAULT BARU = sales yang memegang brand terbanyak.','Baris kuning (seri) pilih sales-nya dulu. Hilangkan centang yang tidak ingin diubah.','Isi alasan, tekan PERBAIKI, tunggu sampai muncul tanda selesai.']},
+ baca:[
+  ['Yang berubah','Hanya default dealer dan riwayatnya. Pemilik per brand, target, dan KPI tidak berubah.'],
+  ['Membatalkan','Lewat Riwayat transfer, sama seperti transfer lain.'],
+  ['Transfer ke depan','Default otomatis ikut pindah bila sales lama sudah tidak memegang brand apa pun di dealer itu.'],
+  ['Baris SUDAH SESUAI','Saat upload Transfer Dealer, baris yang sales tujuannya sudah pemilik brand itu tidak ditolak lagi, cukup dilewati. Assignment bertanggal ke depan untuk dealer-brand yang sama otomatis diganti oleh transfer terbaru.']],
+ kasus:[]});
+})();

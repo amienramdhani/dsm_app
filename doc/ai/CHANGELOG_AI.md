@@ -1579,3 +1579,10 @@ Validation:
 ## 2026-12-08 · Edit Target: judul kolom "UNDEFINED" diperbaiki
 - assets/dsm.js (v6TDraw): peta judul kolom hanya mengenal QTY/DA/NOO/IDDLE/OMZET, sehingga indikator MOD (ST min N), Dealer Recovery, Reactivation, Activation, Retention tampil "UNDEFINED <BRAND>". Peta dilengkapi dan disamakan dengan nama di Atur KPI (DA tampil MOD); ada cadangan nama metrik bila ada jenis baru. Pilihan metrik di keterangan "KPI belum diatur" ikut memakai nama yang sama.
 - Hanya teks judul; kunci kolom, data, dan simpan target tidak berubah. Header file Excel template (DA/MOD) sengaja tidak diubah karena dipakai pencocokan saat import.
+
+## 2026-12-08 · Transfer Dealer tidak ditolak-tolak lagi + Perbaiki default dealer
+- FIX ASM/RGM: pengajuan Transfer Dealer selalu gagal "Sales tujuan tidak valid/di luar kewenangan" karena transferRows_ memakai aturan Admin (canManageUser_). Sekarang NIK yang sudah lolos scope ASM/RGM (dtdPersonOk_) dipercaya (dbaTrust_) di transferRows_/dbaSet_, termasuk saat Admin menyetujui pengajuan.
+- Baris yang sales tujuannya sudah pemilik (pada tanggal efektif atau hari ini) = SUDAH SESUAI, dilewati (bukan ditolak). Assignment masa depan dealer-brand yang sama diganti (status REPLACED) oleh transfer terbaru.
+- ST Generator: pemegang = pemilik PER BRAND (apiGenData.owners), bukan default dealer.
+- Baru: lib/default_fix.php + panel Admin › Dealer › Perbaiki default dealer (Super Admin; preview, alasan, undo via Riwayat transfer).
+- Tes: tools/tests/transfer_role_test.php (ASM/RGM/ADMIN/SUPER ADMIN), transfer_skip_test.php, default_fix_test.php.

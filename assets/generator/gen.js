@@ -197,7 +197,7 @@ function runScreen(stay){if(!RAW||!masterReady())return;const K=RAW.K,M=MASTER,t
  const tol={},ana={},out=[],seq={},prices={};const add=(o,k,r,x)=>{(o[k]=o[k]||[]).push([r,x])};
  const mU={},mD={},mP={};
  kept.forEach(r=>{const sku=code(r[K.sku]),cust=code(r[K.cust]),qty=num(r[K.qty]),amt=Math.round(num(r[K.amt])),d=serialToISO(r[K.tgl]),doc=code(r[K.doc]),st=N(r[K.status]);
-  const p=M.prod[sku],c=M.cust[cust]||M.induk[cust],sn=N(r[K.sales]);let nik=M.sales[sn]||'';if(nik&&!DSM_NIK.has(nik))nik='';const e=[];const unl=!!(sn&&sn!=='-'&&!(M.listed||{})[sn]);if(unl)e.push('T9');
+  const p=M.prod[sku],c=ownerRow(M,M.cust[cust]||M.induk[cust],p),sn=N(r[K.sales]);let nik=M.sales[sn]||'';if(nik&&!DSM_NIK.has(nik))nik='';const e=[];const unl=!!(sn&&sn!=='-'&&!(M.listed||{})[sn]);if(unl)e.push('T9');
   if(unl){const u=mU[sn]||(mU[sn]={n:0,q:0,reg:{}});u.n++;u.q+=isFinite(qty)?qty:0;const rg=N(r[K.regInd]);u.reg[rg]=(u.reg[rg]||0)+1}
   if(!d)e.push('T1');if(!doc)e.push('T2');
   if(!p){e.push('T3');const o=mP[sku]||(mP[sku]={nama:N(r[K.skuName]),brand:N(r[K.brand]),kat:N(r[K.kat]),type:N(r[K.type]),q:0,n:0});o.q+=isFinite(qty)?qty:0;o.n++}
@@ -459,7 +459,10 @@ function modal(h){let m=$('mm');if(!m){m=document.createElement('div');m.id='mm'
 const shut=()=>$('mm').classList.remove('on');
 const BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],ml=m=>BL[+m.slice(5)-1]+' '+m.slice(0,4);
 const salesRows=()=>STORE.sales.data||[];
-function applyServer(d){for(const k of Object.keys(STORE))STORE[k]=d.store[k];DSM_NIK=new Set(d.niks.map(code));DSM_ORG={};(d.people||[]).forEach(p=>DSM_ORG[code(p[0])]={nama:p[1],big:p[2],sub:p[3]});
+// 8 Des 2026: pemegang = pemilik PER BRAND (Dealer_Brand_Assignment hari ini), bukan default dealer. Default hanya untuk brand tanpa PIC.
+let DSM_OWN={};
+function ownerRow(M,c,p){if(!c||!p)return c;const bu=(M.brand[p[0]]&&M.brand[p[0]][0])||p[0];const o=DSM_OWN[c[0]];const nk=o&&(o[N(bu)]||o[N(p[0])]);if(!nk||nk===c[3])return c;const x=c.slice();x[3]=nk;x[4]=(DSM_ORG[nk]&&DSM_ORG[nk].nama)||nk;return x}
+function applyServer(d){DSM_OWN=d.owners||{};for(const k of Object.keys(STORE))STORE[k]=d.store[k];DSM_NIK=new Set(d.niks.map(code));DSM_ORG={};(d.people||[]).forEach(p=>DSM_ORG[code(p[0])]={nama:p[1],big:p[2],sub:p[3]});
  const m=emptyMaster(),at=d.at,put=(k,sheet,rows)=>{if(findHead(rows,MP[k][3])<0)return;const n=applyPart(m,k,rows);m.parts[k]={name:'Database DSM',sheet,at,n}};
  put('prod','Master_Product',d.sheets.Master_Product);put('cust','Master_Customer',d.sheets.Master_Customer);put('brand','Master_Brand',d.sheets.Master_Brand);
  const S=salesRows();if(S.length){const n=applyPart(m,'sales',[['SALES PERSON','NIK SALES','REGION'],...S]);m.parts.sales={name:'Sales person → NIK (server)',sheet:'SALES PERSON',at:STORE.sales.at||at,n}}else{m.sales={};m.salesReg={};m.listed={}}
