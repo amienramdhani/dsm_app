@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pisahkan toko dari induk</title>
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:#f4f6f9;margin:0;padding:16px;color:#1b2733;font-size:12px}
+h1{font-size:13px;margin:0 0 6px;color:#64748b}.card{background:#fff;border-radius:10px;box-shadow:0 1px 4px #0001;padding:14px;margin:0 0 16px;max-width:760px}
+table{border-collapse:collapse;width:100%;font-size:11px}th{background:#E6EBF1;padding:5px 8px;border:1px solid #d3dae3;text-align:left}td{padding:6px 8px;border:1px solid #e3e8ee}
+.btn{height:26px;border-radius:6px;padding:0 10px;font-weight:700;font-size:10.5px;display:inline-flex;align-items:center;border:1px solid #cbd5e0;background:#fff;color:#10394E}
+.btn.p{background:#10394E;color:#fff;border:0;height:32px;padding:0 16px}.btn.g{background:#e8edf2;border:0;height:32px;padding:0 16px}
+.lbl{font-size:10px;font-weight:700;color:#475569;margin:10px 0 3px;text-transform:uppercase}
+.in{height:32px;border:1px solid #cbd5e0;border-radius:6px;padding:0 10px;display:flex;align-items:center;background:#fff}
+.sel{height:32px;border:1px solid #cbd5e0;border-radius:6px;display:flex;overflow:hidden;background:#fff}.sel i{flex:1;font-style:normal;display:flex;align-items:center;padding:0 10px}.sel b{width:30px;border-left:1px solid #cbd5e0;display:flex;align-items:center;justify-content:center;font-weight:400;color:#64748b}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.warn{background:#fff7e0;border-radius:6px;padding:8px 10px;margin-top:10px;font-size:11px;color:#7a4b00}
+.ok{background:#e8f6f1;border-radius:6px;padding:8px 10px;margin-top:10px;font-size:11px;color:#0b5e49}
+</style>
+</head>
+<body>
+<h1>1 · Panel "Toko di induk yang sama" (Cari & Edit Dealer) — tombol baru per toko</h1>
+<div class="card"><b>TOKO DI INDUK YANG SAMA</b>
+<table style="margin-top:8px"><tr><th>KODE UNIQ</th><th>NAMA</th><th></th></tr>
+<tr><td>017.092</td><td>AZKA CELL</td><td style="text-align:right"><span class="btn">PISAHKAN DARI INDUK</span></td></tr>
+<tr><td>BT06208</td><td>AZKA CELL</td><td style="text-align:right"><span class="btn">PISAHKAN DARI INDUK</span></td></tr></table>
+<p style="font-size:10.5px;color:#64748b;margin:6px 0 0">Tombol hanya muncul kalau induk punya lebih dari 1 toko.</p>
+</div>
+<h1>2 · Popup setelah klik PISAHKAN DARI INDUK (contoh: 017.092)</h1>
+<div class="card"><b style="font-size:13px">PISAHKAN TOKO 017.092 · AZKA CELL</b>
+<p style="font-size:10.5px;color:#64748b;margin:2px 0 0">Toko ini keluar dari induk BT06208 dan menjadi dealer sendiri.</p>
+<div class="g2"><div><p class="lbl">Kode induk baru</p><div class="in">017.092</div></div><div><p class="lbl">Nama induk baru</p><div class="in">AZKA CELL</div></div>
+<div><p class="lbl">Region</p><div class="sel"><i>SUMATERA BAG. SELATAN</i><b>⌄</b></div></div><div><p class="lbl">Sub Region</p><div class="sel"><i>LAMPUNG</i><b>⌄</b></div></div>
+<div><p class="lbl">Sales default / fallback</p><div class="sel"><i>2024.10.01.03 · AGUNG EVANDRA</i><b>⌄</b></div></div><div><p class="lbl">PIC per brand</p><div class="sel"><i>Salin dari induk lama</i><b>⌄</b></div></div></div>
+<div class="warn"><b>Dampak:</b><br>• Semua transaksi toko 017.092 (termasuk bulan lalu) dihitung ke dealer 017.092, tidak lagi ke BT06208.<br>• BT06208 tetap ada dengan 1 toko; PIC dan region-nya tidak berubah.<br>• DA/NOO/history dihitung ulang per induk setelah publish.</div>
+<p class="lbl">Alasan (wajib)</p><div class="in" style="color:#94a3b8">Minimal 5 karakter</div>
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><span class="btn g">BATAL</span><span class="btn p">PISAHKAN</span></div>
+<div class="ok">✓ Bisa dibatalkan lewat Riwayat transfer (sama seperti transfer lain).</div>
+</div>
+</body>
+</html>

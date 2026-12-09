@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tanda batas minimal di tabel KPI</title>
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:#f4f6f9;margin:0;padding:16px;color:#1b2733;font-size:11px}
+h1{font-size:12px;color:#64748b;margin:0 0 6px}.card{background:#fff;border-radius:10px;box-shadow:0 1px 4px #0001;padding:10px;margin:0 0 16px;overflow:auto}
+table{border-collapse:collapse;font-size:10.5px;width:100%}th{background:#eaf1fb;padding:4px 6px;border:1px solid #d3dae3;white-space:nowrap;text-align:right}th.l,td.l{text-align:left}
+td{padding:4px 6px;border:1px solid #e3e8ee;text-align:right;white-space:nowrap}
+.g{font-weight:800;color:#1E5FB8}.ch{display:inline-block;border:1px solid #1E5FB8;border-radius:8px;padding:0 5px;font-size:9px;margin-left:4px}
+.p{border-radius:8px;padding:0 6px;font-weight:700}.r{background:#fde2e2;color:#B3203A}.gr{background:#dcf5ea;color:#0b6b4f}.a{background:#fff1cc;color:#8a5a00}
+.z{color:#B3203A;font-weight:800;border-bottom:1px dashed #B3203A;cursor:help}
+.lg{font-size:10px;color:#475569;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>SEKARANG · teks panjang di setiap sel</h1>
+<div class="card"><table><tr><th class="l">ASM</th><th>TARGET</th><th>AKTUAL</th><th>% ACHV</th><th>POIN</th></tr>
+<tr><td class="l">NIKO STANISLAUS</td><td>8</td><td>1</td><td><span class="p r">12,5%</span><br><span style="color:#B3203A">skor 0 · di bawah batas minimal 60%</span></td><td>0,0</td></tr></table></div>
+
+<h1>USULAN · batas minimal ditulis sekali di judul indikator, sel cukup tanda merah di POIN</h1>
+<div class="card"><table>
+<tr><th class="l" rowspan="2">ASM</th><th colspan="4" style="text-align:center"><span class="g">■ DEALER REACTIVATION ITEL</span><span class="ch">25% · min 60%</span></th><th colspan="4" style="text-align:center"><span class="g">■ DEALER ACTIVATION ITEL</span><span class="ch">25% · min 60%</span></th></tr>
+<tr><th>TARGET</th><th>AKTUAL</th><th>% ACHV</th><th>POIN</th><th>TARGET</th><th>AKTUAL</th><th>% ACHV</th><th>POIN</th></tr>
+<tr><td class="l">ARIFIN SORMANDANI</td><td>10</td><td>0</td><td><span class="p r">0,0%</span></td><td><span class="z" title="Skor 0: capai 0,0% di bawah batas minimal 60%">0,0 ▾</span></td><td>11</td><td>11</td><td><span class="p gr">100,0%</span></td><td>25,0</td></tr>
+<tr><td class="l">NIKO STANISLAUS</td><td>8</td><td>1</td><td><span class="p r">12,5%</span></td><td><span class="z" title="Skor 0: capai 12,5% di bawah batas minimal 60%">0,0 ▾</span></td><td>8</td><td>4</td><td><span class="p r">50,0%</span></td><td><span class="z" title="Skor 0: capai 50,0% di bawah batas minimal 60%">0,0 ▾</span></td></tr>
+<tr><td class="l">RIDHO ALFIAN</td><td>10</td><td>2</td><td><span class="p r">20,0%</span></td><td><span class="z" title="Skor 0">0,0 ▾</span></td><td>12</td><td>10</td><td><span class="p a">83,3%</span></td><td>20,8</td></tr>
+</table>
+<p class="lg"><span class="z">0,0 ▾</span> = skor 0 karena capaian di bawah batas minimal (arahkan kursor untuk detail). Baris tetap satu tingkat, tabel tidak memanjang.</p></div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Export DOS · basis SO per brand</title>
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:#8a96a8;margin:0;padding:24px;color:#1b2733;font-size:12px;display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.m{background:#fff;border-radius:14px;width:440px;box-shadow:0 10px 30px #0003;overflow:hidden}
+.h{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid #e3e8ee;font-weight:800;font-size:14px}
+.x{width:28px;height:28px;border-radius:6px;background:#eef2f7;display:flex;align-items:center;justify-content:center;font-weight:400}
+.b{padding:14px 18px}
+.lbl{font-size:10.5px;font-weight:800;color:#475569;margin:0 0 4px;text-transform:uppercase}
+.sel{height:32px;border:1px solid #cbd5e0;border-radius:6px;display:inline-flex;align-items:stretch;overflow:hidden;background:#fff;min-width:200px}.sel i{font-style:normal;flex:1;display:flex;align-items:center;padding:0 10px}.sel b{width:30px;border-left:1px solid #cbd5e0;display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:400}
+.sel.sm{min-width:92px;height:28px}
+fieldset{border:1px solid #e3e8ee;border-radius:6px;padding:8px 10px;margin:10px 0}legend{font-size:11px;color:#475569;padding:0 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;border-radius:6px;padding:5px 8px;margin:0 6px 6px 0;font-size:11px}
+.br{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.br .c{display:flex;align-items:center;gap:6px;background:#f1f5f9;border-radius:6px;padding:5px 8px;font-size:11px}
+.br .off{opacity:.45}
+.f{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid #e3e8ee}
+.btn{height:34px;border-radius:6px;padding:0 16px;font-weight:800;font-size:11px;display:inline-flex;align-items:center;border:0}
+.g{background:#eef2f7;color:#10394E}.p{background:#10394E;color:#fff}
+.hint{color:#64748b;font-size:10.5px;margin:6px 0 0}
+.tag{font-size:10px;color:#64748b;margin:0 0 6px;font-weight:700}
+</style>
+</head>
+<body>
+<div>
+<p class="tag" style="color:#fff">USULAN</p>
+<div class="m">
+<div class="h">Export DOS <span class="x">×</span></div>
+<div class="b">
+<p class="lbl">Tampilan berdasarkan</p><span class="sel"><i>Region</i><b>⌄</b></span>
+<fieldset><legend>Cakupan sub region</legend>
+<label class="chip"><input type="checkbox"> Pilih semua Region</label><br>
+<span class="chip"><input type="checkbox">GROSS NAS</span><span class="chip"><input type="checkbox">JABODETABEK</span><span class="chip"><input type="checkbox" checked>JAWA TENGAH</span><span class="chip"><input type="checkbox">JAWA TIMUR</span>
+</fieldset>
+<fieldset><legend>Brand & basis SO</legend>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><label class="chip" style="margin:0"><input type="checkbox"> Pilih semua brand</label><span style="display:flex;align-items:center;gap:6px"><span class="lbl" style="margin:0">Basis SO semua brand</span><span class="sel sm"><i>30 hari</i><b>⌄</b></span></span></div>
+<div class="br">
+<span class="c"><input type="checkbox" checked>ITEL</span><span class="sel sm"><i>30 hari</i><b>⌄</b></span>
+<span class="c"><input type="checkbox" checked>MOTOPAD</span><span class="sel sm"><i>30 hari</i><b>⌄</b></span>
+<span class="c off"><input type="checkbox">MOTOROLA</span><span class="sel sm off"><i>30 hari</i><b>⌄</b></span>
+<span class="c"><input type="checkbox" checked>REALME</span><span class="sel sm"><i>14 hari</i><b>⌄</b></span>
+<span class="c off"><input type="checkbox">TECNO</span><span class="sel sm off"><i>30 hari</i><b>⌄</b></span>
+<span class="c"><input type="checkbox" checked>VILLAON</span><span class="sel sm"><i>60 hari</i><b>⌄</b></span>
+</div>
+<p class="hint">Pilihan: 7 · 14 · 30 · 60 hari. Brand yang tidak dicentang, dropdown-nya redup.</p>
+</fieldset>
+<div style="background:#eef4fb;border-radius:6px;padding:8px 10px;margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700"><span>Menyiapkan REALME… (3 dari 4 brand)</span><span>50% · 18 dtk</span></div><div style="height:6px;background:#dbe4ee;border-radius:3px;margin-top:6px;overflow:hidden"><div style="width:50%;height:100%;background:#1E5FB8"></div></div><p class="hint" style="margin-top:4px">✓ ITEL · ✓ MOTOPAD · ⏳ REALME · VILLAON</p></div><p class="hint">Satu brand = satu sheet. Kolom di Excel ikut basisnya, mis. "SO 60 HARI". Dealer tanpa estimasi stok diberi keterangan Stock 0.</p>
+</div>
+<div class="f"><span class="btn g">BATAL</span><span class="btn p" style="opacity:.5">MENYIAPKAN…</span></div>
+</div>
+</div>
+</body>
+</html>

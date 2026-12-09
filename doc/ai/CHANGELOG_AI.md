@@ -1592,3 +1592,46 @@ Validation:
 - Panel Perbaiki default dealer disamakan dengan mockup (header abu #E6EBF1, kolom checkbox kecil, NIK kecil di bawah nama, "pegang N brand", BATAL + PERBAIKI, timer simpan).
 - Alihkan Portofolio: dealer yang baru dipegang sumber sesudah tanggal efektif (mis. masuk VACANT 12-04) ikut pindah mulai tanggal itu; perubahan masa depan milik sumber/penerima diganti, milik orang lain dipertahankan (assignment baru dipotong sehari sebelumnya). Peringatan "Ada perubahan pemilik yang lebih baru" dihapus (ptConflicts_ → null). dbaSet_ $replaceFuture menerima array NIK.
 - Tes: tools/tests/dba_set_future_test.php.
+
+## 2026-12-09 · Sembunyikan brand NONAKTIF & region tanpa sales aktif dari daftar pilihan
+- lib/api_brand.php: brandHidden_() = brand disembunyikan dari Beranda + brand NONAKTIF (Master_Brand AKTIF=FALSE). Dipakai di Beranda (api_exec), DOS export, stok (stock.php), analisa, export summary (api_export2) menggantikan brandHiddenHome_().
+- regionLive_/regionKeepBig_/regionKeepSub_: region & sub region tanpa Sales aktif (selain VACANT dan akun nonaktif) disembunyikan di pilihan Export Brand dan Export DOS.
+- Export Brand: brand nonaktif/tersembunyi tidak ditawarkan.
+- Edit Target: kolom brand nonaktif disembunyikan walau sudah ada isi, kecuali dipakai indikator KPI periode itu. Atur KPI: pilihan brand tanpa brand nonaktif (kecuali sudah dipakai indikator).
+- Data & total tidak berubah; hanya daftar pilihan.
+
+## 2026-12-09 · Centang tidak bikin halaman loncat ke atas (semua halaman)
+- assets/ui_rules.js: listener global change (checkbox/radio) mencatat posisi scroll jendela & kotak scroll lalu mengembalikannya setelah render ulang. Versi ui_rules.js naik di searchable.js.
+
+## 2026-12-09 · Atur KPI & Edit Target dirapikan + simpan SALES+ASM sekaligus
+- Mockup disetujui: doc/mockup/2026-12-09/dsm-edit-target-rapi-v2.html, dsm-atur-kpi-rapi-v2.html. Tabel Edit Target tidak diubah.
+- Edit Target: satu baris kontrol (Bulan, Region, Sub Region, Cari, Muat) + Export/Import di kanan; checkbox TAMPILKAN KOLOM DI LUAR KPI menyatu di baris info; istilah Region/Sub Region.
+- Atur KPI: bar atas satu baris (tab, Bulan, Muat, Salin di kanan); + INDIKATOR di baris Level; info IDDLE jadi lipatan; tombol SIMPAN SALES + ASM.
+- apiKpiSaveRegion level BOTH: simpan set SALES dan ASM dalam satu commit/publish. Titik kuning = level punya perubahan belum disimpan; level lain dicek bobotnya sebelum simpan.
+- CSS di akhir assets/dsm.css.
+
+## 2026-12-09 · KPI: BATAS MINIMAL % (skor 0 di bawahnya) & BATAS SKOR jadi BATAS MAKSIMAL %
+- Kolom baru BATAS_MIN di KPI_Config dan KPI_RGM (default 0 = tanpa batas). Skor = capai % dibatasi BATAS_SKOR (default 120); capai < BATAS_MIN → 0. Berlaku Sales, ASM, RGM (PortalCore::kpiScore).
+- Atur KPI: kolom Batas minimal % + Batas maksimal % (label saja; kolom data tetap BATAS_SKOR). Validasi: minimal < maksimal.
+- Tampilan KPI (Beranda, Validasi, RGM): keterangan merah "skor 0 · di bawah batas minimal N%". Agregasi JS ikut aturan.
+- Template KPI_Config (sheetio) memuat BATAS_MIN.
+
+## 2026-12-09 · KPI Khusus: indikator dealer + BATAS MINIMAL/MAKSIMAL
+- Indikator baru: NOO, Dealer Activation/Reactivation/Recovery/Retention, Dealer IDDLE (rumus = PortalCore::metrics/dealerMove/dealerIddle, target dari Edit Target). DA tampil sebagai MOD.
+- Per indikator non-DOS: min (default 0) & max (default 120). kkScore_: capai < min → 0; dibatasi max. Config lama = 0/120.
+- Mockup: doc/mockup/2026-12-09/dsm-kpi-khusus-indikator.html.
+
+## 2026-12-09 · Export: progres + DOS basis SO per brand + type tanpa penjualan dibuang
+- dsmProg(): kotak progres (persen bila per langkah; selain itu garis berjalan + tahap + detik). Export DOS & Brand diproses per brand (persen beneran, gagal per brand kelihatan).
+- rpc(): semua RPC export/template/download lain otomatis menampilkan kotak progres mengambang (v9ExpToast).
+- Export DOS: basis SO 7/14/30/60 hari per brand + "Basis SO semua brand"; kolom Excel ikut (SO N HARI). Saldo stok dihitung sekali per request (dulu per brand → lambat/hang ASM-RGM).
+- Export DOS: TYPE tanpa ST/SO/stok di cakupan tidak ikut sheet.
+
+## 2026-12-09 · Pisahkan toko dari induk
+- lib/dealer_split.php: apiDealerSplitPreview/Save (Super Admin). Toko keluar dari induk; bila kode toko = kode induk, sisa toko dapat kode induk baru (default kode toko pertamanya). Data berkunci induk (DBA, riwayat default, grade, promotor, tutup, Dealer_Region) disalin. Sales baru opsional mulai tanggal. Simpan dulu, publish lewat antrean (STANDAR: simpan dulu baru publikasi). Bisa dibatalkan (undo).
+- Koreksi region ditahan selama antrean publikasi belum kosong (pengelompokan induk di snapshot bisa masih lama).
+- UI: tombol PISAHKAN DARI INDUK di panel Toko di induk yang sama (Cari & Edit Dealer). Mockup dsm-pisah-toko.html; region dipindah ke langkah Koreksi Region setelah publikasi (bukan di popup).
+
+## 2026-12-10 — Beranda: Pencapaian per brand SELL THRU + MOD
+- assets/aksi.js: kartu brand desktop tampil SELL THRU + baris MOD, TARGET | AKTUAL, tanda growth ▲/▼ vs LMTD, arsiran proyeksi di bar. Kartu dibuka: strip RUN RATE / HARI + BUTUH / HARI (ST & MOD, total), tabel SELL THRU (UNIT) | MOD (DEALER) dengan TARGET | AKTUAL MTD | % CAPAI | % PROYEKSI | LMTD | % GROWTH + TOTAL, region urut per RGM, 3 proyeksi terendah ⚠, baris TANPA REGION bila ada selisih. HP: toggle SELL THRU / MOD (mockup dsm-brand-mod-v2). Mockup desktop dsm-brand-mod-v10.
+- assets/searchable.js: versi aksi.js 20261210a.

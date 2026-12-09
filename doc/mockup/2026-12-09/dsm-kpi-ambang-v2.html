@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atur KPI · kolom BATAS MINIMAL %</title>
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:#f4f6f9;margin:0;padding:16px;color:#1b2733;font-size:12px}
+h1{font-size:13px;margin:0 0 6px;color:#64748b}.card{background:#fff;border-radius:10px;box-shadow:0 1px 4px #0001;padding:14px;margin:0 0 18px}
+table{border-collapse:collapse;width:100%;font-size:11px}th{background:#E6EBF1;padding:5px 8px;border:1px solid #d3dae3;text-align:left;white-space:nowrap}th.r{text-align:right}
+td{padding:6px 8px;border:1px solid #e3e8ee}.in{border:1px solid #cbd5e0;border-radius:6px;height:28px;padding:0 8px;display:inline-flex;align-items:center;min-width:44px;background:#fff}
+.new{background:#fff7e0}.r{text-align:right}.hint{color:#64748b;font-size:10.5px}
+.ex{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.ex div{background:#f1f5fb;border-radius:6px;padding:8px;font-size:11px}.z{color:#D2453F;font-weight:700}.ok{color:#12866A;font-weight:700}
+</style>
+</head>
+<body>
+<h1>USULAN · Atur KPI (Sales, ASM, RGM)</h1>
+<div class="card">
+<table><tr><th>KELOMPOK</th><th>METRIK</th><th>BRAND</th><th>FILTER TYPE</th><th>MIN UNIT</th><th class="r">BOBOT %</th><th class="r new">BATAS MINIMAL %</th><th class="r">BATAS MAKSIMAL %</th><th>LABEL</th></tr>
+<tr><td><span class="in">ITEL</span></td><td><span class="in">ST (qty)</span></td><td><span class="in">ITEL</span></td><td>SEMUA TYPE</td><td>—</td><td class="r"><span class="in">50</span></td><td class="r new"><span class="in">80</span></td><td class="r"><span class="in">120</span></td><td class="hint">otomatis</td></tr>
+<tr><td><span class="in">ITEL</span></td><td><span class="in">MOD</span></td><td><span class="in">ITEL</span></td><td>SEMUA TYPE</td><td><span class="in">2</span></td><td class="r"><span class="in">30</span></td><td class="r new"><span class="in" style="color:#94a3b8">–</span></td><td class="r"><span class="in">120</span></td><td class="hint">otomatis</td></tr>
+</table>
+<p class="hint">BATAS MINIMAL % = pencapaian minimal agar indikator dapat skor. Di bawah batas minimal → skor 0. Kosong = tanpa batas minimal (seperti sekarang).</p>
+<div class="ex"><div>Batas minimal 80 · capai 75% → <span class="z">skor 0</span></div><div>Batas minimal 80 · capai 85% → <span class="ok">skor 85% × bobot 50 = 42,5</span></div><div>Batas minimal 80 · capai 140% → <span class="ok">dibatasi 120% × 50 = 60</span></div></div>
+</div>
+<h1>Di tampilan KPI (Beranda / Validasi KPI)</h1>
+<div class="card"><table><tr><th>INDIKATOR</th><th class="r">TARGET</th><th class="r">AKTUAL</th><th class="r">CAPAI</th><th class="r">SKOR</th></tr>
+<tr><td>ST ITEL <span class="hint">· batas minimal 80%</span></td><td class="r">100</td><td class="r">75</td><td class="r">75,0%</td><td class="r"><span class="z">0</span> <span class="hint">di bawah batas minimal</span></td></tr></table></div>
+</body>
+</html>

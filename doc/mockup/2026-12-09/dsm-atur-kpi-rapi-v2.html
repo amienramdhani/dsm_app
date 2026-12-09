@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atur KPI · rapikan</title>
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:#f4f6f9;margin:0;padding:16px;color:#1b2733;font-size:12px}
+h1{font-size:13px;margin:0 0 6px;color:#64748b}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 4px #0001;padding:14px;margin:0 0 18px}
+.t{font-size:14px;font-weight:800;margin:0}.s{color:#64748b;font-size:11px;margin:2px 0 12px}
+.row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:700;color:#475569}
+.sel{height:32px;border:1px solid #cbd5e0;border-radius:6px;font-size:12px;background:#fff;display:flex;align-items:stretch;min-width:150px;overflow:hidden}.sel i{font-style:normal;flex:1;display:flex;align-items:center;padding:0 10px}.sel b{width:30px;border-left:1px solid #cbd5e0;display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:400}
+.btn{height:32px;border:0;border-radius:6px;padding:0 14px;font-weight:700;font-size:11px;background:#10394E;color:#fff;display:inline-flex;align-items:center;white-space:nowrap}
+.btn.g{background:#e8edf2;color:#10394E}.btn.sm{height:28px;padding:0 10px}
+.sp{flex:1}
+.tabs{display:inline-flex;gap:4px;margin-right:10px}.tab{height:28px;padding:0 12px;border-radius:6px;font-weight:700;font-size:11px;display:inline-flex;align-items:center;background:#e8edf2;color:#10394E}.tab.on{background:#10394E;color:#fff}
+.wrap{display:flex;gap:12px}
+.tree{width:200px;background:#fff;border-radius:10px;box-shadow:0 1px 4px #0001;padding:8px;font-size:10.5px;flex:none}
+.tree div{padding:4px 6px;border-radius:5px}.tree .on{background:#e8f1fb;box-shadow:inset 3px 0 0 #1E5FB8}.tree small{display:block;font-size:9px;color:#64748b}.tree .red{color:#D2453F;font-weight:700}
+.main{flex:1;min-width:0}
+.head{display:flex;align-items:flex-start;gap:10px}.pill{background:#e8f1fb;color:#1E5FB8;border-radius:6px;padding:3px 8px;font-size:10.5px;font-weight:700}
+table{border-collapse:collapse;font-size:11px;width:100%}
+th{background:#E6EBF1;padding:5px 8px;border:1px solid #d3dae3;text-align:left;white-space:nowrap}th.r{text-align:right}
+td{padding:10px 8px;border:1px solid #e3e8ee;color:#64748b}
+.note{background:#f1f5fb;border-radius:6px;padding:8px 10px;font-size:11px;color:#475569;margin-top:10px}
+.foot{display:flex;gap:8px;align-items:center;margin-top:12px;border-top:1px solid #e3e8ee;padding-top:12px}
+.foot input{flex:1;height:32px;border:1px solid #cbd5e0;border-radius:6px;padding:0 8px;font-size:12px}
+.old{background:#eef4fb;padding:10px;border-radius:6px;font-size:11px;color:#475569}
+</style>
+</head>
+<body>
+<h1>SEKARANG (ringkas)</h1>
+<div class="card old">
+Tombol MUAT KPI & SALIN KE BULAN LAIN panjang putih melayang di tengah · chip "Filter aktif: BULAN" dobel dengan dropdown · tabel indikator cuma ±60% lebar, sisanya kosong · strip kosong di bawah tabel · + INDIKATOR di kotak terpisah · tombol SIMPAN & PUBLISH biru pucat selebar setengah layar.
+</div>
+
+<h1>USULAN</h1>
+<div class="card">
+<div class="row">
+<span class="tabs"><span class="tab on">ATUR KPI</span><span class="tab">EDIT TARGET</span></span>
+<label class="f">BULAN<span class="sel"><i>2026-12</i><b>⌄</b></span></label>
+<span class="btn">MUAT KPI</span><span class="sp"></span><span class="btn g">SALIN KE BULAN LAIN…</span>
+</div>
+</div>
+
+<div class="wrap">
+<div class="tree">
+<div class="on"><b>GROSS NAS</b><small class="red">BELUM DIISI</small></div>
+<div>GROSS NAS JABODETABEK<small>IKUT REGION</small></div>
+<div><b>JABODETABEK</b><small class="red">BELUM DIISI</small></div>
+<div>BEKASI<small>IKUT REGION</small></div>
+<div>BOGOR-DEPOK<small>IKUT REGION</small></div>
+<div><b>JAWA TIMUR</b><small style="color:#12866A;font-weight:700">5 INDIKATOR</small></div>
+</div>
+
+<div class="main card" style="margin:0">
+<div class="head"><div style="flex:1"><p class="t">REGION GROSS NAS · 2026-12</p><p class="s">Berlaku untuk semua sub region yang tidak punya KPI sendiri. Filter TYPE kosong = semua type.</p></div><span class="pill">0 indikator · Sales</span></div>
+<div class="row" style="align-items:center;margin-bottom:8px"><span style="font-size:10px;font-weight:700;color:#475569">LEVEL</span><span class="tabs"><span class="tab on">SALES <span style="color:#F0A400;margin-left:4px">●</span></span><span class="tab">ASM <span style="color:#F0A400;margin-left:4px">●</span></span></span><span class="sp"></span><span class="btn sm">+ INDIKATOR</span></div>
+<table><tr><th>KELOMPOK</th><th>METRIK</th><th>BRAND</th><th>FILTER TYPE</th><th class="r">MIN UNIT</th><th class="r">BOBOT %</th><th class="r">BATAS SKOR</th><th>LABEL</th><th></th></tr>
+<tr><td colspan="9" style="text-align:center">Belum ada indikator. Klik <b>+ INDIKATOR</b> untuk menambah.</td></tr>
+<tr><th colspan="5" style="text-align:right">TOTAL BOBOT</th><th class="r">0%</th><th colspan="3" style="color:#D2453F">harus 100%</th></tr></table>
+<details class="note"><summary style="cursor:pointer;font-weight:700;color:#1E5FB8">ⓘ Cara hitung Dealer IDDLE</summary>Tepat 2 bulan penuh tanpa ST net positif, lalu kembali order pada bulan KPI. Contoh Oktober: Juli order → Agustus & September kosong → Oktober order = 1. Jeda ≥3 bulan dan dealer baru tidak terhitung.</details>
+<div class="foot"><input placeholder="Alasan perubahan (minimal 5 karakter)"><span class="btn">SIMPAN SALES + ASM</span></div><p style="font-size:10.5px;color:#64748b;margin:6px 0 0"><span style="color:#F0A400">●</span> = ada perubahan belum disimpan. Satu tombol menyimpan kedua level sekaligus; pindah tab tidak menghapus isian.</p>
+</div>
+</div>
+</body>
+</html>

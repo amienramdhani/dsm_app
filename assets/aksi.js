@@ -5,6 +5,8 @@
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const N = n => (typeof num === 'function' ? num(Math.round(n)) : String(Math.round(n)));
   const P = n => Math.round(n) + '%';
+  let AKSI_MI = 'st';
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-aksimi]'); if (!b) return; const box = b.closest('.aksiBrBox'); if (!box) return; AKSI_MI = b.dataset.aksimi; box.dataset.mi = AKSI_MI; box.querySelectorAll('[data-aksimi]').forEach(x => x.classList.toggle('on', x === b)); });
   const IND = [['st', 'SELL THRU', 'unit'], ['da', 'MOD', 'dealer'], ['noo', 'NOO (DEALER BARU)', '']];
 
   function css() {
@@ -57,6 +59,27 @@ details.aksiBr summary{padding:7px 7px;gap:4px}
 .aksiTdD{display:none}
 .aksiBar{height:8px!important}
 }
+/* Pencapaian per brand: desktop ST+MOD (mockup dsm-brand-mod-v10), HP toggle (dsm-brand-mod-v2) */
+.aksiMi{display:none;background:#eef2f7;border-radius:6px;padding:2px}.aksiMi span{white-space:nowrap;padding:4px 8px;border-radius:5px;font-size:10px;font-weight:800;color:#475569;cursor:pointer;letter-spacing:0}.aksiMi span.on{background:#fff;color:#10394E;box-shadow:0 1px 2px #0002}
+.aksiBgMd{display:none}.aksiMdOnly{display:none}
+.aksiBar b.aksiPj{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:repeating-linear-gradient(135deg,#cbd5e1 0 3px,transparent 3px 6px)}.aksiBar i{position:relative;z-index:1}.aksiBar u{z-index:2}
+.aksiGs{color:#cbd5e1;margin:0 6px;font-weight:400}.aksiGr{font-weight:700}
+.aksiMd{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:700;color:#6b7a99;border-top:1px dashed #dbe3ec;padding-top:4px}.aksiMd b{color:#16202E}
+.aksiRr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.aksiRr>div{background:#fff;border:1px solid #d3dbe4;border-radius:6px;padding:5px 10px;display:flex;gap:18px;font-size:10.5px;color:#475569;align-items:baseline}.aksiRr>div.s{border-left:3px solid #1E5FB8}.aksiRr>div.m{border-left:3px solid #0E7C6B}.aksiRr b{color:#1b2733;font-weight:700}.aksiRr em{font-style:normal;font-weight:700;font-size:10px}.aksiRr .s em{color:#1E5FB8}.aksiRr .m em{color:#0E7C6B}.aksiRr small{font-size:9px}
+html body #app #view .aksiSub table.aksiT2{width:100%;border-collapse:collapse;table-layout:auto;font-variant-numeric:tabular-nums;border:1px solid #d3dbe4;background:#fff}
+html body #app #view .aksiSub table.aksiT2 th,html body #app #view .aksiSub table.aksiT2 td{padding:4px 8px!important;border:1px solid #edf1f5;font-size:11px!important;font-weight:400;white-space:nowrap;text-align:right!important;line-height:1.25}
+html body #app #view .aksiSub table.aksiT2 th{font-weight:700!important;color:#1b2733!important;background:#E6EBF1!important;border:1px solid #d3dbe4;text-transform:uppercase!important;font-size:10px!important;letter-spacing:.2px!important;vertical-align:middle}
+html body #app #view .aksiSub table.aksiT2 .c0{text-align:left!important;max-width:none}
+html body #app #view .aksiSub table.aksiT2 th.g1{text-align:center!important;background:#DCE8F7!important;color:#1E5FB8!important}
+html body #app #view .aksiSub table.aksiT2 th.g2{text-align:center!important;background:#DAF0EB!important;color:#0E7C6B!important}
+html body #app #view .aksiSub table.aksiT2 th.s1{background:#E8F0FA!important}html body #app #view .aksiSub table.aksiT2 th.s2{background:#E5F4F0!important}
+html body #app #view .aksiSub table.aksiT2 .sep{border-left:3px solid #1E5FB8!important}html body #app #view .aksiSub table.aksiT2 .sepm{border-left:3px solid #0E7C6B!important}
+html body #app #view .aksiSub table.aksiT2 tr.tot td{font-weight:700;border-top:2px solid #15303F;background:#E6EBF1!important}
+html body #app #view .aksiSub table.aksiT2 tr.tot td.s1{background:#DCE8F7!important}html body #app #view .aksiSub table.aksiT2 tr.tot td.s2{background:#DAF0EB!important}
+html body #app #view .aksiSub table.aksiT2 tr.wk td.c0{box-shadow:inset 3px 0 #D2453F;background:#fdf3f2!important}.aksiWk{color:#D2453F;font-size:11px;margin-right:4px}
+.aksiCh{display:inline-block;padding:0 5px;border-radius:4px;font-size:10px;font-weight:600}.aksiCh.up{background:#e3f4ee;color:#12866A}.aksiCh.dn{background:#fbe7e6;color:#D2453F}
+@media(min-width:701px){.aksiMb{display:none!important}}
+@media(max-width:700px){.aksiDk{display:none!important}.aksiMi{display:inline-flex}.aksiBrBox[data-mi=da] .aksiBgSt{display:none}.aksiBrBox[data-mi=da] .aksiBgMd{display:grid}.aksiBrBox[data-mi=da] .aksiMdOnly{display:inline}}
 .aksiTd{font-size:11px;font-weight:700;color:#6b7a99}.aksiTd b{color:#16202E}
 .aksiBar{height:12px;border-radius:7px;background:#e8eef9;position:relative}
 .aksiBar i{display:block;height:100%;border-radius:7px}
@@ -234,32 +257,80 @@ html body #app #view .aksiSub th{color:#6b7a99;font-size:9.5px!important;font-we
     return `<div class="aksiK3"><div class="aksiK ${cl}"><small>SKOR KPI</small><b>${E(typeof pct === 'function' ? pct(sc) : sc + '%')}</b><span>${E(k.status || '')}</span></div></div>`;
   }
 
-  /* baris rincian saat brand dibuka */
-  function detailRows(d, g, brand) {
+  /* baris rincian saat brand dibuka (HP: satu indikator; desktop: tabel ST + MOD) */
+  function detailList(d, g, brand) {
     const nodes = d.nodes, L = d.level, rows = [];
-    const push = (name, k) => { const m = v6XM(nodes[k], brand, 'st'); if (m.a || m.t) rows.push({ name, m, c: v6XCalc(m, 'st', d) }); };
+    const push = (name, k) => { const n = nodes[k], s = v6XM(n, brand, 'st'), m = v6XM(n, brand, 'da'); if (s.a || s.t || s.lm || m.a || m.t) rows.push({ name, k, lead: String(n.lead || ''), s, m }); };
     if (L === 'ASM') Object.keys(nodes).filter(k => k.startsWith('P|') && k !== 'P|' + d.me).forEach(k => push(nodes[k].name, k));
     else if (L === 'RGM') Object.keys(nodes).filter(k => g.keys.some(bk => nodes[bk] && k.startsWith('S|' + nodes[bk].name + '|'))).forEach(k => push(nodes[k].name, k));
     else if (L !== 'SALES') Object.keys(nodes).filter(k => k.startsWith('B|')).forEach(k => push(nodes[k].name, k));
+    return rows;
+  }
+  function detailRows(d, g, brand, ind) {
+    ind = ind || 'st';
+    const L = d.level;
     if (L === 'SALES') {
       const ds = (d.dealers || []).map(x => ({ n: x.nama, a: (x.br || {})[brand] || 0, l: (x.lmBr || {})[brand] || 0 })).filter(x => x.a || x.l).sort((a, b) => b.a - a.a || b.l - a.l).slice(0, 12);
       if (!ds.length) return '<div class="aksiEmpty">Belum ada dealer dengan penjualan brand ini.</div>';
       return `<table><tr><th>Dealer</th><th>MTD</th><th>Bulan lalu</th></tr>${ds.map(x => `<tr><td>${E(x.n)}</td><td>${N(x.a)}</td><td>${N(x.l)}</td></tr>`).join('')}</table>`;
     }
+    const rows = detailList(d, g, brand).map(r => { const m = ind === 'da' ? r.m : r.s; return { name: r.name, m, c: v6XCalc(m, ind, d) }; }).filter(r => r.m.a || r.m.t);
     if (!rows.length) return '<div class="aksiEmpty">Tidak ada rincian di bawah level ini.</div>';
     rows.sort((a, b) => (a.c.pp == null ? 999 : a.c.pp) - (b.c.pp == null ? 999 : b.c.pp));
-    return `<table><tr><th>${L === 'ASM' ? 'Sales' : L === 'RGM' ? 'Sub region' : 'Big region'}</th><th>ST</th><th>Hari ini</th><th>Target</th><th>Capai</th><th>Proy.</th></tr>${rows.map(r => `<tr><td>${E(r.name)}</td><td>${N(r.m.a)}</td><td>${N(r.m.td)}</td><td>${r.m.t ? N(r.m.t) : '—'}</td><td>${r.c.hasT ? P(r.c.cap) : '—'}</td><td style="color:${colOf(r.c.pp)};font-weight:800">${r.c.pp == null ? '—' : P(r.c.pp)}</td></tr>`).join('')}</table>`;
+    return `<table><tr><th>${L === 'ASM' ? 'Sales' : L === 'RGM' ? 'Sub region' : 'Big region'}</th><th>${ind === 'da' ? 'MOD' : 'ST'}</th><th>Hari ini</th><th>Target</th><th>Capai</th><th>Proy.</th></tr>${rows.map(r => `<tr><td>${E(r.name)}</td><td>${N(r.m.a)}</td><td>${N(r.m.td)}</td><td>${r.m.t ? N(r.m.t) : '—'}</td><td>${r.c.hasT ? P(r.c.cap) : '—'}</td><td style="color:${colOf(r.c.pp)};font-weight:800">${r.c.pp == null ? '—' : P(r.c.pp)}</td></tr>`).join('')}</table>`;
+  }
+  /* desktop: strip run rate + tabel SELL THRU | MOD (mockup dsm-brand-mod-v10) */
+  function deskDetail(d, g, brand) {
+    const left = Math.max(0, d.days - d.run), L = d.level;
+    const one = (k, lbl, m, u) => {
+      const rr = d.run ? m.a / d.run : 0, gap = m.t - m.a;
+      const bt = !m.t ? '—' : gap <= 0 ? '<b style="color:#12866A">tercapai</b>' : left ? `<b style="color:#D2453F">${N(gap / left)}</b> ${u} <small>(sisa ${left} hari)</small>` : 'periode selesai';
+      return `<div class="${k}"><em>${lbl}</em><span>RUN RATE / HARI <b>${rr > 0 && rr < 1 ? '&lt;1' : N(rr)}</b> ${u}</span><span>BUTUH / HARI ${bt}</span></div>`;
+    };
+    const tot = sumM(g.keys, d.nodes, brand, 'st'), totM = sumM(g.keys, d.nodes, brand, 'da');
+    const strip = `<div class="aksiRr">${one('s', 'SELL THRU', tot, 'unit')}${one('m', 'MOD', totM, 'dealer')}</div>`;
+    if (L === 'SALES') return strip + detailRows(d, g, brand, 'st');
+    const rows = detailList(d, g, brand);
+    if (!rows.length) return strip + '<div class="aksiEmpty">Tidak ada rincian di bawah level ini.</div>';
+    if (L === 'TOP') rows.sort((a, b) => (a.lead || '￿').localeCompare(b.lead || '￿') || a.name.localeCompare(b.name));
+    else rows.sort((a, b) => a.name.localeCompare(b.name));
+    const sm = rows.reduce((o, r) => { ['a', 'lm', 't'].forEach(f => { o.s[f] += r.s[f]; o.m[f] += r.m[f]; }); return o; }, { s: { a: 0, lm: 0, t: 0 }, m: { a: 0, lm: 0, t: 0 } });
+    const rest = { s: { a: tot.a - sm.s.a, lm: tot.lm - sm.s.lm, t: tot.t - sm.s.t }, m: { a: totM.a - sm.m.a, lm: totM.lm - sm.m.lm, t: totM.t - sm.m.t } };
+    if (L === 'TOP' && [rest.s, rest.m].some(o => Math.round(o.a) || Math.round(o.lm) || Math.round(o.t))) rows.push({ name: 'TANPA REGION', s: rest.s, m: rest.m, nr: 1 });
+    const wk = rows.filter(r => !r.nr && r.s.t > 0).map(r => [v6XCalc(r.s, 'st', d).pp, r]).sort((a, b) => a[0] - b[0]);
+    const weak = rows.length > 3 ? wk.slice(0, 3).map(x => x[1]) : [];
+    const cells = (m, ind, sp, cl) => {
+      const c = v6XCalc(m, ind, d), gr = m.lm ? (m.a - m.lm) / m.lm * 100 : null;
+      return `<td class="${sp} ${cl}">${m.t ? N(m.t) : '—'}</td><td class="${cl}">${N(m.a)}</td><td class="${cl}">${c.hasT ? P(c.cap) : '—'}</td><td class="${cl}" style="color:${c.pp == null ? 'inherit' : colOf(c.pp)}">${c.pp == null ? '—' : P(c.pp)}</td><td class="${cl}">${N(m.lm)}</td><td class="${cl}">${gr == null ? '—' : `<span class="aksiCh ${gr >= 0 ? 'up' : 'dn'}">${gr >= 0 ? '+' : ''}${Math.round(gr)}%</span>`}</td>`;
+    };
+    const hd = (k, sp) => ['TARGET', 'AKTUAL MTD', '% CAPAI', '% PROYEKSI', 'LMTD', '% GROWTH'].map((h, i) => `<th class="${k}${i ? '' : ' ' + sp}">${h}</th>`).join('');
+    const first = L === 'ASM' ? 'SALES' : L === 'RGM' ? 'SUB REGION' : 'REGION';
+    return strip + `<table class="aksiT2"><thead><tr><th rowspan="2" class="c0">${first}</th><th colspan="6" class="g1 sep">SELL THRU (UNIT)</th><th colspan="6" class="g2 sepm">MOD (DEALER)</th></tr><tr>${hd('s1', 'sep')}${hd('s2', 'sepm')}</tr></thead><tbody>${rows.map(r => `<tr class="${weak.includes(r) ? 'wk' : ''}"><td class="c0">${weak.includes(r) ? '<span class="aksiWk" title="Proyeksi SELL THRU terendah">⚠</span>' : ''}${E(r.name)}</td>${cells(r.s, 'st', 'sep', '')}${cells(r.m, 'da', 'sepm', '')}</tr>`).join('')}<tr class="tot"><td class="c0">TOTAL</td>${cells(tot, 'st', 'sep', 's1')}${cells(totM, 'da', 'sepm', 's2')}</tr></tbody></table>`;
+  }
+
+  function brandCard(d, g, x, ind) {
+    const unit = ind === 'da' ? 'dealer' : 'unit', desk = ind === 'st';
+    const w = Math.min(120, x.c.cap || 0) / 120 * 100, tg = Math.min(100, x.c.tg) / 120 * 100, pw = x.c.pp == null ? 0 : Math.min(120, x.c.pp) / 120 * 100;
+    const gr = x.m.lm ? (x.m.a - x.m.lm) / x.m.lm * 100 : null;
+    const grH = desk && gr != null ? `<span class="aksiDk"><span class="aksiGs">|</span><b class="aksiGr" title="vs LMTD ${N(x.m.lm)}" style="color:${gr >= 0 ? '#12866A' : '#D2453F'}">${gr >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(gr))}%</b></span>` : '';
+    const top = `${x.m.t ? N(x.m.t) + ' | ' : ''}${N(x.m.a)}${x.c.hasT ? ' · ' + P(x.c.cap) : ''}`;
+    let mod = '';
+    if (desk) {
+      const mm = sumM(g.keys, d.nodes, x.b, 'da'), mc = v6XCalc(mm, 'da', d);
+      mod = `<div class="aksiMd aksiDk"><span>MOD ${mm.t ? N(mm.t) + ' | ' : ''}<b>${N(mm.a)}</b>${mc.hasT ? ' · ' + P(mc.cap) : ''} · hari ini ${N(mm.td)}</span>${mc.pp != null ? `<span>Proy. <b style="color:${colOf(mc.pp)}">${P(mc.pp)}</b></span>` : ''}</div>`;
+    }
+    const sub = desk ? `<div class="aksiSub aksiMb" data-aksi-brand="${E(x.b)}">${detailRows(d, g, x.b, 'st')}</div><div class="aksiSub aksiDk">${deskDetail(d, g, x.b)}</div>` : `<div class="aksiSub" data-aksi-brand="${E(x.b)}">${detailRows(d, g, x.b, 'da')}</div>`;
+    return `<details class="aksiBr"><summary><div class="top"><span><i>▸</i>${E(x.b)}</span><span>${top}${grH}</span></div><div class="aksiBar">${desk && pw > w ? `<b class="aksiPj aksiDk" style="width:${pw}%"></b>` : ''}<i style="width:${w}%;background:${colOf(x.c.pp)}"></i><u style="left:${tg}%"></u></div><div class="aksiTd" style="display:flex;justify-content:space-between;gap:6px"><span>Hari ini<span class="aksiTdD"> (${E(typeof tgl === 'function' ? tgl(d.cutoff) : d.cutoff)})</span>: <b>${N(x.m.td)}</b> ${unit}</span>${x.c.hasT && x.c.pp != null ? `<span title="Estimasi % target akhir bulan">Proy. <b style="color:${colOf(x.c.pp)}">${P(x.c.pp)}</b></span>` : ''}</div>${mod}</summary>${sub}</details>`;
   }
 
   function brandCards(d, g) {
-    const list = d.brands.map(b => { const m = sumM(g.keys, d.nodes, b, 'st'); return { b, m, c: v6XCalc(m, 'st', d) }; })
+    const mk = ind => d.brands.map(b => { const m = sumM(g.keys, d.nodes, b, ind); return { b, m, c: v6XCalc(m, ind, d) }; })
       .filter(x => x.m.a || x.m.t).sort((a, b) => (a.c.pp == null ? 999 : a.c.pp) - (b.c.pp == null ? 999 : b.c.pp));
-    if (!list.length) return '<div class="aksiEmpty">Belum ada penjualan atau target brand pada cakupan ini.</div>';
-    const hint = d.level === 'SALES' ? 'dealer' : d.level === 'ASM' ? 'sales' : d.level === 'RGM' ? 'sub region' : 'big region';
-    return `<div class="aksiBg">${list.map(x => {
-      const w = Math.min(120, x.c.cap || 0) / 120 * 100, tg = Math.min(100, x.c.tg) / 120 * 100;
-      return `<details class="aksiBr"><summary><div class="top"><span><i>▸</i>${E(x.b)}</span><span>${N(x.m.a)}${x.m.t ? ' / ' + N(x.m.t) : ''}${x.c.hasT ? ' · ' + P(x.c.cap) : ''}</span></div><div class="aksiBar"><i style="width:${w}%;background:${colOf(x.c.pp)}"></i><u style="left:${tg}%"></u></div><div class="aksiTd" style="display:flex;justify-content:space-between;gap:6px"><span>Hari ini<span class="aksiTdD"> (${E(typeof tgl === 'function' ? tgl(d.cutoff) : d.cutoff)})</span>: <b>${N(x.m.td)}</b> unit</span>${x.c.hasT && x.c.pp != null ? `<span title="Estimasi % target akhir bulan">Proy. <b style="color:${colOf(x.c.pp)}">${P(x.c.pp)}</b></span>` : ''}</div></summary><div class="aksiSub" data-aksi-brand="${E(x.b)}">${detailRows(d, g, x.b)}</div></details>`;
-    }).join('')}</div><div class="aksiNote" style="margin-top:6px">Klik brand untuk membuka ${hint}. Garis tipis = posisi time gone (${P(d.run / d.days * 100)}).</div>`;
+    const ls = mk('st'), lm = mk('da');
+    if (!ls.length) return '<div class="aksiEmpty">Belum ada penjualan atau target brand pada cakupan ini.</div>';
+    const hint = d.level === 'SALES' ? 'dealer' : d.level === 'ASM' ? 'sales' : d.level === 'RGM' ? 'sub region' : 'region';
+    const tgp = P(d.run / d.days * 100);
+    return `<div class="aksiBg aksiBgSt">${ls.map(x => brandCard(d, g, x, 'st')).join('')}</div><div class="aksiBg aksiBgMd">${lm.length ? lm.map(x => brandCard(d, g, x, 'da')).join('') : '<div class="aksiEmpty">Belum ada data MOD.</div>'}</div><div class="aksiNote aksiMb" style="margin-top:6px">Klik brand untuk membuka ${hint}. Garis tipis = posisi time gone (${tgp}).<span class="aksiMdOnly"> MOD = dealer per brand dengan transaksi ≥2 unit MTD; Hari ini = dealer ≥2 unit di tanggal terakhir.</span></div><div class="aksiNote aksiDk" style="margin-top:6px">Klik brand untuk membuka ${hint}. Batang = aktual, arsiran = proyeksi akhir bulan, garis tipis = time gone (${tgp}). MOD = dealer per brand dengan transaksi ≥2 unit MTD; hari ini = dealer ≥2 unit di tanggal terakhir.</div>`;
   }
 
   function renderMain(d) {
@@ -267,7 +338,7 @@ html body #app #view .aksiSub th{color:#6b7a99;font-size:9.5px!important;font-we
     if (!gs.length) return '<div class="aksiBox"><div class="aksiEmpty">Belum ada data untuk cakupan ini.</div></div>';
     const kpi = `<div class="aksiBox"><h3>Ringkasan SELLTHRU<em>data s.d. ${E(typeof tgl === 'function' ? tgl(d.cutoff) : d.cutoff)} · time gone ${P(d.run / d.days * 100)}</em></h3>${kpiScore(d)}${gs.map(g => `<div class="aksiGrp">${E(g.name)}</div>${kpiCards(d, g)}`).join('')}</div>`;
     const g0 = gs.find(g => /Area saya|Tim saya|Cakupan saya|Nasional$/.test(g.name)) || gs[0];
-    const brands = `<div class="aksiBox"><h3>Pencapaian SELL THRU per brand<em>${E(g0.name)}</em></h3>${brandCards(d, g0)}</div>`;
+    const brands = `<div class="aksiBox aksiBrBox" data-mi="${AKSI_MI}"><h3><span class="aksiTtl">Pencapaian per brand</span><span style="display:flex;gap:8px;align-items:center"><span class="aksiMi"><span data-aksimi="st" class="${AKSI_MI === 'st' ? 'on' : ''}">SELL THRU</span><span data-aksimi="da" class="${AKSI_MI === 'da' ? 'on' : ''}">MOD</span></span><em>${E(g0.name)}</em></span></h3>${brandCards(d, g0)}</div>`;
     return kpi + brands;
   }
 

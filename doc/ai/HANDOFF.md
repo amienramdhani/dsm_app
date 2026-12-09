@@ -872,4 +872,4 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 
 ## 2026-12-08 · Ditunda: brand NONAKTIF masih muncul di Edit Target
 - Bro Ary melapor brand nonaktif masih muncul (halaman/brand belum disebut). Kode: `apiTargetGet` (lib/api_kpi.php) hanya menyembunyikan brand nonaktif pada kolom kosong; kolom yang dipakai indikator KPI bulan itu atau sudah ada isi target tetap tampil.
-- Usulan (BELUM disetujui, jangan dikerjakan): sembunyikan kolom brand nonaktif walau KPI-nya ada, kecuali sudah ada target; Atur KPI tidak menawarkan brand nonaktif untuk baris baru. Tanyakan dulu halaman dan brand yang dimaksud.
+- SELESAI 2026-12-09 (gas Bro Ary): kolom brand nonaktif disembunyikan walau sudah ada isi, KECUALI masih dipakai indikator KPI periode itu; Atur KPI tidak menawarkan brand nonaktif (kecuali sudah dipakai). Lihat CHANGELOG 2026-12-09.

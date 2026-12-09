@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KPI Khusus · indikator tambahan + batas minimal/maksimal</title>
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:#f4f6f9;margin:0;padding:16px;color:#1b2733;font-size:12px}
+h1{font-size:13px;margin:0 0 6px;color:#64748b}.card{background:#fff;border-radius:10px;box-shadow:0 1px 4px #0001;padding:14px;margin:0 0 18px}
+.lbl{font-size:10px;font-weight:700;color:#475569;margin:0 0 6px}
+.btn{height:30px;border:1px solid #cbd5e0;border-radius:6px;padding:0 12px;font-weight:700;font-size:11px;background:#fff;color:#10394E;display:inline-flex;align-items:center;margin:0 6px 6px 0}
+.btn.new{border-color:#F0A400;background:#fff7e0}
+table{border-collapse:collapse;width:100%;font-size:11px}th{background:#E6EBF1;padding:5px 8px;border:1px solid #d3dae3;text-align:left;white-space:nowrap}th.r,td.r{text-align:right}
+td{padding:6px 8px;border:1px solid #e3e8ee}.in{border:1px solid #cbd5e0;border-radius:6px;height:26px;padding:0 8px;display:inline-flex;align-items:center;min-width:40px;background:#fff}
+th.n{background:#fff1cc}.tot{background:#e8f6f1;color:#12866A;font-weight:700;padding:8px 10px;border-radius:6px;margin-top:8px;display:flex;justify-content:space-between}
+.hint{color:#64748b;font-size:10.5px}
+</style>
+</head>
+<body>
+<h1>USULAN · Editor KPI Khusus</h1>
+<div class="card">
+<p class="lbl">INDIKATOR DAN BOBOT · TOTAL 100%</p>
+<span class="btn">+ TAMBAH ST</span><span class="btn">+ TAMBAH SO</span><span class="btn">+ TAMBAH MOD</span><span class="btn new">+ TAMBAH NOO</span><span class="btn new">+ TAMBAH DEALER ACTIVATION</span><span class="btn new">+ TAMBAH DEALER REACTIVATION</span><span class="btn new">+ TAMBAH DEALER RECOVERY</span><span class="btn new">+ TAMBAH DEALER RETENTION</span><span class="btn new">+ TAMBAH DEALER IDDLE</span><span class="btn">+ TAMBAH DOS</span>
+<table style="margin-top:8px"><tr><th>INDIKATOR</th><th>BRAND</th><th>ATURAN</th><th class="r">BOBOT %</th><th class="r n">BATAS MINIMAL %</th><th class="r n">BATAS MAKSIMAL %</th><th></th></tr>
+<tr><td>ST</td><td>TECNO</td><td class="hint">—</td><td class="r"><span class="in">40</span></td><td class="r"><span class="in">0</span></td><td class="r"><span class="in">120</span></td><td>✕</td></tr>
+<tr><td>MOD</td><td>TECNO</td><td class="hint">min 2 unit · DA biasa</td><td class="r"><span class="in">20</span></td><td class="r"><span class="in">0</span></td><td class="r"><span class="in">120</span></td><td>✕</td></tr>
+<tr><td>Dealer Activation</td><td>TECNO</td><td class="hint">—</td><td class="r"><span class="in">20</span></td><td class="r"><span class="in">60</span></td><td class="r"><span class="in">120</span></td><td>✕</td></tr>
+<tr><td>Dealer Reactivation</td><td>TECNO</td><td class="hint">—</td><td class="r"><span class="in">20</span></td><td class="r"><span class="in">60</span></td><td class="r"><span class="in">120</span></td><td>✕</td></tr>
+<tr><td>DOS</td><td>TECNO</td><td class="hint">MTD · semua kategori</td><td class="r hint">poin</td><td class="r hint">—</td><td class="r hint">—</td><td>✕</td></tr>
+</table>
+<div class="tot"><span>Total Bobot (ST + SO + MOD + indikator dealer)</span><span>100% ✓</span></div>
+<p class="hint" style="margin-top:8px">BATAS MINIMAL: capai di bawah angka ini → skor 0 (default 0). BATAS MAKSIMAL: skor maksimal (default 120). DOS tetap pakai poin dari Aturan Poin DOS, tanpa batas. Target indikator dealer diambil dari Edit Target (kolom Dealer Activation, dst.).</p>
+</div>
+</body>
+</html>
