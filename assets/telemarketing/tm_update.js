@@ -180,11 +180,12 @@ function kpiGridHtml(k,o){
    const nm=esc(i.label||(i.metric+' '+(i.brand||'')));
    const attr=o.attr?o.attr(g,i,gi,ii):'';
    const name=attr?`<button class="textlink kg-name" ${attr}>${nm} ↗</button>`:`<span class="kg-name">${nm}</span>`;
-   const sub=(i.types&&i.types.length?'TYPE '+i.types.map(esc).join(', '):'')+(!limited&&i.metric==='DA'&&(i.minDA||i.minQty)?(i.types&&i.types.length?' · ':'')+'Min '+num(i.minDA||i.minQty)+' unit':'');
+   /* 9 Des 2026 (mockup dsm-kpi-keymodel): type banyak → ringkas + LIHAT N TYPE (chip, tanpa nama brand di depan). */const tyS=t=>{const x=String(t),b=String(i.brand||'').toUpperCase()+' ';return b.length>1&&x.toUpperCase().startsWith(b)?x.slice(b.length):x;},tyN=(i.types||[]).length,tyHtml=tyN>2?esc(tyN+' type · '+[...new Set(i.types.map(t=>tyS(t).split(/\s+\d/)[0]))].slice(0,3).join(', ')+'…')+`<br><button type="button" class="tyMore" onclick="event.stopPropagation();const c=this.nextElementSibling,o=c.hidden;c.hidden=!o;this.textContent=o?'▾ TUTUP':'▸ LIHAT ${tyN} TYPE'" style="margin-top:3px;border:1px solid #cbd5e0;border-radius:6px;padding:1px 6px;font-size:9.5px;font-weight:700;color:#1E5FB8;background:#eef4fb;cursor:pointer">▸ LIHAT ${tyN} TYPE</button><span hidden style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px">${i.types.map(t=>`<i style="font-style:normal;background:#f1f5f9;border-radius:5px;padding:1px 5px;font-size:9.5px;color:#334155">${esc(tyS(t))}</i>`).join('')}</span>`:'';
+    const sub=(tyN>2?'':(tyN?'TYPE '+i.types.map(esc).join(', '):''))+(!limited&&i.metric==='DA'&&(i.minDA||i.minQty)?(tyN&&tyN<=2?' · ':'')+'Min '+num(i.minDA||i.minQty)+' unit':'');
    const a=i.ach==null?null:i.ach,w=Math.max(0,Math.min(100,a||0));
    const pill=a==null?'—':`<span class="kg-pill ${tone(a)}">${pct(a)}</span>`;
    const capaian=pill;
-   return `<tr class="kg-r kr-${mc(i.metric)}"><td class="kg-i"><span class="kg-tag">${esc(i.metric||'')}</span>${name}${sub?'<small>'+sub+'</small>':''}</td><td>${pct(i.weight)}</td>${limited?'':`<td>${val(i.target)}</td><td>${val(i.actual)}</td>`}<td class="kg-c">${capaian}</td><td class="kg-s">${sc(skorOf(i,g))}</td></tr>`;
+   return `<tr class="kg-r kr-${mc(i.metric)}"><td class="kg-i"><span class="kg-tag">${esc(i.metric||'')}</span>${name}${sub||tyHtml?'<small>'+sub+(tyHtml?(sub?'<br>':'')+tyHtml:'')+'</small>':''}</td><td>${pct(i.weight)}</td>${limited?'':`<td>${val(i.target)}</td><td>${val(i.actual)}</td>`}<td class="kg-c">${capaian}</td><td class="kg-s">${sc(skorOf(i,g))}</td></tr>`;
   }).join('');
   return `<section class="kg-g kp-${pal[gi%4]}"><header><span>${esc(g.name)}</span><b>${sc(g.score)}</b></header><div class="table-scroll"><table class="kg-t"><thead><tr><th>Indikator</th><th>Bobot</th>${limited?'':'<th>Target</th><th>Aktual</th>'}<th>Capaian</th><th>Skor</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
  }).join('');

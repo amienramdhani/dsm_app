@@ -131,6 +131,21 @@ function apiDashboard($token, $period, $selection) {
     $dev = []; foreach ($db['meta']['products'] as $p) if (truthy($p['device'] ?? false)) $dev[] = $p['brand'];
     $result['deviceBrands'] = js_sort_default(uniq($dev));
     $result['hideBrands'] = function_exists('brandHidden_') ? brandHidden_() : []; // 9 Des 2026: brand nonaktif/tersembunyi tidak ditawarkan di pilihan (export dealer/history, dll.)
+    // 9 Des 2026: target brand (menu Brand) = sama dengan Beranda: Big Region yang punya target manual (Target per Big Region) memakai angka itu,
+    // menggantikan jumlah target sales di Big Region tsb. Hanya untuk Big Region yang seluruh sales-nya masuk cakupan user.
+    if (function_exists('rbBigTarget_') && function_exists('rbTeams_') && !empty($db['meta']['targetBig'])) {
+        $inScope = array_flip(array_map('strval', $ids)); $teams = rbTeams_($db['meta']);
+        foreach ($result['brands'] as &$bb) foreach (['target' => 'QTY', 'targetDA' => 'DA'] as $key => $metric) {
+            $delta = 0.0; $hit = false;
+            foreach ($teams as $big => $team) {
+                if (array_diff(array_map('strval', $team), array_keys($inScope))) continue; // Big Region tidak penuh dalam cakupan
+                $man = rbBigTarget_($db['meta'], $period, $big, $bb['brand'], $metric); if ($man === null) continue;
+                $delta += $man - (float) js_or(PortalCore::target($db['meta'], $period, $team, $bb['brand'], $metric)['value'] ?? null, 0); $hit = true;
+            }
+            if ($hit) { $bb[$key] = is_array($bb[$key] ?? null) ? $bb[$key] : []; $bb[$key]['value'] = max(0, (float) ($bb[$key]['value'] ?? 0) + $delta); $bb[$key]['exists'] = true; $bb[$key]['missing'] = []; }
+        }
+        unset($bb);
+    }
     $result['brandTotals'] = ['target' => combinedTarget_(array_map(fn($b) => $b['target'], $result['brands'])), 'targetDA' => combinedTarget_(array_map(fn($b) => $b['targetDA'], $result['brands'])), 'targetNOO' => combinedTarget_(array_map(fn($b) => $b['targetNOO'], $result['brands']))];
     $bh = [];
     foreach ($result['brands'] as $b) {
