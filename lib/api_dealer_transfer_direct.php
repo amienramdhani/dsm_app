@@ -44,7 +44,7 @@ function dtdApproval_(array $u): bool { return in_array($u['role'] ?? '', ['ASM'
 
 function dtdPersonOk_(array $u, array $db, array $p): bool {
     if (!truthy($p['sales'] ?? null)) return false;
-    if (($u['role'] ?? '') === 'SUPER ADMIN') return true;
+    if (($u['role'] ?? '') === 'SUPER ADMIN' || dbaTrusted_((string)($p['nik'] ?? ''))) return true;
     if ((string)($p['nik'] ?? '') === (string)($u['nik'] ?? '')) return true;
     if (in_array($u['role'] ?? '', ['ASM','RGM'], true)) {
         // ASM/RGM: Sales di bawahnya (pohon atasan), bukan dirinya saja.
@@ -255,7 +255,9 @@ function dtdBuildStage_(array $db,array $u,string $sourceNik,$items,$date,$reaso
         else { $firstB=true; foreach ($owned as $brand) { $raw[]=['KODE CUSTOMER'=>$dealer,'BRAND'=>$brand,'NEW_SALES_NIK'=>$newNik,'EFFECTIVE_DATE'=>$date,'NOTE'=>$reason]+($moveDef&&$firstB?['MOVE_DEFAULT'=>1]:[]); $firstB=false; } }
         $dealerCount++;
     }
-    $preview=transferRows_($raw,$db,$u); $assignments=0; foreach($preview as $r)$assignments+=count($r['brands']??[]);
+    // 8 Des 2026: sumber & tujuan sudah lolos dtdPersonOk_ (scope ASM/RGM). Percayai juga di transferRows_/dbaSet_ supaya tidak ditolak aturan Admin.
+    dbaTrust_(array_merge([$sourceNik],array_keys($destSet)));
+    $preview=transferRows_($raw,$db,$u,true); $assignments=0; foreach($preview as $r)$assignments+=count($r['brands']??[]);
     $out=['dealers'=>$dealerCount,'assignments'=>$assignments,'rows'=>$preview,'date'=>$date,'reason'=>$reason,'destinations'=>array_keys($destSet),'hints'=>$hints];
     if ($persist) {
         $id=uuid_();
@@ -302,6 +304,7 @@ function apiDealerTransferDirectStage($token,$sourceNik,$items,$date,$reason,$op
             $srcP=PortalCore::person($db['meta']['people'],(string)$r['source_nik']);
             if (!$srcP || !dtdPersonOk_($reqP,$db,$srcP)) fail_('Sales sumber kini di luar kewenangan pemohon.');
             foreach ($its as $it) { $dP=PortalCore::person($db['meta']['people'],text_($it['newNik']??null)); if (!$dP || !dtdPersonOk_($reqP,$db,$dP)) fail_('Sales tujuan kini di luar kewenangan pemohon.'); }
+            dbaTrust_(array_merge([(string)$r['source_nik']],array_map(fn($it)=>text_($it['newNik']??null),$its))); // Admin penyetuju memakai kewenangan pemohon yang sudah divalidasi
             // Longgar: dealer/brand yang kepemilikannya berubah sejak diajukan DILEWATI (bukan menggagalkan seluruh pengajuan); sisanya tetap diproses.
             $primary=dbaPrimaryBrands_(); $idx=dbaIndex_(); $dateA=(string)$r['effective_date']; $skipped=[]; $ok=[];
             foreach ($its as $it) {

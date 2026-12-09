@@ -63,8 +63,11 @@ function dealerBrandOwner_(array $db, string $dealer, string $brand, ?string $da
     return ['dealer'=>$induk,'brand'=>$brand,'date'=>$date,'nik'=>$nik,'nama'=>$p ? text_($p['nama'] ?? null) : '', 'big'=>$p ? text_($p['wilayah'] ?? null) : '', 'region'=>$p ? js_or(text_($p['portfolio'] ?? null), text_($p['region'] ?? null)) : '', 'source'=>$a ? 'ASSIGNMENT' : 'MASTER_CUSTOMER', 'assignment'=>$a];
 }
 function dealerBrandOwnerLabel_(array $x): string { return trim(($x['nik'] ?? '') . (($x['nama'] ?? '') !== '' ? ' — ' . $x['nama'] : '')); }
+/** 8 Des 2026: NIK yang sudah divalidasi oleh alur Transfer Dealer (scope ASM/RGM pemohon), supaya pengecekan lanjutan tidak menolak dengan aturan Admin. */
+function dbaTrust_(array $niks): void { foreach ($niks as $n) if ((string) $n !== '') $GLOBALS['DBA_TRUST'][(string) $n] = true; }
+function dbaTrusted_(string $nik): bool { return isset($GLOBALS['DBA_TRUST'][$nik]); }
 function dbaCanManageNik_(array $u, array $db, string $nik): bool {
-    if ($u['role'] === 'SUPER ADMIN') return true;
+    if ($u['role'] === 'SUPER ADMIN' || dbaTrusted_($nik)) return true;
     $p = PortalCore::person($db['meta']['people'], $nik); return (bool)($p && canManageUser_($u,$p));
 }
 function dbaDayBefore_(string $iso): string { return (new DateTimeImmutable($iso.'T00:00:00', jkt_tz_()))->modify('-1 day')->format('Y-m-d'); }
@@ -75,7 +78,7 @@ function dbaWrite_(array $rows): void {
     putTable_(DBA_SHEET, DBA_HEADS, $out);
 }
 /** Set one effective-dated assignment. Returns before/after owner. */
-function dbaSet_(array $db, array $u, string $dealer, string $brand, string $nik, string $from, string $note, string $source = 'MANUAL', bool $allowFuture = false): array {
+function dbaSet_(array $db, array $u, string $dealer, string $brand, string $nik, string $from, string $note, string $source = 'MANUAL', bool $allowFuture = false, bool $replaceFuture = false): array {
     $dealer = function_exists('custInduk_') ? custInduk_($db['meta'], text_($dealer)) : text_($dealer); $brand = js_upper(text_($brand)); $nik = text_($nik); $from = PortalCore::iso($from);
     if ($dealer === '' || !isset($db['meta']['customers'][$dealer])) fail_('Dealer tidak ditemukan: ' . $dealer);
     if (!in_array($brand, dbaPrimaryBrands_(), true)) fail_('Brand tidak valid: ' . $brand);
@@ -83,13 +86,14 @@ function dbaSet_(array $db, array $u, string $dealer, string $brand, string $nik
     if (!$from) fail_('Tanggal efektif wajib YYYY-MM-DD.'); if (!$allowFuture && strcmp($from, jkt_date('Y-m-d')) > 0) fail_('Tanggal efektif masa depan belum didukung.');
     $rows = dbaRows_(); $idx = dbaIndex_($rows); $before = dealerBrandOwner_($db,$dealer,$brand,$from,$idx);
     if (!dbaCanManageNik_($u,$db,$before['nik']) || !dbaCanManageNik_($u,$db,$nik)) fail_('PIC sumber/tujuan di luar kewenangan Admin.');
-    if ($u['role'] !== 'SUPER ADMIN' && $before['big'] !== '' && $p && js_upper($before['big']) !== js_upper(text_($p['wilayah'] ?? null))) fail_('Perpindahan lintas Big Region khusus Super Admin.');
+    if ($u['role'] !== 'SUPER ADMIN' && !(dbaTrusted_($before['nik']) && dbaTrusted_($nik)) && $before['big'] !== '' && $p && js_upper($before['big']) !== js_upper(text_($p['wilayah'] ?? null))) fail_('Perpindahan lintas Big Region khusus Super Admin.');
     $next = [];
     foreach ($rows as $r) {
         if ($r['dealer'] === $dealer && $r['brand'] === $brand && $r['from'] === $from) continue;
         if ($r['dealer'] === $dealer && $r['brand'] === $brand && $r['status'] === 'ACTIVE' && $r['from'] < $from && ($r['to'] === '' || $r['to'] >= $from)) $r['to'] = dbaDayBefore_($from);
         $next[] = $r;
     }
+    if ($replaceFuture) foreach ($next as &$r) if ($r['dealer']===$dealer && $r['brand']===$brand && $r['status']==='ACTIVE' && $r['from'] > $from) { $r['status'] = 'REPLACED'; $r['note'] = trim($r['note'] . ' · diganti transfer ' . $from . ' (' . $nik . ')'); } unset($r); // 8 Des 2026: transfer terbaru menang, assignment masa depan tidak lagi memblokir
     foreach ($next as $r) if ($r['dealer']===$dealer && $r['brand']===$brand && $r['status']==='ACTIVE' && $r['from'] > $from && ($r['to']==='' || $r['to'] >= $from)) fail_('Sudah ada assignment masa depan untuk ' . $dealer . ' · ' . $brand . ' mulai ' . $r['from'] . '. Hapus/perbaiki assignment itu dulu.');
     if ($before['source'] === 'MASTER_CUSTOMER' && $before['nik'] !== '') {
         $periods = js_sort_default(array_map('strval', js_keys($db['coverage'] ?? [])));

@@ -39,6 +39,12 @@ function genPick_(array $heads, array $rows, array $want): array {
     return $out;
 }
 
+function genOwners_(): array {
+    $today = jkt_date('Y-m-d'); $idx = dbaIndex_(); $out = [];
+    foreach ($idx as $dealer => $byBrand) foreach ($byBrand as $brand => $_) { $a = dbaAt_($idx, (string) $dealer, (string) $brand, $today); if ($a) $out[(string) $dealer][js_upper((string) $brand)] = (string) $a['nik']; }
+    return $out;
+}
+
 function apiGenData($token) {
     $u = adminGuard_($token);
     $meta = meta_();
@@ -67,6 +73,7 @@ function apiGenData($token) {
             $sub = (string) ($p['portfolio'] ?? '') !== '' ? (string) $p['portfolio'] : (string) ($p['region'] ?? '');
             return [(string) $p['nik'], (string) ($p['nama'] ?? ''), (string) ($p['wilayah'] ?? '') !== '' ? (string) $p['wilayah'] : $sub, $sub];
         }, $meta['people'] ?? [])),
+        'owners' => genOwners_(), // dealer => [BRAND => NIK] pemilik per brand hari ini
         'store' => genStoreRead_(),
         'at' => gmdate('c'),
         'user' => (string) ($u['nama'] ?? $u['nik']),
