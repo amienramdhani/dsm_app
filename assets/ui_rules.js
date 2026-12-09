@@ -26,3 +26,14 @@ function pad(root){root=root||document;const tbs=root===document?document.queryS
 let t=0,Q=new Set();new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&!(n.classList&&n.classList.contains('uiPad')))Q.add(n);if(!Q.size)return;clearTimeout(t);t=setTimeout(()=>{const r=[...Q];Q.clear();r.forEach(x=>{if(x.isConnected&&x.querySelectorAll)pad(x);});},150);}).observe(document.documentElement,{childList:true,subtree:true});
 setTimeout(()=>pad(document),300);
 })();
+
+/* 9 Des 2026: centang checkbox/radio tidak boleh membuat halaman/tabel loncat ke atas (banyak halaman merender ulang list saat dicentang).
+   Posisi scroll jendela & semua kotak scroll dicatat sebelum handler jalan, lalu dikembalikan sesudah render ulang. Berlaku di semua halaman. */
+(function(){
+  if(window.__dsmKeepScroll)return;window.__dsmKeepScroll=1;
+  const key=el=>{const p=[];while(el&&el!==document.body&&p.length<8){if(el.id){p.unshift('#'+el.id);break}const par=el.parentElement;const i=par?[...par.children].indexOf(el):0;p.unshift(el.tagName+'.'+(el.className&&el.className.baseVal===undefined?String(el.className).trim().split(/\s+/)[0]:'')+':'+i);el=par}return p.join('>')};
+  const find=k=>{const parts=k.split('>');let el=null;for(const s of parts){if(s[0]==='#'){el=document.getElementById(s.slice(1));if(!el)return null;continue}const i=+s.split(':').pop();el=(el||document.body).children[i];if(!el)return null}return el};
+  const capture=()=>{const list=[];document.querySelectorAll('*').forEach(el=>{if(el.scrollTop>0||el.scrollLeft>0)list.push([key(el),el.scrollTop,el.scrollLeft])});return {x:window.scrollX,y:window.scrollY,list}};
+  const restore=s=>{if(Math.abs(window.scrollY-s.y)>4)window.scrollTo(s.x,s.y);s.list.forEach(([k,t,l])=>{const el=find(k);if(el&&(Math.abs(el.scrollTop-t)>4||Math.abs(el.scrollLeft-l)>4)){el.scrollTop=t;el.scrollLeft=l}})};
+  document.addEventListener('change',e=>{const t=e.target;if(!t||!(t.type==='checkbox'||t.type==='radio'))return;const s=capture();Promise.resolve().then(()=>restore(s));setTimeout(()=>restore(s),0);requestAnimationFrame(()=>restore(s));setTimeout(()=>restore(s),120)},true);
+})();
