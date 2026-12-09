@@ -349,7 +349,7 @@ function kpiExportSlimKpi_($k): array {
     $groups = array_map(function ($g) {
         $inds = array_map(function ($i) {
             $o = ['indicator' => js_or($i['indicator'] ?? null, ''), 'label' => js_or($i['label'] ?? null, '')];
-            foreach (['metric', 'brand', 'weight', 'cap', 'target', 'actual'] as $f) if (array_key_exists($f, $i)) $o[$f] = $i[$f];
+            foreach (['metric', 'brand', 'weight', 'cap', 'min', 'belowMin', 'target', 'actual'] as $f) if (array_key_exists($f, $i)) $o[$f] = $i[$f];
             $o['ach'] = $i['ach'] ?? null; $o['score'] = $i['score'] ?? null; $o['state'] = js_or($i['state'] ?? null, ''); $o['types'] = js_or($i['types'] ?? null, []); $o['minDA'] = js_or($i['minDA'] ?? null, 2);
             return $o;
         }, $g['indicators'] ?? []);

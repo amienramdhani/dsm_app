@@ -386,8 +386,8 @@ function rgmRuleCheck_(array $oldMeta, array $meta): void {
 // KpiAdmin.gs
 // ------------------------------------------------------------------
 
-const KPI_CFG_HEADS = ['PERIODE', 'WILAYAH_KPI', 'KELOMPOK_KPI', 'METRIK', 'BRAND', 'BOBOT', 'BATAS_SKOR', 'INDIKATOR_ID', 'LABEL', 'TYPE_FILTER', 'MIN_QTY_DA', 'AKTIF', 'TYPE_WAJIB', 'MIN_QTY_PER_PROMOTOR', 'LEVEL'];
-const KPI_RGM_HEADS = ['PERIODE', 'NIK', 'NAMA', 'KELOMPOK_KPI', 'INDIKATOR_ID', 'LABEL', 'METRIK', 'BRAND', 'TYPE_FILTER', 'BIG_REGIONS', 'BOBOT', 'BATAS_SKOR', 'TARGET', 'MIN_QTY_DA'];
+const KPI_CFG_HEADS = ['PERIODE', 'WILAYAH_KPI', 'KELOMPOK_KPI', 'METRIK', 'BRAND', 'BOBOT', 'BATAS_SKOR', 'INDIKATOR_ID', 'LABEL', 'TYPE_FILTER', 'MIN_QTY_DA', 'AKTIF', 'TYPE_WAJIB', 'MIN_QTY_PER_PROMOTOR', 'LEVEL', 'BATAS_MIN'];
+const KPI_RGM_HEADS = ['PERIODE', 'NIK', 'NAMA', 'KELOMPOK_KPI', 'INDIKATOR_ID', 'LABEL', 'METRIK', 'BRAND', 'TYPE_FILTER', 'BIG_REGIONS', 'BOBOT', 'BATAS_SKOR', 'TARGET', 'MIN_QTY_DA', 'BATAS_MIN'];
 const KPI_METRIC_COL = ['QTY' => 'ST', 'DA' => 'DA', 'MOD' => 'MOD', 'NOO' => 'NOO', 'IDDLE' => 'IDDLE', 'OMZET' => 'OMZET', 'RECOVERY' => 'RECOVERY', 'REACTIVATION' => 'REACTIVATION', 'ACTIVATION' => 'ACTIVATION', 'RETENTION' => 'RETENTION'];
 
 function kpiMonth_($v): string {
@@ -426,7 +426,7 @@ function rgmPolicies_(array $meta): array {
         $c = ['period' => kpiMonth_($col($r, 'PERIODE')), 'nik' => text_($col($r, 'NIK')), 'group' => text_($col($r, 'KELOMPOK_KPI')), 'indicator' => text_($col($r, 'INDIKATOR_ID')), 'label' => text_($col($r, 'LABEL')),
             'metric' => js_upper(text_($col($r, 'METRIK'))), 'brand' => js_or(text_($col($r, 'BRAND')), 'ALL'),
             'types' => $split($col($r, 'TYPE_FILTER')), 'bigs' => $split($col($r, 'BIG_REGIONS')),
-            'weight' => kpiNum_($col($r, 'BOBOT')), 'cap' => kpiNum_($col($r, 'BATAS_SKOR')), 'target' => kpiNum_($col($r, 'TARGET')), 'minDA' => js_or(kpiNum_($col($r, 'MIN_QTY_DA')), js_upper(text_($col($r, 'METRIK'))) === 'IDDLE' ? 1 : 2), 'minNOO' => js_or(kpiNum_($col($r, 'MIN_QTY_DA')), 1)];
+            'weight' => kpiNum_($col($r, 'BOBOT')), 'cap' => kpiNum_($col($r, 'BATAS_SKOR')), 'min' => (float) (kpiNum_($col($r, 'BATAS_MIN')) ?? 0), 'target' => kpiNum_($col($r, 'TARGET')), 'minDA' => js_or(kpiNum_($col($r, 'MIN_QTY_DA')), js_upper(text_($col($r, 'METRIK'))) === 'IDDLE' ? 1 : 2), 'minNOO' => js_or(kpiNum_($col($r, 'MIN_QTY_DA')), 1)];
         if (!preg_match('/^\d{4}-\d{2}$/', $c['period'])) fail_($line . 'PERIODE harus YYYY-MM.');
         $p = js_find($meta['people'], fn($x) => $x['nik'] === $c['nik']);
         if (!$p || $p['role'] !== 'RGM') fail_($line . 'NIK ' . $c['nik'] . ' bukan RGM.');

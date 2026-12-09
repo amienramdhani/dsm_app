@@ -74,7 +74,7 @@ function apiKpiGet($token, $period = null) {
     foreach (array_merge($db['meta']['policies'] ?? [], $db['meta']['asmPolicies'] ?? []) as $p) {
         if ($p['period'] !== $period) continue;
         $tgt = (($p['level'] ?? 'SALES') === 'ASM') ? 'asmCfg' : 'cfg';
-        ${$tgt}[(string) $p['region']][] = ['group' => $p['group'], 'metric' => $p['metric'], 'brand' => $p['brand'], 'weight' => $p['weight'], 'cap' => $p['cap'], 'indicator' => $p['indicator'] ?? null, 'label' => $p['label'] ?? null, 'types' => js_or($p['types'] ?? null, []), 'minDA' => kpiMinDa_($p), 'must' => js_or($p['must'] ?? null, []), 'perProm' => js_or($p['perProm'] ?? null, 0)];
+        ${$tgt}[(string) $p['region']][] = ['group' => $p['group'], 'metric' => $p['metric'], 'brand' => $p['brand'], 'weight' => $p['weight'], 'cap' => $p['cap'], 'min' => $p['min'] ?? 0, 'indicator' => $p['indicator'] ?? null, 'label' => $p['label'] ?? null, 'types' => js_or($p['types'] ?? null, []), 'minDA' => kpiMinDa_($p), 'must' => js_or($p['must'] ?? null, []), 'perProm' => js_or($p['perProm'] ?? null, 0)];
     }
     $rgms = [];
     foreach ($db['meta']['people'] as $p) {
@@ -100,7 +100,7 @@ function kpiCleanRows_($rows): array {
     foreach ($rows as $i => $x) {
         $x = is_array($x) ? $x : [];
         $metric = js_upper(text_($x['metric'] ?? null));
-        $r = ['group' => js_upper(text_($x['group'] ?? null)), 'metric' => $metric, 'brand' => js_or(js_upper(text_($x['brand'] ?? null)), 'ALL'), 'weight' => kpiNum_($x['weight'] ?? null), 'cap' => kpiNum_($x['cap'] ?? null),
+        $r = ['group' => js_upper(text_($x['group'] ?? null)), 'metric' => $metric, 'brand' => js_or(js_upper(text_($x['brand'] ?? null)), 'ALL'), 'weight' => kpiNum_($x['weight'] ?? null), 'cap' => kpiNum_($x['cap'] ?? null), 'min' => kpiNum_($x['min'] ?? null),
             'indicator' => preg_replace('/[^A-Z0-9_]/', '_', js_upper(text_($x['indicator'] ?? null))), 'label' => text_($x['label'] ?? null),
             'types' => array_values(array_filter(array_map('text_', is_array($x['types'] ?? null) ? $x['types'] : []), fn($v) => $v !== '')),
             'minDA' => kn_or(kpiNum_($x['minDA'] ?? null), in_array($metric, ['NOO', 'IDDLE'], true) ? 1 : 2),
@@ -117,6 +117,7 @@ function kpiCleanRows_($rows): array {
         }
         if (!($r['weight'] > 0)) fail_($line . 'bobot harus > 0.');
         if (!($r['cap'] > 0)) $r['cap'] = 120;
+        if (!($r['min'] > 0)) $r['min'] = 0; if ($r['min'] >= $r['cap']) fail_($line . 'BATAS MINIMAL harus lebih kecil dari BATAS MAKSIMAL.');
         if ($r['minDA'] < 1 || floor($r['minDA']) != $r['minDA']) fail_($line . 'minimal unit harus bilangan bulat ≥ 1.');
         if (($r['must'] || $r['perProm']) && $r['metric'] !== 'DA') fail_($line . 'Type wajib / minimal per promotor hanya untuk metrik DA.');
         if ($r['must'] && $r['perProm']) fail_($line . 'Pilih salah satu: type wajib atau minimal per promotor.');
@@ -167,7 +168,7 @@ function apiKpiSaveRegion($token, $period, $region, $rows, $reason = null, $leve
             $g = kpiGrid_('KPI_Config', KPI_CFG_HEADS);
             foreach ($sets as $level => $clean) {
             $g['rows'] = array_values(js_filter($g['rows'], fn($r) => !(kpiMonth_($r['PERIODE'] ?? null) === $period && js_upper(text_($r['WILAYAH_KPI'] ?? null)) === js_upper($region) && (js_upper(text_($r['LEVEL'] ?? null)) === 'ASM' ? 'ASM' : 'SALES') === $level)));
-            foreach ($clean as $r) $g['rows'][] = ['LEVEL' => $level === 'ASM' ? 'ASM' : '', 'PERIODE' => $period, 'WILAYAH_KPI' => $node ? $node['big'] : $region, 'KELOMPOK_KPI' => $r['group'], 'METRIK' => $r['metric'], 'BRAND' => $r['brand'], 'BOBOT' => $r['weight'], 'BATAS_SKOR' => $r['cap'], 'INDIKATOR_ID' => $r['indicator'], 'LABEL' => $r['label'], 'TYPE_FILTER' => implode('|', $r['types']), 'MIN_QTY_DA' => kpiMinCell_($r), 'AKTIF' => 'TRUE', 'TYPE_WAJIB' => implode('|', $r['must']), 'MIN_QTY_PER_PROMOTOR' => $r['perProm'] ?: ''];
+            foreach ($clean as $r) $g['rows'][] = ['LEVEL' => $level === 'ASM' ? 'ASM' : '', 'PERIODE' => $period, 'WILAYAH_KPI' => $node ? $node['big'] : $region, 'KELOMPOK_KPI' => $r['group'], 'METRIK' => $r['metric'], 'BRAND' => $r['brand'], 'BOBOT' => $r['weight'], 'BATAS_SKOR' => $r['cap'], 'BATAS_MIN' => $r['min'] ?: '', 'INDIKATOR_ID' => $r['indicator'], 'LABEL' => $r['label'], 'TYPE_FILTER' => implode('|', $r['types']), 'MIN_QTY_DA' => kpiMinCell_($r), 'AKTIF' => 'TRUE', 'TYPE_WAJIB' => implode('|', $r['must']), 'MIN_QTY_PER_PROMOTOR' => $r['perProm'] ?: ''];
             }
             kpiPut_('KPI_Config', $g);
         });
@@ -184,7 +185,7 @@ function apiKpiSaveRgm($token, $period, $nik, $rows, $reason = null) {
         kpiCommit_($c['u'], $db, ['KPI_RGM'], 'KPI RGM ' . $p['nama'] . ' ' . $period . ($clean ? ' (' . count($clean) . ' indikator)' : ' dihapus → ikut KPI Big Region'), $reason, function () use ($clean, $period, $nik, $p) {
             $g = kpiGrid_('KPI_RGM', KPI_RGM_HEADS);
             $g['rows'] = array_values(js_filter($g['rows'], fn($r) => !(kpiMonth_($r['PERIODE'] ?? null) === $period && text_($r['NIK'] ?? null) === $nik)));
-            foreach ($clean as $r) $g['rows'][] = ['PERIODE' => $period, 'NIK' => $nik, 'NAMA' => $p['nama'], 'KELOMPOK_KPI' => $r['group'], 'INDIKATOR_ID' => $r['indicator'], 'LABEL' => $r['label'], 'METRIK' => $r['metric'], 'BRAND' => $r['brand'], 'TYPE_FILTER' => implode('|', $r['types']), 'BIG_REGIONS' => implode('|', $r['bigs']), 'BOBOT' => $r['weight'], 'BATAS_SKOR' => $r['cap'], 'TARGET' => $r['target'] === null ? '' : $r['target'], 'MIN_QTY_DA' => kpiMinCell_($r)];
+            foreach ($clean as $r) $g['rows'][] = ['PERIODE' => $period, 'NIK' => $nik, 'NAMA' => $p['nama'], 'KELOMPOK_KPI' => $r['group'], 'INDIKATOR_ID' => $r['indicator'], 'LABEL' => $r['label'], 'METRIK' => $r['metric'], 'BRAND' => $r['brand'], 'TYPE_FILTER' => implode('|', $r['types']), 'BIG_REGIONS' => implode('|', $r['bigs']), 'BOBOT' => $r['weight'], 'BATAS_SKOR' => $r['cap'], 'BATAS_MIN' => $r['min'] ?: '', 'TARGET' => $r['target'] === null ? '' : $r['target'], 'MIN_QTY_DA' => kpiMinCell_($r)];
             kpiPut_('KPI_RGM', $g);
         });
         return ['ok' => true, 'count' => count($clean), 'ms' => $GLOBALS['kpiTiming'] ?? null];

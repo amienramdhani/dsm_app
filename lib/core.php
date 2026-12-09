@@ -6,6 +6,9 @@
 require_once __DIR__ . '/js.php';
 
 final class PortalCore {
+    /** 9 Des 2026: skor indikator = capai % dibatasi BATAS MAKSIMAL (cap); di bawah BATAS MINIMAL (min, default 0) → 0. */
+    public static function kpiScore(float $ach, array $c): float { $min = (float) ($c['min'] ?? 0); if ($min > 0 && $ach < $min) return 0.0; return min((float) $c['cap'], max(0, $ach)); }
+
     const LEVEL = ['OPERASIONAL' => 0.5, 'TELEMARKETING' => 1, 'SALES' => 1, 'ASM' => 2, 'RGM' => 3, 'ADMIN' => 3.5, 'HEAD OF SALES' => 4, 'CHIEF OPERATING OFFICER' => 5, 'CHIEF COMMERCIAL OFFICER' => 5, 'BOARD OF DIRECTOR' => 6, 'SUPER ADMIN' => 7];
 
     /** Versi data orang; menghapus cache saat snapshot berganti. */
@@ -301,8 +304,8 @@ final class PortalCore {
                 elseif ($tg === 0 || $tg === 0.0) $state = 'TIDAK DIWAJIBKAN';
                 elseif ($c['metric'] === 'IDDLE' && $actual === null) { $state = 'HISTORI ST BELUM LENGKAP'; $pending = true; }
                 elseif ($c['metric'] === 'NOO' && $a['nooPending']) { $state = 'VERIFIKASI RETUR'; $pending = true; }
-                else { $ach = $actual / $tg * 100; $score = min($c['cap'], max(0, $ach)); $weighted += $score * $c['weight']; $weights += $c['weight']; }
-                $indicators[] = ['indicator' => $c['indicator'] ?? null, 'label' => js_or($c['label'] ?? null, ($c['metric'] === 'IDDLE' ? 'Dealer IDDLE' : (self::MOVE_METRICS[$c['metric']] ?? $c['metric'])) . ' ' . $c['brand'] . (($c['bigs'] ?? []) ? ' · ' . implode(' + ', $c['bigs']) : '')), 'types' => $types, 'bigs' => $c['bigs'] ?? [], 'minDA' => js_or($c['minDA'] ?? null, 2), 'metric' => $c['metric'], 'brand' => $c['brand'], 'weight' => $c['weight'], 'cap' => $c['cap'], 'target' => $tg ?? 0, 'actual' => $actual, 'iddlePairs' => $iddlePairs, 'ach' => $ach, 'score' => $score, 'state' => $state, 'regionBased' => (bool) $bigs, 'targetAuto' => $auto, 'autoValue' => $autoVal, 'manualTarget' => $c['target'] ?? null];
+                else { $ach = $actual / $tg * 100; $score = self::kpiScore($ach, $c); $weighted += $score * $c['weight']; $weights += $c['weight']; }
+                $indicators[] = ['indicator' => $c['indicator'] ?? null, 'label' => js_or($c['label'] ?? null, ($c['metric'] === 'IDDLE' ? 'Dealer IDDLE' : (self::MOVE_METRICS[$c['metric']] ?? $c['metric'])) . ' ' . $c['brand'] . (($c['bigs'] ?? []) ? ' · ' . implode(' + ', $c['bigs']) : '')), 'types' => $types, 'bigs' => $c['bigs'] ?? [], 'minDA' => js_or($c['minDA'] ?? null, 2), 'metric' => $c['metric'], 'brand' => $c['brand'], 'weight' => $c['weight'], 'cap' => $c['cap'], 'min' => (float) ($c['min'] ?? 0), 'belowMin' => $ach !== null && ($c['min'] ?? 0) > 0 && $ach < $c['min'], 'target' => $tg ?? 0, 'actual' => $actual, 'iddlePairs' => $iddlePairs, 'ach' => $ach, 'score' => $score, 'state' => $state, 'regionBased' => (bool) $bigs, 'targetAuto' => $auto, 'autoValue' => $autoVal, 'manualTarget' => $c['target'] ?? null];
             }
             $groups[] = ['name' => $group, 'score' => $pending || !$weights ? null : $weighted / $weights, 'pending' => $pending, 'na' => !$pending && !$weights, 'indicators' => $indicators];
         }
@@ -341,10 +344,10 @@ final class PortalCore {
                 if ($t['value'] == 0 && !$t['missing']) $state = 'TIDAK DIWAJIBKAN';
                 elseif ($t['value'] > 0 && $c['metric'] === 'IDDLE' && $actual === null) { $state = 'HISTORI ST BELUM LENGKAP'; $pending = true; $tentative = true; }
                 elseif ($t['value'] > 0) {
-                    $ach = $actual / $t['value'] * 100; $score = min($c['cap'], max(0, $ach)); $weighted += $score * $c['weight']; $weights += $c['weight'];
+                    $ach = $actual / $t['value'] * 100; $score = self::kpiScore($ach, $c); $weighted += $score * $c['weight']; $weights += $c['weight'];
                     if ($c['metric'] === 'NOO' && $a['nooPending']) { $state = 'SEMENTARA · verifikasi retur'; $tentative = true; }
                 } else { $state = 'TIDAK DIWAJIBKAN'; }
-                $indicators[] = ['indicator' => $c['indicator'] ?? null, 'label' => js_or($c['label'] ?? null, $c['metric'] === 'IDDLE' ? 'Dealer IDDLE ' . $c['brand'] : (isset(self::MOVE_METRICS[$c['metric']]) ? self::MOVE_METRICS[$c['metric']] . ' ' . $c['brand'] : null)), 'types' => $types, 'minDA' => js_or($c['minDA'] ?? null, 2), 'metric' => $c['metric'], 'brand' => $c['brand'], 'weight' => $c['weight'], 'cap' => $c['cap'], 'target' => $t['value'], 'actual' => $actual, 'iddlePairs' => $iddlePairs, 'ach' => $ach, 'score' => $score, 'state' => $state];
+                $indicators[] = ['indicator' => $c['indicator'] ?? null, 'label' => js_or($c['label'] ?? null, $c['metric'] === 'IDDLE' ? 'Dealer IDDLE ' . $c['brand'] : (isset(self::MOVE_METRICS[$c['metric']]) ? self::MOVE_METRICS[$c['metric']] . ' ' . $c['brand'] : null)), 'types' => $types, 'minDA' => js_or($c['minDA'] ?? null, 2), 'metric' => $c['metric'], 'brand' => $c['brand'], 'weight' => $c['weight'], 'cap' => $c['cap'], 'min' => (float) ($c['min'] ?? 0), 'belowMin' => $ach !== null && ($c['min'] ?? 0) > 0 && $ach < $c['min'], 'target' => $t['value'], 'actual' => $actual, 'iddlePairs' => $iddlePairs, 'ach' => $ach, 'score' => $score, 'state' => $state];
             }
             $groups[] = ['name' => $group, 'score' => !$weights ? null : $weighted / $weights, 'pending' => $pending && !$weights, 'partial' => $pending && (bool) $weights, 'na' => !$pending && !$weights, 'indicators' => $indicators];
         }
@@ -525,7 +528,7 @@ final class PortalCore {
         foreach ($settings['kpi'] as $r) {
             if (!self::active($r['AKTIF'] ?? null)) continue;
             $p = ['level' => (js_upper(text_($r['LEVEL'] ?? null)) === 'ASM' ? 'ASM' : 'SALES'), 'period' => self::month($r['PERIODE'] ?? null), 'region' => text_($r['WILAYAH_KPI'] ?? null), 'group' => text_($r['KELOMPOK_KPI'] ?? null), 'metric' => js_upper(text_($r['METRIK'] ?? null)), 'brand' => text_($r['BRAND'] ?? null)];
-            $p['weight'] = self::number($r['BOBOT'] ?? null); $p['cap'] = self::number($r['BATAS_SKOR'] ?? null);
+            $p['weight'] = self::number($r['BOBOT'] ?? null); $p['cap'] = self::number($r['BATAS_SKOR'] ?? null); $p['min'] = (float) (self::number($r['BATAS_MIN'] ?? null) ?? 0);
             $p['indicator'] = text_($r['INDIKATOR_ID'] ?? null); $p['label'] = text_($r['LABEL'] ?? null);
             $p['types'] = uniq(array_values(array_filter(array_map('text_', explode('|', text_($r['TYPE_FILTER'] ?? null))), fn($x) => $x !== '')));
             $p['minDA'] = text_($r['MIN_QTY_DA'] ?? null) !== '' ? self::number($r['MIN_QTY_DA']) : ($p['metric'] === 'IDDLE' ? 1 : 2);
