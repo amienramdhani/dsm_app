@@ -156,7 +156,7 @@ function ptConflicts_(array $dealers, array $eff): ?array {
     return $hit?['count'=>count($hit),'latest'=>$latest,'sample'=>array_slice(array_keys($hit),0,5),'usable'=>strcmp($latest,jkt_date('Y-m-d'))<=0]:null;
 }
 function ptAssets_(array $db,string $nik): array {
-    $cur=jkt_date('Y-m'); $dealers=ptDealers_($db,$nik,[$cur]); $targets=ptTargets_($nik,$cur); $qty=0.0; foreach($dealers as $d)$qty+=(float)$d['qty'];
+    $cur=jkt_date('Y-m'); $dealers=ptDealers_($db,$nik,[$cur]); $targets=array_values(array_filter(ptTargets_($nik,$cur),fn($t)=>(float)($t['value']??0)!=0.0)); // 9 Des 2026: target 0 = tidak diwajibkan, tidak menahan berhenti rangkap Sales $qty=0.0; foreach($dealers as $d)$qty+=(float)$d['qty'];
     return ['dealers'=>count($dealers),'targets'=>count($targets),'qty'=>$qty,'empty'=>!$dealers && !$targets && $qty<=0];
 }
 function apiPortfolioAssets($token,$nik){
