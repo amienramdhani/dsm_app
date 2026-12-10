@@ -315,7 +315,8 @@ final class PortalCore {
     }
 
     public static function kpi(array $db, string $period, array $ids, $region, ?array $owner = null): array {
-        if ($owner && ($owner['role'] ?? '') === 'RGM') {
+        // 10 Des 2026: RGM yang merangkap sales dinilai sebagai SALES di baris sales-nya (ids = dirinya saja), sama seperti ASM.
+        if ($owner && ($owner['role'] ?? '') === 'RGM' && !(count($ids) === 1 && (string) reset($ids) === (string) ($owner['nik'] ?? ''))) {
             $rc = js_filter($db['meta']['rgmPolicies'] ?? [], fn($c) => $c['period'] === $period && $c['nik'] === $owner['nik']);
             if ($rc) return self::kpiRgm($db, $period, $ids, $region, $rc);
         }

@@ -35,4 +35,10 @@ t('ASM tanpa owner (tanpa jabatan) tetap set Sales', function () use ($mk, $asmS
 t('ASM acting (hanya dirinya sendiri) memakai set Sales', function () use ($mk, $asmSet, $P, $people, $labels) {
     $k = PortalCore::kpi($mk($asmSet), $P, ['A1'], 'JAWA BARAT', $people[1]); eq($labels($k), ['QTY:50', 'MOD:25', 'RECOVERY:25']);
 });
+t('RGM merangkap sales: baris sales (hanya dirinya) memakai set Sales, bukan KPI RGM', function () use ($mk, $asmSet, $P, $labels, $pol) {
+    $r = ['nik' => 'R1', 'nama' => 'R1', 'role' => 'RGM', 'sales' => true, 'wilayah' => 'JAWA BARAT', 'portfolio' => 'BIG BANDUNG'];
+    $db = $mk($asmSet); $db['meta']['people'][] = $r; $db['meta']['rgmPolicies'] = [['nik' => 'R1'] + $pol('RGM', 'KPI RGM', 'QTY', 100)];
+    $k = PortalCore::kpi($db, $P, ['R1'], 'JAWA BARAT', $r); eq($labels($k), ['QTY:50', 'MOD:25', 'RECOVERY:25']);
+    $k2 = PortalCore::kpi($db, $P, ['R1', 'S1'], 'JAWA BARAT', $r); eq(empty($k2['rgm']), false, 'tim RGM tetap KPI RGM');
+});
 echo "\n$pass lulus, $fail gagal\n"; exit($fail ? 1 : 0);
