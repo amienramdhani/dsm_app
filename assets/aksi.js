@@ -330,7 +330,7 @@ html body #app #view .aksiSub th{color:#6b7a99;font-size:9.5px!important;font-we
     if (!ls.length) return '<div class="aksiEmpty">Belum ada penjualan atau target brand pada cakupan ini.</div>';
     const hint = d.level === 'SALES' ? 'dealer' : d.level === 'ASM' ? 'sales' : d.level === 'RGM' ? 'sub region' : 'region';
     const tgp = P(d.run / d.days * 100);
-    return `<div class="aksiBg aksiBgSt">${ls.map(x => brandCard(d, g, x, 'st')).join('')}</div><div class="aksiBg aksiBgMd">${lm.length ? lm.map(x => brandCard(d, g, x, 'da')).join('') : '<div class="aksiEmpty">Belum ada data MOD.</div>'}</div><div class="aksiNote aksiMb" style="margin-top:6px">Klik brand untuk membuka ${hint}. Garis tipis = posisi time gone (${tgp}).<span class="aksiMdOnly"> MOD = dealer per brand dengan transaksi ≥2 unit MTD; Hari ini = dealer ≥2 unit di tanggal terakhir.</span></div><div class="aksiNote aksiDk" style="margin-top:6px">Klik brand untuk membuka ${hint}. Batang = aktual, arsiran = proyeksi akhir bulan, garis tipis = time gone (${tgp}). MOD = dealer per brand dengan transaksi ≥2 unit MTD; hari ini = dealer ≥2 unit di tanggal terakhir.</div>`;
+    return `<div class="aksiBg aksiBgSt">${ls.map(x => brandCard(d, g, x, 'st')).join('')}</div><div class="aksiBg aksiBgMd">${lm.length ? lm.map(x => brandCard(d, g, x, 'da')).join('') : '<div class="aksiEmpty">Belum ada data MOD.</div>'}</div><div class="aksiNote aksiMb" style="margin-top:6px">Klik brand untuk membuka ${hint}. Garis tipis = posisi time gone (${tgp}).<span class="aksiMdOnly"> MOD = dealer per brand dengan transaksi ≥2 unit MTD; Hari ini = dealer ≥2 unit di tanggal terakhir.</span></div>`;
   }
 
   function renderMain(d) {

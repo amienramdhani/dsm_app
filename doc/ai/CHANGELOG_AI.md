@@ -1635,3 +1635,6 @@ Validation:
 ## 2026-12-10 — Beranda: Pencapaian per brand SELL THRU + MOD
 - assets/aksi.js: kartu brand desktop tampil SELL THRU + baris MOD, TARGET | AKTUAL, tanda growth ▲/▼ vs LMTD, arsiran proyeksi di bar. Kartu dibuka: strip RUN RATE / HARI + BUTUH / HARI (ST & MOD, total), tabel SELL THRU (UNIT) | MOD (DEALER) dengan TARGET | AKTUAL MTD | % CAPAI | % PROYEKSI | LMTD | % GROWTH + TOTAL, region urut per RGM, 3 proyeksi terendah ⚠, baris TANPA REGION bila ada selisih. HP: toggle SELL THRU / MOD (mockup dsm-brand-mod-v2). Mockup desktop dsm-brand-mod-v10.
 - assets/searchable.js: versi aksi.js 20261210a.
+
+## 2026-12-10 — Fix koreksi region ditolak palsu
+- assets/dsm.js: cek "Region mundur harus disimpan terpisah" salah menganggap data dealer berubah bila ALAMAT di master berisi ganti baris (input HTML membuang ganti baris). Perbandingan sekarang mengabaikan ganti baris.
