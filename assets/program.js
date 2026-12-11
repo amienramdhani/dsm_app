@@ -105,10 +105,12 @@ function curCalc(){const d=S.det;if(!d)return null;if(!d.multi)return d;return S
 function detRows(rows,sum){const q=S.dq.trim().toLowerCase();return rows.filter(r=>(!q||(r.id+' '+r.nama).toLowerCase().includes(q))&&(!S.dsub||r.sub===S.dsub)&&(!S.dreg||r.region===S.dreg)&&(!S.dst||(sum?r.hasil===S.dst:(S.dst==='TERCAPAI')===r.ok)));}
 const ID=[['#',34,'no1'],['KODE',70],['NAMA DEALER',150],['REGION',100],['SUB REGION',110],['ASM',110],['SALES',120]];
 const IDL=(()=>{let x=0;return ID.map(c=>{const l=x;x+=c[1];return l;});})();
-const W=i=>`left:${IDL[i]}px!important;width:${ID[i][1]}px!important;min-width:${ID[i][1]}px!important;max-width:${ID[i][1]}px!important;box-sizing:border-box!important`;
-const idTh=()=>ID.map((c,i)=>`<th rowspan="2" class="${i?'l':'no1'} id" style="${W(i)}">${c[0]}</th>`).join('');
-const idTd=(r,full)=>[r.rank,r.id,`<b>${E(r.nama)}</b>`,E(r.region),E(r.sub),E(r.asm||'—'),E(r.sales2||r.sales||'—')].map((v,i)=>`<td class="${i?'l':'no1'} id" style="${W(i)};overflow:hidden;text-overflow:ellipsis" title="${i>1?String(v).replace(/<[^>]+>/g,''):''}">${i===1?E(v):v}</td>`).join('');
-const idFt=lbl=>ID.map((c,i)=>`<td class="l id" style="${W(i)};overflow:visible">${i===2?lbl:''}</td>`).join('');
+/* 11 Des 2026: kolom identitas selebar isinya (tidak terpotong). Yang menempel saat geser hanya # · KODE · NAMA DEALER; posisi left dihitung setelah render (stickFix). */
+const W=i=>i===0?'white-space:nowrap!important;width:36px!important;min-width:36px!important;max-width:36px!important':'white-space:nowrap!important';const SC=i=>i<3?` data-sc="${i}"`:'';
+const idTh=()=>ID.map((c,i)=>`<th rowspan="2" class="${i?'l':'no1'}${i<3?' id':''}"${SC(i)} style="${W(i)}">${c[0]}</th>`).join('');
+const idTd=(r,full)=>[r.rank,r.id,`<b>${E(r.nama)}</b>`,E(r.region),E(r.sub),E(r.asm||'—'),E(r.sales2||r.sales||'—')].map((v,i)=>`<td class="${i?'l':'no1'}${i<3?' id':''}"${SC(i)} style="${W(i)}">${i===1?E(v):v}</td>`).join('');
+const idFt=lbl=>ID.map((c,i)=>`<td class="l${i<3?' id':''}"${SC(i)} style="${W(i)}">${i===2?lbl:''}</td>`).join('');
+function stickFix(){if(!root)return;root.querySelectorAll('.tw.hz').forEach(tw=>{const hs=[0,1,2].map(i=>tw.querySelector('thead th[data-sc="'+i+'"]'));if(hs.some(h=>!h))return;let x=0;const lf=hs.map(h=>{const l=x;x+=h.getBoundingClientRect().width;return l;});tw.querySelectorAll('[data-sc]').forEach(c=>c.style.setProperty('left',lf[+c.dataset.sc]+'px','important'));});}
 const bdg=(ok,t)=>`<span class="pbadge ${ok?'b-ok':'b-no'}">${t||(ok?'TERCAPAI':'BELUM')}</span>`;
 function hTable(c,stLbl){const T=c.targets,R=detRows(c.rows),full=c.full,run=c.clock.state==='BERJALAN';
  let h1=`<th rowspan="2" class="l">${stLbl}</th>`,h2='';
@@ -294,7 +296,7 @@ function bindForm(){const q=s=>root.querySelector(s),qa=s=>root.querySelectorAll
 function draw(){if(!root||!root.isConnected)return;css();
  if(S.busy){root.innerHTML='<div class="prg"><div class="box"><div class="sub" style="margin:0">Memuat program…</div></div></div>';return;}
  if(S.msg&&S.view!=='form'&&!(S.view==='det'&&S.det)&&!(S.view==='list'&&S.list)){root.innerHTML=`<div class="prg" data-nolabel><div class="box"><div class="err" style="margin:0">${E(S.msg)}</div>${S.view==='det'?'<div style="margin-top:8px"><button class="pbtn" id="prgBack2">‹ KEMBALI</button></div>':''}</div></div>`;const b=root.querySelector('#prgBack2');if(b)b.onclick=()=>{S.view='list';S.msg='';draw();};return;}
- root.innerHTML=`<div class="prg" data-nolabel>${S.view==='form'?formHtml():S.view==='det'?detHtml():listHtml()}</div>`;
+ root.innerHTML=`<div class="prg" data-nolabel>${S.view==='form'?formHtml():S.view==='det'?detHtml():listHtml()}</div>`;requestAnimationFrame(stickFix);
  const q=s=>root.querySelector(s);
  if(S.view==='list'){q('#prgQ').oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;draw();const n=q('#prgQ');n.focus();try{n.setSelectionRange(p,p);}catch(_){}};
   q('#prgReg').onchange=e=>{S.reg=e.target.value;draw();};q('#prgSt').onchange=e=>{S.st=e.target.value;draw();};if(window.dsmSearchable)window.dsmSearchable(q('#prgReg'),'Ketik region…');
@@ -308,5 +310,6 @@ function draw(){if(!root||!root.isConnected)return;css();
   [['#prgDsub','dsub'],['#prgDreg','dreg'],['#prgDst','dst']].forEach(([id,k])=>{const s=q(id);if(!s)return;s.onchange=()=>{S[k]=s.value;draw();};if(window.dsmSearchable&&id!=='#prgDst')window.dsmSearchable(s,'Ketik untuk mencari…');});
   root.querySelectorAll('[data-row]').forEach(tr=>tr.onclick=()=>{const c=curCalc();const r=c&&c.rows.find(x=>x.id===tr.dataset.row);if(r)rowSheet(r);});}
  else if(S.view==='form')bindForm();}
+addEventListener('resize',()=>requestAnimationFrame(stickFix));
 window.dsmProgramPage=async function(v){root=document.createElement('div');v.innerHTML='';v.appendChild(root);css();S.view='list';S.msg='';await loadList();};
 })();
