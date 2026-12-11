@@ -313,6 +313,8 @@ function loginVideoYt_(string $u): string {
     return '';
 }
 function loginVideoWa_(string $n): string { $d = preg_replace('/\D+/', '', $n); if ($d === '') return ''; if ($d[0] === '0') $d = '62' . substr($d, 1); elseif ($d[0] === '8') $d = '62' . $d; return $d; }
+/** Nomor disensor di halaman login: 2 digit depan + x + 4 digit belakang, mis. 08xxxxxx3484. */
+function loginVideoMask_(string $n): string { $d = preg_replace('/\D+/', '', $n); if (strlen($d) <= 6) return $d === '' ? '' : str_repeat('x', strlen($d)); if (substr($d, 0, 2) === '62') $d = '0' . substr($d, 2); return substr($d, 0, 2) . str_repeat('x', max(2, strlen($d) - 6)) . substr($d, -4); }
 function loginVideoCfg_(): array {
     $c = json_decode(prop_get_('LOGIN_VIDEO') ?? '', true); $c = is_array($c) ? $c : [];
     return ['on' => !empty($c['on']), 'hp' => (string) ($c['hp'] ?? ''), 'dk' => (string) ($c['dk'] ?? ''), 'ket' => (string) ($c['ket'] ?? ''), 'kontak' => array_values(array_filter((array) ($c['kontak'] ?? []), 'is_array'))];
@@ -320,7 +322,7 @@ function loginVideoCfg_(): array {
 function apiLoginVideo() {
     $c = loginVideoCfg_(); $hp = loginVideoYt_($c['hp']); $dk = loginVideoYt_($c['dk']);
     if (!$c['on'] || ($hp === '' && $dk === '')) return ['on' => false];
-    return ['on' => true, 'hp' => $hp, 'dk' => $dk, 'ket' => $c['ket'], 'kontak' => array_map(fn($k) => ['label' => (string) ($k['label'] ?? ''), 'nama' => (string) ($k['nama'] ?? ''), 'hp' => (string) ($k['hp'] ?? ''), 'wa' => loginVideoWa_((string) ($k['hp'] ?? ''))], $c['kontak'])];
+    return ['on' => true, 'hp' => $hp, 'dk' => $dk, 'ket' => $c['ket'], 'kontak' => array_map(fn($k) => ['label' => (string) ($k['label'] ?? ''), 'nama' => (string) ($k['nama'] ?? ''), 'hp' => loginVideoMask_((string) ($k['hp'] ?? '')), 'wa' => loginVideoWa_((string) ($k['hp'] ?? ''))], $c['kontak'])];
 }
 function apiLoginVideoAdmin($token) { $u = guard_($token); if (($u['role'] ?? '') !== 'SUPER ADMIN') fail_('Hanya Super Admin.'); return loginVideoCfg_(); }
 function apiLoginVideoSave($token, $cfg) {
