@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · Program · aktual per brand</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#eef2f6;color:#1b2733;font-size:12px}
+.wrap{max-width:1500px;margin:0 auto;padding:18px}
+h1{font-size:15px;margin:0 0 4px}.sub{color:#64748b;font-size:11px;margin-bottom:12px}
+.pn{background:#fff;border:1px solid #d3dbe4;border-radius:10px;padding:14px 16px}
+.tw{overflow:auto;border:1px solid #d3dbe4;border-radius:6px}
+table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+th,td{font-size:11px;padding:5px 8px;border-right:1px solid #edf1f5;border-bottom:1px solid #edf1f5;white-space:nowrap;text-align:right;background:#fff}
+th{font-size:10px;font-weight:700;text-transform:uppercase;background:#E6EBF1;position:sticky;top:0;z-index:2}
+thead tr:nth-child(2) th{top:27px}thead tr:nth-child(3) th{top:52px}
+.l{text-align:left}
+.gh{cursor:pointer;user-select:none;text-align:left}
+.tgl{display:inline-flex;width:14px;height:14px;border:1px solid currentColor;border-radius:3px;align-items:center;justify-content:center;margin-right:6px;font-size:11px;line-height:1;vertical-align:-2px}
+.pbb{display:inline-flex;gap:4px;align-items:center;height:20px;padding:0 7px;border:1px solid #9a6400;border-radius:4px;background:#fff;color:#9a6400;font-size:9.5px;font-weight:800;cursor:pointer;margin-left:6px}
+.pbb.on{background:#9a6400;color:#fff}
+.s{font-weight:800;font-size:9px;padding:2px 6px;border-radius:4px}.ok{background:#e3f5ec;color:#12866A}.no{background:#fdecea;color:#D2453F}
+td.br{background:#FFFBF2;color:#5b4a2a}th.br{background:#FBF1DC!important;color:#7a5200}
+td.m{color:#cbd5e1}
+tfoot td{font-weight:700;background:#F6EBD3;border-top:2px solid #15303F;position:sticky;bottom:0}
+.lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:9.5px;font-weight:700;color:#64748b;text-transform:uppercase}
+.cmp{font-size:10.5px;color:#64748b;margin:0 0 6px}
+</style></head><body><div class="wrap">
+<h1>Mockup · Program — aktual per brand (target gabungan beberapa brand)</h1>
+<div class="sub">Klik tombol <b>LIHAT DETAIL AKTUAL</b> di judul target untuk membuka rincian aktual tiap brand. Default tertutup supaya tabel tetap ringkas.</div>
+<div class="pn">
+ <div class="cmp">PROGRAM MSIS PRIVILEGE PARTNER · OMZET ITEL+MOTOPAD+MOTOROLA+REALME+TECNO+VILLAON</div>
+ <div class="tw"><table id="t"></table></div>
+ <div class="lg"><span><b>LIHAT DETAIL AKTUAL</b> = rincian aktual tiap brand, jumlahnya = AKTUAL</span><span><b>GAP</b> = AKTUAL − TARGET (minus merah = masih kurang, plus hijau = lebih)</span><span>Brand tanpa transaksi: -</span><span>Ikut di DOWNLOAD EXCEL</span><span>HP: rincian brand tampil di bottom sheet dealer</span></div>
+</div></div>
+<script>
+const BR=['ITEL','VILLAON','MOTOROLA','MOTOPAD','TECNO','REALME'];
+const D=[['005.091','PT. DISTRIBUTOR GADGET INDONESIA','JAKARTA',2615720148,[1834803000,931318000,0,22440000,286384000,0]],
+['008.110','PT. THRONE SUKSES MAKMUR','BOGOR-DEPOK',1042800000,[1199184000,0,0,4080000,-6141000,0]],
+['320.111','CV. RIVALD','SULAWESI UTARA',448800000,[293420000,0,34659390,27810000,144936610,0]],
+['317.119','PT. DJINEM NAMBLANCAR','JAWA TIMUR 2',472466800,[436301000,9830000,0,5720000,22851500,0]],
+['319.930','TRANS HP','SULAWESI SELATAN',367288000,[356021000,0,0,0,0,0]]];
+let OPEN=false,FOLD=false;const N=n=>Math.round(n).toLocaleString('id-ID');
+function draw(){const sub=FOLD?['% CAPAI']:['TARGET','AKTUAL',...(OPEN?BR:[]),'GAP','% CAPAI','% PROYEKSI','STATUS'];
+ const brCols=OPEN&&!FOLD?BR.length:0;
+ let h=`<thead><tr><th rowspan="2" class="l">#</th><th rowspan="2" class="l">KODE</th><th rowspan="2" class="l">NAMA DEALER</th><th rowspan="2" class="l">SUB REGION</th>
+ <th colspan="${sub.length}" class="gh" style="background:#F6EBD3;color:#9A6400;border-left:3px solid #9A6400"><span class="tgl" data-f>${FOLD?'+':'−'}</span>OMZET ITEL+MOTOPAD+MOTOROLA+REALME+TECNO+VILLAON${FOLD?'':`<span class="pbb ${OPEN?'on':''}" data-b>${OPEN?'− TUTUP DETAIL AKTUAL':'+ LIHAT DETAIL AKTUAL'}</span>`}</th></tr>
+ <tr>${sub.map((x,i)=>`<th class="${BR.includes(x)?'br':''}" style="${i?'':'border-left:3px solid #9A6400;'}${x==='AKTUAL'&&OPEN?'border-right:2px solid #c9a43a;':''}">${x}</th>`).join('')}</tr></thead>`;
+ let tot=[0,0,...BR.map(()=>0)];
+ const body=D.map((r,i)=>{const a=r[4].reduce((x,y)=>x+y,0),cap=a/r[3]*100,pp=cap*1.5;tot[0]+=r[3];tot[1]+=a;r[4].forEach((v,j)=>tot[2+j]+=v);
+  let td=`<td class="l">${i+1}</td><td class="l">${r[0]}</td><td class="l"><b>${r[1]}</b></td><td class="l">${r[2]}</td>`;
+  if(FOLD)return `<tr>${td}<td style="border-left:3px solid #9A6400;color:${cap>=100?'#12866A':'#D2453F'}">${cap.toFixed(0)}%</td></tr>`;
+  td+=`<td style="border-left:3px solid #9A6400">${N(r[3])}</td><td style="${OPEN?'border-right:2px solid #c9a43a;':''}font-weight:700">${N(a)}</td>`;
+  if(OPEN)td+=r[4].map(v=>`<td class="br ${v?'':'m'}">${v?N(v):'-'}</td>`).join('');
+  {const g=a-r[3];td+=`<td style="color:${g>=0?'#12866A':'#D2453F'};font-weight:700">${g>=0?'+':''}${N(g)}</td>`;}td+=`<td style="color:${cap>=100?'#12866A':'#D2453F'}">${cap.toFixed(0)}%</td><td style="color:${pp>=100?'#12866A':'#D2453F'}">${pp.toFixed(0)}%</td><td class="l"><span class="s ${cap>=100?'ok':'no'}">${cap>=100?'TERCAPAI':'BELUM'}</span></td>`;
+  return `<tr>${td}</tr>`;}).join('');
+ let ft=`<td class="l" colspan="4">TOTAL</td>`;
+ ft+=FOLD?`<td>${(tot[1]/tot[0]*100).toFixed(0)}%</td>`:`<td>${N(tot[0])}</td><td>${N(tot[1])}</td>${OPEN?BR.map((b,j)=>`<td>${tot[2+j]?N(tot[2+j]):'-'}</td>`).join(''):''}<td style="color:${tot[1]-tot[0]>=0?'#12866A':'#D2453F'}">${tot[1]-tot[0]>=0?'+':''}${N(tot[1]-tot[0])}</td><td>${(tot[1]/tot[0]*100).toFixed(0)}%</td><td></td><td></td>`;
+ t.innerHTML=h+`<tbody>${body}</tbody><tfoot><tr>${ft}</tr></tfoot>`;
+ t.querySelector('[data-f]').onclick=e=>{e.stopPropagation();FOLD=!FOLD;draw();};
+ const b=t.querySelector('[data-b]');if(b)b.onclick=e=>{e.stopPropagation();OPEN=!OPEN;draw();};}
+draw();
+</script></body></html>

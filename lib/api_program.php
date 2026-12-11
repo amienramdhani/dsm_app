@@ -94,15 +94,16 @@ function prgMatch_(array $t, string $brand, string $type): bool {
     return in_array(js_upper($type), array_map('js_upper', $ty), true);
 }
 /** Aktual per dealer: [dealer][targetIndex] = nilai. */
-function prgActual_(array $db, array $prog, array $dealers): array {
-    $set = array_flip($dealers); $out = []; $T = $prog['targets']; $meta = $db['meta'];
+function prgActual_(array $db, array $prog, array $dealers, ?array &$br = null): array {
+    $set = array_flip($dealers); $out = []; $br = [];
+    $multi = []; foreach ($prog['targets'] as $i => $t) if (count(prgBrands_($t)) >= 2) $multi[$i] = 1; /* aktual per brand (11 Des 2026) */ $T = $prog['targets']; $meta = $db['meta'];
     $need = array_unique(array_map(fn($t) => $t['basis'] === 'SO' ? 'SO' : 'ST', $T));
     if (in_array('ST', $need, true)) {
         $cut = prgCut_($db, 'ST'); $to = $cut !== '' && $cut < $prog['end'] ? $cut : $prog['end'];
         foreach (prgMonths_($prog['start'], $to) as $m) foreach ($db['cubes'][$m] ?? [] as $r) {
             $d = (string) $r['date']; if ($d < $prog['start'] || $d > $to) continue;
             $ind = (string) custInduk_($meta, $r['customer']); if (!isset($set[$ind])) continue;
-            foreach ($T as $i => $t) { if ($t['basis'] === 'SO' || !prgMatch_($t, (string) $r['brand'], (string) $r['type'])) continue; $out[$ind][$i] = ($out[$ind][$i] ?? 0) + ($t['basis'] === 'OMZET' ? (float) $r['a'] : (float) $r['q']); }
+            foreach ($T as $i => $t) { if ($t['basis'] === 'SO' || !prgMatch_($t, (string) $r['brand'], (string) $r['type'])) continue; $v = $t['basis'] === 'OMZET' ? (float) $r['a'] : (float) $r['q']; $out[$ind][$i] = ($out[$ind][$i] ?? 0) + $v; if (isset($multi[$i])) { $bk = js_upper((string) $r['brand']); $br[$ind][$i][$bk] = ($br[$ind][$i][$bk] ?? 0) + $v; } }
         }
     }
     if (in_array('SO', $need, true)) {
@@ -114,7 +115,7 @@ function prgActual_(array $db, array $prog, array $dealers): array {
             foreach (dataRowsCustomerUnscoped_((string) $ptr, array_map('strval', $codes)) as $r) {
                 $d = (string) $r['date']; if ($d < $prog['start'] || $d > $to) continue;
                 $ind = (string) custInduk_($meta, $r['customer']); if (!isset($set[$ind])) continue; $p = $prods[$r['sku']] ?? null; if (!$p) continue;
-                foreach ($T as $i => $t) if ($t['basis'] === 'SO' && prgMatch_($t, (string) $p['brand'], (string) ($p['type'] ?? ''))) $out[$ind][$i] = ($out[$ind][$i] ?? 0) + (float) $r['qty'];
+                foreach ($T as $i => $t) if ($t['basis'] === 'SO' && prgMatch_($t, (string) $p['brand'], (string) ($p['type'] ?? ''))) { $out[$ind][$i] = ($out[$ind][$i] ?? 0) + (float) $r['qty']; if (isset($multi[$i])) { $bk = js_upper((string) $p['brand']); $br[$ind][$i][$bk] = ($br[$ind][$i][$bk] ?? 0) + (float) $r['qty']; } }
             }
         }
     }
@@ -146,7 +147,7 @@ function prgCalc1_(array $db, array $prog, array $u): ?array {
     $vis = $sc['grp'] === null ? $all : array_values(array_filter($all, fn($d) => isset($sc['grp'][$info[$d]['nik']])));
     $mine = $sc['my'] === null ? $vis : array_values(array_filter($vis, fn($d) => isset($sc['my'][$info[$d]['nik']])));
     if ($sc['my'] !== null && !$mine) return null; // tidak ada peserta di wilayah user: program tidak muncul
-    $clk = prgClock_($db, $prog); $act = prgActual_($db, $prog, $vis); $mySet = array_flip($mine); $full = $sc['my'] === null;
+    $clk = prgClock_($db, $prog); $act = prgActual_($db, $prog, $vis, $abr); $mySet = array_flip($mine); $full = $sc['my'] === null;
     $rows = []; $sum = []; $tercapai = 0; $mineSum = [];
     foreach ($vis as $d) {
         $vals = prgVals_($prog, $d); $ts = []; $acc = 0; $n = 0; $allOk = true; $anyOk = false; $me = $full || isset($mySet[$d]);
@@ -154,9 +155,9 @@ function prgCalc1_(array $db, array $prog, array $u): ?array {
             $tg = prgNum_($vals[$i] ?? null); if ($tg === null || $tg <= 0) continue;
             $a = (float) ($act[$d][$i] ?? 0); $cap = $a / $tg * 100; $proj = $clk['run'] ? $a / $clk['run'] * $clk['total'] : $a; $pp = $proj / $tg * 100;
             $ok = $a >= $tg; if (!$ok) $allOk = false; else $anyOk = true; $acc += min($cap, 150); $n++;
-            $sum[$i] = $sum[$i] ?? ['t' => 0, 'a' => 0]; $sum[$i]['t'] += $tg; $sum[$i]['a'] += $a;
-            if ($me) { $mineSum[$i] = $mineSum[$i] ?? ['t' => 0, 'a' => 0]; $mineSum[$i]['t'] += $tg; $mineSum[$i]['a'] += $a; }
-            $ts[] = ['i' => $i, 'cap' => round($cap, 1), 'pp' => round($pp, 1), 'ok' => $ok] + ($me ? ['t' => $tg, 'a' => round($a, 2), 'need' => $ok ? 0 : ($clk['left'] ? ($tg - $a) / $clk['left'] : null)] : []);
+            $sum[$i] = $sum[$i] ?? ['t' => 0, 'a' => 0, 'br' => []]; $sum[$i]['t'] += $tg; $sum[$i]['a'] += $a; foreach ($abr[$d][$i] ?? [] as $bk => $bv) $sum[$i]['br'][$bk] = ($sum[$i]['br'][$bk] ?? 0) + $bv;
+            if ($me) { $mineSum[$i] = $mineSum[$i] ?? ['t' => 0, 'a' => 0, 'br' => []]; $mineSum[$i]['t'] += $tg; $mineSum[$i]['a'] += $a; foreach ($abr[$d][$i] ?? [] as $bk => $bv) $mineSum[$i]['br'][$bk] = ($mineSum[$i]['br'][$bk] ?? 0) + $bv; }
+            $ts[] = ['i' => $i, 'cap' => round($cap, 1), 'pp' => round($pp, 1), 'ok' => $ok] + ($me ? ['t' => $tg, 'a' => round($a, 2), 'need' => $ok ? 0 : ($clk['left'] ? ($tg - $a) / $clk['left'] : null)] + (count(prgBrands_($t)) >= 2 ? ['br' => array_map(fn($v) => round($v, 2), $abr[$d][$i] ?? [])] : []) : []);
         }
         if (!$n) continue;
         if (($prog['rule']['per'] ?? 'ALL') === 'MIN') $allOk = $anyOk;
@@ -172,7 +173,7 @@ function prgCalc1_(array $db, array $prog, array $u): ?array {
     $posList = []; foreach ($pos as $g => $v) $posList[] = ['nama' => $g, 'avg' => round($v['s'] / $v['n'], 1), 'n' => $v['n']];
     usort($posList, fn($a, $b) => $b['avg'] <=> $a['avg']);
     $myGroups = []; if (!$full) foreach ($rows as $r) if ($r['me']) $myGroups[$r[$grpKey] ?: '-'] = 1;
-    $tot = []; foreach ($prog['targets'] as $i => $t) { $s = $full ? ($sum[$i] ?? null) : ($mineSum[$i] ?? null); if ($s) $tot[] = ['i' => $i, 't' => $s['t'], 'a' => round($s['a'], 2), 'cap' => $s['t'] ? round($s['a'] / $s['t'] * 100, 1) : null, 'pp' => ($s['t'] && $clk['run']) ? round($s['a'] / $clk['run'] * $clk['total'] / $s['t'] * 100, 1) : null]; }
+    $tot = []; foreach ($prog['targets'] as $i => $t) { $s = $full ? ($sum[$i] ?? null) : ($mineSum[$i] ?? null); if ($s) $tot[] = ['i' => $i, 't' => $s['t'], 'a' => round($s['a'], 2), 'br' => array_map(fn($v) => round($v, 2), $s['br']), 'cap' => $s['t'] ? round($s['a'] / $s['t'] * 100, 1) : null, 'pp' => ($s['t'] && $clk['run']) ? round($s['a'] / $clk['run'] * $clk['total'] / $s['t'] * 100, 1) : null]; }
     $meRows = array_values(array_filter($rows, fn($r) => $r['me']));
     $avgAll = $rows ? array_sum(array_column($rows, 'avg')) / count($rows) : 0;
     return ['id' => $prog['id'], 'nama' => $prog['nama'], 'start' => $prog['start'], 'end' => $prog['end'], 'regions' => $prog['regions'] ?: ['NASIONAL'], 'mode' => $prog['mode'], 'note' => $prog['note'],
@@ -413,15 +414,19 @@ function prgExportBook_(array $c): Blob {
     $rwV = function ($r) use ($hasRw, $RW) { if (!$hasRw) return []; $w = $r['rw'] ?? null; if (!$w) return ['TANPA REWARD', '', '', '']; return [$w['g'], $RW['type'] === 'P' ? $w['v'] . '%' : $w['v'], $w['base'], $RW['type'] === 'T' ? ($w['won'] ? $w['v'] : '') : $w['est']]; };
     $one = function (WbSheet $sh, array $x, string $stLbl, bool $withRw) use ($ID, $idv, $r1, $rwH, $rwV) {
         $heads = array_merge($ID, [$stLbl]); $groups = array_fill(0, count($heads), '');
-        foreach ($x['targets'] as $t) { $groups[] = $t['label']; array_push($groups, '', '', '', '', ''); array_push($heads, 'TARGET', 'AKTUAL', '% CAPAI', '% PROYEKSI', 'BUTUH / HARI', 'STATUS'); }
+        $BR = []; foreach ($x['targets'] as $i => $t) $BR[$i] = count($t['brands'] ?? []) >= 2 ? $t['brands'] : [];
+        $cell = function ($t, $i) use ($BR, $r1) { $b = $BR[$i]; if (!$t) return array_fill(0, 7 + count($b), '');
+            $o = [$t['t'] ?? '', $t['a'] ?? '']; foreach ($b as $k) $o[] = ($t['br'][$k] ?? 0) ?: ''; $o[] = isset($t['t'], $t['a']) ? round($t['a'] - $t['t'], 2) : '';
+            return $o; };
+        foreach ($x['targets'] as $i => $t) { $h = array_merge(['TARGET', 'AKTUAL'], $BR[$i], ['GAP', '% CAPAI', '% PROYEKSI', 'BUTUH / HARI', 'STATUS']); $groups[] = $t['label']; for ($k = 1; $k < count($h); $k++) $groups[] = ''; array_push($heads, ...$h); }
         $rows = [];
         foreach ($x['rows'] as $r) { $by = array_column($r['ts'], null, 'i'); $row = array_merge($idv($r), [$r['ok'] ? 'TERCAPAI' : 'BELUM']);
-            foreach ($x['targets'] as $i => $_) { $t = $by[$i] ?? null; array_push($row, ...($t ? [$t['t'], $t['a'], $r1($t['cap']), $r1($t['pp']), $t['ok'] ? 0 : ($t['need'] === null ? '' : (int) ceil($t['need'])), $t['ok'] ? 'TERCAPAI' : 'BELUM'] : ['', '', '', '', '', ''])); }
+            foreach ($x['targets'] as $i => $_) { $t = $by[$i] ?? null; array_push($row, ...($t ? array_merge($cell($t, $i), [$r1($t['cap']), $r1($t['pp']), $t['ok'] ? 0 : (($t['need'] ?? null) === null ? '' : (int) ceil($t['need'])), $t['ok'] ? 'TERCAPAI' : 'BELUM']) : $cell(null, $i))); }
             if ($withRw) array_push($row, ...$rwV($r));
             $rows[] = $row; }
         if ($withRw && $rwH) { $groups[] = 'REWARD'; for ($i = 1; $i < count($rwH); $i++) $groups[] = ''; array_push($heads, ...$rwH); }
         $tot = array_merge(['', 'TOTAL', '', '', '', '', '', count(array_filter($x['rows'], fn($r) => $r['ok'])) . ' / ' . count($x['rows'])]); $bt = array_column($x['total'], null, 'i');
-        foreach ($x['targets'] as $i => $_) { $t = $bt[$i] ?? null; array_push($tot, ...($t ? [$t['t'], $t['a'], $r1($t['cap']), $r1($t['pp']), $t['need'] ? (int) ceil($t['need']) : '', ''] : ['', '', '', '', '', ''])); }
+        foreach ($x['targets'] as $i => $_) { $t = $bt[$i] ?? null; array_push($tot, ...($t ? array_merge($cell($t, $i), [$r1($t['cap']), $r1($t['pp']), $t['need'] ? (int) ceil($t['need']) : '', '']) : $cell(null, $i))); }
         if ($withRw && $rwH) array_push($tot, '', '', $x['rewardBase'] ?? '', $x['rewardTot'] ?? '');
         prgSheet_($sh, $heads, $groups, $rows, $tot);
     };

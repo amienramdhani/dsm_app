@@ -57,4 +57,7 @@ $t('reward 1% omzet brand program D1 (tercapai)', $bb['D1']['rw']['g'] === 'REWA
 $t('reward D2 tercapai 0,5% omzet 3e7', $bb['D2']['rw']['est'] == round(0.005 * 3e7) && $cb['rewardTot'] == round(0.01 * 1.5e7 + 0.005 * 3e7));
 $ca = prgCalc_($db, $pb, ['nik' => 'A1', 'role' => 'ASM']); $ba = array_column($ca['rows'], null, 'id');
 $t('reward dealer luar cakupan tidak dikirim', !isset($ba['D2']['rw']) && isset($ba['D1']['rw']));
+$t('aktual per brand D2 (ITEL 30, TECNO 50) + total', $bb['D2']['ts'][0]['br'] == ['ITEL' => 30, 'TECNO' => 50] && $cb['total'][0]['br']['TECNO'] == 50);
+$t('aktual per brand dealer luar cakupan tidak dikirim', !isset($ba['D2']['ts'][0]['br']) && !isset($ba['D2']['ts'][0]['a']));
+$t('target satu brand tanpa rincian brand', !isset(array_column(prgCalc_($db, $prog, ['nik' => 'X', 'role' => 'SUPER ADMIN'])['rows'], null, 'id')['D1']['ts'][0]['br']));
 echo "\n$ok lulus, $bad gagal\n"; exit($bad ? 1 : 0);

@@ -1685,3 +1685,8 @@ Validation:
 - assets/month_picker.js (baru, dimuat index.php): semua input month/date jadi pemilih DSM ("Desember 2026" / "9 Des 2026"), select bulan YYYY-MM diberi label. Upload regional: max bulan/tanggal + LENGKAP SAMPAI ikut BULAN. Atur KPI & Edit Target: opsi bulan berlabel.
 - Beranda: judul SELL THRU/MOD tabel brand tidak putih lagi.
 - 11 Des siang: History Dealer filter dirapikan + filter/label/export DEALER TUTUP; istilah AREA dihapus (region_labels.js + data-nolabel); dropdown ceklis & popover tidak terpotong (ui_rules.js); Program: brand target bisa lebih dari satu (targets[].brands), REWARD per dealer (kolom dsm_program.reward: type P/U/R/T, groups, map dealer→REWARD), EST. REWARD di detail/KPI/Excel. Tes program_test 22 lulus.
+
+## 2026-12-11 · Program: aktual per brand + GAP (mockup dsm-program-aktual-per-brand)
+- lib/api_program.php: prgActual_ menghitung aktual per brand untuk target ≥2 brand (dikirim hanya untuk dealer cakupan / full), total per brand; Excel menambah kolom tiap brand + GAP.
+- assets/program.js: tombol + LIHAT DETAIL AKTUAL / − TUTUP DETAIL AKTUAL di judul target (diingat per perangkat), kolom brand krem, kolom GAP (merah/hijau) + TOTAL GAP; HP bottom sheet tampil GAP + rincian brand.
+- Tes: program_test 25 lulus.
