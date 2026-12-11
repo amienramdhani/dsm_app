@@ -54,9 +54,11 @@ function apiDealerTutupList($token) {
     $c = dtCtx_($token); $meta = $c['meta'];
     $rows = js_filter(dtRows_(), fn($x) => ($c['inScope'])($x['id']));
     $latest = []; foreach ($rows as $x) $latest[$x['id']] = $x['row']; // baris terakhir per dealer = status saat ini
-    $list = array_map(function ($x) use ($meta, $latest) {
-        $cu = $meta['customers'][$x['id']] ?? [];
+    $pp = []; foreach ($meta['people'] as $p) $pp[(string) $p['nik']] = $p;
+    $list = array_map(function ($x) use ($meta, $latest, $pp) {
+        $cu = $meta['customers'][$x['id']] ?? []; $sp = $pp[(string) ($cu['nik'] ?? '')] ?? null; $bp = $pp[(string) $x['by']] ?? null;
         return ['row' => $x['row'], 'id' => $x['id'], 'nama' => js_or($cu['nama'] ?? null, $x['id']), 'sub' => js_or($cu['region'] ?? null, ''), 'kota' => js_or($cu['kota'] ?? null, ''), 'date' => $x['date'], 'alasan' => $x['alasan'], 'status' => $x['status'], 'current' => $latest[$x['id']] === $x['row'],
+            'region' => $sp ? js_upper(js_str(js_or($sp['wilayah'] ?? null, ''))) : '', 'byNama' => $bp ? js_str($bp['nama'] ?? null) : js_str($x['by']), 'byRole' => $bp ? js_str($bp['role'] ?? null) : '',
             'by' => $x['by'], 'byName' => dtName_($meta, $x['by']), 'at' => $x['at'], 'procBy' => $x['procBy'], 'procName' => truthy($x['procBy']) ? dtName_($meta, $x['procBy']) : '', 'procAt' => $x['procAt'], 'note' => $x['note']];
     }, $rows);
     // ST 3 bulan terakhir untuk pengajuan yang menunggu
@@ -116,6 +118,22 @@ function apiDealerTutupProses($token, $row, $aksi, $catatan = null) {
         $x['procBy'] = $c['u']['nik']; $x['procAt'] = dtNow_(); if ($catatan !== '') $x['note'] = $catatan;
         dtWrite_($x['row'], dtObj_($x)); audit_($c['u']['nik'], 'DEALER_TUTUP_' . $aksi, $x['id'] . ($catatan !== '' ? ' | ' . $catatan : ''));
         return ['ok' => true, 'status' => $x['status']];
+    });
+}
+/** 11 Des 2026: setujui / tolak banyak pengajuan sekaligus dari menu APPROVAL (satu alasan tolak untuk semua). */
+function apiDealerTutupProsesMany($token, $rows, $aksi, $catatan = null) {
+    $c = dtCtx_($token); if (!$c['admin']) fail_('Akses admin diperlukan.');
+    $aksi = strtoupper(js_str(js_or($aksi, ''))); if (!in_array($aksi, ['SETUJU', 'TOLAK'], true)) fail_('Aksi tidak dikenal.');
+    $catatan = js_slice(js_trim(js_str(js_or($catatan, ''))), 0, 300); if ($aksi === 'TOLAK' && mb_strlen($catatan) < 3) fail_('Alasan penolakan wajib diisi.');
+    $ids = array_values(array_unique(array_map('intval', is_array($rows) ? $rows : []))); if (!$ids) fail_('Pilih minimal satu pengajuan.'); if (count($ids) > 500) fail_('Maksimal 500 pengajuan sekaligus.');
+    return with_lock_(function () use ($c, $ids, $aksi, $catatan) {
+        $all = []; foreach (dtRows_() as $r) $all[$r['row']] = $r; $done = 0; $skip = [];
+        foreach ($ids as $row) {
+            $x = $all[$row] ?? null; if (!$x || !($c['inScope'])($x['id']) || $x['status'] !== 'PENGAJUAN') { $skip[] = $row; continue; }
+            $x['status'] = $aksi === 'SETUJU' ? 'TUTUP' : 'DITOLAK'; $x['procBy'] = $c['u']['nik']; $x['procAt'] = dtNow_(); if ($catatan !== '') $x['note'] = $catatan;
+            dtWrite_($x['row'], dtObj_($x)); audit_($c['u']['nik'], 'DEALER_TUTUP_' . $aksi, $x['id'] . ' (massal)' . ($catatan !== '' ? ' | ' . $catatan : '')); $done++;
+        }
+        return ['ok' => true, 'done' => $done, 'skipped' => count($skip)];
     });
 }
 function apiDealerTutupUpload($token, $rows, $commit = false) {

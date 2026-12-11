@@ -1,0 +1,76 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSM · Program Dealer (mockup)</title>
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:#f4f6f9;margin:0;padding:16px;color:#1b2733;font-size:12px}
+.wrap{max-width:1300px;margin:auto}
+.tabs{display:inline-flex;background:#CBD5E0;border-radius:7px;padding:3px;margin-bottom:10px}.tabs span{padding:6px 14px;border-radius:5px;font-weight:800;font-size:11px;color:#334155;cursor:pointer}.tabs .on{background:#fff;color:#10394E}
+.box{background:#fff;border-radius:10px;box-shadow:0 1px 4px #0001;padding:14px;margin-bottom:12px}
+h3{margin:0;font-size:13px;font-weight:800;color:#10394E;text-transform:uppercase}.sub{color:#64748b;font-size:11px;margin:3px 0 10px}
+.fl{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}.fi{height:32px;border:1px solid #cfd8e3;border-radius:6px;padding:0 10px;font:inherit;background:#fff;min-width:170px}
+.btn{height:32px;border:0;border-radius:6px;padding:0 14px;font-weight:800;font-size:11px;cursor:pointer;text-transform:uppercase}.pri{background:#10394E;color:#fff}.ghost{background:#fff;border:1px solid #cfd8e3;color:#334155}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pc{border:1px solid #e3e8ee;border-left:4px solid #1E5FB8;border-radius:8px;padding:10px 12px;cursor:pointer;background:#fff}.pc:hover{border-color:#9fb6d6}.pc.done{border-left-color:#94a3b8}
+.pc .t{display:flex;justify-content:space-between;font-weight:800;font-size:12px}.st{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:4px}.run{background:#e3f4ee;color:#12866A}.fin{background:#eef2f7;color:#64748b}.soon{background:#fff4dc;color:#9A6400}
+.pc .m{color:#64748b;font-size:10.5px;margin:4px 0 8px}.kv{display:flex;gap:14px;font-size:10.5px;color:#475569}.kv b{color:#1b2733}
+.bar{height:8px;background:#e8edf4;border-radius:5px;margin:8px 0 4px;position:relative;overflow:hidden}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.bar em{position:absolute;top:-2px;bottom:-2px;width:1.5px;background:#64748b}
+.kp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}.k{background:#eefaf6;border-radius:8px;padding:8px 10px}.k small{display:block;font-size:10px;color:#475569;font-weight:700;text-transform:uppercase}.k b{font-size:16px}
+.tg{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:10px;border-radius:4px;padding:2px 7px;font-weight:700;background:#eef2f7;color:#334155}.c-st{background:#E3EEFB;color:#1E5FB8}.c-so{background:#FBEBDD;color:#C25A12}.c-om{background:#F6EBD3;color:#9A6400}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:11px}th{background:#E6EBF1;font-weight:700;text-transform:uppercase;font-size:10px;padding:5px 8px;text-align:right;border:1px solid #d3dbe4;white-space:nowrap}td{padding:4px 8px;border:1px solid #edf1f5;text-align:right;white-space:nowrap}th.l,td.l{text-align:left}
+tr.d td{border-top:2px solid #d3dbe4}tr.tot td{background:#E6EBF1;font-weight:700;border-top:2px solid #15303F}
+.ok{color:#12866A;font-weight:700}.no{color:#D2453F;font-weight:700}.mid{color:#b45309;font-weight:700}
+.badge{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:4px}.b-ok{background:#e3f4ee;color:#12866A}.b-no{background:#fbe7e6;color:#D2453F}
+.frm{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}.frm label{display:block;font-size:10px;font-weight:800;color:#475569;margin-bottom:3px;text-transform:uppercase}.frm .fi{width:100%;box-sizing:border-box}
+.sec{font-size:11px;font-weight:800;color:#10394E;margin:14px 0 6px;text-transform:uppercase}
+.note{font-size:10.5px;color:#64748b;margin-top:6px}
+.hide{display:none}
+</style></head><body><div class="wrap">
+<div class="tabs" id="tabs"><span data-v="list" class="on">DAFTAR PROGRAM</span><span data-v="det">DETAIL PROGRAM</span><span data-v="new">BUAT PROGRAM</span></div>
+
+<!-- DAFTAR -->
+<div id="v-list"><div class="box"><h3>Program Dealer</h3><div class="sub">Program khusus dealer pilihan dengan target dan periode sendiri. Klik program untuk melihat pencapaian dealer.</div>
+<div class="fl"><input class="fi" placeholder="Cari program / dealer…"><select class="fi"><option>Semua Region</option><option>JAWA TIMUR</option><option>JAWA BARAT</option></select><select class="fi"><option>Semua status</option><option>BERJALAN</option><option>AKAN DATANG</option><option>SELESAI</option></select><span style="flex:1"></span><button class="btn pri" onclick="go('new')">+ BUAT PROGRAM</button></div>
+<div class="g" id="pl"></div></div></div>
+
+<!-- DETAIL -->
+<div id="v-det" class="hide"><div class="box"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h3>PROGRAM RUSH ITEL AKHIR TAHUN</h3><div class="sub">JAWA TIMUR · 24 Nov – 5 Des 2026 · hari ke-9 dari 12 (sisa 3 hari) · dibuat Admin</div></div><div style="display:flex;gap:6px"><span class="st run">BERJALAN</span><button class="btn ghost">EXPORT</button><button class="btn ghost">UBAH</button></div></div>
+<div class="tg"><span class="chip c-st">ST · ITEL semua type</span><span class="chip c-st">ST · ITEL A70 + A80</span><span class="chip c-om">OMZET · ITEL</span></div>
+<div class="kp"><div class="k"><small>Dealer peserta</small><b>12</b></div><div class="k"><small>Tercapai semua</small><b class="ok">4</b> <small style="display:inline">dealer</small></div><div class="k"><small>Belum tercapai</small><b class="no">8</b> <small style="display:inline">dealer</small></div><div class="k"><small>ST total</small><b>412</b> <small style="display:inline">/ 520 · 79%</small></div><div class="k"><small>Time gone</small><b>75%</b></div></div>
+<div class="fl"><input class="fi" placeholder="Cari dealer…"><select class="fi"><option>Semua Sub Region</option><option>JAWA TIMUR 1</option><option>JAWA TIMUR 2</option></select><select class="fi"><option>Semua status</option><option>TERCAPAI</option><option>BELUM</option></select></div>
+<table id="dt"></table>
+<div class="note">Satu dealer bisa punya beberapa target. Dealer dihitung TERCAPAI kalau semua targetnya tercapai. % PROYEKSI = laju sampai akhir periode program. BUTUH / HARI = sisa target ÷ sisa hari program.</div>
+</div></div>
+
+<!-- BUAT -->
+<div id="v-new" class="hide"><div class="box"><h3>Buat Program Dealer</h3><div class="sub">Hanya Admin dan Super Admin. Dilihat oleh ASM ke atas sesuai wilayahnya.</div>
+<div class="frm"><div style="grid-column:span 2"><label>Nama program</label><input class="fi" value="PROGRAM RUSH ITEL AKHIR TAHUN"></div><div><label>Region</label><select class="fi"><option>JAWA TIMUR</option><option>Semua Region (nasional)</option></select></div><div><label>Status</label><select class="fi"><option>Otomatis dari tanggal</option></select></div>
+<div><label>Mulai</label><input class="fi" type="date" value="2026-11-24"></div><div><label>Selesai</label><input class="fi" type="date" value="2026-12-05"></div><div style="grid-column:span 2"><label>Keterangan / hadiah (opsional)</label><input class="fi" placeholder="mis. cashback 2% bila tercapai"></div></div>
+<div class="sec">Target program (berlaku untuk semua dealer, nilai per dealer diisi di bawah)</div>
+<table><tr><th class="l">#</th><th class="l">BASIS</th><th class="l">BRAND</th><th class="l">TYPE</th><th class="l"></th></tr>
+<tr><td class="l">1</td><td class="l"><select class="fi" style="min-width:110px"><option>ST (unit)</option><option>SO (unit)</option><option>OMZET (Rp)</option></select></td><td class="l"><select class="fi"><option>ITEL</option></select></td><td class="l"><select class="fi"><option>Semua type</option></select></td><td class="l"><button class="btn ghost">HAPUS</button></td></tr>
+<tr><td class="l">2</td><td class="l"><select class="fi" style="min-width:110px"><option>ST (unit)</option></select></td><td class="l"><select class="fi"><option>ITEL</option></select></td><td class="l"><input class="fi" value="A70, A80 (2 type)"></td><td class="l"><button class="btn ghost">HAPUS</button></td></tr>
+<tr><td class="l">3</td><td class="l"><select class="fi" style="min-width:110px"><option>OMZET (Rp)</option></select></td><td class="l"><select class="fi"><option>ITEL</option></select></td><td class="l"><select class="fi"><option>Semua type</option></select></td><td class="l"><button class="btn ghost">HAPUS</button></td></tr></table>
+<div style="margin-top:6px"><button class="btn ghost">+ TAMBAH TARGET</button></div>
+<div class="sec">Dealer peserta &amp; nilai target</div>
+<div class="fl"><input class="fi" style="min-width:300px" placeholder="Ketik kode / nama dealer untuk menambah…"><button class="btn ghost">TEMPEL DARI EXCEL</button><button class="btn ghost">UNDUH TEMPLATE</button></div>
+<table><tr><th class="l">KODE</th><th class="l">NAMA DEALER</th><th class="l">SUB REGION</th><th>ST ITEL</th><th>ST ITEL A70+A80</th><th>OMZET ITEL (RP)</th><th></th></tr>
+<tr><td class="l">002.114</td><td class="l">SINAR JAYA CELL</td><td class="l">JAWA TIMUR 1</td><td><input class="fi" style="min-width:70px;width:80px;text-align:right" value="60"></td><td><input class="fi" style="min-width:70px;width:80px;text-align:right" value="20"></td><td><input class="fi" style="min-width:110px;width:120px;text-align:right" value="90.000.000"></td><td><button class="btn ghost">HAPUS</button></td></tr>
+<tr><td class="l">004.338</td><td class="l">ADELIA PHONE</td><td class="l">JAWA TIMUR 2</td><td><input class="fi" style="min-width:70px;width:80px;text-align:right" value="40"></td><td><input class="fi" style="min-width:70px;width:80px;text-align:right" value="15"></td><td><input class="fi" style="min-width:110px;width:120px;text-align:right" value=""></td><td><button class="btn ghost">HAPUS</button></td></tr></table>
+<div class="note">Nilai kosong = dealer tidak ikut target itu. Banyak dealer bisa ditempel dari Excel (kolom KODE + nilai per target).</div>
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn ghost" onclick="go('list')">BATAL</button><button class="btn pri" onclick="go('det')">SIMPAN PROGRAM</button></div>
+</div></div>
+</div>
+<script>
+const f=n=>Number(n).toLocaleString('id-ID'),col=p=>p>=100?'#12866A':p>=85?'#b45309':'#D2453F';
+const PR=[['PROGRAM RUSH ITEL AKHIR TAHUN','JAWA TIMUR','24 Nov – 5 Des 2026','run',12,4,79,75,['ST ITEL','ST A70+A80','OMZET ITEL']],['TECNO SPARK BOOST','JAWA BARAT','1 – 15 Des 2026','run',20,6,61,60,['ST TECNO SPARK 40']],['REALME NOTE ZONE','KALIMANTAN','28 Nov – 10 Des 2026','run',8,1,48,70,['SO REALME','ST REALME']],['VILLAON DESEMBER','JAWA TENGAH','16 – 31 Des 2026','soon',15,0,0,0,['ST VILLAON','OMZET VILLAON']],['ITEL NOVEMBER CASHBACK','JAWA TIMUR','1 – 22 Nov 2026','fin',10,7,104,100,['OMZET ITEL']]];
+const SL={run:['BERJALAN','run'],soon:['AKAN DATANG','soon'],fin:['SELESAI','fin']};
+document.getElementById('pl').innerHTML=PR.map(p=>`<div class="pc ${p[3]==='fin'?'done':''}" onclick="go('det')"><div class="t"><span>${p[0]}</span><span class="st ${SL[p[3]][1]}">${SL[p[3]][0]}</span></div><div class="m">${p[1]} · ${p[2]}</div><div class="tg">${p[8].map(x=>`<span class="chip ${x.startsWith('ST')?'c-st':x.startsWith('SO')?'c-so':'c-om'}">${x}</span>`).join('')}</div><div class="bar"><i style="width:${Math.min(100,p[6])}%;background:${p[3]==='soon'?'#cbd5e1':col(p[6]/Math.max(1,p[7])*100)}"></i>${p[7]?`<em style="left:${p[7]}%"></em>`:''}</div><div class="kv"><span>Peserta <b>${p[4]}</b></span><span>Tercapai <b class="ok">${p[5]}</b></span><span>Capai <b>${p[6]}%</b></span>${p[7]?`<span>Time gone <b>${p[7]}%</b></span>`:''}</div></div>`).join('');
+const DL=[['002.114','SINAR JAYA CELL','JAWA TIMUR 1',[[60,64],[20,22],[90e6,96.5e6]]],['004.338','ADELIA PHONE','JAWA TIMUR 2',[[40,31],[15,9],null]],['011.207','BINTANG MAS','JAWA TIMUR 1',[[50,52],[15,16],null]],['008.512','ANUGRAH SELULER','JAWA TIMUR 3',[[35,18],null,[50e6,22e6]]],['015.090','MITRA PONSEL','JAWA TIMUR 2',[[30,33],[10,11],[40e6,41e6]]]];
+const TN=['ST ITEL','ST ITEL A70+A80','OMZET ITEL'],TG=75,LEFT=3;
+let h='<tr><th class="l">KODE</th><th class="l">NAMA DEALER</th><th class="l">SUB REGION</th><th class="l">TARGET PROGRAM</th><th>TARGET</th><th>AKTUAL</th><th>% CAPAI</th><th>% PROYEKSI</th><th>BUTUH / HARI</th><th class="l">STATUS</th></tr>';
+DL.forEach(d=>{const ts=d[3].map((x,i)=>x&&[TN[i],x[0],x[1]]).filter(Boolean),all=ts.every(t=>t[2]>=t[1]);ts.forEach((t,j)=>{const p=t[2]/t[1]*100,py=p/TG*100,gap=t[1]-t[2],om=t[0].startsWith('OMZET'),v=n=>om?f(Math.round(n/1e3)*1e3):f(n);
+h+=`<tr class="${j?'':'d'}">${j?'<td class="l"></td><td class="l"></td><td class="l"></td>':`<td class="l" rowspan="1">${d[0]}</td><td class="l"><b>${d[1]}</b></td><td class="l">${d[2]}</td>`}<td class="l"><span class="chip ${om?'c-om':'c-st'}">${t[0]}</span></td><td>${v(t[1])}</td><td>${v(t[2])}</td><td>${Math.round(p)}%</td><td style="color:${col(py)};font-weight:700">${Math.round(py)}%</td><td>${gap>0?`<span class="no">${v(Math.ceil(gap/LEFT))}</span>`:'<span class="ok">tercapai</span>'}</td><td class="l">${j?'':`<span class="badge ${all?'b-ok':'b-no'}">${all?'TERCAPAI':'BELUM'}</span>`}</td></tr>`})});
+h+='<tr class="tot"><td class="l" colspan="3">TOTAL · 5 dealer</td><td class="l">ST ITEL</td><td>215</td><td>198</td><td>92%</td><td>123%</td><td></td><td class="l">2 tercapai</td></tr>';
+document.getElementById('dt').innerHTML=h;
+function go(v){['list','det','new'].forEach(x=>document.getElementById('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#tabs span').forEach(s=>s.classList.toggle('on',s.dataset.v===v))}
+document.querySelectorAll('#tabs span').forEach(s=>s.onclick=()=>go(s.dataset.v));
+</script></body></html>

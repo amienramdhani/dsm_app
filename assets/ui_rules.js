@@ -27,7 +27,7 @@ let t=0,Q=new Set();new MutationObserver(ms=>{for(const m of ms)for(const n of m
 setTimeout(()=>pad(document),300);
 })();
 
-/* 9 Des 2026: centang checkbox/radio tidak boleh membuat halaman/tabel loncat ke atas (banyak halaman merender ulang list saat dicentang).
+/* 9 Des 2026 (+11 Des: juga pilihan dropdown): centang checkbox/radio tidak boleh membuat halaman/tabel loncat ke atas (banyak halaman merender ulang list saat dicentang).
    Posisi scroll jendela & semua kotak scroll dicatat sebelum handler jalan, lalu dikembalikan sesudah render ulang. Berlaku di semua halaman. */
 (function(){
   if(window.__dsmKeepScroll)return;window.__dsmKeepScroll=1;
@@ -35,5 +35,15 @@ setTimeout(()=>pad(document),300);
   const find=k=>{const parts=k.split('>');let el=null;for(const s of parts){if(s[0]==='#'){el=document.getElementById(s.slice(1));if(!el)return null;continue}const i=+s.split(':').pop();el=(el||document.body).children[i];if(!el)return null}return el};
   const capture=()=>{const list=[];document.querySelectorAll('*').forEach(el=>{if(el.scrollTop>0||el.scrollLeft>0)list.push([key(el),el.scrollTop,el.scrollLeft])});return {x:window.scrollX,y:window.scrollY,list}};
   const restore=s=>{if(Math.abs(window.scrollY-s.y)>4)window.scrollTo(s.x,s.y);s.list.forEach(([k,t,l])=>{const el=find(k);if(el&&(Math.abs(el.scrollTop-t)>4||Math.abs(el.scrollLeft-l)>4)){el.scrollTop=t;el.scrollLeft=l}})};
-  document.addEventListener('change',e=>{const t=e.target;if(!t||!(t.type==='checkbox'||t.type==='radio'))return;const s=capture();Promise.resolve().then(()=>restore(s));setTimeout(()=>restore(s),0);requestAnimationFrame(()=>restore(s));setTimeout(()=>restore(s),120)},true);
+  document.addEventListener('change',e=>{const t=e.target;if(!t||!(t.type==='checkbox'||t.type==='radio'||t.tagName==='SELECT'))return;const s=capture();Promise.resolve().then(()=>restore(s));setTimeout(()=>restore(s),0);requestAnimationFrame(()=>restore(s));setTimeout(()=>restore(s),120)},true);
+  /* 11 Des 2026: klik kartu/tombol yang merender ulang isi halaman juga tidak boleh melempar ke atas.
+     Hanya bila tetap di halaman yang sama (PAGE tidak berubah) dan bukan klik navigasi. Juga kotak scroll terdekat. */
+  const pg=()=>{try{return typeof PAGE!=='undefined'?PAGE:''}catch(e){return ''}};
+  const NAV='a[href]:not([href^="#"]),nav,[data-page],[data-nav],.bnav,.bottomNav,.v7nav,.topnav,.drawer,#drawer,.navTabs,[data-no-keep]';
+  document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||t.closest(NAV)||t.closest('.modal,.sheet,.v7sheet'))return;
+    const y=window.scrollY,x=window.scrollX,p=pg();if(y<60)return;
+    let box=t.parentElement;while(box&&box!==document.body&&!(box.scrollHeight>box.clientHeight+4&&/(auto|scroll)/.test(getComputedStyle(box).overflowY)))box=box.parentElement;
+    const bk=box&&box!==document.body?key(box):null,bt=box?box.scrollTop:0;
+    const back=()=>{if(pg()!==p)return;if(window.scrollY<y-80)window.scrollTo(x,y);if(bk){const b=find(bk);if(b&&b.scrollTop<bt-40)b.scrollTop=bt;}};
+    Promise.resolve().then(back);requestAnimationFrame(back);setTimeout(back,120);setTimeout(back,350);},true);
 })();

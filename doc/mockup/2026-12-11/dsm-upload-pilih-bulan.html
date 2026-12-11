@@ -1,0 +1,43 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · Pilih bulan & tanggal upload (mockup)</title>
+<style>body{font-family:Inter,system-ui,sans-serif;background:#f4f6f9;margin:0;padding:16px;color:#1b2733;font-size:12px}.w{max-width:1100px;margin:auto}
+.lbl{font-weight:800;font-size:11px;color:#64748b;margin:14px 0 6px}.box{background:#fff;border-radius:10px;box-shadow:0 1px 4px #0001;padding:12px 14px}
+.hd{display:flex;align-items:center;gap:8px;font-weight:800;font-size:11px;color:#10394E;margin-bottom:10px}.hd span{background:#10394E;color:#fff;border-radius:4px;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:10px}
+.g{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.f label{display:block;font-size:9.5px;font-weight:800;color:#475569;margin-bottom:3px;text-transform:uppercase}
+.fi{height:32px;border:1px solid #cfd8e3;border-radius:6px;padding:0 10px;font:inherit;background:#fff;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;cursor:pointer;color:#1b2733}
+.fi.ph{color:#94a3b8}.fi svg{width:14px;height:14px;stroke:#64748b;fill:none;stroke-width:2}
+.old .fi{cursor:default}.native{font-family:monospace;color:#334155}
+.pw{position:relative}.pop{position:absolute;z-index:5;top:36px;left:0;width:260px;background:#fff;border:1px solid #cfd8e3;border-radius:10px;box-shadow:0 8px 24px #0002;padding:10px}
+.ph2{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:12px;margin-bottom:8px}.ph2 button{border:1px solid #cfd8e3;background:#fff;border-radius:6px;width:28px;height:26px;cursor:pointer;font-weight:800}
+.pw:last-child .pop{left:auto;right:0}.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mg b{border:1px solid #e3e8ee;border-radius:6px;padding:7px 0;text-align:center;font-weight:700;font-size:11px;cursor:pointer;background:#fff}
+.mg b:hover{border-color:#9fb6d6}.mg b.on{background:#10394E;color:#fff;border-color:#10394E}.mg b.dis{color:#cbd5e1;cursor:default;background:#f8fafc}
+.dg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.dg i{font-style:normal;font-size:9.5px;font-weight:800;color:#64748b;padding:2px 0}.dg b{font-size:11px;font-weight:600;padding:6px 0;border-radius:5px;cursor:pointer}.dg b:hover{background:#eef4fb}.dg b.on{background:#10394E;color:#fff}.dg b.dis{color:#cbd5e1;cursor:default}.dg b.e{visibility:hidden}
+.pf{display:flex;justify-content:space-between;margin-top:8px}.pf a{font-size:10.5px;font-weight:800;color:#1E5FB8;cursor:pointer;text-decoration:none}
+.note{font-size:10.5px;color:#64748b;margin-top:8px}.hide{display:none}
+</style></head><body><div class="w">
+<div class="lbl">SEKARANG · ikut format laptop (beda-beda tiap laptop)</div>
+<div class="box old"><div class="hd"><span>1</span>FILE &amp; PERIODE</div><div class="g">
+<div class="f"><label>Data</label><div class="fi">SELL THRU ▾</div></div><div class="f"><label>Mode</label><div class="fi">Ganti satu bulan ▾</div></div>
+<div class="f"><label>Dari bulan</label><div class="fi native">----------- ▢</div></div><div class="f"><label>Bulan</label><div class="fi native">2026-12 / Dec 2026 / 12/2026 ?</div></div><div class="f"><label>Lengkap sampai</label><div class="fi native">09/12/2026 atau 12/09/2026 ?</div></div></div></div>
+
+<div class="lbl">USULAN · pemilih sendiri DSM, tampilan sama di semua laptop &amp; HP (klik kotaknya)</div>
+<div class="box"><div class="hd"><span>1</span>FILE &amp; PERIODE</div><div class="g">
+<div class="f"><label>Data</label><div class="fi">SELL THRU ▾</div></div><div class="f"><label>Mode</label><div class="fi">Ganti satu bulan ▾</div></div>
+<div class="f pw"><label>Dari bulan</label><div class="fi ph" data-p="m1">Pilih bulan <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div></div>
+<div class="f pw"><label>Bulan</label><div class="fi" data-p="m2">Desember 2026 <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div></div>
+<div class="f pw"><label>Lengkap sampai</label><div class="fi" data-p="d">9 Des 2026 <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div></div></div>
+<div class="note">Bulan tampil "Desember 2026", tanggal "9 Des 2026" di semua laptop. Bulan setelah bulan berjalan &amp; tanggal setelah hari ini tidak bisa dipilih. Tanggal LENGKAP SAMPAI otomatis ikut bulan yang dipilih.</div></div>
+</div>
+<script>
+const BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],BS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const NOW={y:2026,m:11,d:11};const S={m1:null,m2:{y:2026,m:11},d:{y:2026,m:11,d:9}};let open=null,vy=2026,vm=11;
+function close(){document.querySelectorAll('.pop').forEach(x=>x.remove());open=null}
+function monthPop(k,el){vy=(S[k]||NOW).y;const p=document.createElement('div');p.className='pop';const draw=()=>{p.innerHTML=`<div class="ph2"><button data-a="-">‹</button>${vy}<button data-a="+">›</button></div><div class="mg">${BS.map((b,i)=>{const dis=vy>NOW.y||(vy===NOW.y&&i>NOW.m),on=S[k]&&S[k].y===vy&&S[k].m===i;return `<b data-m="${i}" class="${on?'on':''} ${dis?'dis':''}">${b}</b>`}).join('')}</div><div class="pf"><a data-a="x">KOSONGKAN</a><a data-a="n">BULAN INI</a></div>`};draw();
+ p.onclick=e=>{e.stopPropagation();const a=e.target.dataset.a,m=e.target.dataset.m;if(a==='-'){vy--;draw()}else if(a==='+'){vy++;draw()}else if(a==='x'){S[k]=null;render()}else if(a==='n'){S[k]={y:NOW.y,m:NOW.m};render()}else if(m!=null&&!e.target.classList.contains('dis')){S[k]={y:vy,m:+m};if(k==='m2')S.d={y:vy,m:+m,d:(vy===NOW.y&&+m===NOW.m)?NOW.d-2:new Date(vy,+m+1,0).getDate()};render()}};el.parentElement.appendChild(p)}
+function datePop(el){vy=S.d.y;vm=S.d.m;const p=document.createElement('div');p.className='pop';const draw=()=>{const f=(new Date(vy,vm,1).getDay()+6)%7,n=new Date(vy,vm+1,0).getDate();let c='';for(let i=0;i<f;i++)c+='<b class="e">.</b>';for(let d=1;d<=n;d++){const dis=vy>NOW.y||(vy===NOW.y&&(vm>NOW.m||(vm===NOW.m&&d>NOW.d))),on=S.d.y===vy&&S.d.m===vm&&S.d.d===d;c+=`<b data-d="${d}" class="${on?'on':''} ${dis?'dis':''}">${d}</b>`}
+ p.innerHTML=`<div class="ph2"><button data-a="-">‹</button>${BL[vm]} ${vy}<button data-a="+">›</button></div><div class="dg">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<i>${x}</i>`).join('')}${c}</div><div class="pf"><a data-a="t">HARI INI</a></div>`};draw();
+ p.onclick=e=>{e.stopPropagation();const a=e.target.dataset.a,d=e.target.dataset.d;if(a==='-'){vm--;if(vm<0){vm=11;vy--}draw()}else if(a==='+'){vm++;if(vm>11){vm=0;vy++}draw()}else if(a==='t'){S.d={...NOW};render()}else if(d&&!e.target.classList.contains('dis')){S.d={y:vy,m:vm,d:+d};render()}};el.parentElement.appendChild(p)}
+const ic=document.querySelector('[data-p] svg').outerHTML;
+function render(){close();const t=(k)=>S[k]?BL[S[k].m]+' '+S[k].y:'Pilih bulan';[['m1'],['m2']].forEach(([k])=>{const e=document.querySelector(`[data-p=${k}]`);e.innerHTML=t(k)+' '+ic;e.classList.toggle('ph',!S[k])});document.querySelector('[data-p=d]').innerHTML=S.d.d+' '+BS[S.d.m]+' '+S.d.y+' '+ic}
+document.querySelectorAll('[data-p]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();const k=e.dataset.p;if(open===k){close();return}close();open=k;k==='d'?datePop(e):monthPop(k,e)});
+document.addEventListener('click',close);
+</script></body></html>

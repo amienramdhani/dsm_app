@@ -10,7 +10,7 @@ const GROUPS=[
   ['DATA MASUK',[T(/generator sell thru/i,'st raw screening filter beda pemegang olah'),T(/upload regional/i,'sell thru sell out harian st so upload'),T(/^publikasi data/i,'publikasi antrean publish tahan cron perbarui'),T(/dos internal/i,'scm stok pin divisi lihat dos harian')]],
   ['HATI-HATI',[T(/pemulihan regional/i,'restore rollback kembalikan',{w:1})]]]],
  ['d','Dealer','#0E9F6E','🏪','Data & kepemilikan dealer',[
-  ['SERING DIPAKAI',[T(/cari & edit dealer/i,'customer toko kontak sales edit'),T(/^tambah dealer/i,'customer baru noo'),T(/^upload massal dealer/i,'customer massal tambah edit upload bulk dealer field kontak telepon alamat pic hp'),T(/upload dealer/i,'customer massal tambah edit upload'),T(/bulk edit customer/i,'dealer massal field'),T(/update kontak/i,'kontak telepon alamat pic massal hp')]],
+  ['SERING DIPAKAI',[T(/cari & edit dealer/i,'customer toko kontak sales edit'),T(/^tambah dealer/i,'customer baru noo'),T(/^data dealer/i,'customer massal tambah edit upload download bulk dealer field kontak telepon alamat pic hp template baru'),T(/upload dealer/i,'customer massal tambah edit upload'),T(/bulk edit customer/i,'dealer massal field'),T(/update kontak/i,'kontak telepon alamat pic massal hp')]],
   ['KEPEMILIKAN',[T(/transfer dealer/i,'pindah sales brand kepemilikan'),T(/riwayat transfer/i,'history log transfer'),T(/riwayat pemilik/i,'history sales pemilik'),T(/perbaiki default dealer/i,'default fallback nik sales basi pemegang perbaiki'),T(/dealer tutup/i,'nonaktif tutup')]],
   ['HATI-HATI',[T(/ganti kode induk/i,'hapus delete kode induk',{w:1})]]]],
  ['b','Brand','#B98900','🏷️','Semua setelan brand',[
@@ -47,7 +47,7 @@ const saveUi=patch=>{try{if(window.dsmUi&&window.dsmUi.save)return window.dsmUi.
 function ago(t){const m=Math.round((Date.now()-t)/60000);if(m<1)return'baru';if(m<60)return m+' mnt';const h=Math.round(m/60);if(h<24)return h+' jam';const d=Math.round(h/24);return d===1?'kemarin':d+' hari'}
 /* ---------- 1b: penggabungan panel. Isi panel lama DIPINDAH (bukan ditulis ulang), jadi tombol, form, dan proses backend tetap yang lama. ---------- */
 const MERGES=[
- {name:'Upload Massal Dealer',ic:'📤',hint:'Pilih jenis dulu, proses di belakang tetap sama',kind:'radio',subs:[['all','Tambah + Edit Dealer',/^upload dealer/i,'Satu file untuk dealer baru dan perubahan data. Maks 20.000 baris.'],['field','Edit Field Customer',/^bulk edit customer/i,'Download data existing, edit field, upload ulang. NIK Sales tidak bisa diubah di sini.'],['kontak','Kontak Saja',/^update kontak/i,'PIC, nomor HP, alamat. Maks 500 dealer. Khusus Super Admin.']]},
+ /* 11 Des 2026: Upload Massal Dealer diganti satu panel 'Data Dealer · Download & Upload' (tidak di-merge lagi) */
  {name:'Download & Upload Master',ic:'🗂️',hint:'Admin: download · Super Admin: download + upload',kind:'master'}
 ];
 function mergeAdminPanels(list){
@@ -62,14 +62,14 @@ function mergeAdminPanels(list){
    const srcSel=(dl&&dl.querySelector('#v6mdType'))||(up&&up.querySelector('#masterBulkType'));if(!srcSel)continue;
    const{h,c}=mk(cfg,first);const hasUp=!!up;
    const opts=[['DEALER','Master Dealer']].concat([...srcSel.options].map(o=>[o.value,o.textContent]));
-   c.innerHTML=`<div class="dsmMrgType"><label>JENIS MASTER<select class="fi" id="dsmMrgType">${opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select></label></div><div class="dsmMrgNote blue" data-m="dealer"><b>Master Dealer</b> ada di sini. Upload-nya diteruskan ke proses <b>Upload Massal Dealer</b> yang sama, jadi tidak ada aturan ganda.<div class="dsmMrgBtns"><button type="button" class="chip" data-mb="dl">DOWNLOAD DATA DEALER</button><button type="button" class="chip primary" data-mb="up">BUKA UPLOAD MASSAL DEALER</button></div></div><div class="dsmMrgBlk" data-m="dl"><div class="dsmMrgLbl">DOWNLOAD</div></div>${hasUp?'<div class="dsmMrgBlk" data-m="up"><div class="dsmMrgLbl">UPLOAD · SUPER ADMIN</div></div>':'<div class="dsmMrgNote" data-m="noup">Upload master khusus Super Admin. Admin bisa download saja.</div>'}`;
+   c.innerHTML=`<div class="dsmMrgType"><label>JENIS MASTER<select class="fi" id="dsmMrgType">${opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select></label></div><div class="dsmMrgNote blue" data-m="dealer">Download &amp; upload dealer sekarang satu tempat: <b>Tab Dealer › Data Dealer · Download &amp; Upload</b>.<div class="dsmMrgBtns"><button type="button" class="chip" data-mb="dl">DOWNLOAD DATA DEALER</button><button type="button" class="chip primary" data-mb="up">KELOLA DI TAB DEALER</button></div></div><div class="dsmMrgBlk" data-m="dl"><div class="dsmMrgLbl">DOWNLOAD</div></div>${hasUp?'<div class="dsmMrgBlk" data-m="up"><div class="dsmMrgLbl">UPLOAD · SUPER ADMIN</div></div>':'<div class="dsmMrgNote" data-m="noup">Upload master khusus Super Admin. Admin bisa download saja.</div>'}`;
    const bd=c.querySelector('[data-m="dl"]'),bu=c.querySelector('[data-m="up"]');
    if(dl){const p=take(dl);if(p){bd.append(p);const s=p.querySelector('#v6mdType');if(s)hideEl(s);p.querySelectorAll(':scope>.pb>p.hint').forEach(x=>x.remove())}dl.remove()}else bd.remove();
    if(up){const p=take(up);if(p){bu.append(p);const s=p.querySelector('#masterBulkType');if(s)hideEl(s.closest('label')||s)}up.remove()}
    const sel=c.querySelector('#dsmMrgType');
    const apply=()=>{const v=sel.value,dealer=v==='DEALER';c.querySelectorAll('[data-m]').forEach(x=>{const m=x.dataset.m;x.hidden=dealer?m!=='dealer':m==='dealer'});if(!dealer){const a=document.getElementById('v6mdType'),b=document.getElementById('masterBulkType');[a,b].forEach(s=>{if(s){s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))}})}};
    sel.onchange=apply;apply();
-   c.addEventListener('click',e=>{const b=e.target.closest('[data-mb]');if(!b)return;if(b.dataset.mb==='dl'){const x=document.getElementById('v6duAll');if(x)x.click();else alert('Buka Upload Massal Dealer untuk download data dealer.')}else{const w=list.closest('.admWrap'),t=kids().find(d=>d.dataset.feature==='Upload Massal Dealer');if(w&&w._dsmGoPanel&&t){w._dsmGoPanel(t);t._sub&&t._sub('all')}}});
+   c.addEventListener('click',e=>{const b=e.target.closest('[data-mb]');if(!b)return;if(b.dataset.mb==='dl'){const x=document.getElementById('v6duAll');if(x)x.click();else alert('Buka Upload Massal Dealer untuk download data dealer.')}else{const w=list.closest('.admWrap'),t=kids().find(d=>/^data dealer/i.test(d.dataset.feature||''));if(w&&w._dsmGoPanel&&t){w._dsmGoPanel(t)}}});
    continue}
   const found=cfg.subs.map(s=>({s,d:find(s[2])})).filter(x=>x.d);if(!found.length)continue;
   const{h,c}=mk(cfg,found[0].d);

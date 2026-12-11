@@ -17,7 +17,7 @@ const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.s
 /** Format tampilan numFmtId 14 (tanggal pendek bawaan, tergantung locale). ECMA-376: m/d/yyyy. */
 if (!defined('XLSX_DATE14')) define('XLSX_DATE14', 'm/d/yyyy');
 if (!defined('DEALER_HEADERS')) define('DEALER_HEADERS', ['KODE CUSTOMER', 'NAMA INDUK CUSTOMER', 'NIK SALES', 'ID_DEALER', 'KOTA', 'ALAMAT', 'No. HP', 'SUB REGION']);
-if (!defined('DEALER_TEMPLATE_HEADERS')) define('DEALER_TEMPLATE_HEADERS', ['KODE_DEALER_UNIQ', 'KODE_INDUK_DEALER', 'NAMA INDUK CUSTOMER', 'NIK SALES', 'KOTA', 'ALAMAT', 'No. HP', 'SUB REGION']);
+if (!defined('DEALER_TEMPLATE_HEADERS')) define('DEALER_TEMPLATE_HEADERS', ['KODE_DEALER', 'KODE_DEALER_INDUK', 'NAMA INDUK CUSTOMER', 'NIK SALES', 'KOTA', 'ALAMAT', 'No. HP', 'SUB REGION']);
 if (!defined('USER_BULK_HEADERS')) define('USER_BULK_HEADERS', ['NIK', 'NAMA', 'POSISI', 'REGION', 'NIK_ATASAN', 'WILAYAH_ADMIN']);
 
 function jkt_tz_(): DateTimeZone { static $z = null; return $z ??= new DateTimeZone('Asia/Jakarta'); }
@@ -1128,7 +1128,7 @@ const TEMPLATE_GUIDE = [
     ['QTY', 'Jumlah unit terjual ke konsumen', '1']],
     'ex' => [['C0001', '2026-10-03', 'SKU1', '1'], ['C0001', '2026-10-03', 'SKU7', '2']] ],
   'Master_Customer' => [ 'title' => 'Edit massal dealer', 'cols' => [
-    ['KODE CUSTOMER', 'Kunci dealer. JANGAN diubah', 'C0001'],
+    ['KODE_DEALER_INDUK', 'Kode induk dealer. JANGAN diubah di sini (ganti induk pakai Cari & edit dealer)', '008.448'],
     ['NAMA CUSTOMER', 'Nama toko/outlet', 'Mitra Cell Sumber'],
     ['NAMA INDUK CUSTOMER', 'Nama induk kalau satu pemilik punya beberapa outlet', 'Mitra Group'],
     ['NIK SALES', 'Pemegang dealer. JANGAN diubah di sini — pakai Transfer Dealer', '2002'],
@@ -1137,7 +1137,7 @@ const TEMPLATE_GUIDE = [
     ['NAMA PIC', 'Nama pemilik / kontak', 'Budi Ramadhan'],
     ['ALAMAT', 'Alamat lengkap', 'Jl. Sudirman No. 52'],
     ['No. HP', 'Nomor WhatsApp, awali 08 atau 62', '081234567890'],
-    ['ID_DEALER', 'Kode lama/alias, pisahkan | kalau lebih dari satu', 'C0001|MCS-01']],
+    ['KODE_DEALER', 'Kode toko unik. Kunci baris, JANGAN diubah', 'BT03283']],
     'notes' => ['Hanya ubah kolom yang perlu. Baris yang tidak berubah otomatis dilewati.'] ],
   'Transfer_Dealer' => [ 'title' => 'Transfer dealer ke sales lain', 'cols' => [
     ['KODE CUSTOMER', 'Kode dealer yang dipindah (referensi/key)', 'C0001'],
@@ -1231,15 +1231,15 @@ const TEMPLATE_GUIDE = [
     'notes' => ['Hanya untuk mengubah user yang sudah ada. User baru pakai Tambah user massal.'],
     'ex' => [['2002', 'SALES', 'CIREBON', '2001'], ['2001', 'ASM', 'CIREBON', '2000']] ],
   'Template_Dealer' => [ 'title' => 'Tambah dealer baru', 'cols' => [
-    ['KODE_DEALER_UNIQ', 'WAJIB. Kode toko/dealer yang unik dan dipakai transaksi. Tidak boleh sama dengan dealer lain', 'BT03283'],
-    ['KODE_INDUK_DEALER', 'WAJIB. Kode induk/customer. Boleh sama untuk beberapa toko/dealer di bawah induk yang sama', '008.448'],
+    ['KODE_DEALER', 'WAJIB. Kode toko/dealer yang unik dan dipakai transaksi. Tidak boleh sama dengan dealer lain', 'BT03283'],
+    ['KODE_DEALER_INDUK', 'WAJIB. Kode induk. Boleh sama untuk beberapa toko di bawah induk yang sama; dealer 1 toko isi sama dengan KODE_DEALER', '008.448'],
     ['NAMA INDUK CUSTOMER', 'WAJIB. Nama induk customer', 'Tunggal Jaya Sumedang'],
     ['NIK SALES', 'WAJIB. NIK sales pemegang default dealer', '2025.04.23.06'],
     ['KOTA', 'Opsional', 'SUMEDANG'],
     ['ALAMAT', 'Opsional', 'Jl. Raya Jatinunggal'],
     ['No. HP', 'Opsional. Nomor WhatsApp, awali 08/62', '081234567890'],
     ['SUB REGION', 'Diabaikan. Otomatis ikut Sales di NIK SALES', '']],
-    'notes' => ['KODE_DEALER_UNIQ = identitas toko yang unik (disimpan pada ID_DEALER di database).', 'KODE_INDUK_DEALER = kode induk/customer (disimpan pada KODE CUSTOMER di database) dan boleh dipakai lebih dari satu toko.', 'Maksimal 500 dealer per file. Satu baris tidak valid membatalkan seluruh upload.', 'Menambah dealer tidak otomatis jadi NOO; NOO dihitung dari transaksi pertama per brand.'],
+    'notes' => ['KODE_DEALER = identitas toko yang unik.', 'KODE_DEALER_INDUK = kode induk, boleh dipakai lebih dari satu toko.', 'Maksimal 500 dealer per file. Satu baris tidak valid membatalkan seluruh upload.', 'Menambah dealer tidak otomatis jadi NOO; NOO dihitung dari transaksi pertama per brand.'],
     'ex' => [['BT03283', '008.448', 'Tunggal Jaya Sumedang', '2025.04.23.06', 'SUMEDANG', 'Jl. Raya Jatinunggal', '081234567890', 'BIG TASIK']] ],
   'Template_User' => [ 'title' => 'Tambah user massal', 'cols' => [
     ['NIK', 'NIK karyawan baru (teks)', '2010'],
@@ -1340,6 +1340,8 @@ function workingXlsx_(string $name, string $sheet, array $heads, array $rows, ar
 /** Baca XLSX/CSV upload (tampilan) → {heads, rows:[{head:nilai}]}. */
 function bulkReadRows_($file, $preferred): array {
     if (!blob_ok_($file, 8 * 1024 * 1024)) fail_('Pilih XLSX/CSV maksimal 8 MB.');
+    // 11 Des 2026: file dealer boleh berupa paket Generator ST (sheet Template_Dealer) atau export DSM (sheet Master_Customer).
+    if ($preferred === 'Master_Customer' && preg_match('/\.xlsx$/i', $file->getName())) { $pk = xlsx_pick_single_($file->getBytes(), ['Master_Customer', 'Template_Dealer']); if ($pk !== null) $preferred = $pk; }
     if (preg_match('/\.csv$/i', $file->getName())) {
         $text = strip_bom_($file->getDataAsString('UTF-8'));
         $grid = parseCsv_($text, csv_delim_count_($text));
@@ -1546,11 +1548,19 @@ function syncRead_(Blob $file): array {
     }
     if (!$data || count($data) < 2) fail_('File kosong.');
     $heads = array_map('cell_text_', array_shift($data));
+    // 11 Des 2026: file dealer dengan judul baru (KODE_DEALER / KODE_DEALER_INDUK) tetap dikenali sebagai master dealer.
+    if (function_exists('dealerHeadsIn_') && !in_array('TANGGAL TRANSAKSI', $heads, true) && !in_array('TANGGAL SO', $heads, true) && !in_array('KODE BARANG', $heads, true)) {
+        $nh = dealerHeadsIn_($heads, DEALER_HEADERS);
+        if ((in_array('KODE CUSTOMER', $nh, true) || in_array('ID_DEALER', $nh, true)) && in_array('NIK SALES', $nh, true)) $heads = $nh;
+    }
     $has = fn($k) => in_array($k, $heads, true);
-    $kind = $has('KODE BARANG') && $has('NAMA BARANG') ? 'PRODUCT' : ($has('TANGGAL SO') ? 'SO' : ($has('TANGGAL TRANSAKSI') ? 'ST' : ($has('KODE CUSTOMER') && $has('NIK SALES') ? 'CUSTOMER' : 'ST')));
+    $kind = $has('KODE BARANG') && $has('NAMA BARANG') ? 'PRODUCT' : ($has('TANGGAL SO') ? 'SO' : ($has('TANGGAL TRANSAKSI') ? 'ST' : (($has('KODE CUSTOMER') || $has('ID_DEALER')) && $has('NIK SALES') ? 'CUSTOMER' : 'ST')));
     $need = ['ST' => ['TANGGAL TRANSAKSI', 'NO TRANSAKSI', 'KODE PRODUK', 'KODE CUSTOMER', 'NIK SALES', 'QTY', 'AMOUNT'], 'SO' => ['KODE CUSTOMER', 'TANGGAL SO', 'KODE PRODUK', 'QTY'], 'CUSTOMER' => ['KODE CUSTOMER', 'NIK SALES'], 'PRODUCT' => ['KODE BARANG', 'NAMA BARANG', 'BRAND']][$kind];
+    if ($kind === 'CUSTOMER') $need = ['NIK SALES'];
     foreach ($need as $k) if (!$has($k)) fail_('Kolom wajib tidak ada: ' . $k);
-    return ['kind' => $kind, 'objects' => values_rows_($heads, $data), 'heads' => $heads];
+    $objs = values_rows_($heads, $data);
+    if ($kind === 'CUSTOMER' && function_exists('dealerFillKeys_')) [$heads, $objs] = dealerFillKeys_($heads, $objs);
+    return ['kind' => $kind, 'objects' => $objs, 'heads' => $heads];
 }
 
 /** DealerImport.gs — file dealer baru (tampilan). */
@@ -1565,29 +1575,14 @@ function dealerReadFile_($file): array {
         $grid = xlsx_grid_($file->getBytes(), [$pick], true)['grid'];
     } else fail_('Gunakan XLSX/CSV.');
 
-    $rawHeads = array_map(fn($h) => preg_replace('/\s+/u', ' ', js_upper(cell_text_($h))), array_shift($grid) ?? []);
-    $isNew = in_array('KODE_DEALER_UNIQ', $rawHeads, true) || in_array('KODE_INDUK_DEALER', $rawHeads, true);
-    $alias = [
-        'KODE_DEALER_UNIQ' => 'ID_DEALER',
-        'KODE UNIQ DEALER' => 'ID_DEALER',
-        'KODE_UNIQ_CUSTOMER' => 'ID_DEALER',
-        'KODE UNIQ CUSTOMER' => 'ID_DEALER',
-        'KODE_INDUK_DEALER' => 'KODE CUSTOMER',
-        'KODE INDUK DEALER' => 'KODE CUSTOMER',
-    ];
-    $heads = array_map(fn($h) => $alias[$h] ?? $h, $rawHeads);
-    if (count(uniq($heads)) !== count($heads)) fail_('Header dealer berulang setelah normalisasi. Gunakan KODE_DEALER_UNIQ dan KODE_INDUK_DEALER satu kali saja.');
-
-    if ($isNew) {
-        foreach (['ID_DEALER', 'KODE CUSTOMER', 'NAMA INDUK CUSTOMER', 'NIK SALES'] as $h) if (!in_array($h, $heads, true)) fail_('Kolom wajib ' . ($h === 'ID_DEALER' ? 'KODE_DEALER_UNIQ' : ($h === 'KODE CUSTOMER' ? 'KODE_INDUK_DEALER' : $h)) . '.');
-    } else {
-        // Kompatibilitas file lama: KODE CUSTOMER tetap dibaca sebagai kode induk,
-        // ID_DEALER/KODE_UNIQ_CUSTOMER sebagai kode toko unik. Bila kode unik kosong,
-        // gunakan KODE CUSTOMER sebagai fallback agar template lama satu-toko tetap bisa dipakai.
-        foreach (['KODE CUSTOMER', 'NAMA INDUK CUSTOMER', 'NIK SALES'] as $h) if (!in_array($h, $heads, true)) fail_('Kolom wajib ' . $h . '.');
-        if (!in_array('ID_DEALER', $heads, true)) $heads[] = 'ID_DEALER';
-    }
-
+    // 11 Des 2026: judul kolom pakai kamus dealer yang sama dengan upload lain (KODE_DEALER / KODE_DEALER_INDUK, No. HP, dll).
+    $rawHeads = array_map(fn($h) => cell_text_($h), array_shift($grid) ?? []);
+    $heads = dealerHeadsIn_($rawHeads, DEALER_HEADERS);
+    $dup = array_diff_assoc(array_filter($heads, fn($h) => $h !== ''), array_unique(array_filter($heads, fn($h) => $h !== '')));
+    if ($dup) fail_('Judul kolom berulang: ' . implode(', ', array_unique(dealerHeadsOut_(array_values($dup)))) . '. Pakai KODE_DEALER dan KODE_DEALER_INDUK masing-masing satu kali.');
+    $isNew = in_array('ID_DEALER', $heads, true);
+    foreach (['KODE CUSTOMER' => 'KODE_DEALER_INDUK', 'NAMA INDUK CUSTOMER' => 'NAMA INDUK CUSTOMER', 'NIK SALES' => 'NIK SALES'] as $h => $lbl) if (!in_array($h, $heads, true)) fail_('Kolom wajib ' . $lbl . ' tidak ada. Pakai template terbaru (judul: ' . implode(', ', DEALER_TEMPLATE_HEADERS) . ').');
+    if (!$isNew) $heads[] = 'ID_DEALER';
     $out = [];
     foreach ($grid as $r) {
         if (!row_has_text_($r)) continue;

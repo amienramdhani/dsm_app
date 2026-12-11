@@ -1,0 +1,34 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · Data dealer satu tempat (mockup)</title>
+<style>body{font-family:Inter,system-ui,sans-serif;background:#f4f6f9;margin:0;padding:16px;color:#1b2733;font-size:12px}.w{max-width:1100px;margin:auto}
+.cols{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}.lbl{font-weight:800;font-size:11px;color:#64748b;margin:0 0 6px}
+.box{background:#fff;border-radius:10px;box-shadow:0 1px 4px #0001;padding:14px;margin-bottom:10px}h3{margin:0;font-size:13px;font-weight:800;color:#10394E;text-transform:uppercase}.sub{color:#64748b;font-size:11px;margin:3px 0 10px}
+.old{opacity:.75}.old .box{padding:10px}.old h3{font-size:11.5px}.tag{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:4px;background:#fbe7e6;color:#D2453F;margin-left:6px}
+.btn{height:32px;border:1px solid #cfd8e3;border-radius:6px;padding:0 12px;font-weight:800;font-size:11px;background:#fff;color:#334155;cursor:pointer}.pri{background:#10394E;color:#fff;border-color:#10394E}
+.step{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:10px 0;border-top:1px solid #edf1f5}.step:first-of-type{border-top:0}.n{width:24px;height:24px;border-radius:6px;background:#10394E;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.step b{font-size:11.5px}.step p{margin:3px 0 8px;color:#475569;font-size:11px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.drop{border:1.5px dashed #9fb6d6;border-radius:8px;padding:14px;text-align:center;color:#475569;background:#f8fbff}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.k{background:#eefaf6;border-radius:8px;padding:8px 10px}.k small{display:block;font-size:10px;font-weight:700;color:#475569}.k b{font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}th{background:#E6EBF1;text-align:left;padding:5px 8px;font-size:10px}td{padding:4px 8px;border-bottom:1px solid #edf1f5}
+.chip{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:4px}.b{background:#E3EEFB;color:#1E5FB8}.u{background:#e3f4ee;color:#12866A}.x{background:#fbe7e6;color:#D2453F}
+.note{font-size:10.5px;color:#64748b;margin-top:6px}</style></head><body><div class="w">
+<div class="cols">
+<div class="old"><div class="lbl">SEKARANG · 4 tempat terpisah</div>
+<div class="box"><h3>Tab Master › Master Dealer <span class="tag">DIHAPUS</span></h3><div class="sub">Download di sini, upload diteruskan ke tab Dealer.</div></div>
+<div class="box"><h3>Tab Dealer › Tambah dealer <span class="tag">DIGABUNG</span></h3><div class="sub">Template dealer baru + upload sendiri.</div></div>
+<div class="box"><h3>Tab Dealer › Edit massal dealer <span class="tag">DIGABUNG</span></h3><div class="sub">Export + upload sendiri.</div></div>
+<div class="box"><h3>Tab Dealer › Upload dealer (tambah + edit) <span class="tag">DIGABUNG</span></h3><div class="sub">Download data dealer + upload sendiri.</div></div>
+<div class="note">Tiga upload aturannya sudah sama, tapi tombolnya beda-beda, jadi bingung mulai dari mana.</div></div>
+<div><div class="lbl">USULAN · satu panel di Tab Dealer</div>
+<div class="box"><h3>Data Dealer · Download &amp; Upload</h3><div class="sub">Satu file untuk tambah dealer baru dan ubah dealer lama.</div>
+<div class="step"><span class="n">1</span><div><b>DOWNLOAD</b><p>Ambil data dealer sekarang untuk diedit, atau template kosong untuk dealer baru.</p><div class="row"><button class="btn pri">DOWNLOAD DATA DEALER</button><button class="btn">TEMPLATE DEALER BARU</button></div></div></div>
+<div class="step"><span class="n">2</span><div><b>EDIT DI EXCEL</b><p>Kunci cukup salah satu: <b>KODE_DEALER</b> (1 toko) atau <b>KODE_DEALER_INDUK</b> (semua toko induk itu). Dealer baru isi dua-duanya + NIK SALES. Kolom yang tidak ada / sel kosong tidak diubah. Boleh hapus kolom yang tidak dipakai.</p></div></div>
+<div class="step"><span class="n">3</span><div><b>UPLOAD &amp; PERIKSA</b><div class="drop">Pilih file XLSX/CSV · <button class="btn pri" style="margin-left:6px">PERIKSA FILE</button></div>
+<div class="kp"><div class="k"><small>DEALER BARU</small><b>3</b></div><div class="k"><small>DIUBAH</small><b>41</b></div><div class="k"><small>TIDAK BERUBAH</small><b>1.208</b></div><div class="k"><small>DITOLAK</small><b style="color:#D2453F">2</b></div></div>
+<table><tr><th>KODE_DEALER</th><th>KODE_DEALER_INDUK</th><th>DEALER</th><th>HASIL</th><th>KETERANGAN</th></tr>
+<tr><td>BT09911</td><td>008.448</td><td>TUNGGAL JAYA 2</td><td><span class="chip b">BARU</span></td><td>NIK SALES 2025.04.23.06</td></tr>
+<tr><td>BT05108</td><td>009.125</td><td>OASIS PURWODADI</td><td><span class="chip u">DIUBAH</span></td><td>No. HP 0811 → 081234567890</td></tr>
+<tr><td>ZZZ01</td><td></td><td>—</td><td><span class="chip x">DITOLAK</span></td><td>Dealer baru butuh KODE_DEALER_INDUK & NIK SALES</td></tr></table>
+<div class="row" style="margin-top:8px"><button class="btn">DOWNLOAD BARIS DITOLAK</button><span style="flex:1"></span><input style="height:32px;border:1px solid #cfd8e3;border-radius:6px;padding:0 10px;width:260px" placeholder="Alasan perubahan (wajib)"><button class="btn pri">SIMPAN 44 PERUBAHAN</button></div></div></div>
+</div>
+<div class="note">Tambah satu dealer (form) tetap ada sebagai tombol kecil di panel ini. Tab Master tidak lagi punya pilihan Master Dealer, cukup tautan "Kelola di Tab Dealer".</div></div>
+</div></div></body></html>

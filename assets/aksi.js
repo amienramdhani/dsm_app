@@ -66,17 +66,17 @@ details.aksiBr summary{padding:7px 7px;gap:4px}
 .aksiGs{color:#cbd5e1;margin:0 6px;font-weight:400}.aksiGr{font-weight:700}
 .aksiMd{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:700;color:#6b7a99;border-top:1px dashed #dbe3ec;padding-top:4px}.aksiMd b{color:#16202E}
 .aksiRr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.aksiRr>div{background:#fff;border:1px solid #d3dbe4;border-radius:6px;padding:5px 10px;display:flex;gap:18px;font-size:10.5px;color:#475569;align-items:baseline}.aksiRr>div.s{border-left:3px solid #1E5FB8}.aksiRr>div.m{border-left:3px solid #0E7C6B}.aksiRr b{color:#1b2733;font-weight:700}.aksiRr em{font-style:normal;font-weight:700;font-size:10px}.aksiRr .s em{color:#1E5FB8}.aksiRr .m em{color:#0E7C6B}.aksiRr small{font-size:9px}
-html body #app #view .aksiSub table.aksiT2{width:100%;border-collapse:collapse;table-layout:auto;font-variant-numeric:tabular-nums;border:1px solid #d3dbe4;background:#fff}
-html body #app #view .aksiSub table.aksiT2 th,html body #app #view .aksiSub table.aksiT2 td{padding:4px 8px!important;border:1px solid #edf1f5;font-size:11px!important;font-weight:400;white-space:nowrap;text-align:right!important;line-height:1.25}
-html body #app #view .aksiSub table.aksiT2 th{font-weight:700!important;color:#1b2733!important;background:#E6EBF1!important;border:1px solid #d3dbe4;text-transform:uppercase!important;font-size:10px!important;letter-spacing:.2px!important;vertical-align:middle}
-html body #app #view .aksiSub table.aksiT2 .c0{text-align:left!important;max-width:none}
-html body #app #view .aksiSub table.aksiT2 th.g1{text-align:center!important;background:#DCE8F7!important;color:#1E5FB8!important}
-html body #app #view .aksiSub table.aksiT2 th.g2{text-align:center!important;background:#DAF0EB!important;color:#0E7C6B!important}
-html body #app #view .aksiSub table.aksiT2 th.s1{background:#E8F0FA!important}html body #app #view .aksiSub table.aksiT2 th.s2{background:#E5F4F0!important}
-html body #app #view .aksiSub table.aksiT2 .sep{border-left:3px solid #1E5FB8!important}html body #app #view .aksiSub table.aksiT2 .sepm{border-left:3px solid #0E7C6B!important}
-html body #app #view .aksiSub table.aksiT2 tr.tot td{font-weight:700;border-top:2px solid #15303F;background:#E6EBF1!important}
-html body #app #view .aksiSub table.aksiT2 tr.tot td.s1{background:#DCE8F7!important}html body #app #view .aksiSub table.aksiT2 tr.tot td.s2{background:#DAF0EB!important}
-html body #app #view .aksiSub table.aksiT2 tr.wk td.c0{box-shadow:inset 3px 0 #D2453F;background:#fdf3f2!important}.aksiWk{color:#D2453F;font-size:11px;margin-right:4px}
+html body #app #main #view .aksiSub table.aksiT2.aksiT2{width:100%;border-collapse:collapse;table-layout:auto;font-variant-numeric:tabular-nums;border:1px solid #d3dbe4;background:#fff}
+html body #app #main #view .aksiSub table.aksiT2.aksiT2 th,html body #app #main #view .aksiSub table.aksiT2.aksiT2 td{padding:4px 8px!important;border:1px solid #edf1f5;font-size:11px!important;font-weight:400;white-space:nowrap;text-align:right!important;line-height:1.25}
+html body #app #main #view .aksiSub table.aksiT2.aksiT2 th{font-weight:700!important;color:#1b2733!important;background:#E6EBF1!important;border:1px solid #d3dbe4;text-transform:uppercase!important;font-size:10px!important;letter-spacing:.2px!important;vertical-align:middle}
+html body #app #main #view .aksiSub table.aksiT2.aksiT2 .c0{text-align:left!important;max-width:none}
+html body #app #main #view .aksiSub table.aksiT2.aksiT2 thead tr th.g1.g1{text-align:center!important;background:#DCE8F7!important;color:#1E5FB8!important}
+html body #app #main #view .aksiSub table.aksiT2.aksiT2 thead tr th.g2.g2{text-align:center!important;background:#DAF0EB!important;color:#0E7C6B!important}
+html body #app #main #view .aksiSub table.aksiT2.aksiT2 thead tr th.s1.s1{background:#E8F0FA!important}html body #app #main #view .aksiSub table.aksiT2.aksiT2 thead tr th.s2.s2{background:#E5F4F0!important}
+html body #app #main #view .aksiSub table.aksiT2.aksiT2 .sep{border-left:3px solid #1E5FB8!important}html body #app #main #view .aksiSub table.aksiT2.aksiT2 .sepm{border-left:3px solid #0E7C6B!important}
+html body #app #main #view .aksiSub table.aksiT2.aksiT2 tr.tot td{font-weight:700;border-top:2px solid #15303F;background:#E6EBF1!important}
+html body #app #main #view .aksiSub table.aksiT2.aksiT2 tr.tot td.s1{background:#DCE8F7!important}html body #app #main #view .aksiSub table.aksiT2.aksiT2 tr.tot td.s2{background:#DAF0EB!important}
+html body #app #main #view .aksiSub table.aksiT2.aksiT2 tr.wk td.c0{box-shadow:inset 3px 0 #D2453F;background:#fdf3f2!important}.aksiWk{color:#D2453F;font-size:11px;margin-right:4px}
 .aksiCh{display:inline-block;padding:0 5px;border-radius:4px;font-size:10px;font-weight:600}.aksiCh.up{background:#e3f4ee;color:#12866A}.aksiCh.dn{background:#fbe7e6;color:#D2453F}
 @media(min-width:701px){.aksiMb{display:none!important}}
 @media(max-width:700px){.aksiDk{display:none!important}.aksiMi{display:inline-flex}.aksiBrBox[data-mi=da] .aksiBgSt{display:none}.aksiBrBox[data-mi=da] .aksiBgMd{display:grid}.aksiBrBox[data-mi=da] .aksiMdOnly{display:inline}}
@@ -305,7 +305,7 @@ html body #app #view .aksiSub th{color:#6b7a99;font-size:9.5px!important;font-we
     };
     const hd = (k, sp) => ['TARGET', 'AKTUAL MTD', '% CAPAI', '% PROYEKSI', 'LMTD', '% GROWTH'].map((h, i) => `<th class="${k}${i ? '' : ' ' + sp}">${h}</th>`).join('');
     const first = L === 'ASM' ? 'SALES' : L === 'RGM' ? 'SUB REGION' : 'REGION';
-    return strip + `<table class="aksiT2"><thead><tr><th rowspan="2" class="c0">${first}</th><th colspan="6" class="g1 sep">SELL THRU (UNIT)</th><th colspan="6" class="g2 sepm">MOD (DEALER)</th></tr><tr>${hd('s1', 'sep')}${hd('s2', 'sepm')}</tr></thead><tbody>${rows.map(r => `<tr class="${weak.includes(r) ? 'wk' : ''}"><td class="c0">${weak.includes(r) ? '<span class="aksiWk" title="Proyeksi SELL THRU terendah">⚠</span>' : ''}${E(r.name)}</td>${cells(r.s, 'st', 'sep', '')}${cells(r.m, 'da', 'sepm', '')}</tr>`).join('')}<tr class="tot"><td class="c0">TOTAL</td>${cells(tot, 'st', 'sep', 's1')}${cells(totM, 'da', 'sepm', 's2')}</tr></tbody></table>`;
+    return strip + `<table class="aksiT2"><thead><tr><th rowspan="2" class="c0">${first}</th><th colspan="6" class="g1 sep" style="color:#1E5FB8!important;background:#DCE8F7!important">SELL THRU (UNIT)</th><th colspan="6" class="g2 sepm" style="color:#0E7C6B!important;background:#DAF0EB!important">MOD (DEALER)</th></tr><tr>${hd('s1', 'sep')}${hd('s2', 'sepm')}</tr></thead><tbody>${rows.map(r => `<tr class="${weak.includes(r) ? 'wk' : ''}"><td class="c0">${weak.includes(r) ? '<span class="aksiWk" title="Proyeksi SELL THRU terendah">⚠</span>' : ''}${E(r.name)}</td>${cells(r.s, 'st', 'sep', '')}${cells(r.m, 'da', 'sepm', '')}</tr>`).join('')}<tr class="tot"><td class="c0">TOTAL</td>${cells(tot, 'st', 'sep', 's1')}${cells(totM, 'da', 'sepm', 's2')}</tr></tbody></table>`;
   }
 
   function brandCard(d, g, x, ind) {

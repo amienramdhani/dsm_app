@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · Program Dealer beberapa periode</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#eef2f6;color:#1b2733;font-size:12px}
+.wrap{max-width:1400px;margin:0 auto;padding:18px}
+h1{font-size:15px;margin:0 0 4px}.sub{color:#64748b;font-size:11px}
+.lbl{font-size:10px;font-weight:700;color:#64748b;letter-spacing:.5px;margin:16px 0 6px}
+.pn{background:#fff;border:1px solid #d3dbe4;border-radius:10px;padding:14px 16px}
+.pn h3{font-size:12px;margin:0 0 2px}.pn>small{color:#64748b;font-size:10.5px}
+.row{display:flex;gap:10px;align-items:flex-end;margin-top:10px;flex-wrap:wrap}
+.row label{font-size:9.5px;font-weight:700;color:#64748b;display:flex;flex-direction:column;gap:3px}
+input.in,select.in{height:32px;border:1px solid #cfd8e3;border-radius:6px;padding:0 8px;font-size:11px;color:#1b2733;background:#fff}
+.seg{display:inline-flex;border:1px solid #cfd8e3;border-radius:6px;overflow:hidden}
+.seg button{height:32px;padding:0 12px;border:0;border-right:1px solid #cfd8e3;font-size:10.5px;font-weight:700;cursor:pointer;background:#fff;color:#475569}.seg button:last-child{border-right:0}
+.seg button.on{background:#1b2733;color:#fff}
+.pb{height:32px;padding:0 12px;border:1px solid #cfd8e3;border-radius:6px;background:#fff;font-weight:700;font-size:10.5px;cursor:pointer}
+.pb.p{background:#1557a6;border-color:#1557a6;color:#fff}
+table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+th,td{font-size:11px;padding:5px 8px;border-right:1px solid #edf1f5;border-bottom:1px solid #edf1f5;white-space:nowrap;text-align:right;background:#fff}
+th{font-size:10px;font-weight:700;text-transform:uppercase;background:#E6EBF1}
+.l{text-align:left}
+.fm{margin-top:10px;border:1px solid #d3dbe4;border-radius:6px;overflow:auto}
+.fm input{width:70px;height:24px;border:1px solid #cfd8e3;border-radius:4px;text-align:right;padding:0 6px;font-size:11px}
+.fm input.d{width:120px;text-align:left}
+.hd{display:flex;justify-content:space-between;align-items:flex-start}.hd b{font-size:13px}.hd small{display:block;color:#64748b;font-size:10.5px;margin-top:2px}
+.tg{display:flex;gap:6px;margin:8px 0 12px;flex-wrap:wrap}.tg span{font-weight:700;font-size:9.5px;padding:3px 7px;border-radius:5px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.kp div{background:#eaf7f2;border-radius:8px;padding:8px 10px}.kp small{font-weight:700;font-size:9.5px;color:#475569;display:block}.kp b{font-size:16px}
+.ptab{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.pt{height:30px;padding:0 12px;border:1px solid #cfd8e3;border-radius:6px;background:#fff;font-weight:700;font-size:10.5px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.pt.on{background:#1b2733;color:#fff;border-color:#1b2733}
+.s{font-weight:700;font-size:9px;padding:2px 6px;border-radius:4px;display:inline-block}.s.ok{background:#e3f5ec;color:#12866A}.s.no{background:#fdecea;color:#D2453F}.s.run{background:#eef2f6;color:#64748b}.s.wt{background:#FFF4D6;color:#8a5a00}
+.tw{overflow:auto;max-height:480px;border:1px solid #d3dbe4;border-radius:6px}
+.tw th{position:sticky;z-index:2}.tw thead tr:nth-child(1) th{top:0;height:28px}.tw thead tr:nth-child(2) th{top:28px;border-bottom:2px solid #15303F}
+.tw .id{position:sticky;z-index:3}.tw th.id{z-index:4}
+.tw tfoot td{position:sticky;bottom:0;font-weight:700;background:#E6EBF1;border-top:2px solid #15303F;z-index:2}.tw tfoot td.id{z-index:4}
+tr.me td{background:#f3f8ff}.m{color:#a0aec0}
+.gh{cursor:pointer;user-select:none;text-align:left!important}.tgl{display:inline-flex;width:15px;height:15px;border:1px solid currentColor;border-radius:3px;align-items:center;justify-content:center;margin-right:6px;font-size:11px;line-height:1;vertical-align:-2px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:9.5px;font-weight:700;color:#64748b}.lg span{display:flex;align-items:center;gap:5px}.lg i{width:12px;height:12px;border-radius:3px;background:#f3f8ff;border:1px solid #cfe0f5}.lg b{color:#1b2733}
+.rule{background:#FFF4D6;color:#8a5a00}
+</style></head><body><div class="wrap">
+<h1>Mockup · Program Dealer beberapa periode</h1>
+<div class="sub">Interaktif: ubah setelan di bagian 1, hasil di bagian 2 langsung ikut berubah. Coba ganti angka target / aktual juga.</div>
+
+<div class="lbl">1 · BUAT / UBAH PROGRAM — PERIODE & ATURAN</div>
+<div class="pn"><h3>PERIODE</h3><small>Satu periode atau beberapa periode dengan target sendiri-sendiri</small>
+ <div class="row">
+  <label>JENIS<span class="seg" id="sJenis"><button data-v="1">SATU PERIODE</button><button data-v="N" class="on">BEBERAPA PERIODE</button></span></label>
+  <label id="wJml">JUMLAH PERIODE<select class="in" id="jml"><option>2</option><option selected>3</option><option>4</option><option>6</option></select></label>
+  <label id="wIsi">ISI TANGGAL<span class="seg" id="sIsi"><button data-v="B" class="on">PER BULAN</button><button data-v="F">BEBAS</button></span></label>
+  <label id="wMulai">MULAI BULAN<select class="in" id="mulai"><option value="9">Oktober 2026</option><option value="10">November 2026</option><option value="11">Desember 2026</option></select></label>
+ </div>
+ <div class="row" id="wAturan">
+  <label>ATURAN LULUS<span class="seg" id="sAt"><button data-v="ALL">SEMUA PERIODE</button><button data-v="MIN" class="on">MINIMAL</button></span></label>
+  <label id="wMin">JUMLAH MINIMAL<select class="in" id="minp"></select></label>
+  <label>SATU PERIODE TERCAPAI JIKA<span class="seg" id="sPer"><button data-v="ALL" class="on">SEMUA TARGET</button><button data-v="MIN">MINIMAL 1 TARGET</button></span></label>
+ </div>
+ <div class="fm"><table id="fp"></table></div>
+ <div class="lg"><span>TARGET PER DEALER DIISI PER PERIODE DI DAFTAR PESERTA · BISA PASTE DARI EXCEL</span></div>
+</div>
+
+<div class="lbl">2 · DETAIL PROGRAM</div>
+<div class="pn">
+ <div class="hd"><div><b>PROGRAM RUSH ITEL</b><small id="info"></small></div><div style="display:flex;gap:6px"><button class="pb">EXPORT</button><button class="pb">UBAH</button></div></div>
+ <div class="tg" id="tg"></div>
+ <div class="kp" id="kp"></div>
+ <div class="ptab" id="pt"></div>
+ <div class="tw"><table id="t" style="min-width:100%"></table></div>
+ <div class="lg"><span><i></i>DEALER WILAYAH LU</span><span><b>---</b> ANGKA DISEMBUNYIKAN</span><span><b>−/+</b> LIPAT / BUKA TARGET</span><span><b>STATUS AKHIR</b> = SESUAI ATURAN PROGRAM</span></div>
+</div>
+<div class="lbl">3 · DAFTAR PESERTA — TARGET PER PERIODE (contoh 2 dealer, bisa diubah)</div>
+<div class="pn"><div class="fm" style="margin-top:0"><table id="tp"></table></div></div>
+</div>
+<script>
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const LAST=[31,28,31,30,31,30,31,31,30,31,30,31];
+const TG=[{n:'ST ITEL',c:'#1E5FB8',bg:'#DCE8F7',tb:'#EEF4FC'},{n:'ST ITEL A70+A80',c:'#6D3FD8',bg:'#ECE5FB',tb:'#F5F1FD'}];
+const DL=[['011.207','BINTANG MAS','JAWA TIMUR','JAWA TIMUR 1','ANDI WIJAYA','RUDI HARTONO',1],['004.338','ADELIA PHONE','JAWA TIMUR','JAWA TIMUR 1','ANDI WIJAYA','RUDI HARTONO',1],['019.441','SAKURA CELL','JAWA TIMUR','JAWA TIMUR 1','ANDI WIJAYA','DIMAS PRATAMA',1],['002.114','SINAR JAYA CELL','JAWA TIMUR','JAWA TIMUR 2','BAYU SAPUTRA','FAJAR NUGROHO',0],['015.090','MITRA PONSEL','JAWA TIMUR','JAWA TIMUR 2','BAYU SAPUTRA','FAJAR NUGROHO',0],['023.118','PRIMA SELULER','JAWA TIMUR','JAWA TIMUR 3','HENDRA KUSUMA','YOGI SANTOSO',0],['008.512','ANUGRAH SELULER','JAWA TIMUR','JAWA TIMUR 3','HENDRA KUSUMA','YOGI SANTOSO',0]];
+// target & aktual per dealer per periode per target (generate stabil)
+function rnd(a){let x=Math.sin(a)*10000;return x-Math.floor(x);}
+const DATA=DL.map((d,i)=>Array.from({length:6},(_,p)=>TG.map((g,k)=>{const t=k?10+Math.round(rnd(i*7+p*3+k)*10):35+Math.round(rnd(i*5+p+k)*20);const a=Math.round(t*(0.82+rnd(i*13+p*7+k*3)*0.45));return {t,a};})));
+const ST={jenis:'N',jml:3,isi:'B',mulai:9,at:'MIN',min:2,per:'ALL',view:-1,fold:[0,0],dates:[]};
+const TODAY=11; // hari ini 11 Des 2026
+function per(){const n=ST.jenis==='1'?1:ST.jml;const out=[];for(let i=0;i<n;i++){let m=ST.mulai+i,y=2026+Math.floor(m/12);m%=12;
+ const dflt=ST.isi==='B'||ST.jenis==='1'?{d1:`1 ${BLN[m]} ${y}`,d2:`${LAST[m]} ${BLN[m]} ${y}`}:{d1:ST.dates[i]?.d1||`1 ${BLN[m]} ${y}`,d2:ST.dates[i]?.d2||`${LAST[m]} ${BLN[m]} ${y}`};
+ const idx=y*12+m,now=2026*12+11;const state=idx<now?'SELESAI':idx===now?'BERJALAN':'BELUM MULAI';
+ const tg=state==='SELESAI'?100:state==='BERJALAN'?Math.round(TODAY/LAST[m]*100):0;
+ out.push({nm:`P${i+1} · ${BLN[m].toUpperCase()}`,full:BL[m]+' '+y,...dflt,state,tg});}return out;}
+const pc=v=>v==null?'<span class=m>—</span>':`<span style="color:${v>=100?'#12866A':v>=90?'#C27A00':'#D2453F'}">${v}%</span>`;
+function calc(i,p,P){const st=P[p].state;if(st==='BELUM MULAI')return null;const r=DATA[i][p].map(x=>{let a=x.a;if(st==='BERJALAN')a=Math.round(a*P[p].tg/100);const cap=Math.round(a/x.t*100),pro=st==='BERJALAN'?Math.round(cap*100/Math.max(P[p].tg,1)):cap;return {...x,a,cap,pro};});
+ const hit=ST.per==='ALL'?r.every(x=>x.cap>=100):r.some(x=>x.cap>=100);return {r,hit,st};}
+function verdict(i,P){let ok=0,open=0;P.forEach((_,p)=>{const c=calc(i,p,P);if(!c||c.st==='BERJALAN'){open++;return;}if(c.hit)ok++;});
+ const need=ST.at==='ALL'?P.length:Math.min(ST.min,P.length);const failNow=P.length-ok-open; // gagal pasti
+ if(ok>=need)return {ok,txt:'LULUS',c:'ok'};if(ok+open<need)return {ok,txt:'TIDAK LULUS',c:'no'};return {ok,txt:'MENUNGGU',c:'wt'};}
+function drawForm(){const P=per();
+ document.querySelectorAll('#sJenis button').forEach(b=>b.classList.toggle('on',b.dataset.v===ST.jenis));
+ document.querySelectorAll('#sIsi button').forEach(b=>b.classList.toggle('on',b.dataset.v===ST.isi));
+ document.querySelectorAll('#sAt button').forEach(b=>b.classList.toggle('on',b.dataset.v===ST.at));
+ document.querySelectorAll('#sPer button').forEach(b=>b.classList.toggle('on',b.dataset.v===ST.per));
+ const multi=ST.jenis==='N';['wJml','wIsi','wAturan'].forEach(id=>document.getElementById(id).style.display=multi?'':'none');
+ wMin.style.display=ST.at==='MIN'?'':'none';
+ if(ST.min>P.length)ST.min=P.length;minp.innerHTML=Array.from({length:Math.max(P.length-1,1)},(_,i)=>i+1).map(v=>`<option value="${v}" ${v==ST.min?'selected':''}>${v} dari ${P.length} periode</option>`).join('');
+ fp.innerHTML=`<thead><tr><th class="l">PERIODE</th><th class="l">DARI</th><th class="l">SAMPAI</th><th class="l">STATUS</th>${TG.map(g=>`<th style="color:${g.c}">TARGET ${g.n}</th>`).join('')}</tr></thead><tbody>${P.map((p,i)=>`<tr><td class="l"><b>${p.nm}</b></td><td class="l">${ST.isi==='F'&&multi?`<input class="d" data-i="${i}" data-k="d1" value="${p.d1}">`:p.d1}</td><td class="l">${ST.isi==='F'&&multi?`<input class="d" data-i="${i}" data-k="d2" value="${p.d2}">`:p.d2}</td><td class="l"><span class="s ${p.state==='SELESAI'?'ok':p.state==='BERJALAN'?'run':'wt'}">${p.state}</span></td>${TG.map(()=>`<td class="m">per dealer ↓</td>`).join('')}</tr>`).join('')}</tbody>`;
+ fp.querySelectorAll('input').forEach(x=>x.onchange=()=>{(ST.dates[x.dataset.i]=ST.dates[x.dataset.i]||{})[x.dataset.k]=x.value;draw();});
+ tp.innerHTML=`<thead><tr><th class="l">KODE</th><th class="l">NAMA DEALER</th>${P.map(p=>TG.map(g=>`<th style="color:${g.c}">${p.nm.split(' ·')[0]} ${g.n}</th>`).join('')).join('')}</tr></thead><tbody>${DL.slice(0,2).map((d,i)=>`<tr><td class="l">${d[0]}</td><td class="l">${d[1]}</td>${P.map((_,p)=>TG.map((g,k)=>`<td><input type="number" data-i="${i}" data-p="${p}" data-k="${k}" value="${DATA[i][p][k].t}"></td>`).join('')).join('')}</tr>`).join('')}</tbody>`;
+ tp.querySelectorAll('input').forEach(x=>x.oninput=()=>{DATA[x.dataset.i][x.dataset.p][x.dataset.k].t=Math.max(1,+x.value||1);drawDetail();});}
+const ID=[['#',34],['KODE',64],['NAMA DEALER',150],['REGION',96],['SUB REGION',100],['ASM',110],['SALES',120]];
+const L=(()=>{let x=0;return ID.map(i=>{const l=x;x+=i[1];return l;});})();
+const idTh=()=>ID.map((c,i)=>`<th rowspan="2" class="id l" style="left:${L[i]}px;min-width:${c[1]}px;max-width:${c[1]}px">${c[0]}</th>`).join('');
+const idTd=(d,i)=>`<td class="id" style="left:${L[0]}px">${i+1}</td>`+d.slice(0,6).map((x,j)=>`<td class="id l" style="left:${L[j+1]}px;${j==1&&d[6]?'font-weight:700':''}">${x}</td>`).join('');
+const idFt=()=>`<td class="id" style="left:0"></td><td class="id l" style="left:${L[1]}px">TOTAL</td>`+ID.slice(2).map((c,i)=>`<td class="id" style="left:${L[i+2]}px"></td>`).join('');
+function drawDetail(){const P=per();const multi=P.length>1;if(ST.view>=P.length)ST.view=-1;if(!multi)ST.view=0;
+ info.textContent=`JAWA TIMUR · peserta dipilih · ${multi?P.length+' periode · ':''}${P[0].d1} – ${P[P.length-1].d2} · dibuat Admin`;
+ const rule=!multi?'':ST.at==='ALL'?`LULUS: SEMUA ${P.length} PERIODE TERCAPAI`:`LULUS: MINIMAL ${ST.min} DARI ${P.length} PERIODE`;
+ tg.innerHTML=(rule?`<span class="rule">${rule}</span>`:'')+(multi?`<span style="background:#eef2f6;color:#475569">PERIODE TERCAPAI = ${ST.per==='ALL'?'SEMUA TARGET':'MINIMAL 1 TARGET'}</span>`:'')+TG.map(g=>`<span style="background:${g.bg};color:${g.c}">ST · ${g.n.replace('ST ','')}</span>`).join('');
+ const V=DL.map((_,i)=>verdict(i,P));const cnt=c=>V.filter(v=>v.c===c).length;
+ kp.innerHTML=multi?`<div><small>DEALER PESERTA</small><b>${DL.length}</b></div><div><small>LULUS</small><b style="color:#12866A">${cnt('ok')}</b> dealer</div><div><small>MENUNGGU PERIODE BERIKUTNYA</small><b style="color:#C27A00">${cnt('wt')}</b> dealer</div><div><small>TIDAK LULUS</small><b style="color:#D2453F">${cnt('no')}</b> dealer</div>`:`<div><small>DEALER PESERTA</small><b>${DL.length}</b></div><div><small>TERCAPAI</small><b style="color:#12866A">${cnt('ok')}</b> dealer</div><div><small>BELUM TERCAPAI</small><b style="color:#D2453F">${DL.length-cnt('ok')}</b> dealer</div><div><small>TIME GONE</small><b>${P[0].tg}%</b></div>`;
+ pt.style.display=multi?'':'none';
+ pt.innerHTML=`<button class="pt ${ST.view<0?'on':''}" data-v="-1">RINGKASAN PERIODE</button>`+P.map((p,i)=>`<button class="pt ${ST.view==i?'on':''}" data-v="${i}">${p.nm} <span class="s ${p.state==='SELESAI'?'ok':p.state==='BERJALAN'?'run':'wt'}">${p.state}</span></button>`).join('');
+ pt.querySelectorAll('.pt').forEach(b=>b.onclick=()=>{ST.view=+b.dataset.v;drawDetail();});
+ ST.view<0?summary(P,V):period(P,ST.view);}
+function summary(P,V){let h1=P.map(p=>`<th colspan="2" style="text-align:center;border-left:3px solid #15303F">${p.nm}</th>`).join('')+`<th colspan="2" style="background:#FFF4D6;color:#8a5a00;text-align:center;border-left:3px solid #C27A00">HASIL PROGRAM</th>`;
+ let h2=P.map(()=>`<th style="border-left:3px solid #15303F">% CAPAI</th><th class="l">STATUS</th>`).join('')+`<th style="border-left:3px solid #C27A00;background:#FFF8E6">PERIODE TERCAPAI</th><th class="l" style="background:#FFF8E6">STATUS AKHIR</th>`;
+ const body=DL.map((d,i)=>{let td=idTd(d,i);P.forEach((p,k)=>{const c=calc(i,k,P);const cap=c?Math.round(c.r.reduce((s,x)=>s+Math.min(x.cap,150),0)/c.r.length):null;
+  td+=`<td style="border-left:3px solid #15303F">${pc(cap)}</td><td class="l">${!c?'<span class="s wt">BELUM MULAI</span>':c.st==='BERJALAN'?'<span class="s run">BERJALAN</span>':`<span class="s ${c.hit?'ok':'no'}">${c.hit?'TERCAPAI':'BELUM'}</span>`}</td>`;});
+  td+=`<td style="border-left:3px solid #C27A00"><b>${V[i].ok}</b> / ${P.length}</td><td class="l"><span class="s ${V[i].c}">${V[i].txt}</span></td>`;return `<tr class="${d[6]?'me':''}">${td}</tr>`;}).join('');
+ let ft=idFt();P.forEach((p,k)=>{const n=DL.filter((_,i)=>{const c=calc(i,k,P);return c&&c.st==='SELESAI'&&c.hit;}).length;ft+=`<td style="border-left:3px solid #15303F"></td><td class="l">${p.state==='SELESAI'?n+' / '+DL.length:''}</td>`;});
+ ft+=`<td style="border-left:3px solid #C27A00;background:#FFF4D6"></td><td class="l" style="background:#FFF4D6">${V.filter(v=>v.c==='ok').length} LULUS</td>`;
+ t.innerHTML=`<thead><tr>${idTh()}${h1}</tr><tr>${h2}</tr></thead><tbody>${body}</tbody><tfoot><tr>${ft}</tr></tfoot>`;}
+function period(P,k){const p=P[k];let h1='',h2='';TG.forEach((g,j)=>{const sub=ST.fold[j]?['% CAPAI']:['TARGET','AKTUAL','% CAPAI','% PROYEKSI','BUTUH / HARI','STATUS'];
+ h1+=`<th colspan="${sub.length}" class="gh" data-j="${j}" style="background:${g.bg};color:${g.c};border-left:3px solid ${g.c}"><span class="tgl">${ST.fold[j]?'+':'−'}</span>${g.n}</th>`;h2+=sub.map((s,i)=>`<th style="background:${g.tb};${i?'':'border-left:3px solid '+g.c}">${s}</th>`).join('');});
+ h1=`<th rowspan="2" class="l">STATUS ${p.nm.split(' ·')[0]}</th>`+h1;
+ const sisa=p.state==='BERJALAN'?LAST[11]-TODAY:0;
+ const body=DL.map((d,i)=>{const c=calc(i,k,P);let td=idTd(d,i)+`<td class="l">${!c?'<span class="s wt">BELUM MULAI</span>':c.st==='BERJALAN'?'<span class="s run">BERJALAN</span>':`<span class="s ${c.hit?'ok':'no'}">${c.hit?'TERCAPAI':'BELUM'}</span>`}</td>`;
+  TG.forEach((g,j)=>{const bl=`border-left:3px solid ${g.c}`;const x=c&&c.r[j];const msk=!d[6];
+   if(ST.fold[j]){td+=`<td style="${bl}">${pc(x?x.cap:null)}</td>`;return;}
+   if(!x){td+=`<td style="${bl}"><span class=m>${msk?'---':DATA[i][k][j].t}</span></td>`+'<td class="m">—</td>'.repeat(4)+'<td></td>';return;}
+   const butuh=x.cap>=100?'<span style="color:#12866A">tercapai</span>':sisa?`<span style="color:#D2453F">${Math.ceil((x.t-x.a)/sisa)}</span>`:'<span class=m>—</span>';
+   td+=`<td style="${bl}">${msk?'<span class=m>---</span>':x.t}</td><td>${msk?'<span class=m>---</span>':x.a}</td><td>${pc(x.cap)}</td><td>${pc(x.pro)}</td><td>${msk?'<span class=m>---</span>':butuh}</td><td class="l"><span class="s ${x.cap>=100?'ok':'no'}">${x.cap>=100?'TERCAPAI':'BELUM'}</span></td>`;});
+  return `<tr class="${d[6]?'me':''}">${td}</tr>`;}).join('');
+ let ft=idFt()+`<td class="l"></td>`;TG.forEach((g,j)=>{const bg=`background:${g.bg}`,bl=`border-left:3px solid ${g.c};${bg}`;let T=0,A=0;DL.forEach((_,i)=>{const c=calc(i,k,P);T+=DATA[i][k][j].t;if(c)A+=c.r[j].a;});const cap=p.state==='BELUM MULAI'?null:Math.round(A/T*100);
+  if(ST.fold[j]){ft+=`<td style="${bl}">${pc(cap)}</td>`;return;}ft+=`<td style="${bl}">${T}</td><td style="${bg}">${A}</td><td style="${bg}">${pc(cap)}</td><td style="${bg}">${pc(cap==null?null:p.state==='BERJALAN'?Math.round(cap*100/p.tg):cap)}</td><td style="${bg}">${sisa?Math.ceil(Math.max(T-A,0)/sisa):''}</td><td style="${bg}"></td>`;});
+ t.innerHTML=`<thead><tr>${idTh()}${h1}</tr><tr>${h2}</tr></thead><tbody>${body}</tbody><tfoot><tr>${ft}</tr></tfoot>`;
+ t.querySelectorAll('.gh').forEach(h=>h.onclick=()=>{ST.fold[+h.dataset.j]^=1;drawDetail();});}
+function draw(){drawForm();drawDetail();}
+const seg=(id,key,num)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{ST[key]=b.dataset.v;draw();});
+seg('sJenis','jenis');seg('sIsi','isi');seg('sAt','at');seg('sPer','per');
+jml.onchange=()=>{ST.jml=+jml.value;draw();};mulai.onchange=()=>{ST.mulai=+mulai.value;draw();};minp.onchange=()=>{ST.min=+minp.value;draw();};
+draw();
+</script></body></html>

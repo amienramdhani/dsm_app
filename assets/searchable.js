@@ -23,7 +23,7 @@ function dsmSearchable(sel,placeholder){
 /* Progressive enhancement approved 2026-10-17. Kept here so index.php tetap tidak perlu disentuh. */
 (function dsmApprovedRevisionLoader(){
  if(document.getElementById('dsmAdminRevisionCss'))return;
- const css=document.createElement('link');css.id='dsmAdminRevisionCss';css.rel='stylesheet';css.href='assets/admin_revision.css?v=20261117b';document.head.appendChild(css);const kit=document.createElement('link');kit.id='dsmMobileKitCss';kit.rel='stylesheet';kit.href='assets/mobile_kit.css?v=20261019b';document.head.appendChild(kit);const dense=document.createElement('link');dense.id='dsmTableDenseCss';dense.rel='stylesheet';dense.href='assets/table_dense.css?v=20261130a';document.head.appendChild(dense);const uiR=document.createElement('link');uiR.id='dsmUiRulesCss';uiR.rel='stylesheet';uiR.href='assets/ui_rules.css?v=20261207d';document.head.appendChild(uiR);if(!document.getElementById('dsmUiRulesJs')){const uj=document.createElement('script');uj.id='dsmUiRulesJs';uj.src='assets/ui_rules.js?v=20261209a';document.head.appendChild(uj);}const hero=document.createElement('link');hero.id='dsmMobileHeroCss';hero.rel='stylesheet';hero.href='assets/mobile_hero.css?v=20261019m';document.head.appendChild(hero);const bst=document.createElement('link');bst.id='dsmBerandaStyleCss';bst.rel='stylesheet';bst.href='assets/beranda_style.css?v=20261020d';document.head.appendChild(bst);
+ const css=document.createElement('link');css.id='dsmAdminRevisionCss';css.rel='stylesheet';css.href='assets/admin_revision.css?v=20261117b';document.head.appendChild(css);const kit=document.createElement('link');kit.id='dsmMobileKitCss';kit.rel='stylesheet';kit.href='assets/mobile_kit.css?v=20261019b';document.head.appendChild(kit);const dense=document.createElement('link');dense.id='dsmTableDenseCss';dense.rel='stylesheet';dense.href='assets/table_dense.css?v=20261130a';document.head.appendChild(dense);const uiR=document.createElement('link');uiR.id='dsmUiRulesCss';uiR.rel='stylesheet';uiR.href='assets/ui_rules.css?v=20261207d';document.head.appendChild(uiR);if(!document.getElementById('dsmUiRulesJs')){const uj=document.createElement('script');uj.id='dsmUiRulesJs';uj.src='assets/ui_rules.js?v=20261211b';document.head.appendChild(uj);}const hero=document.createElement('link');hero.id='dsmMobileHeroCss';hero.rel='stylesheet';hero.href='assets/mobile_hero.css?v=20261019m';document.head.appendChild(hero);const bst=document.createElement('link');bst.id='dsmBerandaStyleCss';bst.rel='stylesheet';bst.href='assets/beranda_style.css?v=20261020d';document.head.appendChild(bst);
  const load=(src,id)=>new Promise((ok,fail)=>{if(document.getElementById(id)){ok();return}const s=document.createElement('script');s.id=id;s.src=src;s.onload=ok;s.onerror=fail;document.head.appendChild(s);});
  load('assets/person_picker.js?v=20261029a','dsmPersonPickerJs')
    .then(()=>load('assets/portfolio_transfer.js?v=20261207a','dsmPortfolioTransferJs'))
@@ -31,7 +31,7 @@ function dsmSearchable(sel,placeholder){
    .then(()=>load('assets/transfer_ui_hotfix.js?v=20261020a','dsmTransferUiHotfixJs'))
    .then(()=>load('assets/tx_correction.js?v=20261203b','dsmTxCorrectionJs'))
    .then(()=>load('assets/region_diff.js?v=20261203a','dsmRegionDiffJs'))
-   .then(()=>load('assets/nosale.js?v=20261205b','dsmNoSaleJs'))
+   .then(()=>load('assets/nosale.js?v=20261211a','dsmNoSaleJs'))
    .then(()=>load('assets/dealer_target.js?v=20261019b','dsmDealerTargetJs'))
    .then(()=>load('assets/keep_seller.js?v=20261202a','dsmKeepSellerJs'))
    .then(()=>load('assets/extra_region.js?v=20261128a','dsmExtraRegionJs'))
@@ -39,8 +39,8 @@ function dsmSearchable(sel,placeholder){
    .then(()=>load('assets/dos_admin.js?v=20261208b','dsmDosAdminJs'))
    .then(()=>load('assets/owner_history.js?v=20261208b','dsmOwnerHistoryJs'))
    .then(()=>load('assets/telegram_agent.js?v=20261116a','dsmTelegramAgentJs'))
-   .then(()=>load('assets/aksi.js?v=20261210b','dsmAksiJs'))
-   .then(()=>load('assets/admin_revision.js?v=20261208c','dsmAdminRevisionJs'))
+   .then(()=>load('assets/aksi.js?v=20261211c','dsmAksiJs'))
+   .then(()=>load('assets/admin_revision.js?v=20261211a','dsmAdminRevisionJs'))
    .then(()=>load('assets/admin_portfolio_guard.js?v=20261019a','dsmAdminPortfolioGuardJs'))
    .then(()=>load('assets/mobile_hero.js?v=20261019m','dsmMobileHeroJs'))
    .then(()=>load('assets/holiday_popup.js?v=20261019b','dsmHolidayPopupJs'))
@@ -48,5 +48,6 @@ function dsmSearchable(sel,placeholder){
    .then(()=>load('assets/cell_inline.js?v=20261019c','dsmCellInlineJs'))
    .then(()=>load('assets/kpikhusus_period.js?v=20261017i','dsmKpiKhususPeriodJs'))
    .then(()=>load('assets/export_hub.js?v=20261207a','dsmExportHubJs'))
+   .then(()=>load('assets/program.js?v=20261211c','dsmProgramJs'))
    .catch(e=>console.error('[DSM] gagal memuat revisi Admin',e));
 })();

@@ -273,10 +273,12 @@ function lastSuper_(array $db, $nik): bool {
 function apiAdmin($token) {
     $db = snapshot_(); $u = adminGuard_($token, $db); $super = $u['role'] === 'SUPER ADMIN';
     $users = [];
+    // 11 Des 2026: status authenticator per akun untuk tombol RESET AUTHENTICATOR (Super Admin) di tabel Akun pengguna.
+    $tfaOn = []; if ($super) { try { foreach (db_()->query('SELECT nik FROM _authx WHERE tfa_on = 1')->fetchAll(PDO::FETCH_COLUMN) as $n) $tfaOn[(string) $n] = true; } catch (Throwable $e) {} }
     foreach ($db['meta']['people'] as $p) {
         if ($p['nik'] === '-' || !canManageUser_($u, $p)) continue;
         $a = account_($p['nik']);
-        $users[] = array_merge($p, ['active' => $a ? PortalCore::active($a['AKTIF']) : false, 'hasPin' => (bool) truthy($a['PIN_HASH'] ?? null), 'tempPin' => ($a && PortalCore::active($a['WAJIB_GANTI'] ?? null)) ? tempPinGet_((string) $p['nik']) : '']);
+        $users[] = array_merge($p, ['active' => $a ? PortalCore::active($a['AKTIF']) : false, 'hasPin' => (bool) truthy($a['PIN_HASH'] ?? null), 'tempPin' => ($a && PortalCore::active($a['WAJIB_GANTI'] ?? null)) ? tempPinGet_((string) $p['nik']) : '', 'tfa' => isset($tfaOn[(string) $p['nik']])]);
     }
     // Pilihan Sales form "Tambah dealer": semua wilayah, hanya data minimum. Daftar akun ($users) tetap sesuai wewenang.
     $dealerSales = [];

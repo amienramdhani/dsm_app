@@ -371,3 +371,22 @@ G.topics.push({id:'a-perbaiki-default',group:'admin',title:'Perbaiki default dea
   ['Baris SUDAH SESUAI','Saat upload Transfer Dealer, baris yang sales tujuannya sudah pemilik brand itu tidak ditolak lagi, cukup dilewati. Assignment bertanggal ke depan untuk dealer-brand yang sama otomatis diganti oleh transfer terbaru.']],
  kasus:[]});
 })();
+(function(){
+const G=window.DSM_GUIDE;if(!G||G.topics.some(t=>t.id==='p-program'))return;
+if(!G.groups.some(g=>g.id==='program'))G.groups.push({id:'program',title:'Program',page:'program'});
+G.topics.push({id:'p-program',group:'program',title:'Program Dealer',roles:['ASM','RGM','HEAD OF SALES','CHIEF OPERATING OFFICER','CHIEF COMMERCIAL OFFICER','BOARD OF DIRECTOR','ADMIN','SUPER ADMIN'],ik:'🏁',sub:'Pantau program dealer & peringkat',tag:'BARU',
+ intro:'Menu PROGRAM. Program dealer punya peserta, target (ST unit, SO unit, OMZET Rp per brand, bisa type tertentu) dan periode sendiri, mis. 24 Nov – 5 Des. Aktual dihitung per dealer induk.',
+ langkah:{
+  'Melihat program (ASM ke atas)':['Buka menu PROGRAM. Yang muncul hanya program yang punya dealer peserta di wilayah Anda.','Klik kartu program. Tabel diurutkan dari peringkat tertinggi.','Dealer cakupan Anda tampil lengkap (biru muda). Dealer di luar cakupan hanya % dan status (angka ---), untuk perbandingan.','Tiap target tampil ke samping sebagai satu kelompok kolom. Klik −/+ di judul target untuk melipat/membuka kelompoknya.','Program beberapa periode: buka tab RINGKASAN PERIODE untuk melihat hasil tiap periode dan STATUS AKHIR, atau tab P1, P2, … untuk rincian per periode.'],
+  'Membuat program (Admin)':['Tekan + BUAT PROGRAM, isi nama, wilayah (NASIONAL atau beberapa REGION), tanggal mulai & selesai.','Tambah target: basis, brand, dan type bila perlu.','Pilih peserta: PILIH DEALER (centang, filter, PILIH SEMUA HASIL FILTER, TEMPEL DARI EXCEL) atau SEMUA DEALER DI WILAYAH.','Program lebih dari satu periode: pilih BEBERAPA PERIODE, jumlah periode, lalu PER BULAN (pilih bulan mulai) atau BEBAS (isi tanggal tiap periode). Tentukan ATURAN LULUS: SEMUA PERIODE atau MINIMAL sekian periode.','Isi nilai target per periode (kolom P1, P2, …). Kotak "Isi yang kosong" hanya mengisi nilai yang masih kosong. Tekan SIMPAN PROGRAM.'],
+  'Download Excel (Admin)':['Di detail program tekan DOWNLOAD EXCEL. Isinya semua area dengan angka lengkap; program beberapa periode berisi sheet RINGKASAN dan satu sheet per periode. Hanya Admin dan Super Admin.']},
+ baca:[
+  ['Peringkat','Rata-rata % capai semua target dealer (tiap target dihitung maksimal 150%).'],
+  ['TERCAPAI','Dealer dihitung tercapai kalau semua targetnya tercapai (atau minimal 1 target, bila program diatur begitu).'],
+  ['STATUS AKHIR','Program beberapa periode: LULUS bila jumlah periode tercapai memenuhi aturan, MENUNGGU bila masih tergantung periode yang belum selesai, TIDAK LULUS bila sudah tidak mungkin terkejar.'],
+  ['% PROYEKSI','Laju aktual sampai akhir periode program.'],
+  ['BUTUH / HARI','Sisa target dibagi sisa hari program.'],
+  ['POSISI SUB REGION','Peringkat rata-rata dealer per sub region (ASM) atau per region (RGM).'],
+  ['SO','Aktual SO mengikuti tanggal upload SO terakhir, bisa telat beberapa hari dibanding ST.']],
+ kasus:[]});
+})();

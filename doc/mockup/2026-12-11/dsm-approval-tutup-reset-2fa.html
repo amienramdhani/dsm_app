@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · Approval Dealer Tutup + Reset Authenticator</title>
+<style>*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#eef2f6;font:12px Inter,system-ui,sans-serif;color:#1b2733}
+.wrap{max-width:1280px;margin:0 auto;padding:18px}
+h1{font-size:15px;margin:0 0 4px}.sub{color:#64748b;font-size:11px;margin-bottom:14px}
+.lbl{font:700 10px Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;letter-spacing:.5px;color:#64748b;margin:18px 0 6px}
+.pn{background:#fff;border:1px solid #d3dbe4;border-radius:10px;margin-bottom:16px;overflow:hidden}
+.ph{padding:12px 16px;border-bottom:1px solid #e6ebf1}.ph b{font-size:13px;display:block}.ph small{color:#64748b;font-size:10.5px}
+.tb{display:flex;gap:8px;align-items:flex-end;padding:10px 16px;flex-wrap:wrap}
+.tb label{font:700 9.5px Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#64748b;display:flex;flex-direction:column;gap:3px}
+.sel{height:32px;border:1px solid #cfd8e3;border-radius:6px;padding:0 30px 0 10px;min-width:170px;display:flex;align-items:center;font:400 11px Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#1b2733;position:relative;background:#fff}
+.sel:after{content:'';position:absolute;right:11px;top:12px;width:6px;height:6px;border-right:1.6px solid #64748b;border-bottom:1.6px solid #64748b;transform:rotate(45deg)}
+.b{height:32px;padding:0 12px;border-radius:6px;border:1px solid #cfd8e3;background:#fff;font:700 10.5px Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;letter-spacing:.3px;cursor:pointer;color:#1b2733}
+.b.p{background:#1557a6;border-color:#1557a6;color:#fff}.b.r{border-color:#D2453F;color:#D2453F}.b.rf{background:#D2453F;border-color:#D2453F;color:#fff}
+.b:disabled{opacity:.4;cursor:default}
+.chips{display:flex;gap:6px;padding:0 16px 10px}.ck{padding:5px 10px;border:1px solid #d3dbe4;border-radius:6px;font:700 10px Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;background:#fff;cursor:pointer}.ck.on{background:#1b2733;color:#fff;border-color:#1b2733}.ck i{font-style:normal;background:#D2453F;color:#fff;border-radius:8px;padding:0 5px;margin-left:4px;font-size:9px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{background:#E6EBF1;font:700 10px Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-transform:uppercase;text-align:left;padding:6px 8px;border:1px solid #d3dbe4;position:sticky;top:0}
+td{font-size:11px;padding:5px 8px;border:1px solid #edf1f5;vertical-align:middle}
+td small{display:block;color:#64748b;font-size:9.5px}td.n{text-align:right}
+tr.rsel td{background:#eef5ff}td.cb,th.cb{width:30px;text-align:center}
+input[type=checkbox]{width:15px;height:15px;accent-color:#1557a6;cursor:pointer}
+.tag{display:inline-block;font:700 9px Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;padding:2px 6px;border-radius:4px;background:#fdecea;color:#b42318}
+.tag.t{background:#e8f0fa;color:#1E5FB8}.tag.k{background:#e5f4f0;color:#0E7C6B}
+.bar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;padding:9px 16px;background:#1b2733;color:#fff;font-size:11px}
+.bar .sp{flex:1}.bar .b{border-color:#fff}.bar .b.l{background:transparent;color:#fff}
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.35);display:none;align-items:center;justify-content:center}.ov.on{display:flex}
+.md{background:#fff;border-radius:10px;width:420px;padding:16px}.md b{font-size:13px}.md p{color:#64748b;font-size:11px}
+.md textarea{width:100%;box-sizing:border-box;height:70px;border:1px solid #cfd8e3;border-radius:6px;padding:8px;font:11px Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+.md .ft{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.act{display:flex;gap:4px;flex-wrap:nowrap;white-space:nowrap}.act .b{height:22px;padding:0 7px;font-size:9px}
+.b.ax{border-color:#6D3FD8;color:#6D3FD8}
+.note{background:#fff8e6;border:1px solid #f0d58c;border-radius:8px;padding:8px 12px;font-size:11px;margin-bottom:10px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cmp>div>.lbl{margin-top:0}
+.tfa{font:700 9px Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#0E7C6B}.tfa.x{color:#94a3b8;font-weight:400}
+</style></head><body><div class="wrap">
+<h1>Mockup · Approval Dealer Tutup + Reset Authenticator</h1>
+<div class="sub">11 Des 2026 · klik centang, PILIH SEMUA, SETUJUI/TOLAK untuk coba</div>
+
+<div class="lbl">1 · ADMIN › DEALER › APPROVAL — dealer tutup masuk ke sini (tab DEALER TUTUP › PENGAJUAN dipindah)</div>
+<div class="pn">
+ <div class="ph"><b>APPROVAL</b><small>Pusat seluruh pengajuan yang menunggu persetujuan Admin</small></div>
+ <div class="chips" style="padding-top:10px"><span class="ck" data-k="ALL">SEMUA <i>11</i></span><span class="ck on" data-k="TUTUP">DEALER TUTUP <i>8</i></span><span class="ck" data-k="CONTACT">KONTAK DEALER <i>2</i></span><span class="ck" data-k="TRANSFER">TRANSFER DEALER <i>1</i></span></div>
+ <div class="tb"><label>STATUS<span class="sel">Menunggu</span></label><label>SUB REGION<span class="sel">Semua Sub Region</span></label><button class="b">PERBARUI</button></div>
+ <div style="max-height:420px;overflow:auto">
+ <table><thead><tr><th class="cb"><input type="checkbox" id="all" title="Pilih semua"></th><th>KODE</th><th>NAMA DEALER</th><th>REGION</th><th>SUB REGION</th><th>DIAJUKAN OLEH</th><th>TANGGAL TUTUP</th><th>ALASAN</th><th style="text-align:right">ST 3 BLN TERAKHIR</th><th>AKSI</th></tr></thead><tbody id="tb"></tbody></table>
+ </div>
+ <div class="bar"><span id="cnt">0 dipilih</span><span class="sp"></span><button class="b l" id="clr">BATAL PILIH</button><button class="b r" style="background:#fff" id="tol" disabled>TOLAK TERPILIH</button><button class="b p" id="set" disabled>SETUJUI TERPILIH</button></div>
+</div>
+<div class="note">ⓘ Tab DEALER TUTUP tetap ada untuk <b>DAFTAR DEALER TUTUP</b>, <b>UPLOAD / DOWNLOAD</b>, dan <b>RIWAYAT</b>. Tab PENGAJUAN diganti tulisan kecil "Pengajuan sekarang di menu APPROVAL" + tombol BUKA APPROVAL. Badge jumlah pengajuan pindah ke tab APPROVAL.</div>
+
+<div class="lbl">2 · ADMIN › PENGGUNA › AKUN PENGGUNA — tombol RESET AUTHENTICATOR di kolom TINDAKAN</div>
+<div class="cmp">
+<div><div class="lbl">SEKARANG</div><div class="pn"><table><thead><tr><th>NAMA</th><th>STATUS</th><th>TINDAKAN</th></tr></thead><tbody>
+<tr><td><small>2024.12.04.01</small>RIDHO ALFIAN</td><td>Aktif</td><td><div class="act"><button class="b">EDIT</button><button class="b">RESET PIN</button><button class="b">PERANGKAT</button><button class="b">NONAKTIFKAN</button></div></td></tr></tbody></table></div></div>
+<div><div class="lbl">USULAN</div><div class="pn"><table><thead><tr><th>NAMA</th><th>STATUS</th><th>TINDAKAN</th></tr></thead><tbody>
+<tr><td><small>2024.12.04.01</small>RIDHO ALFIAN</td><td>Aktif<small class="tfa">AUTHENTICATOR AKTIF</small></td><td><div class="act"><button class="b">EDIT</button><button class="b">RESET PIN</button><button class="b ax">RESET AUTHENTICATOR</button><button class="b">PERANGKAT</button><button class="b">NONAKTIFKAN</button></div></td></tr>
+<tr><td><small>2026.08.01.01</small>RENDRA ARYA PANCA</td><td>Aktif<small class="tfa x">belum pakai authenticator</small></td><td><div class="act"><button class="b">EDIT</button><button class="b">RESET PIN</button><button class="b">PERANGKAT</button><button class="b">NONAKTIFKAN</button></div></td></tr>
+</tbody></table></div></div></div>
+<div class="note">ⓘ Tombol RESET AUTHENTICATOR hanya muncul untuk akun yang sudah pakai authenticator. Klik → konfirmasi → orangnya keluar dari sesi dan daftar ulang saat login (sama seperti tombol di panel Keamanan). Hanya Super Admin.</div>
+</div>
+
+<div class="ov" id="ov"><div class="md"><b id="mt">Tolak 3 pengajuan?</b><p>Alasan penolakan berlaku untuk semua yang dipilih dan terlihat oleh sales.</p><textarea placeholder="Contoh: dealer masih order bulan ini"></textarea><div class="ft"><button class="b" id="mx">BATAL</button><button class="b rf" id="my">TOLAK 3 PENGAJUAN</button></div></div></div>
+
+<script>
+const R=[['320.416','RAKHA CELL','BEKASI','JABODETABEK','NIKO STANISLAUS · ASM','2026-12-07 12:21','7 Des 2026','pindah tempat dan ganti nama','0 · 0 · 0'],['320.375','AMBHARAWA CELL','JAKARTA BARAT','JABODETABEK','RIDHO ALFIAN · ASM','2026-12-07 14:23','7 Des 2026','Toko sudah tutup owner pulang kampung','0 · 0 · 0'],['319.835','PT. TOP INDO MAJU','MAKASSAR','SULAWESI SELATAN','MUH IKBAL · SALES','2026-12-08 08:07','1 Des 2026','TOKO TUTUP PERMANEN & BERALIH KE USAHA CADANGAN','5 · 3 · 0'],['320.712','IRFAN GADGET KARLINK','MAKASSAR','SULAWESI SELATAN','MUH IKBAL · SALES','2026-12-08 08:08','8 Des 2026','TOKO SUDAH DIALIHKAN KE SALES LAIN','0 · 0 · 0'],['320.727','CV. IYALANG JASTIP DEKAI','MAROS','SULAWESI SELATAN','MUH IKBAL · SALES','2026-12-08 08:09','20 Nov 2026','TOKO TUTUP PERMANEN & FOKUS KE USAHA JASTIP','0 · 0 · 0'],['320.617','DUNIA GADGET MAROS','MAROS','SULAWESI SELATAN','MUH IKBAL · SALES','2026-12-08 08:10','19 Sep 2026','TOKO TUTUP PERMANEN','0 · 0 · 0'],['320.094','GALERY CELL VETERAN','MAKASSAR','SULAWESI SELATAN','MUH IKBAL · SALES','2026-12-08 08:38','8 Des 2026','TOKO TUTUP PERMANEN','0 · 0 · 0'],['008.028','SUMBER PHONSEL','CIREBON TIMUR','JAWA BARAT','PURNAMA RUDIARTO · SALES','2026-12-10 11:00','6 Nov 2025','Tutup pulang kampung','0 · 0 · 0']];
+const S=new Set();const RG={'JABODETABEK':'JABODETABEK','SULAWESI SELATAN':'SULAWESI','JAWA BARAT':'JAWA BARAT'};
+function draw(){tb.innerHTML=R.map((r,i)=>`<tr class="${S.has(i)?'rsel':''}"><td class="cb"><input type="checkbox" data-i="${i}" ${S.has(i)?'checked':''}></td><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${RG[r[3]]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[6]}</td><td>${r[7]}</td><td class="n">${r[8]}</td><td><div class="act"><button class="b p">SETUJUI</button><button class="b">TOLAK</button></div></td></tr>`).join('');
+const n=S.size;cnt.textContent=n+' dipilih';set.disabled=tol.disabled=!n;set.textContent=n?'SETUJUI '+n+' TERPILIH':'SETUJUI TERPILIH';tol.textContent=n?'TOLAK '+n+' TERPILIH':'TOLAK TERPILIH';all.checked=n===R.length;all.indeterminate=n&&n<R.length;}
+tb.onchange=e=>{const i=+e.target.dataset.i;e.target.checked?S.add(i):S.delete(i);draw();};
+all.onchange=()=>{S.clear();if(all.checked)R.forEach((_,i)=>S.add(i));draw();};
+clr.onclick=()=>{S.clear();draw();};
+tol.onclick=()=>{mt.textContent='Tolak '+S.size+' pengajuan?';my.textContent='TOLAK '+S.size+' PENGAJUAN';ov.classList.add('on');};
+mx.onclick=my.onclick=()=>ov.classList.remove('on');
+set.onclick=()=>{if(confirm('Setujui '+S.size+' dealer sebagai TUTUP?')){S.clear();draw();}};
+document.querySelectorAll('.ck').forEach(c=>c.onclick=()=>{document.querySelectorAll('.ck').forEach(x=>x.classList.remove('on'));c.classList.add('on');});
+draw();
+</script></body></html>

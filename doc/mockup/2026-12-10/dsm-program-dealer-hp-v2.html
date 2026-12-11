@@ -1,0 +1,60 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSM · Program Dealer · HP (mockup v2 · peringkat)</title>
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:#e9edf2;margin:0;padding:16px;color:#1b2733;font-size:12px;display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.ph{width:390px;height:844px;background:#f4f6f9;border-radius:28px;box-shadow:0 6px 24px #0002;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.cap{width:390px;text-align:center;font-weight:800;color:#475569;font-size:11px;margin-bottom:6px}
+.hd{background:#fff;padding:12px 14px 10px;border-bottom:1px solid #e3e8ee}.hd b{font-size:14px;color:#10394E}.hd small{display:block;color:#64748b;font-size:10.5px;margin-top:2px}
+.bk{font-size:11px;font-weight:800;color:#1E5FB8;cursor:pointer;margin-bottom:4px;display:inline-block}
+.sc{flex:1;overflow:auto;padding:10px 12px 20px}
+.fbtn{width:100%;height:36px;border:0;border-radius:6px;background:linear-gradient(90deg,#FFB020,#F07A0C);color:#fff;font-weight:800;font-size:11px;margin-bottom:8px}
+.chips{display:flex;gap:5px;overflow:auto;margin-bottom:8px}.chips span{font-size:10px;font-weight:800;padding:5px 9px;border-radius:5px;background:#fff;border:1px solid #cfd8e3;white-space:nowrap;color:#475569}.chips .on{background:#10394E;color:#fff;border-color:#10394E}
+.pc{background:#fff;border:1px solid #e3e8ee;border-left:4px solid #1E5FB8;border-radius:8px;padding:9px 11px;margin-bottom:8px;cursor:pointer}.pc.done{border-left-color:#94a3b8}
+.t{display:flex;justify-content:space-between;gap:6px;font-weight:800;font-size:11.5px}.st{font-size:9px;font-weight:800;padding:2px 5px;border-radius:4px;white-space:nowrap;height:fit-content}.run{background:#e3f4ee;color:#12866A}.fin{background:#eef2f7;color:#64748b}.soon{background:#fff4dc;color:#9A6400}
+.m{color:#64748b;font-size:10px;margin:3px 0 6px}
+.tg{display:flex;gap:4px;flex-wrap:wrap}.chip{font-size:9.5px;border-radius:4px;padding:2px 6px;font-weight:700}.c-st{background:#E3EEFB;color:#1E5FB8}.c-so{background:#FBEBDD;color:#C25A12}.c-om{background:#F6EBD3;color:#9A6400}
+.bar{height:7px;background:#e8edf4;border-radius:5px;margin:7px 0 4px;position:relative;overflow:hidden}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.bar em{position:absolute;top:-2px;bottom:-2px;width:1.5px;background:#64748b}
+.kv{display:flex;gap:10px;font-size:10px;color:#475569}.kv b{color:#1b2733}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.k{background:#eefaf6;border-radius:8px;padding:7px 9px}.k small{display:block;font-size:9.5px;color:#475569;font-weight:700;text-transform:uppercase}.k b{font-size:15px}
+.ok{color:#12866A}tr.oth td{color:#64748b}tr.me td,tr.me td.l:first-child{background:#F1F6FD}.mine{font-size:8px;font-weight:800;background:#E3EEFB;color:#1E5FB8;border-radius:3px;padding:0 3px}.pos{display:flex;flex-wrap:wrap;gap:6px 10px;background:#fff;border:1px solid #e3e8ee;border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:10px;color:#475569}.pos b{color:#10394E;width:100%}.pme{background:#10394E;color:#fff;border-radius:4px;padding:0 5px;font-weight:700}.no{color:#D2453F}
+.tw{overflow-x:auto;background:#fff;border:1px solid #d3dbe4;border-radius:6px}
+table{border-collapse:collapse;font-size:10.5px;font-variant-numeric:tabular-nums;min-width:100%}th{background:#E6EBF1;font-weight:700;text-transform:uppercase;font-size:9.5px;padding:5px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid #d3dbe4}td{padding:5px 7px;text-align:right;border-bottom:1px solid #edf1f5;white-space:nowrap}th.l,td.l{text-align:left}
+td.l:first-child,th.l:first-child{position:sticky;left:0;background:#fff;z-index:1;box-shadow:1px 0 0 #e3e8ee}th.l:first-child{background:#E6EBF1}
+td.nm b{display:block;font-size:10.5px}td.nm small{color:#64748b;font-size:9px}
+tr.tot td{background:#E6EBF1!important;font-weight:700;position:sticky;bottom:0}
+tr.rw{cursor:pointer}
+.badge{font-size:9px;font-weight:800;padding:2px 5px;border-radius:4px}.b-ok{background:#e3f4ee;color:#12866A}.b-no{background:#fbe7e6;color:#D2453F}
+.dot{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:2px}
+.sheet{z-index:6;position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px #0003;padding:12px 14px 14px;transform:translateY(105%);transition:.25s}.sheet.on{transform:none}.mask{z-index:5;position:absolute;inset:0;background:#0004;display:none}.mask.on{display:block}
+.grab{width:40px;height:4px;background:#cbd5e1;border-radius:3px;margin:0 auto 10px}
+.tc{border:1px solid #e3e8ee;border-radius:8px;padding:8px 10px;margin-top:8px}.tc .r{display:flex;justify-content:space-between;font-size:10.5px;color:#475569;margin-top:3px}.tc .r b{color:#1b2733}
+.close{width:100%;height:36px;border:1px solid #cfd8e3;background:#fff;border-radius:6px;font-weight:800;font-size:11px;margin-top:12px}
+.nav{height:56px;background:#fff;border-top:1px solid #e3e8ee;display:flex;justify-content:space-around;align-items:center;font-size:9px;color:#64748b;font-weight:700}.nav .on{color:#10394E}
+</style></head><body>
+<div><div class="cap">1 · DAFTAR PROGRAM</div><div class="ph"><div class="hd"><b>PROGRAM DEALER</b><small>Program dealer pilihan dengan target dan periode sendiri</small></div><div class="sc">
+<button class="fbtn">FILTER · 2 aktif · 4 program</button><div class="chips"><span class="on">BERJALAN</span><span>AKAN DATANG</span><span>SELESAI</span><span>NASIONAL</span><span>JAWA TIMUR</span></div><div id="pl"></div></div><div class="nav"><span>BERANDA</span><span>DEALER</span><span>BRAND</span><span>TRANSAKSI</span><span class="on">LAINNYA</span></div></div></div>
+
+<div><div class="cap">2 · DETAIL PROGRAM (ketuk dealer → rincian)</div><div class="ph"><div class="hd"><span class="bk">‹ PROGRAM</span><div class="t"><b>PROGRAM RUSH ITEL AKHIR TAHUN</b><span class="st run">BERJALAN</span></div><small>JAWA TIMUR · 24 Nov – 5 Des 2026 · sisa 3 hari</small><div class="tg" style="margin-top:6px"><span class="chip c-st">ST ITEL</span><span class="chip c-st">ST ITEL A70+A80</span><span class="chip c-om">OMZET ITEL</span></div></div><div class="sc">
+<div class="kp"><div class="k"><small>Peserta</small><b>12</b> dealer</div><div class="k"><small>Tercapai semua</small><b class="ok">4</b> <span class="no">· belum 8</span></div><div class="k"><small>ST total</small><b>412</b> / 520 · 79%</div><div class="k"><small>Time gone</small><b>75%</b></div></div>
+<div class="pos"><b>POSISI SUB REGION</b><span>1. JAWA TIMUR 2 108%</span><span class="pme">2. JAWA TIMUR 1 80%</span><span>3. JAWA TIMUR 3 67%</span></div><button class="fbtn">FILTER · Sub Region · Status</button>
+<div class="tw"><table id="dt"></table></div>
+
+</div><div class="mask" id="mk"></div><div class="sheet" id="sh"></div><div class="nav"><span>BERANDA</span><span>DEALER</span><span>BRAND</span><span>TRANSAKSI</span><span class="on">LAINNYA</span></div></div></div>
+<script>
+const f=n=>Number(n).toLocaleString('id-ID'),col=p=>p>=100?'#12866A':p>=85?'#b45309':'#D2453F';
+const PR=[['PROGRAM RUSH ITEL AKHIR TAHUN','JAWA TIMUR · JAWA TENGAH','24 Nov – 5 Des 2026','run',12,4,79,75,['ST ITEL','ST A70+A80','OMZET ITEL']],['TECNO SPARK BOOST','NASIONAL','1 – 15 Des 2026','run',20,6,61,60,['ST TECNO SPARK 40']],['REALME NOTE ZONE','KALIMANTAN','28 Nov – 10 Des 2026','run',8,1,48,70,['SO REALME','ST REALME']],['ITEL NOVEMBER CASHBACK','JAWA TIMUR','1 – 22 Nov 2026','fin',10,7,104,100,['OMZET ITEL']]];
+const SL={run:['BERJALAN','run'],soon:['AKAN DATANG','soon'],fin:['SELESAI','fin']};
+document.getElementById('pl').innerHTML=PR.map(p=>`<div class="pc ${p[3]==='fin'?'done':''}"><div class="t"><span>${p[0]}</span><span class="st ${SL[p[3]][1]}">${SL[p[3]][0]}</span></div><div class="m">${p[1]} · ${p[2]}</div><div class="tg">${p[8].map(x=>`<span class="chip ${x.startsWith('ST')?'c-st':x.startsWith('SO')?'c-so':'c-om'}">${x}</span>`).join('')}</div><div class="bar"><i style="width:${Math.min(100,p[6])}%;background:${col(p[6]/p[7]*100)}"></i><em style="left:${p[7]}%"></em></div><div class="kv"><span>Peserta <b>${p[4]}</b></span><span>Tercapai <b class="ok">${p[5]}</b></span><span>Capai <b>${p[6]}%</b></span><span>Time gone <b>${p[7]}%</b></span></div></div>`).join('');
+const TN=['ST ITEL','ST ITEL A70+A80','OMZET ITEL'],TG=75,LEFT=3;
+const MY='JAWA TIMUR 1';const DL=[['002.114','SINAR JAYA CELL','JAWA TIMUR 2',[[60,64],[20,22],[90e6,96.5e6]]],['004.338','ADELIA PHONE','JAWA TIMUR 2',[[40,31],[15,9],null]],['011.207','BINTANG MAS','JAWA TIMUR 1',[[50,52],[15,16],null]],['008.512','ANUGRAH SELULER','JAWA TIMUR 3',[[35,18],null,[50e6,22e6]]],['015.090','MITRA PONSEL','JAWA TIMUR 2',[[30,33],[10,11],[40e6,41e6]]],['021.330','CAHAYA CELL','JAWA TIMUR 1',[[25,12],[8,2],null]]];
+const ts=d=>d[3].map((x,i)=>x&&[TN[i],x[0],x[1]]).filter(Boolean);
+const avg=d=>{const t=ts(d);return t.reduce((s,x)=>s+Math.min(x[2]/x[1],1.5),0)/t.length*100};DL.sort((p,q)=>avg(q)-avg(p));
+let h='<tr><th class="l"># · NAMA DEALER</th><th>TARGET ST</th><th>AKTUAL ST</th><th>% CAPAI</th><th>% PROYEKSI</th><th class="l">STATUS</th></tr>';
+DL.forEach((d,i)=>{const t=ts(d),all=t.every(x=>x[2]>=x[1]),s=t[0],p=s[2]/s[1]*100,me=d[2]===MY,L='<span style="color:#cbd5e1">•••</span>';
+h+=`<tr class="rw ${me?'me':'oth'}" data-i="${i}"><td class="l nm"><b>${i+1}. ${d[1]}</b><small>${d[0]} · ${d[2]}</small></td><td>${me?f(s[1]):L}</td><td>${me?f(s[2]):L}</td><td>${Math.round(p)}%</td><td style="color:${col(p/TG*100)};font-weight:700">${Math.round(p/TG*100)}%</td><td class="l">${t.map(x=>`<span class="dot" style="background:${x[2]>=x[1]?'#12866A':'#D2453F'}"></span>`).join('')} <span class="badge ${all?'b-ok':'b-no'}">${all?'TERCAPAI':'BELUM'}</span></td></tr>`});
+document.getElementById('dt').innerHTML=h;
+const sh=document.getElementById('sh'),mk=document.getElementById('mk');
+document.querySelectorAll('tr.rw').forEach(r=>r.onclick=()=>{const d=DL[r.dataset.i],t=ts(d),all=t.every(x=>x[2]>=x[1]);
+const me=d[2]===MY;sh.innerHTML=`<div class="grab"></div><div class="t"><span>${d[1]}</span><span class="badge ${all?'b-ok':'b-no'}">${all?'TERCAPAI':'BELUM'}</span></div><div class="m">${d[0]} · ${d[2]}</div>`+t.map(x=>{const om=x[0].startsWith('OMZET'),v=n=>f(n),p=x[2]/x[1]*100,gap=x[1]-x[2];return `<div class="tc"><span class="chip ${om?'c-om':'c-st'}">${x[0]}</span><div class="bar"><i style="width:${Math.min(100,p)}%;background:${col(p/TG*100)}"></i><em style="left:${TG}%"></em></div><div class="r"><span>TARGET <b>${me?v(x[1]):'•••'}</b></span><span>AKTUAL <b>${me?v(x[2]):'•••'}</b></span><span>CAPAI <b>${Math.round(p)}%</b></span></div><div class="r"><span>% PROYEKSI <b style="color:${col(p/TG*100)}">${Math.round(p/TG*100)}%</b></span><span>BUTUH / HARI ${!me?'<b>•••</b>':gap>0?`<b class="no">${v(Math.ceil(gap/LEFT))}</b>`:'<b class="ok">tercapai</b>'}</span></div></div>`}).join('')+`<button class="close" id="cl">TUTUP</button>`;
+sh.classList.add('on');mk.classList.add('on');document.getElementById('cl').onclick=mk.onclick=()=>{sh.classList.remove('on');mk.classList.remove('on')}});
+</script></body></html>

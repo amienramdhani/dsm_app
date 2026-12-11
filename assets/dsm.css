@@ -1914,11 +1914,11 @@ td b + .v6pjp{display:inline-block}
 #view .v6gttable tr.v6gtasm:not(.closed):hover td{background:#FFE68A!important}#view .v6gttable tr.v6gtasm.closed td{background:#EAF3FC!important;color:#10243B;font-weight:800}#view .v6gttable tr.v6gtasm.closed:hover td{background:#DCEAFA!important}
 .v6gttable:has(tr.v6gtasm) tr:not(.v6gtasm):not(.v6gttot) td.l:first-child{padding-left:26px}
 .v6gtsub{margin:8px 0 3px;padding:2px 8px;font-size:10.5px;font-weight:850;letter-spacing:.6px;color:#4b647a;background:#EEF4FA;border-radius:6px;display:inline-block}
-#view table tbody td,.modal table tbody td{font-size:14.5px!important;color:#0F1B2D}.v6gth{position:absolute;top:0;right:-3px;width:9px;height:100%;cursor:col-resize;z-index:9;user-select:none;touch-action:none}.v6gth:hover,.v6gth.on{background:rgba(255,255,255,.35)}.v6gttable thead tr:first-child th:nth-child(1),.v6gttable thead tr:first-child th:nth-child(2){overflow:visible}
+/* 11 Des 2026: isi tabel seukuran tabel standar DSM (dulu 14.5px, kegedean) */#view table tbody td,.modal table tbody td{font-size:11.5px!important;color:#0F1B2D}.v6gth{position:absolute;top:0;right:-3px;width:9px;height:100%;cursor:col-resize;z-index:9;user-select:none;touch-action:none}.v6gth:hover,.v6gth.on{background:rgba(255,255,255,.35)}.v6gttable thead tr:first-child th:nth-child(1),.v6gttable thead tr:first-child th:nth-child(2){overflow:visible}
 #view table thead th,.modal table thead th{font-size:12.5px!important}
 #view table small,.modal table small{font-size:12px!important}
 #view table .v6pjp{font-size:11px!important}
-@media(max-width:760px){#view table tbody td,.modal table tbody td{font-size:13.5px!important}#view table thead th,.modal table thead th{font-size:12px!important}}
+@media(max-width:760px){#view table tbody td,.modal table tbody td{font-size:11px!important}#view table thead th,.modal table thead th{font-size:12px!important}}
 select.fi,select.fi option,.v6seg button,#view .tabs>button{text-transform:uppercase}
 
 /* v10: panel KPI RGM */
@@ -3682,3 +3682,18 @@ html body .v6kSaveArea{display:flex!important;gap:8px!important;align-items:flex
 html body .v6kSaveArea>label{flex:1 1 260px!important;display:flex!important;flex-direction:column!important;gap:3px;font-size:10px!important;font-weight:700!important;text-transform:uppercase;color:#475569}
 html body .v6kSaveArea #v6kSave{height:32px!important;width:auto!important;flex:none!important;padding:0 16px!important;border-radius:6px!important;background:#10394E!important;color:#fff!important;border:0!important;font-weight:700!important;text-transform:uppercase;font-size:11px!important}
 html body .v6kSaveArea #v6kSave:disabled{opacity:.45!important}
+/* 11 Des 2026: panel Data Dealer · Download & Upload (mockup doc/mockup/2026-12-11/dsm-data-dealer-satu.html) */
+html body #app #main .ddU .ddStep{display:grid!important;grid-template-columns:26px 1fr!important;gap:10px!important;padding:10px 0!important;border-top:1px solid #edf1f5!important}
+html body #app #main .ddU .ddStep:first-of-type{border-top:0!important}
+html body #app #main .ddU .ddN{width:24px!important;height:24px!important;border-radius:6px!important;background:#10394E!important;color:#fff!important;font-weight:800!important;font-size:12px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body #app #main .ddU .ddStep b{font-size:11.5px!important;color:#10394E!important}
+html body #app #main .ddU .ddStep p{margin:3px 0 8px!important;color:#475569!important;font-size:11px!important;line-height:1.45!important}
+html body #app #main .ddU .ddDrop{display:flex!important;gap:8px!important;align-items:center!important;flex-wrap:wrap!important;border:1.5px dashed #9fb6d6!important;border-radius:8px!important;padding:12px!important;background:#f8fbff!important}
+html body #app #main .ddU .ddKp{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin-top:10px!important}
+html body #app #main .ddU .ddKp>div{background:#eefaf6!important;border-radius:8px!important;padding:8px 10px!important}
+html body #app #main .ddU .ddKp small{display:block!important;font-size:10px!important;font-weight:700!important;color:#475569!important}
+html body #app #main .ddU .ddKp b{font-size:16px!important;color:#1b2733!important}
+html body #app #main .ddU .ddChip{font-size:9.5px!important;font-weight:800!important;padding:2px 6px!important;border-radius:4px!important}
+html body #app #main .ddU .ddChip.b{background:#E3EEFB!important;color:#1E5FB8!important}html body #app #main .ddU .ddChip.u{background:#e3f4ee!important;color:#12866A!important}html body #app #main .ddU .ddChip.x{background:#fbe7e6!important;color:#D2453F!important}
+html body #app #main .ddU .ddTbl{max-height:420px!important;margin-top:8px!important}
+@media(max-width:760px){html body #app #main .ddU .ddKp{grid-template-columns:1fr 1fr!important}}

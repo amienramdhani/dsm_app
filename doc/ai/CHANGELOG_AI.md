@@ -1638,3 +1638,49 @@ Validation:
 
 ## 2026-12-10 — Fix koreksi region ditolak palsu
 - assets/dsm.js: cek "Region mundur harus disimpan terpisah" salah menganggap data dealer berubah bila ALAMAT di master berisi ganti baris (input HTML membuang ganti baris). Perbandingan sekarang mengabaikan ganti baris.
+
+## 2026-12-10 — KPI per brand: sembunyikan orang tanpa angka
+- assets/dsm.js kpiCompareTableA: baris orang yang di brand itu tidak punya target dan aktual (semua indikator kosong/0) disembunyikan; TOTAL TIM tetap semua orang dengan label "N dari M orang"; kosong semua -> satu baris keterangan. Judul kolom AREA -> SUB REGION di tabel ini.
+
+## 2026-12-10 — KPI: RGM rangkap sales
+- lib/core.php kpi(): KPI RGM (rgmPolicies) hanya dipakai bila yang dinilai tim RGM; baris sales RGM yang merangkap sales (ids = dirinya) memakai set Sales, sama seperti ASM. Test kpi_level_test.php ditambah.
+
+## 2026-12-11 — Atur KPI tidak loncat ke atas
+- assets/dsm.js: v6KEditor membungkus render ulang (v6KEditor0) dengan simpan/kembalikan posisi scroll.
+- assets/ui_rules.js: penjaga scroll global sekarang juga untuk pilihan dropdown (select), bukan cuma checkbox/radio. Versi aset 20261211a.
+
+## 2026-12-11 — Dealer bulk (tambah, edit massal, upload data dealer)
+- Bug No. HP hilang: upload Tambah dealer mengubah judul jadi NO. HP sehingga kolom No. HP tidak terbaca. Sekarang semua upload dealer pakai satu kamus judul (lib/dealer.php dealerHeadsIn_): KODE_DEALER (kode toko) & KODE_DEALER_INDUK (kode induk); nama lama (KODE CUSTOMER, ID_DEALER, KODE_DEALER_UNIQ, KODE_INDUK_DEALER, KODE_UNIQ_CUSTOMER) tetap diterima; judul tidak peka spasi/titik/huruf besar.
+- No. HP dinormalkan (0 depan yang hilang dikembalikan, strip dihapus).
+- Template, export edit massal & download data dealer memakai judul KODE_DEALER / KODE_DEALER_INDUK; pesan tolak memakai istilah yang sama.
+- Tambah satu dealer: KODE_DEALER wajib, KODE_DEALER_INDUK kosong = sama dengan KODE_DEALER.
+- Test: tools/tests/dealer_bulk_test.php.
+
+## 2026-12-11 — Tidak loncat ke atas di semua menu
+- assets/ui_rules.js: selain checkbox/radio/dropdown, klik kartu/tombol yang merender ulang isi halaman tidak lagi melempar halaman ke atas (posisi dikembalikan bila halaman PAGE sama dan bukan klik navigasi; kotak scroll terdekat ikut dijaga). Versi 20261211b.
+
+## 2026-12-11 — Menu PROGRAM (program dealer)
+- Backend lib/api_program.php (tabel dsm_program, dsm_program_dealer): apiProgramList/Detail/Form/Save/Delete. Aktual per induk: ST & OMZET dari cube, SO dari data SO (tanggal upload terakhir). Peringkat = rata-rata % capai (maks 150% per target); TERCAPAI = semua target. Akses: program muncul bila ada peserta di wilayah user; ASM lihat peserta se-RGM, RGM ke atas semua; angka dealer wilayah lain disembunyikan di server.
+- Frontend assets/program.js (desktop + HP sesuai mockup v3 / hp-v2), menu di PANTAU (desktop) & drawer HP; Sales/Telemarketing tidak melihat menu. Panduan: topik p-program.
+- Test: tools/tests/program_test.php.
+
+## 2026-12-11 — Edit massal dealer: kunci fleksibel & kontak
+- validateCustomerBulk_: kunci cukup KODE_DEALER (1 toko) atau KODE_DEALER_INDUK (semua toko induk itu), kode yang tertukar kolom tetap dikenali; kolom tidak ada / sel kosong = tidak diubah; baris salah tidak membatalkan file (daftar ditolak di pratinjau); toko yang muncul berkali-kali digabung.
+- NAMA PIC / No. HP / ALAMAT dari Edit massal & Upload dealer ikut memperbarui kontak yang tampil (override kontak); export memakai kontak yang tampil. Panel terpisah "Update kontak dealer massal" disembunyikan (flag DSM_SHOW_CONTACT_BULK).
+- Upload dealer: file cukup KODE_DEALER atau KODE_DEALER_INDUK; baris induk saja berlaku ke semua toko induk itu.
+- Test: tools/tests/dealer_bulk_db_test.php (butuh MariaDB lokal).
+- Tab Master › Master Dealer memakai download & upload yang sama (judul KODE_DEALER / KODE_DEALER_INDUK). Sync master (syncRead_) juga mengenali judul baru; kunci cukup salah satu (dealerFillKeys_ di lib/dealer.php).
+- Generator ST: baca export master dealer dengan judul baru (KODE_DEALER/KODE_DEALER_INDUK); sheet Template_Dealer paket Lengkapi Master memakai judul baru dan bisa langsung diupload di Upload dealer (bulkReadRows_ memilih sheet Master_Customer atau Template_Dealer).
+
+## 2026-12-11 — Font tabel kegedean
+- assets/dsm.css: aturan umum "#view table tbody td,.modal table tbody td" diturunkan 14,5px→11,5px (HP 13,5px→11px), sama dengan tabel standar (.table-scroll). Penyebab isi tabel modul (No Sale, Program, dll) tampil kegedean.
+
+## 2026-12-11 — Data Dealer satu tempat
+- Panel "Data Dealer · Download & Upload" (mockup dsm-data-dealer-satu.html) menggantikan Tambah dealer (template), Edit massal dealer, dan Upload dealer; mesin = apiDealerUploadStage/Commit (syncMaster_) + daftar per dealer (BARU/DIUBAH/DITOLAK). Panel lama disembunyikan (flag DSM_SHOW_OLD_DEALER_BULK). Tab Master › Master Dealer diarahkan ke Tab Dealer. Merge "Upload Massal Dealer" di admin_revision.js dilepas.
+
+## 2026-12-11 (pagi) · Program multi periode, Approval dealer tutup, reset authenticator, pemilih bulan
+- Program Dealer (lib/api_program.php, assets/program.js): beberapa periode (PER BULAN / BEBAS), target per periode per dealer, ATURAN LULUS semua/minimal N periode, tercapai per periode semua target / minimal 1 target. Detail: tab RINGKASAN PERIODE (LULUS / MENUNGGU / TIDAK LULUS) + tab per periode. Tabel desktop target ke samping (kelompok warna, lipat/buka −/+ diingat per perangkat), kolom ASM & SALES, label "cakupan Anda". DOWNLOAD EXCEL (apiProgramExport) hanya Admin/Super Admin, selalu semua area. Kolom baru dsm_program.periods/rule (ALTER otomatis). Tes: tools/tests/program_test.php (18), program_db_test.php (6, MySQL).
+- Approval (assets/dsm.js, lib/api_tutup.php): chip SEMUA / DEALER TUTUP / KONTAK / TRANSFER, tabel pengajuan dealer tutup dengan ceklis + SETUJUI/TOLAK N TERPILIH (apiDealerTutupProsesMany, satu alasan tolak). Tab Pengajuan di panel Dealer Tutup diganti tautan BUKA APPROVAL untuk admin.
+- Akun pengguna: tombol RESET AUTHENTICATOR (Super Admin, hanya akun yang authenticator-nya aktif; apiAdmin kirim 'tfa').
+- assets/month_picker.js (baru, dimuat index.php): semua input month/date jadi pemilih DSM ("Desember 2026" / "9 Des 2026"), select bulan YYYY-MM diberi label. Upload regional: max bulan/tanggal + LENGKAP SAMPAI ikut BULAN. Atur KPI & Edit Target: opsi bulan berlabel.
+- Beranda: judul SELL THRU/MOD tabel brand tidak putih lagi.

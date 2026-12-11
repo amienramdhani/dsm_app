@@ -14,16 +14,53 @@ function indukLogAppend_(array $pairs, $actor, $reason): void {
     foreach ($pairs as $p) $rows[] = [$now, $p['lama'], $p['baru'], $p['toko'] ?? '', $actor, $reason];
     putTable_(INDUK_LOG, $heads, $rows);
 }
-function uniqHeads_(array $heads): array {
-    return array_map(function ($h) { $t = preg_replace('/\s+/', '_', js_upper(text_($h))); return $t === UNIQ_LABEL || $t === 'KODE_UNIQ' || $t === 'ID_DEALER' ? UNIQ_COL : text_($h); }, $heads);
+/* 11 Des 2026: satu kamus judul kolom dealer untuk semua upload (tambah, edit massal, upload data dealer).
+   Bahasa di file: KODE_DEALER (kode toko unik) & KODE_DEALER_INDUK (kode induk). Nama lama tetap diterima. */
+function dealerHeadKey_($h): string { return trim(preg_replace('/[^A-Z0-9]+/', '_', js_upper(text_($h))), '_'); }
+const DEALER_HEAD_ALIAS = [
+    'KODE_DEALER' => 'ID_DEALER', 'KODE_DEALER_UNIQ' => 'ID_DEALER', 'KODE_UNIQ_DEALER' => 'ID_DEALER', 'KODE_UNIQ_CUSTOMER' => 'ID_DEALER', 'KODE_UNIQ' => 'ID_DEALER', 'ID_DEALER' => 'ID_DEALER', 'KODE_TOKO' => 'ID_DEALER',
+    'KODE_DEALER_INDUK' => 'KODE CUSTOMER', 'KODE_INDUK_DEALER' => 'KODE CUSTOMER', 'KODE_INDUK' => 'KODE CUSTOMER', 'KODE_CUSTOMER' => 'KODE CUSTOMER', 'KODE_CUSTOMER_INDUK' => 'KODE CUSTOMER',
+    'NO_HP' => 'No. HP', 'NOMOR_HP' => 'No. HP', 'NO_HANDPHONE' => 'No. HP', 'HP' => 'No. HP', 'NO_WA' => 'No. HP', 'NO_WHATSAPP' => 'No. HP', 'NO_TELP' => 'No. HP', 'TELEPON' => 'No. HP',
+    'NAMA_DEALER_INDUK' => 'NAMA INDUK CUSTOMER', 'NAMA_INDUK_DEALER' => 'NAMA INDUK CUSTOMER', 'NAMA_INDUK_CUSTOMER' => 'NAMA INDUK CUSTOMER', 'NAMA_INDUK' => 'NAMA INDUK CUSTOMER',
+    'NAMA_DEALER' => 'NAMA CUSTOMER', 'NAMA_CUSTOMER' => 'NAMA CUSTOMER', 'NAMA_TOKO' => 'NAMA CUSTOMER',
+    'NIK_SALES' => 'NIK SALES', 'NAMA_SALES' => 'NAMA SALES', 'SUB_REGION' => 'SUB REGION', 'NAMA_PIC' => 'NAMA PIC',
+];
+const DEALER_HEAD_OUT = ['ID_DEALER' => 'KODE_DEALER', 'KODE CUSTOMER' => 'KODE_DEALER_INDUK'];
+/** Judul kolom file → nama kolom internal (cocokkan juga ke judul Master_Customer tanpa peduli spasi/titik/huruf besar). */
+function dealerHeadsIn_(array $heads, array $known = []): array {
+    $kn = []; foreach ($known as $k) $kn[dealerHeadKey_($k)] = text_($k);
+    return array_map(function ($h) use ($kn) { $t = text_($h); $k = dealerHeadKey_($t); if ($k === '') return $t; return DEALER_HEAD_ALIAS[$k] ?? ($kn[$k] ?? $t); }, $heads);
 }
-function uniqObjects_(array $heads, array $objects): array {
-    $ren = [];
-    foreach ($heads as $h) { $t = preg_replace('/\s+/', '_', js_upper(text_($h))); if (($t === UNIQ_LABEL || $t === 'KODE_UNIQ') && $h !== UNIQ_COL) $ren[$h] = UNIQ_COL; }
+function dealerObjectsIn_(array $heads, array $objects, array $known = []): array {
+    $to = dealerHeadsIn_($heads, $known); $ren = []; foreach ($heads as $i => $h) if ($to[$i] !== $h) $ren[$h] = $to[$i];
     if (!$ren) return $objects;
-    return array_map(function ($o) use ($ren) { $x = []; foreach ($o as $k => $v) $x[$ren[$k] ?? $k] = $v; return $x; }, $objects);
+    return array_map(function ($o) use ($ren) { $x = []; foreach ($o as $k => $v) { $nk = $ren[$k] ?? $k; if (!array_key_exists($nk, $x) || text_($x[$nk]) === '') $x[$nk] = $v; } return $x; }, $objects);
 }
-function uniqOutHeads_(array $heads): array { return array_map(fn($h) => $h === UNIQ_COL ? UNIQ_LABEL : $h, $heads); }
+function dealerHeadsOut_(array $heads): array { return array_map(fn($h) => DEALER_HEAD_OUT[$h] ?? $h, $heads); }
+/** No. HP: Excel sering membuang 0 di depan (81234… → 081234…). */
+function dealerPhone_($v): string {
+    $t = trim(text_($v)); if ($t === '') return '';
+    if (stripos($t, 'e+') !== false) return $t; // angka rusak jadi format ilmiah di Excel: biarkan apa adanya supaya kelihatan
+    $d = preg_replace('/[^0-9+]/', '', $t);
+    if ($d !== '' && preg_match('/^8\d{7,12}$/', $d)) $d = '0' . $d;
+    return $d !== '' ? $d : $t;
+}
+/** Lengkapi kunci baris dealer dari master: KODE_DEALER_INDUK kosong diisi lewat KODE_DEALER; baris induk saja dipecah ke semua toko induk itu. */
+function dealerFillKeys_(array $heads, array $rows): array {
+    if (!in_array('KODE CUSTOMER', $heads, true)) $heads[] = 'KODE CUSTOMER';
+    $g = readGrid_('Master_Customer'); $mi = $g ? array_flip(array_map('text_', $g[0])) : []; $ind = [];
+    if ($g && isset($mi['ID_DEALER'], $mi['KODE CUSTOMER'])) foreach (array_slice($g, 1) as $r) { $a = text_($r[$mi['ID_DEALER']] ?? null); if ($a !== '' && !isset($ind[$a])) $ind[$a] = text_($r[$mi['KODE CUSTOMER']] ?? null); }
+    foreach ($rows as &$o) { $a = text_($o['ID_DEALER'] ?? null); if (text_($o['KODE CUSTOMER'] ?? null) === '' && $a !== '' && isset($ind[$a])) $o['KODE CUSTOMER'] = $ind[$a]; } unset($o);
+    // Baris yang hanya berisi KODE_DEALER_INDUK (dealer lama) = berlaku untuk semua toko induk itu.
+    $stores = []; foreach ($ind as $a => $k) $stores[$k][] = $a;
+    if (!in_array('ID_DEALER', $heads, true)) $heads[] = 'ID_DEALER';
+    $exp = []; foreach ($rows as $o) { $k = text_($o['KODE CUSTOMER'] ?? null); if (text_($o['ID_DEALER'] ?? null) === '' && $k !== '' && isset($stores[$k])) { foreach ($stores[$k] as $a) $exp[] = array_merge($o, ['ID_DEALER' => $a]); } else $exp[] = $o; }
+    $rows = $exp;
+    return [$heads, $rows];
+}
+function uniqHeads_(array $heads): array { return dealerHeadsIn_($heads); }
+function uniqObjects_(array $heads, array $objects): array { return dealerObjectsIn_($heads, $objects); }
+function uniqOutHeads_(array $heads): array { return dealerHeadsOut_($heads); }
 
 // ===== Helper Master_Customer =====
 function mcGrid_(): array {

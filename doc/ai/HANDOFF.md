@@ -873,3 +873,18 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 ## 2026-12-08 · Ditunda: brand NONAKTIF masih muncul di Edit Target
 - Bro Ary melapor brand nonaktif masih muncul (halaman/brand belum disebut). Kode: `apiTargetGet` (lib/api_kpi.php) hanya menyembunyikan brand nonaktif pada kolom kosong; kolom yang dipakai indikator KPI bulan itu atau sudah ada isi target tetap tampil.
 - SELESAI 2026-12-09 (gas Bro Ary): kolom brand nonaktif disembunyikan walau sudah ada isi, KECUALI masih dipakai indikator KPI periode itu; Atur KPI tidak menawarkan brand nonaktif (kecuali sudah dipakai). Lihat CHANGELOG 2026-12-09.
+
+## 2026-12-11 — PROGRAM DEALER (SUDAH DIKERJAKAN 11 Des, cek di server)
+- Mockup: doc/mockup/2026-12-10/dsm-program-dealer-v3.html (desktop) + dsm-program-dealer-hp-v2.html (HP). Menu baru PROGRAM (menu atas desktop, drawer LAINNYA HP).
+- Keputusan: target ST/SO/OMZET atau kombinasi, per brand / type; periode bebas; wilayah NASIONAL atau beberapa REGION (usul: + SUB REGION); peserta PILIH DEALER (checklist + filter Sub Region/Sales/brand/status + PILIH SEMUA HASIL FILTER + tempel Excel) atau SEMUA DEALER DI WILAYAH; hanya Admin/Super Admin yang buat; Sales tidak lihat.
+- Akses: program muncul hanya bila ada peserta di wilayah user; tampil semua peserta se-atasan (ASM: se-RGM; RGM: semua) diurut peringkat (rata-rata % capai, tiap target maks 150%); dealer wilayah sendiri highlight tipis + angka lengkap, dealer lain hanya % (target/aktual/butuh disembunyikan DI SERVER). Strip POSISI SUB REGION.
+- Aktual per induk. SO ikut tanggal upload terakhir. Dealer TERCAPAI = semua target tercapai. ISI SAMA SEMUA: usul hanya isi yang kosong (belum dijawab).
+- WASPADA: checklist/pilihan tidak boleh bikin halaman loncat ke atas.
+
+- Belum: kecualikan dealer tertentu pada mode SEMUA DEALER; form Buat Program di HP (sengaja desktop); notifikasi program.
+
+## 2026-12-11 · Disetujui lalu DIKERJAKAN (gas 09.07): approval dealer tutup, reset authenticator, pemilih bulan, program multi periode + download Excel admin
+- Mockup doc/mockup/2026-12-11/dsm-approval-tutup-reset-2fa.html DISETUJUI:
+  - Pengajuan dealer tutup masuk Admin › Dealer › APPROVAL (chip DEALER TUTUP), ceklis + pilih semua, SETUJUI/TOLAK N TERPILIH (satu alasan tolak untuk semua), kolom KODE | NAMA DEALER (nama saja) | REGION | SUB REGION | DIAJUKAN OLEH (nama · jabatan, tanpa jam) | TANGGAL TUTUP | ALASAN | ST 3 BLN TERAKHIR | AKSI. Tab DEALER TUTUP sisa DAFTAR, UPLOAD/DOWNLOAD, RIWAYAT.
+  - Tombol RESET AUTHENTICATOR di tabel Akun Pengguna (hanya akun yang pakai authenticator, Super Admin; pakai apiResetTfa).
+- Mockup dsm-upload-pilih-bulan.html DISETUJUI: pemilih bulan/tanggal DSM untuk Upload regional + semua kolom bulan (format "Desember 2026", mis. BULAN di Atur KPI).
