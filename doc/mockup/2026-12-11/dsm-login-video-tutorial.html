@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · Video tutorial di halaman login</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#eef2f6;color:#1b2733;font-size:12px}
+.wrap{max-width:1300px;margin:0 auto;padding:18px}
+h1{font-size:15px;margin:0 0 4px}.sub{color:#64748b;font-size:11px}
+.lbl{font-size:10px;font-weight:700;color:#64748b;letter-spacing:.5px;margin:18px 0 8px}
+.cols{display:grid;grid-template-columns:1fr 1fr 390px;gap:16px;align-items:start}
+.bg{background:linear-gradient(180deg,#f6f9fd,#eaf2fb);border-radius:14px;padding:26px 20px;display:flex;justify-content:center}
+.card{background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(16,57,78,.08);padding:26px 26px 20px;width:100%;max-width:360px}
+.card h2{font-size:22px;color:#13334d;margin:0 0 4px;letter-spacing:-.3px}.card p.d{color:#64748b;font-size:11.5px;margin:0 0 16px;line-height:1.5}
+.inp{height:44px;border:1px solid #d7e1ec;border-radius:10px;display:flex;align-items:center;padding:0 14px;color:#64748b;font-size:13px;margin-bottom:12px;gap:10px;background:#fbfdff}
+.inp .r{margin-left:auto;font-size:11px;font-weight:700;color:#64748b}
+.go{height:46px;border-radius:10px;background:linear-gradient(90deg,#1b6fb8,#2a92d4);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 6px 14px #1b6fb833}
+.hint{color:#64748b;font-size:10.5px;text-align:center;margin:10px 0 0}
+.vid{margin-top:14px;border:1px solid #cfe0f5;background:#f3f8ff;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;cursor:pointer;transition:.15s}
+.vid:hover{border-color:#1b6fb8;background:#eaf3ff}
+.vid .pl{width:34px;height:34px;border-radius:8px;background:#D2453F;display:flex;align-items:center;justify-content:center;flex:0 0 34px}
+.vid .pl i{width:0;height:0;border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.vid b{display:block;font-size:11.5px;color:#13334d;text-transform:uppercase;letter-spacing:.2px}.vid small{font-size:10.5px;color:#64748b}
+.code{display:flex;gap:6px;justify-content:center;margin:6px 0 12px}.code span{width:38px;height:46px;border:1px solid #d7e1ec;border-radius:9px;background:#fbfdff}
+.lk{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#1b6fb8;cursor:pointer;margin-top:10px}
+.lk .pl{width:18px;height:18px;border-radius:5px;background:#D2453F;display:inline-flex;align-items:center;justify-content:center}.lk .pl i{width:0;height:0;border-left:6px solid #fff;border-top:4px solid transparent;border-bottom:4px solid transparent;margin-left:2px}
+.ov{position:fixed;inset:0;background:rgba(10,30,50,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}.ov.on{display:flex}
+.md{background:#fff;border-radius:14px;width:min(860px,100%);overflow:hidden;box-shadow:0 20px 50px #0006}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 16px;gap:10px}.mh b{font-size:13px;color:#13334d;text-transform:uppercase}.mh small{display:block;color:#64748b;font-size:10.5px;margin-top:2px}
+.x{border:0;background:#eef2f6;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:14px}
+.player{position:relative;aspect-ratio:16/9;background:#0b0f14;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:12px}
+.player .big{width:68px;height:48px;border-radius:12px;background:#ff0000;display:flex;align-items:center;justify-content:center}.player .big i{width:0;height:0;border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:4px}
+.player small{position:absolute;bottom:10px;left:12px;color:#94a3b8;font-size:10.5px}
+.mf{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:10px 16px}
+.mf a{font-size:11px;font-weight:700;color:#1b6fb8;text-decoration:none}.bt{height:32px;padding:0 14px;border:1px solid #cfd8e3;border-radius:6px;background:#fff;font-size:10.5px;font-weight:800;cursor:pointer;text-transform:uppercase}
+.adm{background:#fff;border:1px solid #d3dbe4;border-radius:10px;padding:12px 14px;max-width:760px}
+.adm h3{font-size:12px;margin:0;text-transform:uppercase}.adm .s{color:#64748b;font-size:10.5px;margin:2px 0 10px}
+.row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.f{display:flex;flex-direction:column;gap:3px}.f>span{font-size:9.5px;font-weight:800;color:#475569;text-transform:uppercase}
+.in{height:32px;border:1px solid #cfd8e3;border-radius:6px;padding:0 10px;font-size:11px}
+.sw{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700}.sw i{width:30px;height:17px;border-radius:9px;background:#12866A;position:relative}.sw i:after{content:'';position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.bp{height:32px;padding:0 14px;border-radius:6px;background:#10394E;color:#fff;border:0;font-size:10.5px;font-weight:800;text-transform:uppercase}
+@media(max-width:1100px){.cols{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>Mockup · Video tutorial di halaman login</h1>
+<div class="sub">Klik kartu / tautan video untuk membuka popup. Video YouTube diputar di dalam DSM (tidak pindah ke aplikasi YouTube).</div>
+
+<div class="cols">
+ <div><div class="lbl">1 · LOGIN (DESKTOP & HP SAMA) — KARTU VIDEO DI BAWAH TOMBOL MASUK</div>
+  <div class="bg"><div class="card"><h2>Masuk ke DSM</h2><p class="d">Gunakan akun terdaftar untuk mengakses dashboard.</p>
+   <div class="inp">👤&nbsp; NIK / Username</div><div class="inp">🔒&nbsp; PIN<span class="r">Lihat</span></div><div class="go">Masuk →</div>
+   <p class="hint">Lupa PIN atau belum terdaftar? Hubungi admin untuk reset.</p>
+   <div class="vid" data-open><span class="pl"><i></i></span><span><b>Video tutorial login</b><small>Cara masuk & pakai Authenticator · 3 menit</small></span></div>
+  </div></div></div>
+ <div><div class="lbl">2 · LANGKAH AUTHENTICATOR (MASUKKAN KODE / DAFTAR) — TAUTAN KECIL</div>
+  <div class="bg"><div class="card"><h2>Kode Authenticator</h2><p class="d">Buka aplikasi Google Authenticator di HP, lalu masukkan 6 angka untuk DSM.</p>
+   <div class="code"><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="go">Verifikasi →</div>
+   <div style="text-align:center"><span class="lk" data-open><span class="pl"><i></i></span>Belum paham? Tonton video tutorial</span></div>
+  </div></div></div>
+ <div><div class="lbl">3 · HP (390PX)</div>
+  <div class="bg" style="padding:16px 10px"><div class="card" style="padding:20px 18px"><h2 style="font-size:19px">Masuk ke DSM</h2><p class="d">Gunakan akun terdaftar untuk mengakses dashboard.</p>
+   <div class="inp">NIK / Username</div><div class="inp">PIN<span class="r">Lihat</span></div><div class="go">Masuk →</div>
+   <div class="vid" data-open><span class="pl"><i></i></span><span><b>Video tutorial login</b><small>Cara masuk & pakai Authenticator</small></span></div>
+  </div></div></div>
+</div>
+
+<div class="lbl">4 · ADMIN › SISTEM › VIDEO TUTORIAL LOGIN (SUPER ADMIN) — GANTI LINK TANPA DEPLOY</div>
+<div class="adm"><h3>Video tutorial login</h3><div class="s">Tampil di halaman login dan di langkah Authenticator</div>
+ <div class="row"><div class="f" style="flex:1;min-width:280px"><span>Link YouTube</span><input class="in" value="https://youtu.be/xxxxxxxxxxx"></div><div class="f" style="width:200px"><span>Keterangan singkat</span><input class="in" value="Cara masuk & pakai Authenticator · 3 menit"></div><div class="f"><span>Tampilkan</span><span class="sw"><i></i>AKTIF</span></div><button class="bp">SIMPAN</button></div>
+</div>
+</div>
+
+<div class="ov" id="ov"><div class="md"><div class="mh"><div><b>Video tutorial login DSM</b><small>Cara masuk & pakai Authenticator</small></div><button class="x" data-close>✕</button></div>
+ <div class="player"><span class="big"><i></i></span><small>(Di aplikasi: video YouTube diputar di sini)</small></div>
+ <div class="mf"><a href="#" onclick="return false">Buka di YouTube ↗</a><button class="bt" data-close>TUTUP</button></div></div></div>
+<script>
+document.querySelectorAll('[data-open]').forEach(e=>e.onclick=()=>ov.classList.add('on'));
+ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-close]'))ov.classList.remove('on');};
+</script></body></html>

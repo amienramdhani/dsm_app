@@ -392,3 +392,11 @@ G.topics.push({id:'p-program',group:'program',title:'Program Dealer',roles:['ASM
   ['SO','Aktual SO mengikuti tanggal upload SO terakhir, bisa telat beberapa hari dibanding ST.']],
  kasus:[]});
 })();
+
+/* 11 Des 2026: Video tutorial login */
+(function(){const G=window.DSM_GUIDE;if(!G||G.topics.some(t=>t.id==='a-login-video'))return;
+G.topics.push({id:'a-login-video',group:'admin',title:'Video tutorial login',roles:['SUPER ADMIN'],ik:'▶',sub:'Link video & kontak admin di halaman login',tag:'BARU',
+ intro:'Di halaman login dan langkah Authenticator ada kartu VIDEO TUTORIAL LOGIN. Video YouTube diputar di popup DSM (versi HP & desktop), lengkap dengan keterangan dan kontak admin WhatsApp.',
+ langkah:{'Mengatur (Super Admin)':['Buka Admin › Sistem › Video tutorial login.','Isi link YouTube versi HP dan versi desktop (video harus Publik atau Tidak publik, bukan Pribadi).','Isi keterangan dan kontak admin (label, nama, nomor WA), pilih AKTIF, lalu SIMPAN. Langsung tampil tanpa deploy.']},
+ baca:[['Versi otomatis','Dibuka dari HP: video HP; dari laptop: video desktop. Bisa pindah lewat tab.'],['Kontak admin','Klik kartu WA untuk langsung chat WhatsApp.']],kasus:[]});
+})();

@@ -303,3 +303,33 @@ function securityBanner_(array $u, array $db): array {
     $rows = securityRows_($u, $db);
     return ['locked' => count(array_filter($rows, fn($r) => $r['lockLeftMs'] > 0)), 'off' => tfa_off_() ? 0 : count(array_filter($rows, fn($r) => $r['tfa'] === 'off'))];
 }
+
+/* ===== 11 Des 2026: VIDEO TUTORIAL LOGIN (mockup doc/mockup/2026-12-11/dsm-login-video-tutorial-v2.html) =====
+   Disimpan di _props LOGIN_VIDEO. Dibaca tanpa login (halaman login), diubah Super Admin. */
+function loginVideoYt_(string $u): string {
+    $u = trim($u); if ($u === '') return '';
+    if (preg_match('~^[A-Za-z0-9_-]{11}$~', $u)) return $u;
+    if (preg_match('~(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/|v/))([A-Za-z0-9_-]{11})~', $u, $m)) return $m[1];
+    return '';
+}
+function loginVideoWa_(string $n): string { $d = preg_replace('/\D+/', '', $n); if ($d === '') return ''; if ($d[0] === '0') $d = '62' . substr($d, 1); elseif ($d[0] === '8') $d = '62' . $d; return $d; }
+function loginVideoCfg_(): array {
+    $c = json_decode(prop_get_('LOGIN_VIDEO') ?? '', true); $c = is_array($c) ? $c : [];
+    return ['on' => !empty($c['on']), 'hp' => (string) ($c['hp'] ?? ''), 'dk' => (string) ($c['dk'] ?? ''), 'ket' => (string) ($c['ket'] ?? ''), 'kontak' => array_values(array_filter((array) ($c['kontak'] ?? []), 'is_array'))];
+}
+function apiLoginVideo() {
+    $c = loginVideoCfg_(); $hp = loginVideoYt_($c['hp']); $dk = loginVideoYt_($c['dk']);
+    if (!$c['on'] || ($hp === '' && $dk === '')) return ['on' => false];
+    return ['on' => true, 'hp' => $hp, 'dk' => $dk, 'ket' => $c['ket'], 'kontak' => array_map(fn($k) => ['label' => (string) ($k['label'] ?? ''), 'nama' => (string) ($k['nama'] ?? ''), 'hp' => (string) ($k['hp'] ?? ''), 'wa' => loginVideoWa_((string) ($k['hp'] ?? ''))], $c['kontak'])];
+}
+function apiLoginVideoAdmin($token) { $u = guard_($token); if (($u['role'] ?? '') !== 'SUPER ADMIN') fail_('Hanya Super Admin.'); return loginVideoCfg_(); }
+function apiLoginVideoSave($token, $cfg) {
+    $u = guard_($token); if (($u['role'] ?? '') !== 'SUPER ADMIN') fail_('Hanya Super Admin.'); demoAssertWritable_($token);
+    $c = is_array($cfg) ? $cfg : []; $hp = mb_substr(trim((string) ($c['hp'] ?? '')), 0, 300); $dk = mb_substr(trim((string) ($c['dk'] ?? '')), 0, 300);
+    if ($hp !== '' && loginVideoYt_($hp) === '') fail_('Link video HP bukan link YouTube yang valid.');
+    if ($dk !== '' && loginVideoYt_($dk) === '') fail_('Link video desktop bukan link YouTube yang valid.');
+    $k = []; foreach (array_slice((array) ($c['kontak'] ?? []), 0, 30) as $x) { if (!is_array($x)) continue; $row = ['label' => mb_substr(trim((string) ($x['label'] ?? '')), 0, 60), 'nama' => mb_substr(trim((string) ($x['nama'] ?? '')), 0, 60), 'hp' => mb_substr(trim((string) ($x['hp'] ?? '')), 0, 30)]; if ($row['hp'] === '' && $row['nama'] === '') continue; if ($row['hp'] !== '' && strlen(preg_replace('/\D+/', '', $row['hp'])) < 8) fail_('Nomor WA ' . $row['nama'] . ' tidak valid.'); $k[] = $row; }
+    $out = ['on' => !empty($c['on']), 'hp' => $hp, 'dk' => $dk, 'ket' => mb_substr(trim((string) ($c['ket'] ?? '')), 0, 600), 'kontak' => $k];
+    prop_set_('LOGIN_VIDEO', json_encode($out, JSON_UNESCAPED_UNICODE)); audit_($u['nik'], 'LOGIN_VIDEO_SAVE', ($out['on'] ? 'AKTIF' : 'NONAKTIF') . ' · ' . count($k) . ' kontak');
+    return $out;
+}
