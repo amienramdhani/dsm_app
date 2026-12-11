@@ -16,7 +16,7 @@ function prgSchema_(): void {
     static $done = false; if ($done) return;
     db_()->exec("CREATE TABLE IF NOT EXISTS dsm_program (id VARCHAR(40) NOT NULL PRIMARY KEY, nama VARCHAR(200) NOT NULL, start CHAR(10) NOT NULL, end CHAR(10) NOT NULL, regions TEXT NOT NULL, mode VARCHAR(10) NOT NULL DEFAULT 'PICK', targets TEXT NOT NULL, allvals TEXT NULL, note VARCHAR(500) NOT NULL DEFAULT '', status VARCHAR(20) NOT NULL DEFAULT 'AKTIF', actor VARCHAR(100) NOT NULL DEFAULT '', created_at VARCHAR(40) NOT NULL DEFAULT '', updated_at VARCHAR(40) NOT NULL DEFAULT '') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     db_()->exec("CREATE TABLE IF NOT EXISTS dsm_program_dealer (program_id VARCHAR(40) NOT NULL, dealer VARCHAR(100) NOT NULL, vals TEXT NOT NULL, PRIMARY KEY (program_id, dealer)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-    foreach (['periods' => 'TEXT NULL', 'rule' => 'TEXT NULL'] as $c => $def) {
+    foreach (['periods' => 'TEXT NULL', 'rule' => 'TEXT NULL', 'reward' => 'TEXT NULL'] as $c => $def) {
         $q = db_()->query("SHOW COLUMNS FROM dsm_program LIKE " . db_()->quote($c));
         if (!$q->fetch()) db_()->exec("ALTER TABLE dsm_program ADD COLUMN `$c` $def");
     }
@@ -43,7 +43,8 @@ function prgLoad_(?string $id = null): array {
     foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) {
         $out[$r['id']] = ['id' => $r['id'], 'nama' => $r['nama'], 'start' => $r['start'], 'end' => $r['end'], 'regions' => json_decode($r['regions'] ?: '[]', true) ?: [], 'mode' => $r['mode'],
             'targets' => json_decode($r['targets'] ?: '[]', true) ?: [], 'allvals' => json_decode($r['allvals'] ?: '[]', true) ?: [], 'note' => $r['note'], 'status' => $r['status'], 'actor' => $r['actor'], 'dealers' => [],
-            'periods' => json_decode($r['periods'] ?? '' ?: '[]', true) ?: [], 'rule' => (json_decode($r['rule'] ?? '' ?: '[]', true) ?: []) + ['at' => 'ALL', 'min' => 0, 'per' => 'ALL']];
+            'periods' => json_decode($r['periods'] ?? '' ?: '[]', true) ?: [], 'rule' => (json_decode($r['rule'] ?? '' ?: '[]', true) ?: []) + ['at' => 'ALL', 'min' => 0, 'per' => 'ALL'],
+            'reward' => prgRewardNorm_(json_decode($r['reward'] ?? '' ?: '[]', true) ?: [])];
     }
     if ($out) {
         $ids = array_keys($out); $s = db_()->prepare('SELECT program_id, dealer, vals FROM dsm_program_dealer WHERE program_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')'); $s->execute($ids);
@@ -81,9 +82,14 @@ function prgCut_(array $db, string $basis): string {
     return $cuts ? max($cuts) : '';
 }
 function prgMonths_(string $a, string $b): array { $o = []; $m = substr($a, 0, 7); $e = substr($b, 0, 7); while ($m <= $e && count($o) < 36) { $o[] = $m; $m = date('Y-m', strtotime($m . '-01 +1 month')); } return $o; }
+function prgBrands_(array $t): array {
+    $bs = array_values(array_filter(array_map(fn($x) => js_upper(text_($x)), (array) ($t['brands'] ?? [])), fn($x) => $x !== '' && $x !== 'ALL'));
+    if (!$bs) { $b = js_upper(text_($t['brand'] ?? 'ALL')); if ($b !== '' && $b !== 'ALL') $bs = [$b]; }
+    return $bs;
+}
 function prgMatch_(array $t, string $brand, string $type): bool {
-    $b = js_upper(text_($t['brand'] ?? 'ALL'));
-    if ($b !== '' && $b !== 'ALL' && $b !== js_upper($brand)) return false;
+    $bs = prgBrands_($t);
+    if ($bs && !in_array(js_upper($brand), $bs, true)) return false;
     $ty = $t['types'] ?? []; if (!$ty) return true;
     return in_array(js_upper($type), array_map('js_upper', $ty), true);
 }
@@ -170,7 +176,7 @@ function prgCalc1_(array $db, array $prog, array $u): ?array {
     $meRows = array_values(array_filter($rows, fn($r) => $r['me']));
     $avgAll = $rows ? array_sum(array_column($rows, 'avg')) / count($rows) : 0;
     return ['id' => $prog['id'], 'nama' => $prog['nama'], 'start' => $prog['start'], 'end' => $prog['end'], 'regions' => $prog['regions'] ?: ['NASIONAL'], 'mode' => $prog['mode'], 'note' => $prog['note'],
-        'targets' => array_map(fn($t) => ['basis' => $t['basis'], 'brand' => $t['brand'], 'types' => $t['types'] ?? [], 'label' => prgLabel_($t)], $prog['targets']),
+        'targets' => array_map(fn($t) => ['basis' => $t['basis'], 'brand' => $t['brand'] ?? 'ALL', 'brands' => prgBrands_($t), 'types' => $t['types'] ?? [], 'label' => prgLabel_($t)], $prog['targets']),
         'clock' => $clk, 'full' => $full, 'rows' => $rows, 'total' => array_map(fn($x) => $x + ['need' => ($clk['left'] && $clk['state'] === 'BERJALAN' && $x['t'] > $x['a']) ? ($x['t'] - $x['a']) / $clk['left'] : null], $tot), 'pos' => $posList, 'posKey' => $grpKey, 'myGroups' => array_keys($myGroups),
         'peserta' => count($full ? $rows : $meRows), 'tercapai' => count(array_filter($full ? $rows : $meRows, fn($r) => $r['ok'])), 'semua' => count($rows), 'semuaTercapai' => $tercapai, 'avg' => round($avgAll, 1)];
 }
@@ -178,10 +184,58 @@ function prgAsm_(array $pp, ?array $p): string {
     $g = 0; while ($p && $g++ < 6) { $a = (string) ($p['atasan'] ?? ''); if ($a === '' || !isset($pp[$a])) return ''; $p = $pp[$a]; if (($p['role'] ?? '') === 'ASM') return text_($p['nama'] ?? null); if (in_array($p['role'] ?? '', ['RGM', 'HEAD OF SALES'], true)) return ''; }
     return '';
 }
+/** REWARD (11 Des 2026, mockup dsm-program-reward-brand-v2 + dsm-program-detail-reward):
+ *  type P = % dari OMZET aktual brand program, U = Rp per unit ST aktual, R = Rp tetap, T = hadiah (teks).
+ *  groups = [{n:'REWARD 1', v:'1'}], map = dealer => index group (mode SEMUA DEALER: semua pakai REWARD 1).
+ *  Dibayar bila dealer TERCAPAI (satu periode) / LULUS (beberapa periode). Angka hanya untuk dealer cakupan user. */
+function prgRewardNorm_(array $r): array {
+    $t = in_array($r['type'] ?? '', ['P', 'U', 'R', 'T'], true) ? $r['type'] : 'P';
+    $g = []; foreach ((array) ($r['groups'] ?? []) as $x) { $n = mb_substr(text_($x['n'] ?? ''), 0, 40); $v = mb_substr(text_($x['v'] ?? ''), 0, 80); if ($n !== '') $g[] = ['n' => $n, 'v' => $v]; }
+    $m = []; foreach ((array) ($r['map'] ?? []) as $d => $i) if (is_numeric($i) && (int) $i >= 0 && (int) $i < count($g)) $m[(string) $d] = (int) $i;
+    return ['type' => $t, 'groups' => $g, 'map' => $m];
+}
+function prgRewardClean_($in, array $dealers, string $mode): array {
+    $r = prgRewardNorm_(is_array($in) ? $in : []);
+    if (count($r['groups']) > 20) fail_('Maksimal 20 REWARD per program.');
+    foreach ($r['groups'] as $g) if ($r['type'] !== 'T' && $g['v'] !== '' && prgNum_($g['v']) === null) fail_('Nilai ' . $g['n'] . ' harus angka.');
+    if ($mode !== 'ALL') { $ok = array_flip(array_map('strval', $dealers)); $r['map'] = array_filter($r['map'], fn($d) => isset($ok[(string) $d]), ARRAY_FILTER_USE_KEY); } else $r['map'] = [];
+    return $r;
+}
+/** Basis reward per dealer selama seluruh program: omzet & unit ST semua brand program (gabungan brand semua target). */
+function prgRewardBase_(array $db, array $prog, array $dealers, string $start, string $end): array {
+    $set = array_flip($dealers); $bs = []; $all = false; foreach ($prog['targets'] as $t) { $b = prgBrands_($t); if (!$b) $all = true; foreach ($b as $x) $bs[$x] = 1; }
+    $cut = prgCut_($db, 'ST'); $to = $cut !== '' && $cut < $end ? $cut : $end; $out = [];
+    foreach (prgMonths_($start, $to) as $m) foreach ($db['cubes'][$m] ?? [] as $r) {
+        $d = (string) $r['date']; if ($d < $start || $d > $to) continue;
+        if (!$all && !isset($bs[js_upper((string) $r['brand'])])) continue;
+        $ind = (string) custInduk_($db['meta'], $r['customer']); if (!isset($set[$ind])) continue;
+        $out[$ind]['a'] = ($out[$ind]['a'] ?? 0) + (float) $r['a']; $out[$ind]['q'] = ($out[$ind]['q'] ?? 0) + (float) $r['q'];
+    }
+    return $out;
+}
+function prgRewardApply_(array $db, array $prog, array &$c): void {
+    $rw = $prog['reward'] ?? ['type' => 'P', 'groups' => [], 'map' => []]; $c['reward'] = ['type' => $rw['type'], 'groups' => $rw['groups']];
+    if (!$rw['groups']) return;
+    $multi = !empty($c['multi']); $key = $multi ? 'summary' : 'rows'; $ids = [];
+    foreach ($c[$key] as $r) if ($c['full'] || $r['me']) $ids[] = (string) $r['id'];
+    $base = $ids ? prgRewardBase_($db, $prog, $ids, $c['start'], $c['end']) : [];
+    $tot = 0; $totBase = 0;
+    foreach ($c[$key] as &$r) {
+        if (!($c['full'] || $r['me'])) continue;
+        $gi = $prog['mode'] === 'ALL' ? 0 : ($rw['map'][(string) $r['id']] ?? null);
+        if ($gi === null || !isset($rw['groups'][$gi])) { $r['rw'] = null; continue; }
+        $g = $rw['groups'][$gi]; $v = prgNum_($g['v']) ?? 0; $b = $base[(string) $r['id']] ?? ['a' => 0, 'q' => 0];
+        $bv = $rw['type'] === 'U' ? $b['q'] : $b['a']; $won = $multi ? ($r['hasil'] === 'LULUS') : $r['ok'];
+        $est = !$won || $rw['type'] === 'T' ? 0 : ($rw['type'] === 'P' ? $v / 100 * $b['a'] : ($rw['type'] === 'U' ? $v * $b['q'] : $v));
+        $r['rw'] = ['g' => $g['n'], 'v' => $g['v'], 'base' => round($bv, 2), 'est' => round($est), 'won' => $won];
+        $tot += $est; $totBase += $bv;
+    } unset($r);
+    $c['rewardTot'] = round($tot); $c['rewardBase'] = round($totBase, 2);
+}
 /** Program satu periode = prgCalc1_. Beberapa periode: hitung per periode + ringkasan LULUS / MENUNGGU / TIDAK LULUS sesuai aturan. */
 function prgCalc_(array $db, array $prog, array $u): ?array {
     $P = $prog['periods'] ?? [];
-    if (count($P) < 2) { $c = prgCalc1_($db, $prog, $u); return $c ? $c + ['multi' => false] : null; }
+    if (count($P) < 2) { $c = prgCalc1_($db, $prog, $u); if (!$c) return null; $c['multi'] = false; prgRewardApply_($db, $prog, $c); return $c; }
     $base = prgCalc1_($db, ['_p' => 0] + array_merge($prog, ['start' => $P[0]['start'], 'end' => $P[0]['end']]), $u);
     $per = []; $any = false; $sum = [];
     foreach ($P as $k => $x) {
@@ -211,14 +265,15 @@ function prgCalc_(array $db, array $prog, array $u): ?array {
     $cur = 0; foreach ($per as $k => $x) if ($x['calc'] && $x['calc']['clock']['state'] !== 'AKAN DATANG') $cur = $k;
     $cc = $per[$cur]['calc'] ?: ($base ?: []);
     $meRows = array_filter($rows, fn($r) => $full || $r['me']);
-    return ['id' => $prog['id'], 'nama' => $prog['nama'], 'start' => $P[0]['start'], 'end' => $P[$n - 1]['end'], 'regions' => $prog['regions'] ?: ['NASIONAL'], 'mode' => $prog['mode'], 'note' => $prog['note'],
+    $out = ['id' => $prog['id'], 'nama' => $prog['nama'], 'start' => $P[0]['start'], 'end' => $P[$n - 1]['end'], 'regions' => $prog['regions'] ?: ['NASIONAL'], 'mode' => $prog['mode'], 'note' => $prog['note'],
         'targets' => $cc['targets'] ?? [], 'clock' => $clk, 'full' => $full, 'multi' => true, 'rule' => $rule, 'periods' => $per, 'cur' => $cur, 'summary' => $rows,
         'rows' => [], 'total' => $cc['total'] ?? [], 'pos' => $cc['pos'] ?? [], 'posKey' => $cc['posKey'] ?? 'region', 'myGroups' => $cc['myGroups'] ?? [],
         'peserta' => count($meRows), 'tercapai' => $cntMe['LULUS'], 'lulus' => $cntMe['LULUS'], 'menunggu' => $cntMe['MENUNGGU'], 'gagal' => $cntMe['TIDAK LULUS'], 'semua' => count($rows), 'semuaTercapai' => $cnt['LULUS']];
+    prgRewardApply_($db, $prog, $out); return $out;
 }
 function prgLabel_(array $t): string {
-    $ty = $t['types'] ?? []; $b = js_upper(text_($t['brand'] ?? 'ALL'));
-    return $t['basis'] . ' ' . ($b === 'ALL' ? 'SEMUA BRAND' : $b) . ($ty ? ' ' . (count($ty) <= 3 ? implode('+', $ty) : count($ty) . ' TYPE') : '');
+    $ty = $t['types'] ?? []; $bs = prgBrands_($t);
+    return $t['basis'] . ' ' . (!$bs ? 'SEMUA BRAND' : implode('+', $bs)) . ($ty ? ' ' . (count($ty) <= 3 ? implode('+', $ty) : count($ty) . ' TYPE') : '');
 }
 
 function apiProgramList($token) {
@@ -283,7 +338,8 @@ function prgClean_(array $in, array $db): array {
     $T = [];
     foreach ((array) ($in['targets'] ?? []) as $t) {
         $b = js_upper(text_($t['basis'] ?? null)); if (!in_array($b, PRG_BASIS, true)) fail_('Basis target harus ST, SO, atau OMZET.');
-        $T[] = ['basis' => $b, 'brand' => js_upper(text_(js_or($t['brand'] ?? null, 'ALL'))), 'types' => array_values(array_unique(array_filter(array_map(fn($x) => text_($x), (array) ($t['types'] ?? [])), fn($x) => $x !== '')))];
+        $bs = prgBrands_((array) $t); if (count($bs) > 20) fail_('Maksimal 20 brand per target.');
+        $T[] = ['basis' => $b, 'brand' => count($bs) === 1 ? $bs[0] : 'ALL', 'brands' => $bs, 'types' => array_values(array_unique(array_filter(array_map(fn($x) => text_($x), (array) ($t['types'] ?? [])), fn($x) => $x !== '')))];
     }
     if (!$T || count($T) > 10) fail_('Isi 1–10 target program.');
     $mode = text_($in['mode'] ?? 'PICK') === 'ALL' ? 'ALL' : 'PICK';
@@ -301,7 +357,7 @@ function prgClean_(array $in, array $db): array {
         if (!$dealers) fail_('Pilih minimal satu dealer dan isi nilai targetnya.');
         if (count($dealers) > 5000) fail_('Maksimal 5.000 dealer per program.');
     }
-    return ['nama' => $nama, 'start' => $s, 'end' => $e, 'regions' => $regs, 'mode' => $mode, 'targets' => $T, 'allvals' => $allvals, 'dealers' => $dealers, 'note' => mb_substr(text_($in['note'] ?? null), 0, 500), 'periods' => $P, 'rule' => $rule];
+    return ['nama' => $nama, 'start' => $s, 'end' => $e, 'regions' => $regs, 'mode' => $mode, 'targets' => $T, 'allvals' => $allvals, 'dealers' => $dealers, 'note' => mb_substr(text_($in['note'] ?? null), 0, 500), 'periods' => $P, 'rule' => $rule, 'reward' => prgRewardClean_($in['reward'] ?? null, array_keys($dealers), $mode)];
 }
 function apiProgramSave($token, $input, $reason = null) {
     return with_lock_(function () use ($token, $input) {
@@ -310,11 +366,11 @@ function apiProgramSave($token, $input, $reason = null) {
         try {
             if ($id !== '') {
                 $old = prgLoad_($id)[$id] ?? null; if (!$old) fail_('Program tidak ditemukan.');
-                $pdo->prepare('UPDATE dsm_program SET nama=?,start=?,end=?,regions=?,mode=?,targets=?,allvals=?,note=?,periods=?,rule=?,updated_at=? WHERE id=?')->execute([$c['nama'], $c['start'], $c['end'], json_encode($c['regions']), $c['mode'], json_encode($c['targets']), json_encode($c['allvals']), $c['note'], json_encode($c['periods']), json_encode($c['rule']), $now, $id]);
+                $pdo->prepare('UPDATE dsm_program SET nama=?,start=?,end=?,regions=?,mode=?,targets=?,allvals=?,note=?,periods=?,rule=?,reward=?,updated_at=? WHERE id=?')->execute([$c['nama'], $c['start'], $c['end'], json_encode($c['regions']), $c['mode'], json_encode($c['targets']), json_encode($c['allvals']), $c['note'], json_encode($c['periods']), json_encode($c['rule']), json_encode($c['reward']), $now, $id]);
                 $pdo->prepare('DELETE FROM dsm_program_dealer WHERE program_id=?')->execute([$id]);
             } else {
                 $id = 'PRG' . substr(str_replace('-', '', uuid_()), 0, 12);
-                $pdo->prepare('INSERT INTO dsm_program (id,nama,start,end,regions,mode,targets,allvals,note,status,actor,created_at,updated_at,periods,rule) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([$id, $c['nama'], $c['start'], $c['end'], json_encode($c['regions']), $c['mode'], json_encode($c['targets']), json_encode($c['allvals']), $c['note'], 'AKTIF', $u['nik'], $now, $now, json_encode($c['periods']), json_encode($c['rule'])]);
+                $pdo->prepare('INSERT INTO dsm_program (id,nama,start,end,regions,mode,targets,allvals,note,status,actor,created_at,updated_at,periods,rule,reward) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([$id, $c['nama'], $c['start'], $c['end'], json_encode($c['regions']), $c['mode'], json_encode($c['targets']), json_encode($c['allvals']), $c['note'], 'AKTIF', $u['nik'], $now, $now, json_encode($c['periods']), json_encode($c['rule']), json_encode($c['reward'])]);
             }
             if ($c['dealers']) { $st = $pdo->prepare('INSERT INTO dsm_program_dealer (program_id,dealer,vals) VALUES (?,?,?)'); foreach ($c['dealers'] as $d => $v) $st->execute([$id, $d, json_encode($v)]); }
             $pdo->commit();
@@ -352,27 +408,34 @@ function prgExportBook_(array $c): Blob {
     $ID = ['PERINGKAT', 'KODE_DEALER_INDUK', 'NAMA DEALER', 'REGION', 'SUB REGION', 'ASM', 'SALES'];
     $idv = fn($r) => [$r['rank'], $r['id'], $r['nama'], $r['region'], $r['sub'], $r['asm'], $r['sales2']];
     $r1 = fn($v) => $v === null ? '' : round((float) $v, 1);
-    $one = function (WbSheet $sh, array $x, string $stLbl) use ($ID, $idv, $r1) {
+    $RW = $c['reward'] ?? ['type' => 'P', 'groups' => []]; $hasRw = !empty($RW['groups']);
+    $rwH = $hasRw ? ['REWARD', 'NILAI', $RW['type'] === 'U' ? 'ST AKTUAL' : 'OMZET AKTUAL', 'EST. REWARD'] : [];
+    $rwV = function ($r) use ($hasRw, $RW) { if (!$hasRw) return []; $w = $r['rw'] ?? null; if (!$w) return ['TANPA REWARD', '', '', '']; return [$w['g'], $RW['type'] === 'P' ? $w['v'] . '%' : $w['v'], $w['base'], $RW['type'] === 'T' ? ($w['won'] ? $w['v'] : '') : $w['est']]; };
+    $one = function (WbSheet $sh, array $x, string $stLbl, bool $withRw) use ($ID, $idv, $r1, $rwH, $rwV) {
         $heads = array_merge($ID, [$stLbl]); $groups = array_fill(0, count($heads), '');
         foreach ($x['targets'] as $t) { $groups[] = $t['label']; array_push($groups, '', '', '', '', ''); array_push($heads, 'TARGET', 'AKTUAL', '% CAPAI', '% PROYEKSI', 'BUTUH / HARI', 'STATUS'); }
         $rows = [];
         foreach ($x['rows'] as $r) { $by = array_column($r['ts'], null, 'i'); $row = array_merge($idv($r), [$r['ok'] ? 'TERCAPAI' : 'BELUM']);
             foreach ($x['targets'] as $i => $_) { $t = $by[$i] ?? null; array_push($row, ...($t ? [$t['t'], $t['a'], $r1($t['cap']), $r1($t['pp']), $t['ok'] ? 0 : ($t['need'] === null ? '' : (int) ceil($t['need'])), $t['ok'] ? 'TERCAPAI' : 'BELUM'] : ['', '', '', '', '', ''])); }
+            if ($withRw) array_push($row, ...$rwV($r));
             $rows[] = $row; }
+        if ($withRw && $rwH) { $groups[] = 'REWARD'; for ($i = 1; $i < count($rwH); $i++) $groups[] = ''; array_push($heads, ...$rwH); }
         $tot = array_merge(['', 'TOTAL', '', '', '', '', '', count(array_filter($x['rows'], fn($r) => $r['ok'])) . ' / ' . count($x['rows'])]); $bt = array_column($x['total'], null, 'i');
         foreach ($x['targets'] as $i => $_) { $t = $bt[$i] ?? null; array_push($tot, ...($t ? [$t['t'], $t['a'], $r1($t['cap']), $r1($t['pp']), $t['need'] ? (int) ceil($t['need']) : '', ''] : ['', '', '', '', '', ''])); }
+        if ($withRw && $rwH) array_push($tot, '', '', $x['rewardBase'] ?? '', $x['rewardTot'] ?? '');
         prgSheet_($sh, $heads, $groups, $rows, $tot);
     };
     $ss = SpreadsheetApp::create('TMP_' . now_ms()); $ss->setSpreadsheetTimeZone('Asia/Jakarta'); $first = $ss->getSheets()[0];
-    if (empty($c['multi'])) { $first->setName('PROGRAM'); $one($first, $c, 'STATUS AKHIR'); }
+    if (empty($c['multi'])) { $first->setName('PROGRAM'); $one($first, $c, 'STATUS AKHIR', true); }
     else {
         $first->setName('RINGKASAN'); $n = count($c['periods']);
         $heads = $ID; $groups = array_fill(0, count($ID), '');
         foreach ($c['periods'] as $k => $x) { $groups[] = 'P' . ($k + 1) . ' ' . $x['start'] . ' s/d ' . $x['end']; $groups[] = ''; array_push($heads, '% CAPAI', 'STATUS'); }
         array_push($groups, 'HASIL PROGRAM', ''); array_push($heads, 'PERIODE TERCAPAI', 'STATUS AKHIR');
-        $rows = []; foreach ($c['summary'] as $r) { $row = $idv($r); foreach ($r['ps'] as $x) array_push($row, ...($x ? [$r1($x['avg']), $x['st'] === 'SELESAI' ? ($x['ok'] ? 'TERCAPAI' : 'BELUM') : $x['st']] : ['', ''])); array_push($row, $r['okN'] . ' / ' . $r['has'], $r['hasil']); $rows[] = $row; }
+        if ($rwH) { $groups[] = 'REWARD'; for ($i = 1; $i < count($rwH); $i++) $groups[] = ''; array_push($heads, ...$rwH); }
+        $rows = []; foreach ($c['summary'] as $r) { $row = $idv($r); foreach ($r['ps'] as $x) array_push($row, ...($x ? [$r1($x['avg']), $x['st'] === 'SELESAI' ? ($x['ok'] ? 'TERCAPAI' : 'BELUM') : $x['st']] : ['', ''])); array_push($row, $r['okN'] . ' / ' . $r['has'], $r['hasil']); array_push($row, ...$rwV($r)); $rows[] = $row; }
         prgSheet_($first, $heads, $groups, $rows, []);
-        foreach ($c['periods'] as $k => $x) if ($x['calc']) $one($ss->insertSheet('P' . ($k + 1)), $x['calc'], 'STATUS P' . ($k + 1));
+        foreach ($c['periods'] as $k => $x) if ($x['calc']) $one($ss->insertSheet('P' . ($k + 1)), $x['calc'], 'STATUS P' . ($k + 1), false);
     }
     SpreadsheetApp::flush(); return exportGoogleSheetXlsx_($ss);
 }

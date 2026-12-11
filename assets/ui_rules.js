@@ -47,3 +47,22 @@ setTimeout(()=>pad(document),300);
     const back=()=>{if(pg()!==p)return;if(window.scrollY<y-80)window.scrollTo(x,y);if(bk){const b=find(bk);if(b&&b.scrollTop<bt-40)b.scrollTop=bt;}};
     Promise.resolve().then(back);requestAnimationFrame(back);setTimeout(back,120);setTimeout(back,350);},true);
 })();
+/* 11 Des 2026: dropdown pilihan (ceklis brand/indikator/status, popover type Program) tidak boleh terpotong komponen lain.
+   Saat dibuka, kotak pilihannya ditaruh "fixed" di atas semua elemen, menempel di bawah tombolnya (atau di atas bila ruang bawah sempit). */
+(function(){
+  if(window.__dsmPopFix)return;window.__dsmPopFix=1;
+  const SEL='details[open]>.historyBrandChoices';
+  function place(pop,anchor){const r=anchor.getBoundingClientRect();if(!r.width&&!r.height)return;const vw=innerWidth,vh=innerHeight;
+    pop.style.setProperty('position','fixed','important');pop.style.setProperty('z-index','9500','important');pop.style.setProperty('margin','0','important');
+    const w=Math.min(Math.max(pop.offsetWidth,r.width,220),vw-16);let left=Math.min(Math.max(8,r.left),vw-w-8);
+    const below=vh-r.bottom-8,above=r.top-8,up=below<200&&above>below,maxH=Math.max(140,(up?above:below)-4);
+    pop.style.setProperty('left',left+'px','important');pop.style.setProperty('right','auto','important');pop.style.setProperty('max-height',maxH+'px','important');pop.style.setProperty('overflow','auto','important');
+    if(up){pop.style.setProperty('top','auto','important');pop.style.setProperty('bottom',(vh-r.top+4)+'px','important');}else{pop.style.setProperty('bottom','auto','important');pop.style.setProperty('top',(r.bottom+4)+'px','important');}}
+  function fixAll(){document.querySelectorAll(SEL).forEach(p=>{const d=p.parentElement,s=d.querySelector(':scope>summary');if(s)place(p,s);});
+    document.querySelectorAll('.prg .tpp').forEach(p=>{const a=p.parentElement&&p.parentElement.querySelector('button');if(a)place(p,a);});}
+  document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.tagName==='DETAILS'&&d.open&&d.querySelector(':scope>.historyBrandChoices'))requestAnimationFrame(fixAll);},true);
+  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&n.classList&&n.classList.contains('tpp')){requestAnimationFrame(fixAll);return;}}).observe(document.documentElement,{childList:true,subtree:true});
+  addEventListener('scroll',()=>{if(document.querySelector(SEL+',.prg .tpp'))fixAll();},true);addEventListener('resize',fixAll);
+  // tutup ceklis yang terbuka bila klik di luar
+  document.addEventListener('click',e=>{document.querySelectorAll('details[open]').forEach(d=>{if(d.querySelector(':scope>.historyBrandChoices')&&!d.contains(e.target))d.open=false;});},true);
+})();

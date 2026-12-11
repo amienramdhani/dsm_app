@@ -1684,3 +1684,4 @@ Validation:
 - Akun pengguna: tombol RESET AUTHENTICATOR (Super Admin, hanya akun yang authenticator-nya aktif; apiAdmin kirim 'tfa').
 - assets/month_picker.js (baru, dimuat index.php): semua input month/date jadi pemilih DSM ("Desember 2026" / "9 Des 2026"), select bulan YYYY-MM diberi label. Upload regional: max bulan/tanggal + LENGKAP SAMPAI ikut BULAN. Atur KPI & Edit Target: opsi bulan berlabel.
 - Beranda: judul SELL THRU/MOD tabel brand tidak putih lagi.
+- 11 Des siang: History Dealer filter dirapikan + filter/label/export DEALER TUTUP; istilah AREA dihapus (region_labels.js + data-nolabel); dropdown ceklis & popover tidak terpotong (ui_rules.js); Program: brand target bisa lebih dari satu (targets[].brands), REWARD per dealer (kolom dsm_program.reward: type P/U/R/T, groups, map dealer→REWARD), EST. REWARD di detail/KPI/Excel. Tes program_test 22 lulus.

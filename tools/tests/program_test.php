@@ -49,4 +49,12 @@ $t('multi: aturan semua periode -> D1 TIDAK LULUS', array_column(prgCalc_($db, $
 $pm['periods'][1]['end'] = '2026-12-31';
 $t('multi: periode berjalan -> MENUNGGU', array_column(prgCalc_($db, $pm, ['nik' => 'X', 'role' => 'SUPER ADMIN'])['summary'], null, 'id')['D1']['hasil'] === 'MENUNGGU');
 $t('multi: ASM tetap disaring wilayah', count(prgCalc_($db, $pm, ['nik' => 'A1', 'role' => 'ASM'])['summary']) === 2 && !array_column(prgCalc_($db, $pm, ['nik' => 'A1', 'role' => 'ASM'])['summary'], null, 'id')['D2']['me']);
+// brand lebih dari satu + REWARD
+$pb = array_merge($prog, ['targets' => [['basis' => 'ST', 'brands' => ['ITEL', 'TECNO'], 'types' => []]], 'dealers' => ['D1' => [10], 'D2' => [70]], 'reward' => ['type' => 'P', 'groups' => [['n' => 'REWARD 1', 'v' => '1'], ['n' => 'REWARD 2', 'v' => '0,5']], 'map' => ['D1' => 0, 'D2' => 1]]]);
+$cb = prgCalc_($db, $pb, ['nik' => 'X', 'role' => 'SUPER ADMIN']); $bb = array_column($cb['rows'], null, 'id');
+$t('brand ITEL+TECNO dijumlah (D2 = 30 ITEL + 50 TECNO)', $bb['D2']['ts'][0]['a'] == 80 && $cb['targets'][0]['label'] === 'ST ITEL+TECNO');
+$t('reward 1% omzet brand program D1 (tercapai)', $bb['D1']['rw']['g'] === 'REWARD 1' && $bb['D1']['rw']['est'] == round(0.01 * 1.5e7));
+$t('reward D2 tercapai 0,5% omzet 3e7', $bb['D2']['rw']['est'] == round(0.005 * 3e7) && $cb['rewardTot'] == round(0.01 * 1.5e7 + 0.005 * 3e7));
+$ca = prgCalc_($db, $pb, ['nik' => 'A1', 'role' => 'ASM']); $ba = array_column($ca['rows'], null, 'id');
+$t('reward dealer luar cakupan tidak dikirim', !isset($ba['D2']['rw']) && isset($ba['D1']['rw']));
 echo "\n$ok lulus, $bad gagal\n"; exit($bad ? 1 : 0);

@@ -239,7 +239,10 @@ function historyWindow_(string $period, $sourceCut, string $mode, $referenceDay)
 function historyAttrApply_(array $rows, array $filters, array $selectedBrands): array {
     $pm = attrMap_('PROMOTOR'); $gm = attrMap_('GRADE'); $pb = count($selectedBrands) === 1 ? js_upper(js_str($selectedBrands[0])) : '';
     $pf = js_or(text_($filters['prom'] ?? null), 'ALL'); $gf = js_or(js_upper(text_($filters['grade'] ?? null)), 'ALL');
+    // 11 Des 2026: dealer tutup tetap ada di History (label + filter TAMPILKAN / SEMBUNYIKAN / HANYA TUTUP)
+    $tf = js_or(js_upper(text_($filters['tutup'] ?? null)), 'ALL'); $tm = []; if (function_exists('dtClosed_')) { try { $tm = dtClosed_(); } catch (Throwable $e) { $tm = []; } }
     foreach ($rows as &$r) {
+        $r['tutup'] = truthy($tm[(string) $r['id']] ?? null) ? (string) $tm[(string) $r['id']] : '';
         $p = $pm[$r['id']] ?? null; $g = isset($gm[$r['id']]) ? $gm[$r['id']]['brands'] : null;
         $r['promotor'] = $p; $r['grade'] = $g;
         $r['promFocus'] = !!$p && ($pb === '' || js_some($p['brands'], fn($b) => $b[0] === $pb && $b[1] > 0));
@@ -249,7 +252,9 @@ function historyAttrApply_(array $rows, array $filters, array $selectedBrands): 
         } else $r['gradeText'] = '';
     }
     unset($r);
-    $out = js_filter($rows, function ($r) use ($pf, $pb, $gf) {
+    $out = js_filter($rows, function ($r) use ($pf, $pb, $gf, $tf) {
+        if ($tf === 'HIDE' && $r['tutup'] !== '') return false;
+        if ($tf === 'ONLY' && $r['tutup'] === '') return false;
         if ($pf === 'YES' && !$r['promFocus']) return false;
         if ($pf === 'NO' && $r['promFocus']) return false;
         if ($pb !== '' && $gf !== 'ALL' && $r['gradeText'] !== $gf) return false;
@@ -376,7 +381,7 @@ function dealerHistoryData_($token, $selection, $brand, $from, $to, $query, $fil
     });
     $HX = historyAttrApply_($rows, $filters, $selectedBrands);
     return ['db' => $db, 'u' => $u, 'periods' => $periods, 'calcPeriods' => $calcPeriods, 'months' => $months, 'calcMonths' => $calcMonths, 'brands' => $brands, 'brand' => $brand, 'displayBrands' => $displayBrands, 'selectedBrands' => $selectedBrands, 'indicators' => $indicators, 'from' => $from, 'to' => $to, 'basis' => $basis, 'dateMode' => $dateMode, 'region' => $region, 'subRegion' => $subRegion, 'regions' => $allowedRegions, 'subRegions' => $allowedSubRegions,
-        'order' => $order, 'noOrder' => $noOrder, 'orderBrands' => $orderBrands, 'noOrderBrands' => $noOrderBrands, 'missingRegions' => ['ST' => array_keys($missingRegions['ST'] ?? []), 'SO' => array_keys($missingRegions['SO'] ?? [])], 'rows' => $HX['rows'], 'promBrand' => $HX['promBrand'], 'gradeOptions' => $HX['gradeOptions'], 'prom' => js_or(text_($filters['prom'] ?? null), 'ALL'), 'grade' => js_or(text_($filters['grade'] ?? null), 'ALL')];
+        'order' => $order, 'noOrder' => $noOrder, 'orderBrands' => $orderBrands, 'noOrderBrands' => $noOrderBrands, 'missingRegions' => ['ST' => array_keys($missingRegions['ST'] ?? []), 'SO' => array_keys($missingRegions['SO'] ?? [])], 'rows' => $HX['rows'], 'promBrand' => $HX['promBrand'], 'gradeOptions' => $HX['gradeOptions'], 'prom' => js_or(text_($filters['prom'] ?? null), 'ALL'), 'grade' => js_or(text_($filters['grade'] ?? null), 'ALL'), 'tutup' => js_or(js_upper(text_($filters['tutup'] ?? null)), 'ALL')];
 }
 function historyAggregateRows_(array $data, array $rows, bool $withGrowth) {
     $growth = fn($c, $p) => ($c === null || $p === null || $p == 0) ? null : ($c - $p) / $p * 100; $out = [];
@@ -418,9 +423,9 @@ function apiDealerHistory($token, $selection = null, $brand = null, $from = null
     $rows = sortRecords_($rows, $filters['sort'] ?? null, historySortGetters_($data['periods'], $data['indicators'], $data['selectedBrands']));
     $brandTotals = historyAggregateRows_($data, $rows, true);
     $pageSize = pageSizeOf_($filters['pageSize'] ?? null); $n = pageIdx_($page, count($rows), $pageSize);
-    $pub = fn($r) => ['id' => $r['id'], 'nama' => $r['nama'], 'sales' => $r['sales'], 'salesNik' => $r['salesNik'], 'asm' => $r['asm'], 'asmNik' => $r['asmNik'], 'rgm' => $r['rgm'] ?? '', 'region' => $r['region'], 'subregion' => $r['subregion'], 'st' => $r['st'], 'so' => $r['so'], 'omzet' => $r['omzet'], 'byBrand' => js_obj($r['byBrand']), 'brandMetrics' => js_obj($r['brandMetrics']), 'totalST' => $r['totalST'], 'totalSO' => $r['totalSO'], 'totalOmzet' => $r['totalOmzet'], 'promotor' => $r['promotor'], 'promFocus' => $r['promFocus'], 'grade' => $r['grade'], 'gradeText' => $r['gradeText']];
+    $pub = fn($r) => ['id' => $r['id'], 'nama' => $r['nama'], 'sales' => $r['sales'], 'salesNik' => $r['salesNik'], 'asm' => $r['asm'], 'asmNik' => $r['asmNik'], 'rgm' => $r['rgm'] ?? '', 'region' => $r['region'], 'subregion' => $r['subregion'], 'st' => $r['st'], 'so' => $r['so'], 'omzet' => $r['omzet'], 'byBrand' => js_obj($r['byBrand']), 'brandMetrics' => js_obj($r['brandMetrics']), 'totalST' => $r['totalST'], 'totalSO' => $r['totalSO'], 'totalOmzet' => $r['totalOmzet'], 'promotor' => $r['promotor'], 'promFocus' => $r['promFocus'], 'grade' => $r['grade'], 'gradeText' => $r['gradeText'], 'tutup' => $r['tutup'] ?? ''];
     return ['missingRegions' => $data['missingRegions'], 'months' => $data['months'], 'promBrand' => $data['promBrand'], 'gradeOptions' => $data['gradeOptions'], 'promCompare' => historyPromCompare_($rows, $data['months']), 'brands' => $data['brands'], 'displayBrands' => $data['selectedBrands'], 'regions' => $data['regions'], 'subRegions' => $data['subRegions'], 'brand' => $data['brand'], 'from' => $data['from'], 'to' => $data['to'],
-        'filters' => ['basis' => $data['basis'], 'dateMode' => $data['dateMode'], 'region' => $data['region'], 'subRegion' => $data['subRegion'], 'displayBrands' => $data['displayBrands'], 'indicators' => $data['indicators'], 'order' => $data['order'], 'noOrder' => $data['noOrder'], 'orderBrands' => $data['orderBrands'], 'noOrderBrands' => $data['noOrderBrands'], 'prom' => $data['prom'], 'grade' => $data['grade']],
+        'filters' => ['basis' => $data['basis'], 'dateMode' => $data['dateMode'], 'region' => $data['region'], 'subRegion' => $data['subRegion'], 'displayBrands' => $data['displayBrands'], 'indicators' => $data['indicators'], 'order' => $data['order'], 'noOrder' => $data['noOrder'], 'orderBrands' => $data['orderBrands'], 'noOrderBrands' => $data['noOrderBrands'], 'prom' => $data['prom'], 'grade' => $data['grade'], 'tutup' => $data['tutup'] ?? 'ALL'],
         'total' => count($rows), 'page' => $n, 'pageSize' => $pageSize, 'rows' => array_map($pub, array_slice($rows, $n * $pageSize, $pageSize)), 'totals' => ['byBrand' => $brandTotals]];
 }
 
@@ -581,11 +586,12 @@ function apiExportDealerHistory($token, $selection = null, $brand = null, $from 
     $rows = [];
     foreach ($data['rows'] as $r) {
         $bm = []; foreach ($exportBrands as $b) $bm[$b] = $r['brandMetrics'][$b];
-        $rows[] = ['id' => $r['id'], 'nama' => $r['nama'], 'region' => $r['region'], 'subregion' => $r['subregion'], 'asm' => $r['asm'], 'sales' => $r['sales'], 'status' => js_or($statusById[(string) $r['id']] ?? null, 'BELUM ORDER'), 'promStatus' => truthy($r['promotor'] ?? null) ? 'BER-PROMOTOR' : '-', 'promDetail' => historyPromDetail_($r), 'gradeText' => js_or($r['gradeText'] ?? null, ''),
+        $rows[] = ['id' => $r['id'], 'nama' => $r['nama'], 'region' => $r['region'], 'subregion' => $r['subregion'], 'asm' => $r['asm'], 'sales' => $r['sales'], 'status' => js_or($statusById[(string) $r['id']] ?? null, 'BELUM ORDER'), 'promStatus' => truthy($r['promotor'] ?? null) ? 'BER-PROMOTOR' : '-', 'promDetail' => historyPromDetail_($r), 'gradeText' => js_or($r['gradeText'] ?? null, ''), 'tutup' => $r['tutup'] ?? '',
             'brandMetrics' => js_obj($bm), 'todayMetrics' => $addToday ? $todayByRows([$r]) : null,
             'brands' => array_map(fn($b) => ['brand' => $b, 'values' => $r['brandMetrics'][$b]['st'], 'total' => $r['brandMetrics'][$b]['totalST'], 'st' => $r['brandMetrics'][$b]['st'], 'so' => $r['brandMetrics'][$b]['so'], 'omzet' => $r['brandMetrics'][$b]['omzet'], 'totalST' => $r['brandMetrics'][$b]['totalST'], 'totalSO' => $r['brandMetrics'][$b]['totalSO'], 'totalOmzet' => $r['brandMetrics'][$b]['totalOmzet']], $exportBrands)];
     }
-    $rows = js_sort($rows, fn($a, $b) => lc($a['region'], $b['region']) ?: lc($a['subregion'], $b['subregion']) ?: lc($a['asm'], $b['asm']) ?: lc($a['sales'], $b['sales']) ?: lc($a['status'], $b['status']) ?: lc($a['nama'], $b['nama']) ?: lc($a['id'], $b['id']));
+    // 11 Des 2026: dealer tutup paling atas (tanggal tutup terbaru dulu) supaya mudah dicek / dihapus manual di Excel
+    $rows = js_sort($rows, fn($a, $b) => (($b['tutup'] !== '') <=> ($a['tutup'] !== '')) ?: strcmp($b['tutup'], $a['tutup']) ?: lc($a['region'], $b['region']) ?: lc($a['subregion'], $b['subregion']) ?: lc($a['asm'], $b['asm']) ?: lc($a['sales'], $b['sales']) ?: lc($a['status'], $b['status']) ?: lc($a['nama'], $b['nama']) ?: lc($a['id'], $b['id']));
     $aggData = array_merge($data, ['selectedBrands' => $exportBrands]); $groups = [];
     foreach ($data['rows'] as $r) { $g = historySummaryGroup_($r, $summaryLevel); $k = (string) $g['key']; if (!isset($groups[$k])) $groups[$k] = ['key' => $g['key'], 'label' => $g['label'], 'context' => $g['context'], 'rows' => []]; $groups[$k]['rows'][] = $r; }
     $summaryRows = array_map(fn($g) => ['key' => $g['key'], 'label' => $g['label'], 'context' => $g['context'], 'dealerCount' => count($g['rows']), 'byBrand' => historyAggregateRows_($aggData, $g['rows'], false), 'todayByBrand' => $addToday ? $todayByRows($g['rows']) : null], array_values($groups));
@@ -597,5 +603,5 @@ function apiExportDealerHistory($token, $selection = null, $brand = null, $from 
     $regions = array_values(array_unique($rg)); sort($regions, SORT_STRING); $subRegions = array_values(array_unique($srg)); sort($subRegions, SORT_STRING);
     audit_($u['nik'], 'DEALER_HISTORY_XLSX_EXPORT', $from . '..' . $to . ' ' . count($rows) . ' dealer ' . implode('|', $exportBrands));
     return ['name' => 'History-Dealer-' . $from . '_sd_' . $to . '.xlsx', 'periods' => $data['periods'], 'months' => $data['months'], 'brands' => $exportBrands, 'indicators' => $data['indicators'], 'totals' => ['byBrand' => historyAggregateRows_($aggData, $data['rows'], true), 'todayByBrand' => $addToday ? $todayByRows($data['rows']) : null], 'summary' => $summary,
-        'filters' => ['from' => $data['from'], 'to' => $data['to'], 'dateMode' => $data['dateMode'], 'region' => $data['region'], 'subRegion' => $data['subRegion'], 'displayBrands' => $data['displayBrands'], 'indicators' => $data['indicators'], 'order' => $data['order'], 'noOrder' => $data['noOrder'], 'orderBrands' => $data['orderBrands'], 'noOrderBrands' => $data['noOrderBrands'], 'exportBrands' => $exportBrands, 'summaryLevel' => $summaryLevel, 'scope' => $scope, 'regions' => $regions, 'subRegions' => $subRegions, 'query' => text_($query), 'count' => count($rows), 'prom' => $data['prom'], 'grade' => $data['grade'], 'promBrand' => $data['promBrand']], 'rows' => $rows];
+        'filters' => ['from' => $data['from'], 'to' => $data['to'], 'dateMode' => $data['dateMode'], 'region' => $data['region'], 'subRegion' => $data['subRegion'], 'displayBrands' => $data['displayBrands'], 'indicators' => $data['indicators'], 'order' => $data['order'], 'noOrder' => $data['noOrder'], 'orderBrands' => $data['orderBrands'], 'noOrderBrands' => $data['noOrderBrands'], 'exportBrands' => $exportBrands, 'summaryLevel' => $summaryLevel, 'scope' => $scope, 'regions' => $regions, 'subRegions' => $subRegions, 'query' => text_($query), 'count' => count($rows), 'prom' => $data['prom'], 'grade' => $data['grade'], 'tutup' => $data['tutup'] ?? 'ALL', 'promBrand' => $data['promBrand']], 'rows' => $rows];
 }

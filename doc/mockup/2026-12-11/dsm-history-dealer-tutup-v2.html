@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · History Dealer · penanda dealer tutup</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#eef2f6;color:#1b2733;font-size:12px}
+.wrap{max-width:1400px;margin:0 auto;padding:18px}
+h1{font-size:15px;margin:0 0 4px}.sub{color:#64748b;font-size:11px;margin-bottom:6px}
+.lbl{font-size:10px;font-weight:700;color:#64748b;letter-spacing:.5px;margin:16px 0 6px}
+.pn{background:#fff;border:1px solid #d3dbe4;border-radius:10px;padding:12px 14px}
+.fl{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.fl label{font-size:9.5px;font-weight:700;color:#64748b;display:flex;flex-direction:column;gap:3px;text-transform:uppercase}
+.seg{display:inline-flex;border:1px solid #cfd8e3;border-radius:6px;overflow:hidden}
+.seg button{height:32px;padding:0 12px;border:0;border-right:1px solid #cfd8e3;background:#fff;font-size:10.5px;font-weight:700;color:#475569;cursor:pointer}.seg button:last-child{border-right:0}.seg button.on{background:#1b2733;color:#fff}
+.tw{overflow:auto;border:1px solid #d3dbe4;border-radius:6px}
+table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;min-width:100%}
+th,td{font-size:11px;padding:5px 8px;border-right:1px solid #edf1f5;border-bottom:1px solid #edf1f5;white-space:nowrap;background:#fff;text-align:right}
+th{font-size:10px;font-weight:700;text-transform:uppercase;background:#E6EBF1}
+th.b{background:#1E5FB8;color:#fff;text-align:center}th.m{background:#EEF4FC;color:#1E5FB8}
+.l{text-align:left}
+td.k{border-left:4px solid var(--c)}
+td.nm b{color:#1557a6}
+.tt{display:inline-block;margin-left:6px;font-size:9px;font-weight:800;padding:1px 6px;border-radius:4px;background:#fdecea;color:#b42318;vertical-align:1px}
+tr.tut td{background:#fafbfc;color:#64748b}tr.tut td.nm b{color:#64748b}
+td.af{background:repeating-linear-gradient(135deg,#f1f5f9 0 4px,#fff 4px 8px)!important;color:#cbd5e1}
+.lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:9.5px;font-weight:700;color:#64748b;text-transform:uppercase}.lg span{display:inline-flex;align-items:center;gap:5px}
+.lg i{width:14px;height:12px;border-radius:3px;display:inline-block}
+.cmp{display:grid;grid-template-columns:1fr;gap:6px}
+.pill{font-size:10px;font-weight:700;background:#fff;border:1px solid #d3dbe4;border-radius:12px;padding:3px 9px;color:#475569}
+.fb{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;background:#EEF4FC;border:1px solid #cfe0f5;border-radius:8px;padding:10px;margin-bottom:10px}
+.fb .f{display:flex;flex-direction:column;gap:3px;min-width:0}.fb .f.w2{grid-column:span 2}.fb .f>span{font-size:9px;font-weight:800;color:#1b2733;letter-spacing:.3px}.fb .f>span em{font-style:normal;background:#1557a6;color:#fff;border-radius:3px;padding:0 4px;font-size:8px;margin-left:3px}
+.fb .dd{position:relative;min-width:0;height:30px;border:1px solid #cfd8e3;border-radius:6px;background:#fff;padding:0 26px 0 9px;display:flex;align-items:center;font-size:10.5px;white-space:nowrap;overflow:visible;text-overflow:ellipsis}.fb .dd.ph{color:#94a3b8}
+.fb .dd:after{content:'';position:absolute;right:10px;top:10px;width:5px;height:5px;border-right:1.5px solid #64748b;border-bottom:1.5px solid #64748b;transform:rotate(45deg)}.fb .dd.cal:after{transform:none;border:1.5px solid #64748b;border-top-width:3px;width:9px;height:9px;top:9px;border-radius:2px}
+.fb .f.new .dd{border-color:#1557a6;box-shadow:0 0 0 3px #1557a622;cursor:pointer}
+.fb .mn{display:none;position:absolute;top:32px;left:0;right:0;min-width:190px;background:#fff;border:1px solid #cfd8e3;border-radius:6px;box-shadow:0 6px 18px #0002;z-index:5;padding:4px}.fb .dd.open .mn{display:block}.fb .mn a{display:block;padding:6px 8px;border-radius:4px;cursor:pointer;font-size:11px}.fb .mn a:hover{background:#EEF4FC}.fb .mn a.on{background:#1557a6;color:#fff}
+.fb .act{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end;align-items:center}.fb .act .cnt{margin-right:4px;font-weight:700}
+.bt{height:30px;padding:0 12px;border:1px solid #cfd8e3;border-radius:6px;background:#fff;font-size:10px;font-weight:800;cursor:pointer;text-transform:uppercase}.bt.p{background:#1557a6;color:#fff;border-color:#1557a6}
+.xl{font-family:Calibri,Arial,sans-serif}.xl table{min-width:0}.xl th{background:#10394E;color:#fff;font-family:Calibri,Arial,sans-serif;font-size:11px;text-transform:none;text-align:left}.xl td{font-family:Calibri,Arial,sans-serif;font-size:11px;text-align:left}.xl td.n{text-align:right}.xl td.rn,.xl th.rn{background:#f3f4f6;color:#64748b;text-align:center;width:28px}.xl tr.t td{background:#fff4f2}
+.cnt{font-size:10.5px;color:#475569;margin-left:auto;align-self:center}
+</style></head><body><div class="wrap">
+<h1>Mockup · History Dealer per Brand — dealer tutup tetap tampil + label</h1>
+<div class="sub">Dealer tutup tidak tampil di menu Dealer, tapi tetap ada di History Dealer supaya tarik histori tidak berkurang. Klik filter DEALER TUTUP (kotak biru) untuk mencoba; pratinjau export ikut berubah.</div>
+
+<div class="lbl">SEKARANG</div>
+<div class="pn"><div class="tw"><table><thead><tr><th class="l">KODE</th><th class="l">NAMA DEALER</th><th class="l">REGION</th><th class="m">OKT 26</th><th class="m">NOV 26</th><th class="m">DES 26</th><th class="m">TOTAL ST</th></tr></thead><tbody>
+<tr><td class="l k" style="--c:#0E7C6B">320.416</td><td class="l nm"><b>RAKHA CELL</b></td><td class="l">JABODETABEK</td><td>12</td><td>8</td><td>—</td><td>20</td></tr>
+<tr><td class="l k" style="--c:#0E7C6B">320.961</td><td class="l nm"><b>06 PONSEL</b></td><td class="l">SUMATERA BAG. UTARA</td><td>5</td><td>7</td><td>4</td><td>16</td></tr></tbody></table></div>
+<div class="sub" style="margin:6px 0 0">Dealer tutup tidak ada tanda apa pun, jadi tidak kelihatan kenapa Desember kosong.</div></div>
+
+<div class="lbl">USULAN</div>
+<div class="pn">
+ <div class="fb">
+ <div class="f"><span>INDIKATOR</span><div class="dd">Semua indikator</div></div>
+ <div class="f"><span>BRAND</span><div class="dd">Semua brand</div></div>
+ <div class="f"><span>BULAN AWAL</span><div class="dd cal">Desember 2025</div></div>
+ <div class="f"><span>BULAN AKHIR</span><div class="dd cal">Desember 2026</div></div>
+ <div class="f"><span>CAKUPAN TANGGAL</span><div class="dd">Semua tanggal</div></div>
+ <div class="f"><span>SUB REGION</span><div class="dd">Semua Sub Region</div></div>
+ <div class="f"><span>AREA</span><div class="dd">Semua Area</div></div>
+ <div class="f w2"><span>DEALER / KODE</span><div class="dd ph">Cari dealer / kode</div></div>
+ <div class="f"><span>STATUS PROMOTOR</span><div class="dd">Semua promotor</div></div>
+ <div class="f"><span>GRADE</span><div class="dd">Pilih 1 brand dulu</div></div>
+ <div class="f new"><span>DEALER TUTUP <em>BARU</em></span><div class="dd sel" id="ddT" tabindex="0">Tampilkan<div class="mn" id="mn"><a data-v="ALL">Tampilkan</a><a data-v="HIDE">Sembunyikan</a><a data-v="ONLY">Hanya dealer tutup</a></div></div></div>
+ <div class="act"><span class="cnt" id="cnt"></span><button class="bt">KOLOM ▾</button><button class="bt">RESET FILTER</button><button class="bt p">TAMPILKAN DATA</button><button class="bt" id="ex">EXPORT EXCEL</button></div>
+</div>
+ <div class="tw"><table><thead><tr><th class="l" rowspan="2">KODE</th><th class="l" rowspan="2">NAMA DEALER</th><th class="l" rowspan="2">REGION</th><th class="b" colspan="4">APPLE · SELL THRU</th></tr><tr><th class="m">OKT 26</th><th class="m">NOV 26</th><th class="m">DES 26</th><th class="m">TOTAL ST</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <div class="lg"><span><b class="tt" style="margin:0">TUTUP · 7 DES</b> DEALER TUTUP (TANGGAL TUTUP)</span><span><i style="background:repeating-linear-gradient(135deg,#e2e8f0 0 4px,#fff 4px 8px);border:1px solid #e2e8f0"></i> BULAN SETELAH TUTUP</span></div>
+ <div class="sub" style="margin:8px 0 0">Default TAMPILKAN · angka sebelum tutup tetap utuh & masuk TOTAL</div>
+</div>
+<div class="lbl">PRATINJAU HASIL EXPORT EXCEL (pilihan TAMPILKAN): dealer tutup otomatis di paling atas</div>
+<div class="pn xl"><div class="tw"><table><thead><tr><th class="rn"></th><th>KODE</th><th>NAMA DEALER</th><th>STATUS DEALER</th><th>TANGGAL TUTUP</th><th>REGION</th><th>APPLE ST OKT 26</th><th>APPLE ST NOV 26</th><th>APPLE ST DES 26</th><th>TOTAL ST</th></tr></thead><tbody id="xb"></tbody></table></div>
+<div class="sub" style="margin:6px 0 0">Urutan: dealer tutup dulu (tanggal tutup terbaru di atas), lalu dealer lain seperti biasa. Pilihan SEMBUNYIKAN: dealer tutup tidak ikut di-export.</div></div>
+</div>
+<script>
+const D=[['320.961','06 PONSEL','SUMATERA BAG. UTARA',[5,7,4],null,'#0E7C6B'],['320.416','RAKHA CELL','JABODETABEK',[12,8,0],'7 DES','#94a3b8'],['028.145','1217 CELL - OGAN KOMERING ILIR','SUMATERA BAG. SELATAN',[3,0,2],null,'#C25A12'],['320.375','AMBHARAWA CELL','JABODETABEK',[4,0,0],'7 NOV','#94a3b8'],['321.158','123 DEAL','SULAWESI SELATAN',[9,11,6],null,'#0E7C6B']];
+let M='ALL';
+function draw(){const L=D.filter(r=>M==='ALL'||(M==='HIDE'?!r[4]:!!r[4]));
+ tb.innerHTML=L.map(r=>{const cm=r[4]?{'7 DES':2,'7 NOV':1}[r[4]]:9;return `<tr class="${r[4]?'tut':''}"><td class="l k" style="--c:${r[5]}">${r[0]}</td><td class="l nm"><b>${r[1]}</b>${r[4]?`<span class="tt">TUTUP · ${r[4]}</span>`:''}</td><td class="l">${r[2]}</td>${r[3].map((v,i)=>`<td class="${i>cm?'af':''}">${i>cm?'—':v||'-'}</td>`).join('')}<td>${r[3].reduce((a,b)=>a+b,0)}</td></tr>`}).join('');
+ cnt.textContent=L.length+' dealer · '+L.filter(r=>r[4]).length+' tutup';
+ mn.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.v===M));
+ const X=[...L].sort((a,b)=>(!!b[4])-(!!a[4])||(b[4]==='7 DES')-(a[4]==='7 DES'));
+ xb.innerHTML=X.map((r,i)=>`<tr class="${r[4]?'t':''}"><td class="rn">${i+2}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[4]?'TUTUP':'AKTIF'}</td><td>${r[4]?(r[4]==='7 DES'?'2026-12-07':'2026-11-07'):''}</td><td>${r[2]}</td>${r[3].map(v=>`<td class="n">${v}</td>`).join('')}<td class="n">${r[3].reduce((a,b)=>a+b,0)}</td></tr>`).join('');}
+ddT.onclick=e=>{const a=e.target.closest('a');if(a){M=a.dataset.v;ddT.firstChild.nodeValue=a.textContent;ddT.classList.remove('open');draw();e.stopPropagation();return;}ddT.classList.toggle('open');};document.addEventListener('click',e=>{if(!ddT.contains(e.target))ddT.classList.remove('open');});
+draw();
+</script></body></html>

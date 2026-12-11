@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · History Dealer · filter dirapikan</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#eef2f6;color:#1b2733;font-size:12px}
+.wrap{max-width:1500px;margin:0 auto;padding:18px}
+h1{font-size:15px;margin:0 0 4px}.sub{color:#64748b;font-size:11px}
+.lbl{font-size:10px;font-weight:700;color:#64748b;letter-spacing:.5px;margin:16px 0 6px}
+.pn{background:#fff;border:1px solid #d3dbe4;border-radius:10px;padding:12px 14px}
+.pt{font-size:13px;font-weight:800;margin:0}.ps{color:#64748b;font-size:10.5px;margin:2px 0 10px}
+.fb{background:#EEF4FC;border:1px solid #cfe0f5;border-radius:8px;padding:10px}
+.row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.f{display:flex;flex-direction:column;gap:3px;min-width:0}.f>span{font-size:9px;font-weight:800;letter-spacing:.3px}
+.dd{position:relative;height:32px;border:1px solid #cfd8e3;border-radius:6px;background:#fff;padding:0 28px 0 10px;display:flex;align-items:center;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.dd:after{content:'';position:absolute;right:11px;top:11px;width:5px;height:5px;border-right:1.5px solid #64748b;border-bottom:1.5px solid #64748b;transform:rotate(45deg)}
+.dd.cal:after{transform:none;border:1.5px solid #64748b;border-top-width:3px;width:10px;height:10px;top:10px;border-radius:2px}
+.dd.ph{color:#94a3b8}.dd.q:after{display:none}
+.bt{height:32px;padding:0 12px;border:1px solid #cfd8e3;border-radius:6px;background:#fff;font-size:10.5px;font-weight:800;cursor:pointer;text-transform:uppercase;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.bt.p{background:#1557a6;color:#fff;border-color:#1557a6}.bt.o{border-color:#1557a6;color:#1557a6}.bt i{font-style:normal;background:#1557a6;color:#fff;border-radius:8px;padding:0 6px;font-size:9.5px}
+.bt.o.on{background:#1557a6;color:#fff}.bt.o.on i{background:#fff;color:#1557a6}
+.more{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #cfe0f5}.more.on{display:block}
+.grp{font-size:9.5px;font-weight:800;color:#1557a6;letter-spacing:.4px;margin:0 0 6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bar2{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.chip{font-size:10px;font-weight:700;background:#fff;border:1px solid #d3dbe4;border-radius:6px;padding:4px 8px;display:inline-flex;gap:6px;align-items:center}.chip b{color:#64748b;font-weight:700}.chip x{cursor:pointer;color:#94a3b8}
+.sp{flex:1}.cnt{font-size:10.5px;font-weight:800}
+/* sekarang */
+.old{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;background:#EEF4FC;border:1px solid #cfe0f5;border-radius:8px;padding:10px}
+.old .f.w2{grid-column:span 2}
+.note{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase}
+</style></head><body><div class="wrap">
+<h1>Mockup · History Dealer per Brand — filter dirapikan</h1>
+<div class="sub">Usulan: 1 baris filter utama, sisanya masuk FILTER LAIN. Klik FILTER LAIN untuk membuka.</div>
+
+<div class="lbl">SEKARANG (12 kotak + filter order lanjutan, 3 baris)</div>
+<div class="pn"><div class="old">
+ <div class="f"><span>INDIKATOR</span><div class="dd">Semua indikator</div></div><div class="f"><span>BRAND</span><div class="dd">Semua brand</div></div>
+ <div class="f"><span>BULAN AWAL</span><div class="dd cal">Desember 2025</div></div><div class="f"><span>BULAN AKHIR</span><div class="dd cal">Desember 2026</div></div>
+ <div class="f"><span>CAKUPAN TANGGAL</span><div class="dd">Semua tanggal</div></div><div class="f"><span>SUB REGION</span><div class="dd">Semua Sub Region</div></div>
+ <div class="f"><span>AREA</span><div class="dd">Semua Area</div></div><div class="f w2"><span>DEALER / KODE</span><div class="dd ph q">Cari dealer / kode</div></div>
+ <div class="f"><span>STATUS PROMOTOR</span><div class="dd">Semua promotor</div></div><div class="f"><span>GRADE</span><div class="dd">Pilih 1 brand dulu</div></div>
+ <div class="f"><span>&nbsp;</span><div class="bt o" style="justify-content:center">+ FILTER ORDER LANJUTAN</div></div>
+</div></div>
+
+<div class="lbl">USULAN</div>
+<div class="pn">
+ <p class="pt">HISTORY DEALER PER BRAND</p><p class="ps">Unit device · total seluruh hasil · geser tabel untuk bulan lainnya</p>
+ <div class="fb">
+  <div class="row">
+   <div class="f" style="flex:2;min-width:200px"><span>CARI DEALER / KODE</span><div class="dd ph q">Ketik nama atau kode dealer…</div></div>
+   <div class="f" style="width:150px"><span>REGION</span><div class="dd">Semua Region</div></div>
+   <div class="f" style="width:160px"><span>SUB REGION</span><div class="dd">Semua Sub Region</div></div>
+   <div class="f" style="width:230px"><span>PERIODE</span><div class="dd cal">Desember 2025 – Desember 2026</div></div>
+   <div class="f" style="width:150px"><span>INDIKATOR</span><div class="dd">Semua indikator</div></div>
+   <div class="f" style="width:140px"><span>BRAND</span><div class="dd">Semua brand</div></div>
+   <button class="bt o" id="mb">FILTER LAIN <i id="mi">1</i></button>
+   <button class="bt p">TAMPILKAN DATA</button>
+  </div>
+  <div class="more" id="more">
+   <div class="g2">
+    <div><div class="grp">DATA</div><div class="row">
+     <div class="f" style="width:150px"><span>CAKUPAN TANGGAL</span><div class="dd">Semua tanggal</div></div>
+     <div class="f" style="width:150px"><span>STATUS PROMOTOR</span><div class="dd">Semua promotor</div></div>
+     <div class="f" style="width:150px"><span>GRADE</span><div class="dd ph">Pilih 1 brand dulu</div></div>
+     <div class="f" style="width:150px"><span>DEALER TUTUP</span><div class="dd">Sembunyikan</div></div>
+    </div></div>
+    <div><div class="grp">ORDER (OPSIONAL, BISA DIGABUNG)</div><div class="row">
+     <div class="f" style="width:150px"><span>SUDAH ORDER BRAND</span><div class="dd">Pilih brand</div></div>
+     <div class="f" style="width:130px"><span>PERIODE</span><div class="dd cal ph">Bulan akhir</div></div>
+     <div class="f" style="width:150px"><span>BELUM ORDER BRAND</span><div class="dd">Pilih brand</div></div>
+     <div class="f" style="width:130px"><span>PERIODE</span><div class="dd cal ph">Bulan akhir</div></div>
+    </div></div>
+   </div>
+  </div>
+  <div class="bar2">
+   <span class="chip"><b>MODE</b> Semua tanggal</span><span class="chip"><b>DEALER TUTUP</b> Sembunyikan <x>✕</x></span>
+   <span class="sp"></span><span class="cnt">4.080 dealer</span><button class="bt">KOLOM ▾</button><button class="bt">RESET FILTER</button><button class="bt">EXPORT EXCEL</button>
+  </div>
+ </div>
+ <div class="note"><span>• AREA dihapus → REGION + SUB REGION</span><span>• BULAN AWAL + AKHIR jadi satu kotak PERIODE</span><span>• Angka di FILTER LAIN = jumlah filter tambahan yang aktif</span><span>• HP: semua masuk tombol FILTER oren seperti halaman lain</span></div>
+</div>
+</div>
+<script>mb.onclick=()=>{more.classList.toggle('on');mb.classList.toggle('on');};</script>
+</body></html>

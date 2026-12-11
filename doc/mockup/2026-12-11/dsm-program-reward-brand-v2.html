@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · Program · reward per dealer + brand lebih dari satu</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#eef2f6;color:#1b2733;font-size:12px}
+.wrap{max-width:1400px;margin:0 auto;padding:18px}
+h1{font-size:15px;margin:0 0 4px}.sub{color:#64748b;font-size:11px}
+.lbl{font-size:10px;font-weight:700;color:#64748b;letter-spacing:.5px;margin:16px 0 6px}
+.pn{background:#fff;border:1px solid #d3dbe4;border-radius:10px;padding:12px 14px}
+.sec{font-size:11px;font-weight:800;color:#10394E;margin:4px 0 8px;text-transform:uppercase}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px}
+.f{display:flex;flex-direction:column;gap:3px}.f>span{font-size:9.5px;font-weight:800;color:#475569;text-transform:uppercase}
+.dd{position:relative;height:32px;border:1px solid #cfd8e3;border-radius:6px;background:#fff;padding:0 28px 0 10px;display:flex;align-items:center;gap:4px;font-size:11px;min-width:150px;cursor:pointer;white-space:nowrap}
+.dd:after{content:'';position:absolute;right:11px;top:11px;width:5px;height:5px;border-right:1.5px solid #64748b;border-bottom:1.5px solid #64748b;transform:rotate(45deg)}
+.in{height:32px;border:1px solid #cfd8e3;border-radius:6px;padding:0 8px;font-size:11px;width:90px;text-align:right}
+.seg{display:inline-flex;border:1px solid #cfd8e3;border-radius:6px;overflow:hidden}.seg button{height:32px;padding:0 10px;border:0;border-right:1px solid #cfd8e3;background:#fff;font-size:10.5px;font-weight:700;color:#475569;cursor:pointer}.seg button:last-child{border-right:0}.seg button.on{background:#1b2733;color:#fff}
+.bc{font-size:10px;font-weight:700;background:#E3EEFB;color:#1E5FB8;border-radius:4px;padding:2px 6px}
+.pop{display:none;position:absolute;top:34px;left:0;z-index:5;background:#fff;border:1px solid #cfd8e3;border-radius:8px;box-shadow:0 8px 20px #0002;padding:8px;width:220px;cursor:default}.dd.open .pop{display:block}
+.pop label{display:flex;gap:6px;align-items:center;font-size:11px;padding:3px 2px}.pop .ft{display:flex;justify-content:flex-end;margin-top:6px}
+table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+th,td{font-size:11px;padding:5px 8px;border-right:1px solid #edf1f5;border-bottom:1px solid #edf1f5;white-space:nowrap;text-align:right;background:#fff}
+th{font-size:10px;font-weight:700;text-transform:uppercase;background:#E6EBF1}.l{text-align:left}
+.tw{border:1px solid #d3dbe4;border-radius:6px;overflow:auto}
+th.rw,td.rw{background:#FFF8E6}th.rw{color:#8a5a00}
+.ok{color:#12866A;font-weight:700}.no{color:#D2453F}.m{color:#a0aec0}
+.s{font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px}.s.y{background:#e3f5ec;color:#12866A}.s.n{background:#fdecea;color:#D2453F}
+tr.me td{background:#f3f8ff}tr.me td.rw{background:#fff3d9}
+.grp{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.gc{border:1px solid #f0d58c;background:#FFF8E6;border-radius:8px;padding:8px 10px;display:flex;gap:8px;align-items:center}.gc b{font-size:11px;color:#8a5a00}.gc .in{width:90px}.gc small{font-size:10px;color:#64748b}.gc .x{cursor:pointer;color:#b42318;font-weight:800;font-size:11px}
+.gb{height:30px;border:1px dashed #c9a43a;background:#fff;border-radius:6px;padding:0 12px;font-size:10.5px;font-weight:800;color:#8a5a00;cursor:pointer}
+.bar{display:flex;gap:6px;align-items:center;background:#1b2733;color:#fff;border-radius:6px 6px 0 0;padding:6px 10px;font-size:11px}.bar .bl{font-size:9.5px;font-weight:800;opacity:.8}.bar button{height:26px;border:1px solid #fff;background:transparent;color:#fff;border-radius:6px;padding:0 10px;font-size:10px;font-weight:800;cursor:pointer}.bar button:disabled{opacity:.35}.bar button.k{border-color:#f0d58c;color:#f0d58c}
+.cb{width:30px;text-align:center}.tg{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:4px;background:#FFF4D6;color:#8a5a00}.tg.n{background:#eef2f6;color:#94a3b8}
+.q{background:#fff8e6;border:1px solid #f0d58c;border-radius:8px;padding:8px 12px;font-size:11px;margin-top:10px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:9.5px;font-weight:700;color:#64748b;text-transform:uppercase}
+</style></head><body><div class="wrap">
+<h1>Mockup · Program Dealer — reward per dealer + brand lebih dari satu</h1>
+<div class="sub">Interaktif: buat REWARD 1 = 1%, REWARD 2 = 0,5%, centang beberapa dealer sekaligus lalu klik REWARD-nya.</div>
+
+<div class="lbl">1 · FORM PROGRAM — TARGET (BRAND BISA LEBIH DARI SATU)</div>
+<div class="pn">
+ <div class="sec">Target program</div>
+ <div class="tw" style="overflow:visible"><table><thead><tr><th class="l">#</th><th class="l">BASIS</th><th class="l">BRAND</th><th class="l">TYPE</th></tr></thead><tbody>
+ <tr><td class="l">1</td><td class="l"><div class="dd" style="min-width:110px">ST (unit)</div></td><td class="l"><div class="dd" id="bd"><span id="bl"></span><div class="pop" id="bp"></div></div></td><td class="l"><div class="dd" style="min-width:120px">Semua type</div></td></tr>
+ <tr><td class="l">2</td><td class="l"><div class="dd" style="min-width:110px">OMZET (Rp)</div></td><td class="l"><div class="dd"><span class="bc">ITEL</span></div></td><td class="l"><div class="dd" style="min-width:120px">Semua type</div></td></tr>
+ </tbody></table></div>
+ <div class="lg"><span>Label target otomatis: <b id="tl" style="color:#1b2733"></b></span><span>Type bisa dipilih dari semua brand yang dicentang</span></div>
+</div>
+
+<div class="lbl">2 · FORM PROGRAM — REWARD (DEALER DIPILIH BANYAK SEKALIGUS)</div>
+<div class="pn">
+ <div class="sec">Reward</div>
+ <div class="row">
+  <div class="f"><span>Jenis reward</span><span class="seg" id="sj"><button data-v="P" class="on">% DARI OMZET</button><button data-v="U">RP PER UNIT</button><button data-v="R">RP TETAP</button><button data-v="T">HADIAH (TEKS)</button></span></div>
+  <div class="f"><span>Dibayar bila</span><div class="dd" style="min-width:170px">Status akhir LULUS / TERCAPAI</div></div>
+ </div>
+ <div class="grp" id="gr"></div>
+ <button class="gb" id="ga">+ TAMBAH REWARD</button>
+ <div class="sec" style="margin-top:12px">Daftar peserta</div>
+ <div class="bar" id="bar"><span id="bn">0 dipilih</span><span style="flex:1"></span><span class="bl">MASUKKAN KE:</span><span id="bb"></span></div>
+ <div class="tw"><table><thead><tr><th class="cb"><input type="checkbox" id="all"></th><th class="l">KODE</th><th class="l">NAMA DEALER</th><th class="l">SUB REGION</th><th>ST ITEL+TECNO</th><th>OMZET ITEL</th><th class="rw l">REWARD</th></tr></thead><tbody id="pb"></tbody></table></div>
+ <div class="lg"><span>Centang beberapa dealer (atau PILIH SEMUA HASIL FILTER) lalu klik tombol REWARD</span><span>Dealer tanpa pilihan REWARD = tanpa reward</span><span>Paste Excel: KODE · target · nama REWARD</span></div>
+</div>
+
+<div class="lbl">3 · DETAIL PROGRAM — KOLOM REWARD</div>
+<div class="pn">
+ <div class="tw"><table><thead><tr><th class="l">#</th><th class="l">KODE</th><th class="l">NAMA DEALER</th><th class="l">STATUS AKHIR</th><th>OMZET AKTUAL</th><th class="rw">REWARD</th><th class="rw">EST. REWARD (RP)</th></tr></thead><tbody id="db"></tbody><tfoot><tr><td class="l" colspan="6" style="background:#E6EBF1;font-weight:700">TOTAL EST. REWARD (yang tercapai)</td><td class="rw" id="tt" style="font-weight:700"></td></tr></tfoot></table></div>
+ <div class="lg"><span>REWARD & EST. REWARD hanya terlihat untuk dealer cakupan Anda (lainnya ---)</span><span>Ikut di DOWNLOAD EXCEL</span></div>
+ <div class="q"><b>Perlu keputusan:</b> EST. REWARD dihitung dari aktual apa? Usulan gue: <b>% dari OMZET aktual brand program</b> (contoh 1% × Rp 120 jt = Rp 1,2 jt), <b>Rp per unit × ST aktual</b>, atau <b>Rp tetap</b> per dealer yang tercapai. Untuk HADIAH (TEKS), cukup ditampilkan teksnya (mis. "TV 32 inch").</div>
+</div>
+</div>
+<script>
+const BR=['ITEL','TECNO','INFINIX','REALME','MOTOROLA'];let SB=new Set(['ITEL','TECNO']);let J='P';
+let G=[{n:'REWARD 1',v:'1'},{n:'REWARD 2',v:'0,5'}];
+const D=[['011.207','BINTANG MAS','JAWA TIMUR 1',60,120000000,0,1,1],['004.338','ADELIA PHONE','JAWA TIMUR 1',40,80000000,1,1,1],['019.441','SAKURA CELL','JAWA TIMUR 1',45,95000000,1,1,0],['002.114','SINAR JAYA CELL','JAWA TIMUR 2',50,110000000,0,0,1],['015.090','MITRA PONSEL','JAWA TIMUR 2',38,70000000,-1,1,0],['023.118','PRIMA SELULER','JAWA TIMUR 3',42,88000000,-1,0,0]];
+const S=new Set();
+const fmt=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+function lab(){return 'ST '+(SB.size?[...SB].join('+'):'SEMUA BRAND');}
+function drawB(){bl.innerHTML=SB.size?[...SB].map(b=>`<span class="bc">${b}</span>`).join(''):'Semua brand';tl.textContent=lab();
+ bp.innerHTML=BR.map(b=>`<label><input type="checkbox" value="${b}" ${SB.has(b)?'checked':''}> ${b}</label>`).join('')+'<div class="ft"><span class="s y" style="cursor:pointer" id="bk">PAKAI</span></div>';}
+bd.onclick=e=>{if(e.target.closest('.pop')){if(e.target.id==='bk'){SB=new Set([...bp.querySelectorAll('input:checked')].map(x=>x.value));bd.classList.remove('open');drawB();}return;}bd.classList.toggle('open');};
+const unit={P:'%',U:'Rp / unit',R:'Rp',T:''};
+const num=v=>parseFloat(String(v).replace(/\./g,'').replace(',','.'))||0;
+function gtxt(g){return J==='P'?g.v+'%':J==='U'?fmt(num(g.v))+'/unit':J==='R'?fmt(num(g.v)):g.v;}
+function drawG(){gr.innerHTML=G.map((g,i)=>`<div class="gc"><b>${g.n}</b><input class="in" data-g="${i}" value="${g.v}" style="${J==='T'?'width:150px;text-align:left':''}"><small>${unit[J]}</small><small>· ${D.filter(r=>r[5]===i).length} dealer</small>${G.length>1?`<span class="x" data-x="${i}">✕</span>`:''}</div>`).join('');
+ gr.querySelectorAll('input').forEach(x=>x.oninput=()=>{G[+x.dataset.g].v=x.value;drawP(true);drawD();});
+ gr.querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>{const i=+x.dataset.x;G.splice(i,1);D.forEach(r=>{if(r[5]===i)r[5]=-1;else if(r[5]>i)r[5]--;});drawAll();});}
+function drawP(keep){bn.textContent=S.size+' dipilih';bb.innerHTML=G.map((g,i)=>`<button class="k" data-to="${i}" ${S.size?'':'disabled'}>${g.n}</button>`).join(' ')+` <button data-to="-1" ${S.size?'':'disabled'}>TANPA REWARD</button>`;
+ bb.querySelectorAll('button').forEach(b=>b.onclick=()=>{const to=+b.dataset.to;S.forEach(i=>D[i][5]=to);S.clear();drawAll();});
+ if(!keep)pb.innerHTML=D.map((r,i)=>`<tr><td class="cb"><input type="checkbox" data-i="${i}" ${S.has(i)?'checked':''}></td><td class="l">${r[0]}</td><td class="l">${r[1]}</td><td class="l">${r[2]}</td><td>${r[3]}</td><td>${r[4].toLocaleString('id-ID')}</td><td class="rw l">${r[5]>=0?`<span class="tg">${G[r[5]].n} · ${gtxt(G[r[5]])}</span>`:'<span class="tg n">TANPA REWARD</span>'}</td></tr>`).join('');
+ pb.querySelectorAll('input').forEach(x=>x.onchange=()=>{const i=+x.dataset.i;x.checked?S.add(i):S.delete(i);drawP(true);});all.checked=S.size===D.length&&D.length>0;}
+all.onchange=()=>{S.clear();if(all.checked)D.forEach((_,i)=>S.add(i));drawP();};
+ga.onclick=()=>{G.push({n:'REWARD '+(G.length+1),v:J==='T'?'':'0'});drawAll();};
+function est(r){if(!r[6]||r[5]<0)return 0;const v=num(G[r[5]].v);return J==='P'?v/100*r[4]:J==='U'?v*r[3]:J==='R'?v:0;}
+function drawD(){let t=0;db.innerHTML=D.map((r,i)=>{const e=est(r);if(r[7])t+=e;const g=r[5]>=0?G[r[5]]:null;return `<tr class="${r[7]?'me':''}"><td class="l">${i+1}</td><td class="l">${r[0]}</td><td class="l"><b>${r[1]}</b></td><td class="l"><span class="s ${r[6]?'y':'n'}">${r[6]?'TERCAPAI':'BELUM'}</span></td><td>${r[7]?fmt(r[4]):'<span class=m>---</span>'}</td><td class="rw">${!r[7]?'<span class=m>---</span>':g?g.n+' · '+gtxt(g):'—'}</td><td class="rw">${!r[7]?'<span class=m>---</span>':!g?'—':J==='T'?(r[6]?g.v:'—'):r[6]?`<span class="ok">${fmt(e)}</span>`:'<span class=m>belum tercapai</span>'}</td></tr>`}).join('');tt.textContent=J==='T'?'—':fmt(t);}
+function drawAll(){drawG();drawP();drawD();}
+sj.onclick=e=>{const b=e.target.closest('button');if(!b)return;J=b.dataset.v;sj.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));G=G.map((g,i)=>({n:g.n,v:{P:['1','0,5','0,25'],U:['7500','5000','2500'],R:['750000','500000','250000'],T:['TV 32 inch','Voucher Rp 1 jt','Kaos']}[J][i]||''}));drawAll();};
+document.addEventListener('click',e=>{if(!bd.contains(e.target))bd.classList.remove('open');});
+drawB();drawAll();
+</script></body></html>

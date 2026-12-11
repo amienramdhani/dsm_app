@@ -143,8 +143,16 @@ function apiExec($token, $period, $selection = null) {
         }
         return $locMemo[$mk] = $v;
     };
-    $rowKeys = function ($r) use ($keysOf, $pemOwner, $locBig, $bigOf) {
-        $ow = $pemOwner($r);
+    // 11 Des 2026: penjual tanpa sub region (RGM/ASM/Head yang jualan langsung, mis. dari Generator "biarkan ke penjual")
+    // dikelompokkan ke sub region dealer = sub region pemilik dealer-brand pada tanggal transaksi. Nama penjual & aturan KPI tidak berubah.
+    $noSubOwner = function ($r) use ($P, $db, $dbaIdx) {
+        $sp = $P[(string) $r['nik']] ?? null; if ($sp && truthy($sp['sales'] ?? false) && js_str($sp['portfolio'] ?? '') !== '') return '';
+        try { $o = dealerBrandOwner_($db, (string) $r['customer'], (string) $r['brand'], (string) $r['date'], $dbaIdx); } catch (Throwable $e) { return ''; }
+        $n = (string) ($o['nik'] ?? ''); if ($n === '' || $n === (string) $r['nik'] || !isset($P[$n]) || js_str($P[$n]['portfolio'] ?? '') === '') return '';
+        return $n;
+    };
+    $rowKeys = function ($r) use ($keysOf, $pemOwner, $locBig, $bigOf, $noSubOwner) {
+        $ow = $pemOwner($r); if ($ow === '') $ow = $noSubOwner($r);
         if ($ow === '') {
             $k = $keysOf($r['nik']); $lb = $locBig($r); $sb = js_str($bigOf($r['nik']));
             if ($lb === '' || $lb === $sb) return $k;
