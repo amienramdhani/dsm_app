@@ -34,7 +34,7 @@
 
   const E = s => esc(String(s ?? ''));
   const PAGES = { '': 'Tanpa tujuan', beranda: 'Beranda', customer: 'Dealer', brand: 'Brand', tim: 'Tim', kpi: 'KPI', dos: 'DOS', peringkat: 'Peringkat', transaksi: 'Transaksi', analisa: 'Analisa' };
-  let NT = null, S = { tab: 'kirim', ttype: 'all', roles: new Set(), regions: new Set(), niks: new Set(), q: '', title: '', body: '', link: 'dos', important: false, when: false, at: '', image: '', imageName: '', popup: true, hp: false, until: '', rd: null, rdf: '', msg: null, busy: false, cnt: null }, HIS = null, timer = null;
+  let NT = null, S = { tab: 'kirim', ttype: 'all', roles: new Set(), regions: new Set(), niks: new Set(), q: '', title: '', body: '', link: 'dos', important: false, when: false, at: '', image: '', imageName: '', popup: true, hp: false, until: '', rd: null, rdf: '', rfR: '', rfS: '', rfP: '', msg: null, busy: false, cnt: null }, HIS = null, timer = null;
 
   window.ntPanel = async function (v) {
     if (!v || !v.isConnected || v.querySelector('#ntApp')) return;
@@ -53,6 +53,7 @@
     const box = $('ntApp'); if (!box || !NT) return;
     box.innerHTML = `<div class="ntTabs">${tabs().map(([k, l]) => `<button type="button" data-nt="${k}" class="${S.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div id="ntBody">${S.tab === 'kirim' ? kirim() : S.tab === 'oto' ? oto() : riw()}</div>`;
     if (S.tab === 'riw' && !HIS) loadHis();
+    if (S.rd && window.dsmSearchable) [['rfR', 'Cari region'], ['rfS', 'Cari sub region'], ['rfP', 'Cari posisi']].forEach(([i, p]) => { const el = $(i); if (el) window.dsmSearchable(el, p); });
   }
   const tglID = s => String(s || '').replace(/^(\d{4})-(\d{2})-(\d{2})/, (m, y, b, h) => `${+h} ${['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][+b - 1]} ${y}`);
   const maxLen = () => S.popup ? 500 : 160;
@@ -107,15 +108,19 @@
     if (S.tab === 'riw') draw();
   }
   function readers() {
-    const R = S.rd, all = R.rows, done = all.filter(r => r.read).length;
+    const R = S.rd, base = R.rows, U = a => [...new Set(a.filter(Boolean))].sort();
+    const regs = U(base.map(r => r.region)), subs = U(base.filter(r => !S.rfR || r.region === S.rfR).map(r => r.sub)), poss = U(base.map(r => r.role));
+    const all = base.filter(r => (!S.rfR || r.region === S.rfR) && (!S.rfS || r.sub === S.rfS) && (!S.rfP || r.role === S.rfP)), done = all.filter(r => r.read).length;
     const list = all.filter(r => !S.rdf || (S.rdf === 'ok') === !!r.read);
+    const sel = (id, v, ph, opts) => `<select class="fi" id="${id}" style="height:32px;min-width:170px">${[`<option value="">${ph}</option>`, ...opts.map(o => `<option ${o === v ? 'selected' : ''}>${E(o)}</option>`)].join('')}</select>`;
     const head = all.every(r => r.role === 'SALES') ? 'SALES' : 'NAMA';
     const state = R.stopped ? 'popup dihentikan' : R.until < plusDays(0) ? 'sudah berakhir ' + tglID(R.until) : 'berlaku s/d ' + tglID(R.until);
     return `<div class="ntW"><div class="ntChips"><button type="button" class="ntSq" data-act="rdback">&#8249; Riwayat</button></div>
       <div data-nolabel><b>${E(R.title)}</b><small style="display:block;color:#64748b">${R.status === 'JADWAL' ? 'Dijadwalkan' : 'Dikirim'} ${E(tglID(R.at))} · ${E(state)}</small></div>
       <div class="ntKpi"><div><b>${all.length}</b><span>Penerima</span></div><div><b style="color:#12866a">${done}</b><span>Sudah baca</span></div><div><b style="color:#d2453f">${all.length - done}</b><span>Belum baca</span></div></div>
+      <div class="ntChips" data-nolabel style="flex-wrap:wrap;gap:6px">${sel('rfR', S.rfR, 'Semua Region', regs)}${sel('rfS', S.rfS, 'Semua Sub Region', subs)}${sel('rfP', S.rfP, 'Semua Posisi', poss)}${S.rfR || S.rfS || S.rfP ? '<button type="button" class="ntSq" data-act="rfreset">RESET</button>' : ''}</div>
       <div class="ntChips">${[['', 'Semua'], ['no', 'Belum baca'], ['ok', 'Sudah baca']].map(([k, l]) => `<button type="button" class="ntSq ${S.rdf === k ? 'on' : ''}" data-act="rdf" data-key="${k}">${l}</button>`).join('')}</div>
-      <div class="ntRd"><table><thead><tr><th>${head}</th><th>ASM</th><th>STATUS</th></tr></thead><tbody>${list.map(r => `<tr><td>${E(r.nama)}<small>${E([r.region, r.sub !== r.region ? r.sub : ''].filter(Boolean).join(' · '))}</small></td><td>${E(r.asm || '-')}</td><td class="${r.read ? 'ok' : 'no'}">${r.read ? 'SUDAH BACA<small>' + E(tglID(r.read)) + '</small>' : 'BELUM BACA'}</td></tr>`).join('') || '<tr><td colspan="3">Tidak ada.</td></tr>'}</tbody><tfoot><tr><td colspan="2">TOTAL SUDAH BACA</td><td>${done} dari ${all.length}</td></tr></tfoot></table></div>
+      <div class="ntRd"><table><thead><tr><th>${head}</th><th>ASM</th><th>STATUS</th></tr></thead><tbody>${list.map(r => `<tr><td>${E(r.nama)}<small>${E([r.role, r.region, r.sub !== r.region ? r.sub : ''].filter(Boolean).join(' · '))}</small></td><td>${E(r.asm || '-')}</td><td class="${r.read ? 'ok' : 'no'}">${r.read ? 'SUDAH BACA<small>' + E(tglID(r.read)) + '</small>' : 'BELUM BACA'}</td></tr>`).join('') || '<tr><td colspan="3">Tidak ada.</td></tr>'}</tbody><tfoot><tr><td colspan="2">TOTAL SUDAH BACA</td><td>${done} dari ${all.length}</td></tr></tfoot></table></div>
       ${!R.stopped && R.until >= plusDays(0) ? `<button type="button" class="ntSq red" data-act="rdstop">Hentikan popup</button>` : ''}<div id="ntMsg">${S.msg || ''}</div></div>`;
   }
   function riw() {
@@ -172,9 +177,10 @@
       }
       else if (a === 'test') { S.busy = true; b.disabled = true; const r = await rpc('apiNotifTest', TOKEN, { title: S.title, body: S.body, link: S.link, image: S.image || '' }); S.busy = false; draw(); flash(E(r.hasil)); }
       else if (a === 'cancel') { await rpc('apiNotifCancel', TOKEN, +b.dataset.id); HIS = null; await loadHis(); flash('Jadwal dibatalkan.'); }
-      else if (a === 'readers') { b.disabled = true; b.textContent = 'Memuat…'; const id = +b.dataset.id; const r = await rpc('apiNotifReaders', TOKEN, id); S.rd = Object.assign({ id }, r); S.rdf = ''; S.msg = null; draw(); }
+      else if (a === 'readers') { b.disabled = true; b.textContent = 'Memuat…'; const id = +b.dataset.id; const r = await rpc('apiNotifReaders', TOKEN, id); S.rd = Object.assign({ id }, r); S.rdf = ''; S.rfR = S.rfS = S.rfP = ''; S.msg = null; draw(); }
       else if (a === 'rdback') { S.rd = null; S.msg = null; draw(); }
       else if (a === 'rdf') { S.rdf = b.dataset.key; draw(); }
+      else if (a === 'rfreset') { S.rfR = S.rfS = S.rfP = ''; draw(); }
       else if (a === 'rdstop') { if (!await dsmConfirm('Hentikan popup ini? Yang belum membaca tidak akan melihatnya lagi.')) return; b.disabled = true; await rpc('apiNotifPopupStop', TOKEN, S.rd.id); S.rd.stopped = true; HIS = null; draw(); flash('Popup dihentikan.'); loadHis(); }
       else if (a === 'rule') {
         const k = b.dataset.key, on = !!$('ntApp').querySelector(`[data-ro="${k}"]`).checked, tm = $('ntApp').querySelector(`[data-rt="${k}"]`); await rpc('apiNotifRuleSave', TOKEN, k, on, tm ? tm.value : '');
@@ -187,6 +193,7 @@
     if (t.id === 'ntFile') { const f = t.files && t.files[0]; if (!f) return; try { S.image = await shrink(f); S.imageName = f.name; draw(); } catch (err) { flash(E(err.message || err), true); } return; }
     if (t.id === 'ntLink') S.link = t.value; if (t.id === 'ntAt') S.at = t.value; if (t.id === 'ntImp') S.important = t.checked;
     if (t.id === 'ntUntil') S.until = t.value;
+    if (t.id === 'rfR' || t.id === 'rfS' || t.id === 'rfP') { const y = scrollY; if (t.id === 'rfR') { S.rfR = t.value; S.rfS = ''; } else if (t.id === 'rfS') S.rfS = t.value; else S.rfP = t.value; draw(); scrollTo(0, y); return; }
     if (t.id === 'ntPopOn' || t.id === 'ntHp') { if (t.id === 'ntPopOn') S.popup = t.checked; else S.hp = t.checked; S.msg = null; draw(); return; }
     if (t.dataset.nik) { t.checked ? S.niks.add(t.dataset.nik) : S.niks.delete(t.dataset.nik); S.cnt = null; const c = $('ntCnt'); if (c) c.innerHTML = cntText(); preview(); }
   }

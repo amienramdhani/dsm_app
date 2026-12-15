@@ -1690,3 +1690,11 @@ Validation:
 - lib/api_program.php: prgActual_ menghitung aktual per brand untuk target ≥2 brand (dikirim hanya untuk dealer cakupan / full), total per brand; Excel menambah kolom tiap brand + GAP.
 - assets/program.js: tombol + LIHAT DETAIL AKTUAL / − TUTUP DETAIL AKTUAL di judul target (diingat per perangkat), kolom brand krem, kolom GAP (merah/hijau) + TOTAL GAP; HP bottom sheet tampil GAP + rincian brand.
 - Tes: program_test 25 lulus.
+
+## 2026-12-12 · Riwayat notifikasi: filter REGION, SUB REGION, POSISI
+- assets/notif.js: daftar pembaca dapat filter Region / Sub Region (menyempit ikut Region) / Posisi + RESET; kartu PENERIMA/SUDAH/BELUM BACA & TOTAL ikut filter; posisi tampil di bawah nama.
+
+## 2026-12-15 · Export Brand & DOS: Sub Region dari beberapa Region induk
+- assets/dsm.js: dsmSubScope/dsmSubPicks: REGION INDUK jadi centang (kalau user pegang >1 region), Sub Region dikelompokkan per region; kirim selection.subPicks.
+- lib/api_export2.php: exportSubPicks_ (format lama parentBig tetap jalan), brandExportGroups_ & dosExportScope_ terima banyak region induk, cek hak akses per region.
+- lib/api_export2.php: exportUserRegions_ = wilayah akun + wilayah semua orang di tim (PortalCore::scope); dipakai Export Brand (RGM/Sales/ASM), Export DOS, dan sheet detail Export KPI. Sebelumnya cuma wilayah akun (1 region).

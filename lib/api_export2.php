@@ -11,12 +11,19 @@ function brandExportDeviceBrands_(array $meta): array {
     $o = []; foreach ($meta['products'] ?? [] as $p) if (truthy($p['device'] ?? null)) { $b = text_($p['brand'] ?? null); if ($b !== '') $o[] = $b; }
     return uniqSorted_($o);
 }
+/* 15 Des 2026: region yang di-handle user = wilayah akunnya + wilayah semua orang di timnya (RGM/ASM/Sales yang pegang >1 region). */
+function exportUserRegions_(array $db, array $u): array {
+    $all = RegionCore::regions($db['meta']); $set = js_set(PortalCore::scope($db['meta']['people'], $u['nik'])); $o = [];
+    if (truthy($u['wilayah'] ?? null)) $o[] = text_($u['wilayah']);
+    foreach ($db['meta']['people'] as $p) if (isset($set[(string) $p['nik']]) && truthy($p['wilayah'] ?? null)) $o[] = text_($p['wilayah']);
+    return uniqSorted_(array_values(array_filter($o, fn($r) => in_array($r, $all, true))));
+}
 function brandExportAccess_(array $db, array $u): array {
     $all = RegionCore::regions($db['meta']); $own = text_($u['wilayah'] ?? null); $big = []; $sp = [];
     if (RegionCore::top($u['role']) || $u['role'] === 'SUPER ADMIN') { $big = $all; $sp = $all; }
     elseif ($u['role'] === 'ADMIN') { $big = array_values(array_filter($u['adminRegions'] ?? [], fn($r) => in_array($r, $all, true))); $sp = $big; }
-    elseif ($u['role'] === 'RGM') { $big = $all; $sp = $own !== '' ? [$own] : []; }
-    else { $big = ($own !== '' && in_array($own, $all, true)) ? [$own] : []; $sp = $big; }
+    elseif ($u['role'] === 'RGM') { $big = $all; $sp = exportUserRegions_($db, $u); }
+    else { $big = exportUserRegions_($db, $u); $sp = $big; }
     return ['big' => uniqSorted_($big), 'subParents' => uniqSorted_($sp)];
 }
 function brandExportSubRegion_($p): string { $p = is_array($p) ? $p : []; return text_(js_or($p['portfolio'] ?? null, $p['region'] ?? null)); }
@@ -47,6 +54,14 @@ function brandExportPrevCutoff_(array $db, string $kind, string $period, $curren
     $want = $prev . '-' . str_pad((string) min((int) substr($current, 8), (int) substr(PortalCore::end($prev), 8)), 2, '0', STR_PAD_LEFT);
     $av = brandExportCutoff_($db, $kind, $prev, $bigs); return $av ? ($av < $want ? $av : $want) : null;
 }
+/* 15 Des 2026: Sub Region bisa dari beberapa Region induk. subPicks = {REGION: [SUB,...]}; format lama parentBig + subRegions tetap jalan. */
+function exportSubPicks_(array $selection): array {
+    $o = [];
+    if (is_array($selection['subPicks'] ?? null)) foreach ($selection['subPicks'] as $k => $v) { $k = text_($k); if ($k !== '') $o[$k] = is_array($v) ? $v : []; }
+    if (!$o) $o[text_($selection['parentBig'] ?? null)] = $selection['subRegions'] ?? [];
+    if (count($o) > 50) fail_('Region induk terlalu banyak.');
+    ksort($o); return $o;
+}
 function brandExportGroups_(array $db, array $u, array $selection): array {
     $access = brandExportAccess_($db, $u); $sales = brandExportSalesFor_($db, $u); $level = strtoupper(text_($selection['level'] ?? null));
     if (!in_array($level, ['BIG', 'SUB'], true)) fail_('Pilih Big Region atau Sub Region.');
@@ -58,14 +73,17 @@ function brandExportGroups_(array $db, array $u, array $selection): array {
         usort($bigs, fn($a, $b) => lc($a, $b));
         return ['level' => $level, 'bigs' => $bigs, 'groups' => array_map(fn($big) => $mk($big, $big, '', array_map(fn($p) => $p['nik'], array_values(js_filter($sales, fn($p) => ($p['wilayah'] ?? null) === $big))), brandExportRgm_($db['meta'], $big)), $bigs)];
     }
-    $parent = text_($selection['parentBig'] ?? null);
-    if ($parent === '' || !in_array($parent, $access['subParents'], true)) fail_('Pilih Big Region induk yang diizinkan.');
-    $k = []; foreach ($sales as $p) if (($p['wilayah'] ?? null) === $parent) { $s = brandExportSubRegion_($p); if ($s !== '') $k[] = $s; } $known = uniqSorted_($k);
-    $subs = brandExportParseList_($selection['subRegions'] ?? [], 'Sub Region'); if (!$subs) $subs = $known;
-    $bad = !$subs; foreach ($subs as $r) if (!in_array($r, $known, true)) $bad = true;
-    if ($bad) fail_('Sub Region di luar Big Region induk atau hak akses.');
-    usort($subs, fn($a, $b) => lc($a, $b));
-    return ['level' => $level, 'bigs' => [$parent], 'groups' => array_map(fn($sub) => $mk($sub, $parent, $sub, array_map(fn($p) => $p['nik'], array_values(js_filter($sales, fn($p) => ($p['wilayah'] ?? null) === $parent && brandExportSubRegion_($p) === $sub))), brandExportRgm_($db['meta'], $parent)), $subs)];
+    $picks = exportSubPicks_($selection); $groups = []; $bigs = [];
+    foreach ($picks as $parent => $sel) {
+        if ($parent === '' || !in_array($parent, $access['subParents'], true)) fail_('Pilih Big Region induk yang diizinkan.');
+        $k = []; foreach ($sales as $p) if (($p['wilayah'] ?? null) === $parent) { $s = brandExportSubRegion_($p); if ($s !== '') $k[] = $s; } $known = uniqSorted_($k);
+        $subs = brandExportParseList_($sel, 'Sub Region'); if (!$subs) $subs = $known;
+        $bad = !$subs; foreach ($subs as $r) if (!in_array($r, $known, true)) $bad = true;
+        if ($bad) fail_('Sub Region di luar Big Region induk atau hak akses.');
+        usort($subs, fn($a, $b) => lc($a, $b)); $bigs[] = $parent;
+        foreach ($subs as $sub) $groups[] = $mk($sub, $parent, $sub, array_map(fn($p) => $p['nik'], array_values(js_filter($sales, fn($p) => ($p['wilayah'] ?? null) === $parent && brandExportSubRegion_($p) === $sub))), brandExportRgm_($db['meta'], $parent));
+    }
+    return ['level' => $level, 'bigs' => $bigs, 'groups' => $groups];
 }
 function brandExportRowMatch_(array $r, array $g): bool { return isset($g['_set'][(string) ($r['nik'] ?? '')]) && (!truthy($r['region'] ?? null) || $r['region'] === $g['big']); }
 function brandExportStRows_(array $db, string $period, array $g, $cut): array {
@@ -187,7 +205,7 @@ function apiBrandExportData($token, $period = null, $selection = null) {
     };
     $sheets = array_map(fn($brand) => ['brand' => $brand, 'summary' => $incS ? $mkSummary($brand) : null, 'type' => $incT ? brandExportTypeData_($db, $assign, $period, $scope, $brand, $stCut, $soCut) : null], $brands);
     audit_($u['nik'], 'BRAND_XLSX_EXPORT', $period . ' ' . $scope['level'] . ' ' . implode('|', $scope['bigs']) . ' ' . implode('|', $brands) . ' ' . ($incS ? 'SUMMARY ' : '') . ($incT ? 'TYPE' : ''));
-    return ['name' => 'Brand-Report-' . $period . '-' . $scope['level'] . '.xlsx', 'period' => $period, 'level' => $scope['level'], 'parentBig' => $scope['level'] === 'SUB' ? $scope['bigs'][0] : '', 'stCut' => $stCut, 'soCut' => $soCut, 'prevPeriod' => PortalCore::prev($period), 'prevStCut' => $prevSt, 'prevSoCut' => $prevSo, 'includeSummary' => $incS, 'includeType' => $incT, 'sheets' => $sheets];
+    return ['name' => 'Brand-Report-' . $period . '-' . $scope['level'] . '.xlsx', 'period' => $period, 'level' => $scope['level'], 'parentBig' => $scope['level'] === 'SUB' ? implode(', ', $scope['bigs']) : '', 'stCut' => $stCut, 'soCut' => $soCut, 'prevPeriod' => PortalCore::prev($period), 'prevStCut' => $prevSt, 'prevSoCut' => $prevSo, 'includeSummary' => $incS, 'includeType' => $incT, 'sheets' => $sheets];
 }
 
 // ---------------- DOS export ----------------
@@ -200,7 +218,7 @@ function dosExportAccess_(array $db, array $u): array {
     $full = in_array($u['role'], ['ADMIN', 'SUPER ADMIN'], true) || RegionCore::top($u['role']);
     $base = $full ? array_map(fn($p) => $p['nik'], $people) : PortalCore::scope($people, $u['nik']); $baseSet = js_set($base);
     $salesIds = array_map(fn($p) => $p['nik'], array_values(js_filter($sales, fn($p) => $full || isset($baseSet[(string) $p['nik']])))); $salesSet = js_set($salesIds);
-    $bigs = $full ? $allBig : (truthy($u['wilayah'] ?? null) ? [$u['wilayah']] : []); $subs = [];
+    $bigs = $full ? $allBig : exportUserRegions_($db, $u); $subs = [];
     foreach ($bigs as $big) { $x = []; foreach ($sales as $p) if (isset($salesSet[(string) $p['nik']]) && ($p['wilayah'] ?? null) === $big) { $s = dosExportSub_($p); if ($s !== '') $x[] = $s; } $subs[$big] = uniqSorted_($x); }
     return ['bigs' => uniqSorted_($bigs), 'subs' => $subs, 'salesIds' => $salesIds, 'salesSet' => $salesSet];
 }
@@ -223,15 +241,17 @@ function dosExportScope_(array $db, array $u, array $selection): array {
         $label = $u['role'] === 'ASM' ? js_or(text_($u['region'] ?? null), js_or(text_($u['wilayah'] ?? null), implode(', ', $bigs))) : implode(', ', $bigs);
         return ['level' => $level, 'bigs' => $bigs, 'subs' => [], 'ids' => $ids, 'label' => $label];
     }
-    $parent = text_($selection['parentBig'] ?? null);
-    if ($parent === '' || !in_array($parent, $a['bigs'], true)) fail_('Big Region induk di luar hak akses DOS.');
-    $known = $a['subs'][$parent] ?? []; $subs = brandExportParseList_($selection['subRegions'] ?? [], 'Sub Region'); if (!$subs) $subs = $known;
-    $bad = !$subs; foreach ($subs as $r) if (!in_array($r, $known, true)) $bad = true;
-    if ($bad) fail_('Sub Region di luar hak akses DOS.');
-    usort($subs, fn($x, $y) => lc($x, $y));
-    $ids = array_values(array_filter($a['salesIds'], function ($id) use ($people, $parent, $subs) { $p = dosExportPerson_($people, $id); return $p && ($p['wilayah'] ?? null) === $parent && in_array(dosExportSub_($p), $subs, true); }));
+    $want = []; $allSubs = [];
+    foreach (exportSubPicks_($selection) as $parent => $sel) {
+        if ($parent === '' || !in_array($parent, $a['bigs'], true)) fail_('Big Region induk di luar hak akses DOS.');
+        $known = $a['subs'][$parent] ?? []; $subs = brandExportParseList_($sel, 'Sub Region'); if (!$subs) $subs = $known;
+        $bad = !$subs; foreach ($subs as $r) if (!in_array($r, $known, true)) $bad = true;
+        if ($bad) fail_('Sub Region di luar hak akses DOS.');
+        usort($subs, fn($x, $y) => lc($x, $y)); $want[$parent] = array_flip($subs); array_push($allSubs, ...$subs);
+    }
+    $ids = array_values(array_filter($a['salesIds'], function ($id) use ($people, $want) { $p = dosExportPerson_($people, $id); return $p && isset($want[$p['wilayah'] ?? ''][dosExportSub_($p)]); }));
     if (!$ids) fail_('Tidak ada Sales pada Sub Region pilihan.');
-    return ['level' => $level, 'bigs' => [$parent], 'subs' => $subs, 'ids' => $ids, 'label' => implode(', ', $subs)];
+    return ['level' => $level, 'bigs' => array_keys($want), 'subs' => $allSubs, 'ids' => $ids, 'label' => implode(', ', $allSubs)];
 }
 function dosExportAsm_(array $people, $nik): string {
     $p = dosExportPerson_($people, $nik); $seen = [];
@@ -336,7 +356,7 @@ function kpiExportDetailRegions_(array $db, array $u): array {
     if (kpiExportIsTopTier_($u)) return [];
     if (kpiExportFullDetail_($u)) return $all;
     if ($u['role'] === 'ADMIN') return uniqSorted_(array_values(array_filter($u['adminRegions'] ?? [], fn($r) => in_array($r, $all, true))));
-    return (truthy($u['wilayah'] ?? null) && in_array($u['wilayah'], $all, true)) ? [$u['wilayah']] : [];
+    return exportUserRegions_($db, $u);
 }
 function kpiExportBaseIds_(array $db, array $u): array {
     if (kpiExportFullDetail_($u)) return array_map(fn($p) => $p['nik'], $db['meta']['people']);
