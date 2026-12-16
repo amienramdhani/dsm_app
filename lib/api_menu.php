@@ -321,8 +321,9 @@ function dealerHistoryData_($token, $selection, $brand, $from, $to, $query, $fil
     $refStDay = $refStCut ? (int) substr($refStCut, 8) : null; $refSoDay = $refSoCut ? (int) substr($refSoCut, 8) : null;
     $calcPeriods = array_merge([PortalCore::prev($from)], $periods); $n = count($calcPeriods); $zero = array_fill(0, $n, 0);
     $E = [];
-    $get = function ($id, $nik) use (&$E, $db, $brands, $zero) {
-        $k = (string) $id; if (isset($E[$k])) return $k;
+    $isHeld = function_exists('heldDealerTest_') ? heldDealerTest_($db, $set, $to) : fn($x) => true;
+    $get = function ($id, $nik) use (&$E, $db, $brands, $zero, $isHeld) {
+        $k = (string) $id; if (isset($E[$k])) return $k; if (!$isHeld($id)) return null;
         $bc = []; foreach ($brands as $b) $bc[$b] = ['st' => $zero, 'so' => $zero, 'omzet' => $zero];
         $owner = dealerOwner_($db, $id, $nik);
         $E[$k] = array_merge(['id' => $id, 'nama' => js_or($db['meta']['customers'][$id]['nama'] ?? null, $id . ' (belum di master)')], $owner, ['rgm' => dealerRgmName_($db, $owner['salesNik'] ?? '')], ['stCalc' => $zero, 'soCalc' => $zero, 'omzetCalc' => $zero, 'brandCalc' => $bc]);
@@ -339,7 +340,7 @@ function dealerHistoryData_($token, $selection, $brand, $from, $to, $query, $fil
         if ($stW['ready']) foreach (PortalCore::slice($db, $p, $ids, $stW['to']) as $t) {
             if ($fc !== null && (string) $t['customer'] !== $fc) continue;
             if (!($t['date'] >= $stW['from'] && (!truthy($t['region'] ?? null) || in_array($t['region'], $selected, true)) && in_array($t['brand'], $brands, true))) continue;
-            $k = $get($t['customer'], $t['nik']); $match = in_array($t['brand'], $selectedBrands, true);
+            $k = $get($t['customer'], $t['nik']); if ($k === null) continue; $match = in_array($t['brand'], $selectedBrands, true);
             if (truthy($t['q'] ?? null)) { $E[$k]['brandCalc'][$t['brand']]['st'][$i] += $t['q']; if ($match) $E[$k]['stCalc'][$i] += $t['q']; }
             $a = numJs_($t['a'] ?? null); $a = (is_nan((float) $a) || !$a) ? 0 : $a;
             $E[$k]['brandCalc'][$t['brand']]['omzet'][$i] = PortalCore::round($E[$k]['brandCalc'][$t['brand']]['omzet'][$i] + $a);
@@ -349,7 +350,7 @@ function dealerHistoryData_($token, $selection, $brand, $from, $to, $query, $fil
             if (!(substr($t['date'], 0, 7) === $p && $t['date'] >= $soW['from'] && $t['date'] <= $soW['to'] && (!truthy($t['region'] ?? null) || in_array($t['region'], $selected, true)) && StockCore::canSee($db, $ids, $t['customer']))) continue;
             $product = $db['meta']['products'][$t['sku']] ?? null;
             if ($product && truthy($product['device'] ?? null) && in_array($product['brand'], $brands, true) && truthy($t['outQty'] ?? null)) {
-                $k = $get($t['customer'], $db['stock']['owners'][$t['customer']] ?? null);
+                $k = $get($t['customer'], $db['stock']['owners'][$t['customer']] ?? null); if ($k === null) continue;
                 $E[$k]['brandCalc'][$product['brand']]['so'][$i] += $t['outQty'];
                 if (in_array($product['brand'], $selectedBrands, true)) $E[$k]['soCalc'][$i] += $t['outQty'];
             }
@@ -499,8 +500,9 @@ function apiExportDealerExcel($token, $selection = null, $from = null, $to = nul
     if (truthy($endDb['selectedRegions'] ?? null)) $selected = $endDb['selectedRegions']; else { $sr = []; foreach ($source['meta']['people'] as $p) if (in_set($set, $p['nik']) && truthy($p['sales'] ?? null) && truthy($p['wilayah'] ?? null)) $sr[] = $p['wilayah']; $selected = array_values(array_unique($sr)); }
     $endReport = PortalCore::report($endDb, $to, $ids, null); $statusById = []; foreach ($endReport['customers'] as $c) $statusById[(string) $c['id']] = $c;
     $E = []; $hasParts = isset($source['parts']) && truthy($source['parts']);
-    $get = function ($id) use (&$E, $source, $brands, $statusById) {
-        $k = (string) $id; if (isset($E[$k])) return $k;
+    $isHeld = function_exists('heldDealerTest_') ? heldDealerTest_($source, $set, $to) : fn($x) => true;
+    $get = function ($id) use (&$E, $source, $brands, $statusById, $isHeld) {
+        $k = (string) $id; if (isset($E[$k])) return $k; if (!$isHeld($id)) return null;
         $c = $source['meta']['customers'][$id] ?? []; $owner = dealerOwner_($source, $id, $c['nik'] ?? null); $m = []; foreach ($brands as $b) $m[$b] = ['st' => 0, 'so' => 0, 'omzet' => 0];
         $E[$k] = ['id' => $id, 'nama' => js_or($c['nama'] ?? null, $id . ' (belum di master)'), 'kota' => js_or($c['kota'] ?? null, ''), 'masterRegion' => js_or($c['region'] ?? null, ''), 'masterNik' => js_or($c['nik'] ?? null, ''), 'ownerRegion' => js_or($owner['region'], ''), 'ownerSubRegion' => js_or($owner['subregion'], ''), 'metrics' => $m, 'salesIds' => [], 'last' => js_or($statusById[$k]['last'] ?? null, null), 'status' => js_or($statusById[$k]['status'] ?? null, 'BELUM ORDER')];
         return $k;
@@ -513,14 +515,14 @@ function apiExportDealerExcel($token, $selection = null, $from = null, $to = nul
         $monthInfo[] = ['period' => $p, 'stCut' => $stCut, 'soCut' => $soCut]; if (!$stCut) $stComplete = false; if (!$soCut) $soComplete = false;
         if ($stCut) foreach (PortalCore::slice($source, $p, $ids, $stCut) as $t) {
             if (truthy($t['region'] ?? null) && !in_array($t['region'], $selected, true)) continue;
-            $k = $get($t['customer']);
+            $k = $get($t['customer']); if ($k === null) continue;
             if (($t['q'] > 0 || $t['a'] > 0) && truthy($t['nik'] ?? null) && !in_array($t['nik'], $E[$k]['salesIds'], true)) $E[$k]['salesIds'][] = $t['nik'];
             if (in_array($t['brand'], $brands, true)) { $E[$k]['metrics'][$t['brand']]['st'] += $t['q']; $E[$k]['metrics'][$t['brand']]['omzet'] = PortalCore::round($E[$k]['metrics'][$t['brand']]['omzet'] + $t['a']); }
         }
         if ($soCut) foreach (stockMoves_($source, $p . '-01', (string) $soCut) as $t) {
             if (!(substr($t['date'], 0, 7) === $p && $t['date'] <= $soCut && (!truthy($t['region'] ?? null) || in_array($t['region'], $selected, true)) && StockCore::canSee($source, $ids, $t['customer']))) continue;
             $product = $source['meta']['products'][$t['sku']] ?? null;
-            if ($product && truthy($product['device'] ?? null) && in_array($product['brand'], $brands, true)) { $k = $get($t['customer']); $E[$k]['metrics'][$product['brand']]['so'] += $t['outQty']; }
+            if ($product && truthy($product['device'] ?? null) && in_array($product['brand'], $brands, true)) { $k = $get($t['customer']); if ($k === null) continue; $E[$k]['metrics'][$product['brand']]['so'] += $t['outQty']; }
         }
     }
     $valid = function_exists('dsStatuses_') ? array_merge(dsStatuses_(dsConfig_()), [DS_NEVER, 'BELUM ORDER', 'NOO', 'TUTUP']) : ['AKTIF', 'BELUM MINIMUM DA', 'DA BULAN LALU', 'IDLE', 'PASIF', 'BELUM ORDER']; $legacy = text_($f['status'] ?? null);

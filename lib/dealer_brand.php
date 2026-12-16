@@ -56,6 +56,21 @@ function dbaMasterNik_(array $db, string $dealer): string {
     $induk = function_exists('custInduk_') ? custInduk_($db['meta'], $dealer) : $dealer;
     return text_($db['meta']['customers'][$induk]['nik'] ?? $db['meta']['customers'][$dealer]['nik'] ?? '');
 }
+/** 16 Des 2026 (keputusan Bro Ary): dealer hanya tampil di sales yang MEMEGANGNYA sekarang (master atau dealer-brand aktif),
+ *  bukan di semua sales yang pernah transaksi. Patokan = pemegang pada akhir periode yang dilihat (rolling: lihat periode lama = pemegang saat itu). Dealer yang belum ada di master tetap tampil seperti dulu. Return: fn(id): bool */
+function heldDealerTest_(array $db, array $set, ?string $period = null): callable {
+    $today = jkt_date('Y-m-d'); $date = $today;
+    if (preg_match('/^\d{4}-\d{2}$/', (string) $period)) { $end = date('Y-m-t', strtotime($period . '-01')); $date = $end < $today ? $end : $today; } /* rolling: pemegang pada akhir periode yang dilihat */
+    static $memo = []; $k = md5(json_encode(array_keys($set)) . '|' . count($db['meta']['customers'] ?? []) . '|' . $date);
+    if (!isset($memo[$k])) {
+        $held = []; foreach ($db['meta']['customers'] ?? [] as $c) if (isset($set[(string) ($c['nik'] ?? '')])) $held[(string) $c['id']] = true;
+        $idx = dbaIndex_(); foreach ($idx as $dealer => $byBrand) foreach ($byBrand as $brand => $_) { $a = dbaAt_($idx, (string) $dealer, (string) $brand, $date); if ($a && isset($set[(string) $a['nik']])) $held[(string) $dealer] = true; }
+        $memo[$k] = $held;
+    }
+    $held = $memo[$k]; $cust = $db['meta']['customers'] ?? [];
+    return function ($id) use ($held, $cust, $db) { $id = (string) $id; if (isset($held[$id])) return true; if (!isset($cust[$id])) return true;
+        $ind = function_exists('custInduk_') ? (string) custInduk_($db['meta'], $id) : $id; return isset($held[$ind]); };
+}
 function dealerBrandOwner_(array $db, string $dealer, string $brand, ?string $date = null, ?array $idx = null): array {
     $date = text_($date) === '' ? jkt_date('Y-m-d') : PortalCore::iso($date); $brand = js_upper($brand); $induk = function_exists('custInduk_') ? custInduk_($db['meta'], $dealer) : $dealer;
     $idx = $idx ?? dbaIndex_(); $a = dbaAt_($idx, $induk, $brand, $date); $nik = $a ? $a['nik'] : dbaMasterNik_($db, $induk);

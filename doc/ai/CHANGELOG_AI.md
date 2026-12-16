@@ -1698,3 +1698,8 @@ Validation:
 - assets/dsm.js: dsmSubScope/dsmSubPicks: REGION INDUK jadi centang (kalau user pegang >1 region), Sub Region dikelompokkan per region; kirim selection.subPicks.
 - lib/api_export2.php: exportSubPicks_ (format lama parentBig tetap jalan), brandExportGroups_ & dosExportScope_ terima banyak region induk, cek hak akses per region.
 - lib/api_export2.php: exportUserRegions_ = wilayah akun + wilayah semua orang di tim (PortalCore::scope); dipakai Export Brand (RGM/Sales/ASM), Export DOS, dan sheet detail Export KPI. Sebelumnya cuma wilayah akun (1 region).
+
+## 2026-12-16 · Dealer cuma tampil di pemegangnya (rolling per periode)
+- lib/dealer_brand.php: heldDealerTest_($db,$set,$period): dealer dipegang = master nik ATAU dealer-brand aktif pada akhir periode yang dilihat (periode berjalan = hari ini). Dealer belum di master tetap tampil.
+- lib/core.php (Daftar Dealer/Beranda customers), lib/api_menu.php (History Dealer + export, Export Dealer Excel): dealer yang cuma pernah ditransaksikan tidak lagi masuk daftar sales itu. KPI tidak berubah.
+- Batas: master customer (nik) tidak punya riwayat tanggal; rolling periode lama hanya akurat untuk perpindahan lewat dealer-brand/Transfer Dealer.

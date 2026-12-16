@@ -402,6 +402,7 @@ final class PortalCore {
         foreach ($db['meta']['customers'] as $c) if (isset($idSet[(string) $c['nik']])) $codes[] = (string) $c['id'];
         foreach ($allHistory as $r) $codes[] = (string) $r['customer'];
         $codes = uniq($codes);
+        if (function_exists('heldDealerTest_')) { $isHeld = heldDealerTest_($db, $idSet, $period); $codes = array_values(array_filter($codes, $isHeld)); }
         $grp = function (array $list) { $m = []; foreach ($list as $r) $m[(string) $r['customer']][] = $r; return $m; };
         $gCur = $grp($rows); $gOld = $grp($previous); $gHist = $grp($allHistory);
         $ppp = self::prev($pp); $cutDays = iso_days($coverage['cutoff']);
