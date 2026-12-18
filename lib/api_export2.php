@@ -399,7 +399,7 @@ function kpiExportRegionSheet_(array $source, array $u, string $period, $big) {
     $salesRows = array_map(function ($p) use ($people, $db, $period, $big) {
         $asm = kpiExportAncestor_($people, $p, 'ASM');
         return ['nik' => $p['nik'], 'nama' => $p['nama'] ?? null, 'atasan' => js_or($asm['nama'] ?? null, kpiExportBossName_($people, $p)), 'subRegion' => kpiExportSub_($p), 'acting' => $p['role'] !== 'SALES', 'kpi' => kpiExportSlimKpi_(PortalCore::kpi($db, $period, [$p['nik']], $big))];
-    }, $allSales);
+    }, array_values(array_filter($allSales, fn($p) => !(function_exists('isInactiveSales_') && isInactiveSales_($p))))); /* 16 Des 2026: sales nonaktif tidak tampil di export KPI; jualannya tetap masuk tim ASM */
     $salesRows = js_sort($salesRows, fn($a, $b) => lcn_($a['subRegion'], $b['subRegion']) ?: lcn_($a['atasan'], $b['atasan']) ?: lcn_($a['nama'], $b['nama']));
     $asmRows = array_map(function ($p) use ($people, $db, $period, $big, $ids) {
         $team = array_values(array_filter(PortalCore::scope($people, $p['nik']), fn($id) => in_array($id, $ids, true)));
@@ -414,7 +414,7 @@ function kpiExportNationalRows_(array $source, string $period, string $level, st
     $people = $source['meta']['people']; $allIds = array_map(fn($p) => $p['nik'], $people); $db = coverageView_($source, $period, $allIds, 'ST');
     $rows = [];
     foreach ($people as $p) {
-        if ($p['role'] !== $level || $p['nik'] === '-') continue;
+        if ($p['role'] !== $level || $p['nik'] === '-' || (function_exists('isInactiveSales_') && isInactiveSales_($p))) continue;
         $team = $level === 'ASM' ? PortalCore::scope($people, $p['nik']) : [$p['nik']]; $k = PortalCore::kpi($db, $period, $team, $p['wilayah'] ?? null, $level === 'ASM' ? $p : null);
         $scores = []; $states = [];
         foreach ($k['groups'] ?? [] as $g) { $scores['k' . $g['name']] = $g['score'] ?? null; $states['k' . $g['name']] = ['na' => truthy($g['na'] ?? null), 'pending' => truthy($g['pending'] ?? null)]; }

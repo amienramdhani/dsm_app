@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · Cari & Edit Product (mockup)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F2F5F9;font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;color:#15303F;font-size:12px;padding:16px}
+.cmp{display:flex;gap:6px;margin-bottom:12px}.cmp b{font-size:11px;padding:6px 10px;border-radius:6px;background:#fff;border:1px solid #CFD8E3;cursor:pointer}.cmp b.on{background:#10394E;color:#fff;border-color:#10394E}
+.pn{background:#EEF4FB;border:1px solid #C9D8EA;border-radius:10px;overflow:hidden}.pn .crumb{padding:10px 16px;font-size:12px;border-bottom:1px solid #D6E2EF}.pn h2{margin:0;padding:14px 16px;font-size:14px;font-weight:800;border-bottom:1px solid #D6E2EF;display:flex;align-items:center;gap:6px}.pn h2 i{font-style:normal;width:15px;height:15px;border:1.5px solid #1E5FB8;color:#1E5FB8;border-radius:50%;font-size:9px;display:inline-flex;align-items:center;justify-content:center}
+.body{padding:14px 16px}.bar{display:flex;gap:8px;align-items:center;background:#E6EEF8;border:1px solid #C9D8EA;border-radius:8px;padding:10px}
+.fi{height:32px;border:1px solid #C5D0DC;border-radius:6px;padding:0 10px;font:inherit;font-size:11.5px;background:#fff;color:#15303F}.fi:focus{outline:2px solid #1E5FB8}
+select.fi{appearance:none;padding-right:28px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2315303F' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center}
+.btn{height:32px;padding:0 14px;border-radius:6px;border:1px solid #C5D0DC;background:#fff;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.3px;cursor:pointer;color:#15303F}.btn.p{background:#1E5FB8;border-color:#1E5FB8;color:#fff}.btn.g{background:#12866A;border-color:#12866A;color:#fff}
+.hint{font-size:11px;color:#4A6076;margin:8px 0}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:11px}th{background:#E6EBF1;font-size:10px;font-weight:800;text-transform:uppercase;text-align:left;padding:6px 8px;border-bottom:2px solid #15303F;white-space:nowrap}td{padding:5px 8px;border-bottom:1px solid #E3E9F0;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr:hover td{background:#F4F8FD}tbody tr.sel td{background:#E3EEFB}tbody tr.sel td:first-child{box-shadow:inset 3px 0 #1E5FB8;font-weight:700}
+.tw{border:1px solid #CFD8E3;border-radius:8px;overflow:auto;max-height:260px;margin-top:10px}.tw th{position:sticky;top:0}
+.st{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:4px}.st.a{background:#E2F4EE;color:#12866A}.st.n{background:#F3E4E3;color:#D2453F}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-top:12px}.card{background:#fff;border:1px solid #CFD8E3;border-radius:10px;padding:14px}
+.card h3{margin:0 0 2px;font-size:13px;font-weight:800}.card .sub{font-size:10px;color:#5A6B7D;margin-bottom:12px}.card .sub b{font-size:13px;color:#15303F}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.f2 label{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:800;color:#2B3A4A}.f2 label .fi{width:100%}.f2 small{font-weight:400;color:#6A7B8C;font-size:9.5px}.full{grid-column:1/-1}.f2 .fi{font-weight:400}
+.fi[readonly]{background:#F0F3F7;color:#5A6B7D}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.k div{background:#EAF7F2;border-radius:8px;padding:8px;text-align:center}.k b{display:block;font-size:16px}.k span{font-size:9.5px;font-weight:700;color:#2B5A4D}
+.chips span{display:inline-block;font-size:10px;padding:3px 7px;border:1px solid #CFD8E3;border-radius:4px;margin:0 4px 4px 0;background:#F7F9FC}
+.foot{display:flex;gap:8px;align-items:center;margin-top:12px;border-top:1px dashed #D6E2EF;padding-top:12px}.foot .fi{flex:1}
+.warn{background:#FFF6E0;border:1px solid #F0D58A;border-radius:6px;padding:7px 9px;font-size:10.5px;color:#7A5A00;margin-top:8px}
+.lg{display:flex;gap:12px;font-size:10px;color:#5A6B7D;margin-top:6px}
+#old{display:none}
+</style></head><body>
+<div class="cmp"><b data-v="new" class="on">USULAN</b><b data-v="old">SEKARANG</b></div>
+<div id="old" class="pn"><div class="crumb">Master Product</div><h2>MASTER PRODUCT <i>i</i></h2><div class="body"><div class="bar"><input class="fi" placeholder="Cari kode / nama / brand /" style="width:150px"><button class="btn">CARI / MUAT</button><button class="btn p">+ TAMBAH PRODUK</button></div><p class="hint">Klik Muat untuk menampilkan produk. Tambah produk baru harus lewat Download &amp; Upload Master (download template → isi Excel → periksa → commit).</p></div></div>
+<div id="new" class="pn"><div class="crumb">Master Product</div><h2>CARI &amp; EDIT PRODUCT <i>i</i></h2>
+<div class="body">
+ <div class="bar"><input class="fi" id="q" value="tecno spark" style="flex:1;max-width:420px" placeholder="Cari kode / nama / brand / type"><select class="fi" id="fb" style="width:150px"><option value="">Semua Brand</option></select><select class="fi" style="width:140px"><option>Semua Status</option><option>ACTIVE</option><option>INACTIVE</option></select><button class="btn p">CARI</button><span style="font-size:11px;color:#4A6076" id="cnt"></span><span style="flex:1"></span><button class="btn g" id="add">+ TAMBAH PRODUK</button></div>
+ <div class="tw"><table><thead><tr><th>KODE BARANG</th><th>NAMA BARANG</th><th>BRAND</th><th>KATEGORI PRODUK</th><th>TYPE</th><th>STATUS</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <div class="lg">Klik baris untuk edit · enter di kotak cari langsung mencari</div>
+ <div class="grid" id="ed"></div>
+</div></div>
+<script>
+const P=[['FG1-00228','TECNO SPARK 40 PRO 8/256 BLACK','TECNO','HANDPHONE','SPARK 40 PRO','ACTIVE',0,0],['FG1-00210','TECNO SPARK 40 8/128 BLUE','TECNO','HANDPHONE','SPARK 40',"ACTIVE",412,512],['FG1-00211','TECNO SPARK 40 8/128 BLACK','TECNO','HANDPHONE','SPARK 40','ACTIVE',380,455],['FG1-00190','TECNO SPARK GO 2 4/64 GREY','TECNO','HANDPHONE','SPARK GO 2','ACTIVE',96,120],['FG1-00102','TECNO SPARK 20 8/256 GOLD','TECNO','HANDPHONE','SPARK 20','INACTIVE',2210,2602]];
+const BR=['ITEL','MOTOPAD','MOTOROLA','REALME','TECNO','VILLAON'],TY=['SPARK 40 PRO','SPARK 40','SPARK GO 2','SPARK 20','POVA 7'];
+let sel=0;const E=s=>String(s).replace(/</g,'&lt;'),N=n=>n.toLocaleString('id-ID');
+document.getElementById('fb').innerHTML+=BR.map(b=>`<option>${b}</option>`).join('');
+function rows(){document.getElementById('cnt').textContent=P.length+' produk';document.getElementById('tb').innerHTML=P.map((r,i)=>`<tr data-i="${i}" class="${i===sel?'sel':''}"><td>${r[0]}</td><td>${E(r[1])}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td><span class="st ${r[5]==='ACTIVE'?'a':'n'}">${r[5]}</span></td></tr>`).join('');document.querySelectorAll('#tb tr').forEach(t=>t.onclick=()=>{const y=scrollY;sel=+t.dataset.i;rows();ed();scrollTo(0,y);});}
+function ed(){const n=sel<0,r=n?['','','TECNO','HANDPHONE','','ACTIVE',0,0]:P[sel];
+document.getElementById('ed').innerHTML=`<div class="card"><h3>${n?'PRODUK BARU':E(r[1])}</h3><div class="sub">${n?'Isi data lalu SIMPAN · tidak perlu template Excel':`KODE BARANG <b>${r[0]}</b> · tidak bisa diubah (identitas produk)`}</div>
+<div class="f2"><label>KODE BARANG<input class="fi" value="${r[0]}" ${n?'placeholder="mis. FG1-00229"':'readonly'}></label><label>NAMA BARANG<input class="fi" value="${E(r[1])}"></label>
+<label>BRAND / KLASIFIKASI<select class="fi">${BR.map(b=>`<option ${b===r[2]?'selected':''}>${b}</option>`).join('')}</select><small>Brand Induk &amp; QTY ikut aturan Brand &amp; Klasifikasi</small></label>
+<label>KATEGORI PRODUK<select class="fi"><option ${r[3]==='HANDPHONE'?'selected':''}>HANDPHONE</option><option>TABLET</option><option>ACCESSORIES</option></select><small>Otomatis ikut brand, bisa dikoreksi</small></label>
+<label>TYPE<select class="fi">${(n?['']:[]).concat(TY).map(t=>`<option ${t===r[4]?'selected':''}>${t||'Pilih / ketik type…'}</option>`).join('')}</select><small>Bisa diketik · type baru otomatis ditambahkan</small></label>
+<label>STATUS<select class="fi"><option ${r[5]==='ACTIVE'?'selected':''}>ACTIVE</option><option ${r[5]==='INACTIVE'?'selected':''}>INACTIVE</option></select></label></div>
+<div class="foot"><input class="fi" placeholder="Alasan (wajib, min. 5 huruf)"><button class="btn">BATAL</button><button class="btn p">${n?'SIMPAN PRODUK':'SIMPAN PERUBAHAN'}</button></div></div>
+<div class="card"><h3>DAMPAK PERUBAHAN</h3><div class="sub">Dicek sebelum simpan</div>
+<div class="k"><div><b>${N(r[6])}</b><span>TRANSAKSI ST</span></div><div><b>${N(r[7])}</b><span>QTY TERJUAL</span></div></div>
+<div style="font-size:10px;font-weight:800;margin-bottom:4px">KPI YANG PAKAI TYPE INI</div><div class="chips">${r[4]&&r[4].startsWith('SPARK 40')?'<span>KPI TYPE FOKUS TECNO</span><span>KPI KHUSUS SO</span>':'<span style="color:#8A98A8">Tidak ada</span>'}</div>
+${n?'':'<div class="warn">Ubah BRAND / TYPE akan menggeser aktual KPI periode berjalan setelah publish.</div>'}</div>`;}
+document.getElementById('add').onclick=()=>{sel=-1;rows();ed();};
+document.querySelectorAll('.cmp b').forEach(b=>b.onclick=()=>{document.querySelectorAll('.cmp b').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('new').style.display=b.dataset.v==='new'?'':'none';document.getElementById('old').style.display=b.dataset.v==='old'?'block':'none';});
+rows();ed();
+</script></body></html>

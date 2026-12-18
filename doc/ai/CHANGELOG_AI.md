@@ -1703,3 +1703,17 @@ Validation:
 - lib/dealer_brand.php: heldDealerTest_($db,$set,$period): dealer dipegang = master nik ATAU dealer-brand aktif pada akhir periode yang dilihat (periode berjalan = hari ini). Dealer belum di master tetap tampil.
 - lib/core.php (Daftar Dealer/Beranda customers), lib/api_menu.php (History Dealer + export, Export Dealer Excel): dealer yang cuma pernah ditransaksikan tidak lagi masuk daftar sales itu. KPI tidak berubah.
 - Batas: master customer (nik) tidak punya riwayat tanggal; rolling periode lama hanya akurat untuk perpindahan lewat dealer-brand/Transfer Dealer.
+
+## 2026-12-16 · Export KPI: sales nonaktif disembunyikan
+- lib/api_export2.php: baris sales nonaktif (isInactiveSales_) dibuang dari sheet detail region dan sheet ranking nasional; jualannya tetap dihitung di KPI tim ASM/RGM.
+
+## 2026-12-17 · Transfer Dealer: pesan tanggal mundur lebih jelas
+- lib/api_dealer_transfer_direct.php: kalau Sales sumber baru memegang dealer setelah tanggal berlaku, error menyebut tanggal mulai pegangnya (tanggal paling awal yang boleh dipakai).
+
+## 2026-12-18 · Transfer Dealer bertahap: default dealer ikut pindah
+- lib/api_dealer_transfer_direct.php: dtdMoveDefault_ mengecek brand lain dengan pemegang hari ini, bukan pada tanggal berlaku. Kasus LEON 317.691: ITEL/VILLAON/MOTOPAD pindah efektif 1 Des, sisanya efektif 1 Nov -> default (fallback brand tanpa PIC) tertinggal di THEO sehingga dealer masih tampil di THEO.
+- lib/bulk.php: setelah transfer dealer disimpan, default dealer yang tertinggal (dfPlan_ status OK dan usulan = sales tujuan) otomatis dipindah sebelum publish. Panel PERBAIKI DEFAULT DEALER tetap ada untuk data lama.
+
+## 2026-12-18 · Data Product · Download & Upload (mockup dsm-master-product-upload)
+- lib/bulk.php: apiProductDownload (per brand), apiProductTemplate; apiStageMasterBulk PRODUCT: cukup KODE BARANG, sel/kolom kosong tidak diubah, validasi brand/field wajib/status, baris SAMA tidak disimpan, keterangan perubahan + jumlah transaksi ikut berubah.
+- assets/dsm.js: panel 3 langkah di Master Product (v6ProductUpHtml/v6ProductUpBind). api.php: RPC baru. panduan-content.js: topik a-product-upload.

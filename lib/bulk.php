@@ -662,6 +662,9 @@ function apiCommitDealerTransfer($token, $id, $reason = null) {
                 }
                 if(!empty($t['moveDefault'])){transferMoveDefault_($db,$u,$t['dealer'],$t['newNik'],$t['date'],js_or($t['note'],$reason));$defChanged=true;$logs[]=$t['dealer'].' · DEFAULT → '.$t['newNik'].' · '.$t['date'];}
             }
+            /* 18 Des 2026: OTOMATIS perbaiki default dealer yang tertinggal (semua brand sudah di sales tujuan, default masih orang lama), tanpa harus lewat panel PERBAIKI DEFAULT DEALER. */
+            if(function_exists('dfGather_')){$want=[];foreach($rows as $t)if($t['brand']!=='ALL'&&empty($t['moveDefault']))$want[$t['dealer']]=$t['newNik'];
+                if($want){$g=array_intersect_key(dfGather_($db),$want);foreach(dfPlan_($g) as $r)if($r['status']==='OK'&&$r['proposed']===$want[$r['dealer']]){transferMoveDefault_($db,$u,$r['dealer'],$r['proposed'],jkt_date('Y-m-d'),'Default ikut transfer · '.$reason);$defChanged=true;$logs[]=$r['dealer'].' · DEFAULT → '.$r['proposed'].' (otomatis)';}}}
             /* 9 Des 2026: SELALU publish bila ada assignment berubah. Aktual per sales (effectiveRows_) dihitung dari pemilik per brand saat publish; dulu transfer per brand tanpa pindah default tidak publish → angka laporan tidak berubah. */if($logs||$allChanged||$defChanged){$meta=meta_();validateConfigChange_($db,$meta);publish_($meta,$db['raw'],$db['coverage'],$u['nik'],'DEALER_TRANSFER '.count($rows).' '.$reason);}
             audit_($u['nik'],'DEALER_BRAND_TRANSFER',implode(' | ',array_slice($logs,0,80)).(count($logs)>80?' …':'').' · '.$reason);if(function_exists('undoRegister_'))undoRegister_('TRANSFER','Transfer Dealer · '.count($rows).' dealer · '.count($logs).' assignment brand',$u,['Master_Customer'=>$beforeCustomer,'Dealer_Assignment_History'=>$beforeLegacy,DBA_SHEET=>$beforeBrand],['published'=>($logs||$allChanged||$defChanged),'date'=>$rows[0]['date']??'','reason'=>$reason]);prop_delete_('TRANSFER_STAGE_'.$id);return['updated'=>count($rows),'assignments'=>count($logs),'allBrand'=>$allChanged];
         }catch(Throwable $e){if($beforeCustomer)restoreGrid_('Master_Customer',$beforeCustomer);if($beforeLegacy)restoreGrid_('Dealer_Assignment_History',$beforeLegacy);elseif(sheet_exists_('Dealer_Assignment_History'))deleteSheet_('Dealer_Assignment_History');if($beforeBrand)restoreGrid_(DBA_SHEET,$beforeBrand);elseif(sheet_exists_(DBA_SHEET))deleteSheet_(DBA_SHEET);throw $e;}
@@ -682,7 +685,9 @@ function apiStageMasterBulk($form) {
     if ($type === 'TARGET') targetInputHeads_(snapshot_()); if ($type === 'PRODUCT') ensureProductStatus_();
     $db = snapshot_(); $u = guard_($form['token'] ?? null, true); if ($u['role'] !== 'SUPER ADMIN') fail_('Upload/edit bulk master khusus Super Admin.'); $cfg = masterBulkCfg_($form['type'] ?? null); $grid = readGrid_($cfg['sheet']);
     $allHeads = array_map('text_', $grid[0]); $heads = $cfg['heads'] ?? $allHeads; $parsed = bulkReadRows_($form['file'] ?? null, $cfg['sheet']);
-    foreach ($heads as $h) if (!in_array($h, $parsed['heads'], true)) fail_('Kolom wajib ' . $h);
+    $isProd = $type === 'PRODUCT'; /* 18 Des 2026: Data Product · Download & Upload — cukup KODE BARANG, kolom/sel kosong = tidak diubah */
+    if ($isProd) { if (!in_array('KODE BARANG', $parsed['heads'], true)) fail_('Butuh kolom KODE BARANG. Pakai hasil DOWNLOAD DATA PRODUCT atau TEMPLATE PRODUK BARU.'); $brandOk = []; foreach (table_('Product_Rules') as $pr) { $b = js_upper(text_($pr['BRAND'] ?? null)); if ($b !== '') $brandOk[$b] = 1; } }
+    else foreach ($heads as $h) if (!in_array($h, $parsed['heads'], true)) fail_('Kolom wajib ' . $h);
     if (!$parsed['rows'] || count($parsed['rows']) > 10000) fail_('Isi 1–10.000 baris.');
     $existing = []; foreach (table_($cfg['sheet']) as $r) $existing[masterKey_($r, $cfg['keys'])] = $r;
     $seen = []; $rejected = []; $kept = []; $kl = implode(', ', $cfg['keys']); $rows = [];
@@ -694,14 +699,32 @@ function apiStageMasterBulk($form) {
         $seen[$key] = 1; $old = $existing[$key] ?? null;
         if (!empty($cfg['existingOnly']) && !$old) { $rj($cfg['label'] . ' hanya untuk user yang sudah ada.', 'Tambah user baru lewat Tambah user massal.'); continue; }
         $clean = []; foreach ($heads as $h) $clean[$h] = text_($r[$h] ?? null);
+        if ($isProd) {
+            if (!preg_match('/^[A-Za-z0-9._-]{1,100}$/', $clean['KODE BARANG'])) { $rj('KODE BARANG tidak valid.', 'Pakai huruf, angka, titik, minus, garis bawah.'); continue; }
+            if ($old) foreach ($heads as $h) if ($clean[$h] === '' || !in_array($h, $parsed['heads'], true)) $clean[$h] = text_($old[$h] ?? null);
+            if (isset($clean['STATUS'])) $clean['STATUS'] = js_upper($clean['STATUS'] ?: 'ACTIVE');
+            if (!$old) { $miss = array_values(array_filter(['NAMA BARANG', 'BRAND', 'KATEGORI PRODUK', 'TYPE'], fn($h) => ($clean[$h] ?? '') === '')); if ($miss) { $rj('produk baru wajib isi ' . implode(', ', $miss) . '.', 'Lengkapi kolom tersebut.'); continue; } }
+            if (($clean['BRAND'] ?? '') !== '' && !isset($brandOk[js_upper($clean['BRAND'])])) { $rj('BRAND ' . $clean['BRAND'] . ' tidak ada di Brand & Klasifikasi.', 'Cek ejaan / tambah brand dulu.'); continue; }
+            if (isset($clean['STATUS']) && !in_array($clean['STATUS'], ['ACTIVE', 'INACTIVE'], true)) { $rj('STATUS harus ACTIVE atau INACTIVE.', 'Perbaiki kolom STATUS.'); continue; }
+            $r = $clean;
+        }
         $changed = !$old; $changes=[]; if ($old) foreach ($heads as $h) if (text_($old[$h] ?? null) !== $clean[$h]) { $changed = true; $changes[]=['field'=>$h,'before'=>text_($old[$h]??null),'after'=>$clean[$h]]; }
-        $kept[] = $r; $rows[] = ['key' => $key, 'status' => $old ? ($changed ? 'UPDATE' : 'SAMA') : 'BARU', 'values' => $clean, 'changes'=>$changes];
+        if (!$isProd || $changed) $kept[] = $r; $rows[] = ['key' => $key, 'status' => $old ? ($changed ? 'UPDATE' : 'SAMA') : 'BARU', 'values' => $clean, 'changes'=>$changes];
     }
     if (!$rows && $rejected) fail_('Semua baris ditolak. Contoh: ' . $rejected[0]['alasan']);
     $id = uuid_();
     prop_set_('MASTER_BULK_' . $id, writeJson_('master-bulk-' . $id, ['actor' => $u['nik'], 'base' => $db['id'], 'created' => now_ms(), 'type' => $type, 'rows' => $kept, 'rejected' => $rejected, 'heads' => $parsed['heads']]));
     $cnt = fn($s) => count(js_filter($rows, fn($r) => $r['status'] === $s));
-    return ['id' => $id, 'label' => $cfg['label'], 'total' => count($rows), 'newCount' => $cnt('BARU'), 'updateCount' => $cnt('UPDATE'), 'sameCount' => $cnt('SAMA'), 'rows' => array_slice($rows, 0, 100), 'rejected' => count($rejected), 'rejSample' => array_map(fn($x) => ['alasan' => $x['alasan'], 'solusi' => $x['solusi']], array_slice($rejected, 0, 30))];
+    if ($isProd) { /* urutkan BARU, UPDATE dulu; hitung transaksi ST yang ikut berubah bila BRAND/TYPE/KATEGORI diubah */
+        $rows = array_values(array_filter($rows, fn($r) => $r['status'] !== 'SAMA')); $codes = [];
+        foreach ($rows as $r) foreach ($r['changes'] as $c) if (in_array($c['field'], ['BRAND', 'TYPE', 'KATEGORI PRODUK'], true)) $codes[$r['values']['KODE BARANG']] = 1;
+        $tx = []; if ($codes) { try { $ks = array_slice(array_keys($codes), 0, 500); $st = db_()->prepare('SELECT kode_produk k, COUNT(*) c FROM tx_st WHERE kode_produk IN (' . implode(',', array_fill(0, count($ks), '?')) . ') GROUP BY kode_produk'); $st->execute($ks); foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $x) $tx[$x['k']] = (int) $x['c']; } catch (Throwable $e) {} }
+        foreach ($rows as &$r) $r['tx'] = $tx[$r['values']['KODE BARANG']] ?? 0; unset($r);
+        usort($rows, fn($a, $b) => strcmp($a['status'], $b['status']));
+        $types = []; foreach (table_('Master_Product') as $x) $types[js_upper(text_($x['TYPE'] ?? null))] = 1;
+        foreach ($rows as &$r) $r['newType'] = $r['status'] === 'BARU' && !isset($types[js_upper($r['values']['TYPE'] ?? '')]); unset($r);
+    }
+    return ['id' => $id, 'label' => $cfg['label'], 'total' => count($rows), 'newCount' => $cnt('BARU'), 'updateCount' => $cnt('UPDATE'), 'sameCount' => $cnt('SAMA'), 'rows' => array_slice($rows, 0, 100), 'rejected' => count($rejected), 'rejSample' => array_map(fn($x) => ['alasan' => $x['alasan'], 'solusi' => $x['solusi'], 'kode' => text_($x['row']['KODE BARANG'] ?? null), 'nama' => text_($x['row']['NAMA BARANG'] ?? null), 'brand' => text_($x['row']['BRAND'] ?? null)], array_slice($rejected, 0, 30))];
 }
 function apiMasterBulkRejected($token, $id) {
     $u = guard_($token, true); $ptr = prop_get_('MASTER_BULK_' . js_str($id)); if (!$ptr) fail_('Pratinjau tidak tersedia.');
@@ -718,7 +741,7 @@ function apiCommitMasterBulk($token, $id, $reason = null) {
         $cfg = masterBulkCfg_($s['type']); $before = readGrid_($cfg['sheet']); $heads = array_map('text_', $before[0]); $editHeads = $cfg['heads'] ?? $heads;
         $map = []; foreach (table_($cfg['sheet']) as $r) $map[masterKey_($r, $cfg['keys'])] = $r;
         foreach ($s['rows'] as $r) {
-            $clean = []; foreach ($editHeads as $h) $clean[$h] = text_($r[$h] ?? null); $key = masterKey_($clean, $cfg['keys']);
+            $clean = []; foreach ($editHeads as $h) if ($s['type'] !== 'PRODUCT' || array_key_exists($h, $r)) $clean[$h] = text_($r[$h] ?? null); $key = masterKey_($clean, $cfg['keys']);
             if (!empty($cfg['existingOnly']) && !isset($map[$key])) fail_($cfg['label'] . ' hanya boleh mengubah user existing.');
             $map[$key] = array_merge($map[$key] ?? [], $clean);
         }
@@ -739,6 +762,16 @@ function apiCommitMasterBulk($token, $id, $reason = null) {
 // ------------------------------------------------------------------
 // Master Product editor (Super Admin)
 // ------------------------------------------------------------------
+function apiProductDownload($token, $brand = null) {
+    [$db] = productSuper_($token); $cfg = masterBulkCfg_('PRODUCT'); [$heads, $rows, $locked, $ref] = masterDownloadRows_($cfg, $db);
+    $b = js_upper(text_($brand)); $bi = array_search('BRAND', $heads, true);
+    if ($b !== '' && $b !== 'ALL' && $bi !== false) $rows = array_values(array_filter($rows, fn($r) => js_upper(text_($r[$bi] ?? '')) === $b));
+    return workingXlsx_('Data-Product' . ($b && $b !== 'ALL' ? '-' . $b : '') . '-' . jkt_date('Ymd') . '.xlsx', 'Master_Product', $heads, $rows, ['Kunci: KODE BARANG (jangan diubah).', 'Sel kosong = tidak diubah. Boleh hapus baris yang tidak diedit.', 'Upload lagi di Master Product > Data Product · Download & Upload.'], $locked, $ref);
+}
+function apiProductTemplate($token) {
+    productSuper_($token); ensureProductStatus_(); $heads = array_map('text_', readGrid_('Master_Product')[0] ?? ['KODE BARANG', 'NAMA BARANG', 'BRAND', 'KATEGORI PRODUK', 'TYPE', 'STATUS']);
+    return templateXlsx_('Template-Produk-Baru.xlsx', 'Master_Product', $heads, [], ['Wajib: KODE BARANG, NAMA BARANG, BRAND, KATEGORI PRODUK, TYPE.', 'BRAND harus ada di Brand & Klasifikasi.', 'STATUS kosong = ACTIVE.', 'Format kolom KODE BARANG sebagai Teks.']);
+}
 function productSuper_($token): array { $db=snapshot_(); $u=guard_($token,true,false,$db); if($u['role']!=='SUPER ADMIN') fail_('Edit Master Product khusus Super Admin.'); return[$db,$u]; }
 function apiProductMasterGet($token,$q=null) {
     [$db,$u]=productSuper_($token); ensureProductStatus_(); $q=js_upper(text_($q)); $rows=[]; $types=[];$cats=[];

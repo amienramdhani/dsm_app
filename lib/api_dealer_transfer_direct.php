@@ -209,7 +209,7 @@ function dtdMoveDefault_(array $primary, array $owned, string $newNik, string $s
 }
 
 function dtdBuildStage_(array $db,array $u,string $sourceNik,$items,$date,$reason,bool $persist): array {
-    dtdSource_($db,$u,$sourceNik);
+    $src = PortalCore::person($db['meta']['people'],$sourceNik) ?? []; dtdSource_($db,$u,$sourceNik);
     $date = PortalCore::iso($date); $reason = text_($reason);
     if (!$date) fail_('Tanggal efektif wajib YYYY-MM-DD.');
     if (strcmp($date,jkt_date('Y-m-d')) > 0) fail_('Tanggal efektif masa depan belum didukung.');
@@ -229,7 +229,13 @@ function dtdBuildStage_(array $db,array $u,string $sourceNik,$items,$date,$reaso
         if (!$dst || !dtdPersonOk_($u,$db,$dst)) fail_('Sales tujuan tidak valid / di luar kewenangan: '.$newNik);
         $destSet[$newNik]=true;
         $owned=dtdOwnedBrands_($db,$dealer,$sourceNik,$date,$idx,$primary);
-        if (!$owned) fail_('Pada '.$date.', dealer '.$dealer.' sudah tidak memiliki brand yang dipegang Sales sumber. Muat ulang daftar.');
+        if (!$owned) {
+            /* 17 Des 2026: sumber baru pegang dealer ini SETELAH tanggal efektif -> sebut tanggal mulai pegangnya. */
+            $ind = function_exists('custInduk_') ? custInduk_($db['meta'],$dealer) : $dealer; $since = '';
+            foreach ($primary as $b) { $a = dbaAt_($idx,$ind,$b,jkt_date('Y-m-d')); if ($a && $a['nik'] === $sourceNik && $a['from'] > $date && ($since === '' || $a['from'] < $since)) $since = $a['from']; }
+            if ($since !== '') fail_('Dealer '.$dealer.' baru dipegang '.text_($src['nama'] ?? $sourceNik).' mulai '.$since.'. Tanggal berlaku transfer paling awal '.$since.' (sebelum itu dealer dipegang sales lain).');
+            fail_('Pada '.$date.', dealer '.$dealer.' belum/tidak dipegang Sales sumber (dipegang sales lain pada tanggal itu). Ganti tanggal berlaku ke tanggal mulai Sales sumber memegang dealer ini.');
+        }
         if (array_key_exists('brands',$it) && is_array($it['brands'])) {
             $pick=array_values(array_unique(array_map(fn($b)=>js_upper(text_($b)),$it['brands'])));
             if (!$pick) fail_('Pilih minimal satu brand untuk dealer '.$dealer.'.');
@@ -249,7 +255,7 @@ function dtdBuildStage_(array $db,array $u,string $sourceNik,$items,$date,$reaso
         $consolidated=true; foreach ($primary as $pb) { $own=in_array($pb,$owned,true)?$newNik:dealerBrandOwner_($db,$dealer,$pb,$date,$idx)['nik']; if ($own!==$newNik) { $consolidated=false; break; } }
         $canAll=$consolidated || (count($owned)===count($primary) && dbaMasterNik_($db,$dealer)===$sourceNik);
         /* 2026-12-08: default dealer ikut pindah bila sumber tidak memegang brand apa pun lagi (brand milik sales lain tidak menghalangi). Dulu hanya bila SEMUA brand pindah ke satu orang, sehingga dealer yang brand-nya terbagi tetap tercatat di VACANT. */
-        $moveDef=!$canAll && dtdMoveDefault_($primary,$owned,$newNik,$sourceNik,dbaMasterNik_($db,$dealer),fn($pb)=>dealerBrandOwner_($db,$dealer,$pb,$date,$idx)['nik']);
+        $moveDef=!$canAll && dtdMoveDefault_($primary,$owned,$newNik,$sourceNik,dbaMasterNik_($db,$dealer),fn($pb)=>dealerBrandOwner_($db,$dealer,$pb,jkt_date('Y-m-d'),$idx)['nik']); /* 18 Des 2026: cek brand lain pakai pemegang HARI INI (transfer bertahap dengan tanggal mundur berbeda dulu bikin default tertinggal di sumber) */
         $hints[$dealer]=['all'=>$canAll||$moveDef,'masterName'=>text_(PortalCore::person($db['meta']['people'],($canAll||$moveDef)?$newNik:dbaMasterNik_($db,$dealer))['nama']??'')];
         if ($canAll) $raw[]=['KODE CUSTOMER'=>$dealer,'BRAND'=>'ALL','NEW_SALES_NIK'=>$newNik,'EFFECTIVE_DATE'=>$date,'NOTE'=>$reason];
         else { $firstB=true; foreach ($owned as $brand) { $raw[]=['KODE CUSTOMER'=>$dealer,'BRAND'=>$brand,'NEW_SALES_NIK'=>$newNik,'EFFECTIVE_DATE'=>$date,'NOTE'=>$reason]+($moveDef&&$firstB?['MOVE_DEFAULT'=>1]:[]); $firstB=false; } }

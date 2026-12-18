@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · Data Product Download & Upload (mockup)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F2F5F9;font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;color:#15303F;font-size:12px;padding:16px}
+.cmp{display:flex;gap:6px;margin-bottom:12px}.cmp b{font-size:11px;padding:6px 10px;border-radius:6px;background:#fff;border:1px solid #CFD8E3;cursor:pointer}.cmp b.on{background:#10394E;color:#fff;border-color:#10394E}
+.pn{background:#EEF4FB;border:1px solid #C9D8EA;border-radius:10px;overflow:hidden}.pn .crumb{padding:10px 16px;font-size:12px;border-bottom:1px solid #D6E2EF}.body{padding:14px 16px}
+.hint{font-size:11px;color:#4A6076;margin:0 0 10px}
+.step{display:flex;gap:12px;background:#fff;border:1px solid #CFD8E3;border-radius:10px;padding:12px 14px;margin-bottom:10px}.n{flex:0 0 24px;height:24px;border-radius:6px;background:#1E5FB8;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:12px}
+.step b.t{font-size:11.5px;font-weight:800;letter-spacing:.3px}.step p{margin:3px 0 8px;font-size:11px;color:#4A6076}.step>div{flex:1;min-width:0}
+.fi{height:32px;border:1px solid #C5D0DC;border-radius:6px;padding:0 10px;font:inherit;font-size:11.5px;background:#fff;color:#15303F}
+.btn{height:32px;padding:0 14px;border-radius:6px;border:1px solid #C5D0DC;background:#fff;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.3px;cursor:pointer;color:#15303F}.btn.p{background:#1E5FB8;border-color:#1E5FB8;color:#fff}.btn.g{background:#12866A;border-color:#12866A;color:#fff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.drop{display:flex;gap:8px;align-items:center;border:1.5px dashed #9FB4CC;border-radius:8px;padding:10px;background:#F7FAFD}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 10px}.kp div{background:#EAF7F2;border-radius:8px;padding:8px 10px}.kp small{display:block;font-size:9.5px;font-weight:800;color:#2B5A4D}.kp b{font-size:18px}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:11px}th{background:#E6EBF1;font-size:10px;font-weight:800;text-transform:uppercase;text-align:left;padding:6px 8px;border-bottom:2px solid #15303F;white-space:nowrap;position:sticky;top:0}td{padding:5px 8px;border-bottom:1px solid #E3E9F0}
+.tw{border:1px solid #CFD8E3;border-radius:8px;overflow:auto;max-height:230px}
+.c{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:4px}.c.b{background:#E2F4EE;color:#12866A}.c.u{background:#E3EEFB;color:#1E5FB8}.c.x{background:#F3E4E3;color:#D2453F}
+.chg{color:#5A6B7D}.chg i{font-style:normal;text-decoration:line-through;color:#A0AAB5}.chg b{color:#15303F}
+.done{background:#E2F4EE;border:1px solid #9AD3BF;border-radius:8px;padding:8px 10px;font-size:11px;color:#0E6B53;margin-top:10px;display:none}
+.old .bx{background:#fff;border:1px solid #CFD8E3;border-radius:10px;padding:12px;margin-top:8px}.old h4{margin:0;background:#E6EEF8;padding:10px;border-radius:8px;font-size:13px}
+#old{display:none}
+</style></head><body>
+<div class="cmp"><b data-v="new" class="on">USULAN</b><b data-v="old">SEKARANG</b></div>
+
+<div id="old" class="pn old"><div class="crumb">Download &amp; Upload Master</div><div class="body">
+<label style="font-size:10px;font-weight:800">JENIS MASTER<br><select class="fi"><option>Master Product</option></select></label>
+<div class="bx"><div style="font-size:11px;color:#5A6B7D">UPLOAD · SUPER ADMIN</div><h4>BULK MASTER &amp; KEBIJAKAN · SUPER ADMIN</h4><p class="hint" style="margin-top:6px">Upsert massal untuk master yang sering berubah…</p><button class="btn" style="width:100%">DOWNLOAD TEMPLATE</button><div class="row" style="margin-top:8px"><input class="fi" type="file"><button class="btn p">PERIKSA FILE</button></div>
+<p style="font-size:11px"><b>Master Product</b> · 1 baru · 0 update · 0 sama.</p><table><tr><th>KEY</th><th>STATUS</th></tr><tr><td>FG1-00228</td><td>BARU</td></tr></table><p style="font-size:10px;font-weight:800;margin:6px 0 2px">ALASAN</p><input class="fi" style="width:100%" value="baru"><br><button class="btn p" style="margin-top:6px">COMMIT &amp; PUBLISH</button></div>
+<p class="hint" style="margin-top:8px">Masalah: harus pilih jenis master dulu, template kosong (data lama tidak bisa didownload untuk diedit), hasil cuma KEY + STATUS tanpa isi, baris salah tidak dijelaskan, publish ditunggu.</p></div></div>
+
+<div id="new" class="pn"><div class="crumb">Data Product · Download &amp; Upload</div><div class="body">
+<p class="hint">Satu file untuk tambah produk baru dan ubah produk lama. Ada langsung di Semua Setelan Brand → Master Product.</p>
+<div class="step"><span class="n">1</span><div><b class="t">DOWNLOAD</b><p>Ambil data produk sekarang untuk diedit, atau template kosong untuk produk baru.</p>
+<div class="row"><button class="btn p">DOWNLOAD DATA PRODUCT</button><select class="fi" style="width:150px"><option>Semua Brand</option><option>TECNO</option><option>ITEL</option></select><button class="btn">TEMPLATE PRODUK BARU</button></div></div></div>
+<div class="step"><span class="n">2</span><div><b class="t">EDIT DI EXCEL</b><p>Kunci: <b>KODE BARANG</b>. Produk baru isi KODE BARANG, NAMA BARANG, BRAND, KATEGORI PRODUK, TYPE. Kolom yang tidak ada / sel kosong tidak diubah. File paket <b>Lengkapi Master</b> dari Generator ST bisa langsung diupload.</p></div></div>
+<div class="step"><span class="n">3</span><div><b class="t">UPLOAD &amp; PERIKSA</b>
+<div class="drop"><input class="fi" type="file" style="flex:1"><span style="font-size:11px">Lengkapi_Master_sd261217.xlsx</span><button class="btn p">PERIKSA FILE</button></div>
+<div class="kp"><div><small>PRODUK BARU</small><b>1</b></div><div><small>DIUBAH</small><b>2</b></div><div><small>TIDAK BERUBAH</small><b>418</b></div><div><small>DITOLAK</small><b style="color:#D2453F">1</b></div></div>
+<div class="tw"><table><thead><tr><th>KODE BARANG</th><th>NAMA BARANG</th><th>BRAND</th><th>TYPE</th><th>HASIL</th><th>KETERANGAN</th></tr></thead><tbody>
+<tr><td>FG1-00228</td><td>TECNO SPARK 40 PRO 8/256 BLACK</td><td>TECNO</td><td>SPARK 40 PRO</td><td><span class="c b">BARU</span></td><td class="chg">type baru SPARK 40 PRO ditambahkan</td></tr>
+<tr><td>FG1-00210</td><td>TECNO SPARK 40 8/128 BLUE</td><td>TECNO</td><td>SPARK 40</td><td><span class="c u">DIUBAH</span></td><td class="chg">TYPE <i>SPARK 40 PRO</i> → <b>SPARK 40</b> · 412 transaksi ikut berubah</td></tr>
+<tr><td>FG1-00102</td><td>TECNO SPARK 20 8/256 GOLD</td><td>TECNO</td><td>SPARK 20</td><td><span class="c u">DIUBAH</span></td><td class="chg">STATUS <i>ACTIVE</i> → <b>INACTIVE</b></td></tr>
+<tr><td>FG9-00001</td><td>KABEL DATA X</td><td>ORAIMOO</td><td>—</td><td><span class="c x">DITOLAK</span></td><td class="chg">BRAND ORAIMOO tidak ada di Brand &amp; Klasifikasi · cek ejaan / tambah brand dulu</td></tr>
+</tbody></table></div>
+<div class="row" style="margin-top:10px"><button class="btn">DOWNLOAD BARIS DITOLAK</button><span style="flex:1"></span><input class="fi" style="width:280px" placeholder="Alasan perubahan (wajib)" value="produk baru Desember"><button class="btn g" id="go">SIMPAN 3 PERUBAHAN</button></div>
+<div class="done" id="done">✓ 3 produk tersimpan. Hitung ulang laporan berjalan di belakang, halaman boleh ditinggal.</div>
+</div></div>
+</div></div>
+<script>
+document.querySelectorAll('.cmp b').forEach(b=>b.onclick=()=>{document.querySelectorAll('.cmp b').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('new').style.display=b.dataset.v==='new'?'':'none';document.getElementById('old').style.display=b.dataset.v==='old'?'block':'none';});
+document.getElementById('go').onclick=()=>{document.getElementById('done').style.display='block';};
+</script></body></html>
