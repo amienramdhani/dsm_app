@@ -40,8 +40,12 @@ function genPick_(array $heads, array $rows, array $want): array {
 }
 
 function genOwners_(): array {
-    $today = jkt_date('Y-m-d'); $idx = dbaIndex_(); $out = [];
-    foreach ($idx as $dealer => $byBrand) foreach ($byBrand as $brand => $_) { $a = dbaAt_($idx, (string) $dealer, (string) $brand, $today); if ($a) $out[(string) $dealer][js_upper((string) $brand)] = (string) $a['nik']; }
+    /* 19 Des 2026: riwayat pemegang per brand (dealer => BRAND => [[from,to,nik],...]) supaya Generator mencocokkan pemegang PADA TANGGAL TRANSAKSI, bukan pemegang hari ini. */
+    $out = [];
+    foreach (dbaIndex_() as $dealer => $byBrand) foreach ($byBrand as $brand => $list) foreach ($list as $r) {
+        if (($r['status'] ?? 'ACTIVE') !== 'ACTIVE') continue;
+        $out[(string) $dealer][js_upper((string) $brand)][] = [(string) $r['from'], (string) ($r['to'] ?? ''), (string) $r['nik']];
+    }
     return $out;
 }
 
@@ -73,7 +77,7 @@ function apiGenData($token) {
             $sub = (string) ($p['portfolio'] ?? '') !== '' ? (string) $p['portfolio'] : (string) ($p['region'] ?? '');
             return [(string) $p['nik'], (string) ($p['nama'] ?? ''), (string) ($p['wilayah'] ?? '') !== '' ? (string) $p['wilayah'] : $sub, $sub];
         }, $meta['people'] ?? [])),
-        'owners' => genOwners_(), // dealer => [BRAND => NIK] pemilik per brand hari ini
+        'owners' => genOwners_(), // dealer => [BRAND => [[from,to,nik]]] riwayat pemegang per brand
         'store' => genStoreRead_(),
         'at' => gmdate('c'),
         'user' => (string) ($u['nama'] ?? $u['nik']),

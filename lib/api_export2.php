@@ -345,11 +345,78 @@ function kpiExportGroups_(array $db, string $period): array {
     $o = []; foreach ($db['meta']['policies'] ?? [] as $p) if (($p['period'] ?? null) === $period) $o[] = $p['group'] ?? null;
     return kpiExportGroupOrder_($o);
 }
+/* 19 Des 2026 (mockup dsm-export-kpi-saya): KPI SAYA, VALIDASI KPI, VALIDASI TIM untuk ASM/RGM.
+ * Angka & rincian memakai perhitungan yang sama dengan menu KPI dan Validasi KPI (PortalCore::kpi + kpiValidationCompute_). Hanya KPI milik user / timnya sendiri. */
+function kpiExportMineAllowed_(array $u): bool { return in_array($u['role'], ['ASM', 'RGM'], true); }
+function kpiExportTeam_(array $source, array $u): array {
+    $people = $source['meta']['people']; $scope = js_set(PortalCore::scope($people, $u['nik'])); $out = [];
+    foreach ($people as $p) {
+        if ((string) $p['nik'] === (string) $u['nik'] || !isset($scope[(string) $p['nik']]) || $p['nik'] === '-') continue;
+        if (function_exists('isInactiveSales_') && isInactiveSales_($p)) continue;
+        $isSales = truthy($p['sales'] ?? null) && $p['role'] === 'SALES'; $isAsm = $u['role'] === 'RGM' && $p['role'] === 'ASM';
+        if (!$isSales && !$isAsm) continue;
+        if (function_exists('nsIsVac_') && nsIsVac_($p)) continue;
+        $out[] = ['nik' => (string) $p['nik'], 'nama' => (string) ($p['nama'] ?? ''), 'role' => $p['role']];
+    }
+    usort($out, fn($a, $b) => strcmp($b['role'], $a['role']) ?: lcn_($a['nama'], $b['nama'])); // SALES dulu, lalu ASM
+    return $out;
+}
+function kpiExportPersonCtx_(array $source, array $p, array $actor, string $period): array {
+    $ids = PortalCore::scope($source['meta']['people'], $p['nik']); $db = coverageView_($source, $period, $ids, 'ST', $actor);
+    return ['ids' => $ids, 'db' => $db, 'k' => PortalCore::kpi($db, $period, $ids, $p['wilayah'] ?? null, $p)];
+}
+function kpiExportMineSheet_(array $source, array $p, array $ctx, string $period): array {
+    $k = kpiExportSlimKpi_($ctx['k']); $sub = kpiExportSub_($p);
+    return ['nik' => $p['nik'], 'nama' => js_str($p['nama'] ?? ''), 'role' => $p['role'], 'region' => js_str($p['wilayah'] ?? ''), 'subRegion' => $sub, 'cutoff' => $ctx['db']['coverage'][$period]['cutoff'] ?? null, 'kpi' => $k];
+}
+function kpiExportOkNote_(string $metric, array $it): string {
+    if (isset(PortalCore::MOVE_METRICS[$metric])) return (string) ($it['reason'] ?? '');
+    if ($metric === 'NOO') return 'Order pertama brand bulan ini';
+    if ($metric === 'DA' || $metric === 'MOD') return isset($it['need']) ? 'ACC ' . number_format((float) ($it['acc'] ?? 0), 0, ',', '.') . ' dari minimal ' . number_format((float) $it['need'], 0, ',', '.') : 'Minimal ' . number_format((float) ($it['min'] ?? 2), 0, ',', '.') . ' unit tercapai';
+    if ($metric === 'IDDLE') return 'Transaksi lagi setelah dua bulan kosong';
+    if ($metric === 'OMZET') return 'Ada omzet bulan ini';
+    return 'Ada transaksi bulan ini';
+}
+function kpiExportValidationRows_(array $source, array $p, array $actor, array $ctx, string $period): array {
+    $rows = []; $who = js_str($p['nama'] ?? '');
+    foreach ($ctx['k']['groups'] ?? [] as $gi => $g) foreach ($g['indicators'] ?? [] as $ii => $ind) {
+        $res = kpiValidationCompute_($source, $p, $actor, $period, $gi, $ii, null, null, $ctx); $metric = (string) ($ind['metric'] ?? '');
+        $label = js_upper(js_or($ind['label'] ?? null, trim(js_str($ind['metric'] ?? '') . ' ' . js_str($ind['brand'] ?? ''))));
+        foreach (['counted' => true, 'failed' => false] as $key => $ok) foreach ($res[$key] ?? [] as $it) {
+            $sp = person_($source, $it['salesNik'] ?? '');
+            $rows[] = ['owner' => $who, 'group' => js_str($g['name'] ?? ''), 'indicator' => $label, 'kode' => (string) $it['dealer'], 'nama' => js_str($it['name'] ?? ''), 'region' => js_str($sp['wilayah'] ?? ''), 'subRegion' => $sp ? kpiExportSub_($sp) : '', 'sales' => js_str($it['sales'] ?? ''),
+                'qty' => (float) ($it['qty'] ?? 0), 'value' => (float) ($it['value'] ?? 0), 'ok' => $ok, 'status' => isset(PortalCore::MOVE_METRICS[$metric]) ? js_str($it['status'] ?? '') : '', 'note' => $ok ? kpiExportOkNote_($metric, $it) : js_str($it['reason'] ?? '')];
+        }
+    }
+    $ord = []; foreach ($rows as $i => $r) $ord[$r['indicator']] = $ord[$r['indicator']] ?? count($ord); // jaga urutan indikator sesuai KPI
+    usort($rows, fn($a, $b) => ($ord[$a['indicator']] <=> $ord[$b['indicator']]) ?: (($b['ok'] <=> $a['ok']) ?: lcn_($a['nama'], $b['nama'])));
+    return $rows;
+}
+function kpiExportMinePack_(array $source, array $u, string $period, array $selection): array {
+    if (!kpiExportMineAllowed_($u)) return [];
+    $wantMine = truthy($selection['mine'] ?? null); $wantVal = truthy($selection['validation'] ?? null); $wantTeam = truthy($selection['team'] ?? null);
+    if (!$wantMine && !$wantVal && !$wantTeam) return [];
+    @set_time_limit(600); $out = [];
+    $me = person_($source, $u['nik']) ?? $u;
+    if ($wantMine || $wantVal) {
+        $ctx = kpiExportPersonCtx_($source, $me, $u, $period);
+        if ($wantMine) $out['mine'] = kpiExportMineSheet_($source, $me, $ctx, $period);
+        if ($wantVal) $out['validation'] = ['nama' => js_str($me['nama'] ?? ''), 'rows' => kpiExportValidationRows_($source, $me, $u, $ctx, $period)];
+    }
+    if ($wantTeam) {
+        $team = kpiExportTeam_($source, $u); $pick = text_($selection['teamNik'] ?? '');
+        if ($pick !== '') { $team = array_values(array_filter($team, fn($t) => $t['nik'] === $pick)); if (!$team) fail_('Sales di luar tim.'); }
+        $rows = [];
+        foreach ($team as $t) { $p = person_($source, $t['nik']); if (!$p) continue; $ctx = kpiExportPersonCtx_($source, $p, $u, $period); foreach (kpiExportValidationRows_($source, $p, $u, $ctx, $period) as $r) $rows[] = $r; }
+        $out['team'] = ['nama' => js_str($me['nama'] ?? ''), 'count' => count($team), 'rows' => $rows];
+    }
+    return $out;
+}
 function apiKPIExportOptions($token, $period = null) {
     $db = snapshot_(); $u = kpiExportGuard_($token, $db); $periods = kpiExportPeriods_($db); $period = text_($period);
     if (!in_array($period, $periods, true)) $period = $periods[0] ?? $period;
     $groups = truthy($period) ? kpiExportGroups_($db, $period) : [];
-    return ['periods' => $periods, 'period' => $period, 'ranking' => kpiExportRankAllowed_($u), 'rankingOnly' => kpiExportIsTopTier_($u), 'groups' => $groups, 'defaultRank' => 'FINAL'];
+    return ['periods' => $periods, 'period' => $period, 'ranking' => kpiExportRankAllowed_($u), 'rankingOnly' => kpiExportIsTopTier_($u), 'groups' => $groups, 'defaultRank' => 'FINAL', 'mine' => kpiExportMineAllowed_($u), 'team' => kpiExportMineAllowed_($u) ? kpiExportTeam_($db, $u) : []];
 }
 function kpiExportDetailRegions_(array $db, array $u): array {
     $all = RegionCore::regions($db['meta']);
@@ -448,6 +515,7 @@ function apiKPIExportData($token, $period = null, $selection = null) {
     $ranking = kpiExportRankAllowed_($u); $rankingOnly = kpiExportIsTopTier_($u);
     if (!$rankingOnly && !$sheets) fail_('Tidak ada data KPI dalam hak akses untuk periode ini.');
     $res = ['name' => 'KPI-Report-' . $period . '.xlsx', 'period' => $period, 'rankGroup' => $rankGroup, 'groupNames' => $groups, 'ranking' => $ranking, 'rankingOnly' => $rankingOnly, 'sheets' => $sheets];
+    $mine = kpiExportMinePack_($source, $u, $period, $selection); if ($mine) $res['mine'] = $mine;
     if ($ranking) { $res['rankingSales'] = kpiExportNationalRows_($source, $period, 'SALES', $rankGroup, $groups); $res['rankingAsm'] = kpiExportNationalRows_($source, $period, 'ASM', $rankGroup, $groups); }
     audit_($u['nik'], 'KPI_XLSX_EXPORT', $period . ' ' . $rankGroup . ' ' . ($rankingOnly ? 'RANKING_ONLY' : implode('|', $detail)));
     return $res;
