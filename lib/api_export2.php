@@ -378,13 +378,13 @@ function kpiExportOkNote_(string $metric, array $it): string {
     return 'Ada transaksi bulan ini';
 }
 function kpiExportValidationRows_(array $source, array $p, array $actor, array $ctx, string $period): array {
-    $rows = []; $who = js_str($p['nama'] ?? '');
+    $rows = []; $who = js_str($p['nama'] ?? ''); $jab = js_str($p['role'] ?? '');
     foreach ($ctx['k']['groups'] ?? [] as $gi => $g) foreach ($g['indicators'] ?? [] as $ii => $ind) {
         $res = kpiValidationCompute_($source, $p, $actor, $period, $gi, $ii, null, null, $ctx); $metric = (string) ($ind['metric'] ?? '');
         $label = js_upper(js_or($ind['label'] ?? null, trim(js_str($ind['metric'] ?? '') . ' ' . js_str($ind['brand'] ?? ''))));
         foreach (['counted' => true, 'failed' => false] as $key => $ok) foreach ($res[$key] ?? [] as $it) {
             $sp = person_($source, $it['salesNik'] ?? '');
-            $rows[] = ['owner' => $who, 'group' => js_str($g['name'] ?? ''), 'indicator' => $label, 'kode' => (string) $it['dealer'], 'nama' => js_str($it['name'] ?? ''), 'region' => js_str($sp['wilayah'] ?? ''), 'subRegion' => $sp ? kpiExportSub_($sp) : '', 'sales' => js_str($it['sales'] ?? ''),
+            $rows[] = ['owner' => $who, 'jabatan' => $jab, 'group' => js_str($g['name'] ?? ''), 'indicator' => $label, 'kode' => (string) $it['dealer'], 'nama' => js_str($it['name'] ?? ''), 'region' => js_str($sp['wilayah'] ?? ''), 'subRegion' => $sp ? kpiExportSub_($sp) : '', 'sales' => js_str($it['sales'] ?? ''),
                 'qty' => (float) ($it['qty'] ?? 0), 'value' => (float) ($it['value'] ?? 0), 'ok' => $ok, 'status' => isset(PortalCore::MOVE_METRICS[$metric]) ? js_str($it['status'] ?? '') : '', 'note' => $ok ? kpiExportOkNote_($metric, $it) : js_str($it['reason'] ?? '')];
         }
     }
@@ -412,11 +412,35 @@ function kpiExportMinePack_(array $source, array $u, string $period, array $sele
     }
     return $out;
 }
+/* 19 Des 2026 (mockup dsm-export-kpi-admin-validasi): Admin/Super Admin download VALIDASI KPI per sub region (sama dengan kroscek Validasi KPI di layar). */
+function kpiExportAdminValAllowed_(array $u): bool { return in_array($u['role'], ['ADMIN', 'SUPER ADMIN'], true); }
+function kpiExportAdminPeople_(array $source, array $u): array {
+    $all = js_set(RegionCore::regions($source['meta'])); $acc = $u['role'] === 'SUPER ADMIN' ? null : js_set($u['adminRegions'] ?? []); $out = [];
+    foreach ($source['meta']['people'] as $p) {
+        if (!in_array($p['role'], ['SALES', 'ASM', 'RGM'], true) || $p['nik'] === '-') continue;
+        if ($p['role'] === 'SALES' && !truthy($p['sales'] ?? null)) continue;
+        if ((function_exists('isInactiveSales_') && isInactiveSales_($p)) || (function_exists('nsIsVac_') && nsIsVac_($p))) continue;
+        $big = (string) ($p['wilayah'] ?? ''); if ($big === '' || ($acc !== null && !isset($acc[$big]))) continue;
+        $out[] = ['nik' => (string) $p['nik'], 'nama' => (string) ($p['nama'] ?? ''), 'role' => $p['role'], 'region' => $big, 'sub' => kpiExportSub_($p) ?: $big];
+    }
+    usort($out, fn($a, $b) => lcn_($a['region'], $b['region']) ?: lcn_($a['sub'], $b['sub']) ?: (array_search($a['role'], ['SALES', 'ASM', 'RGM']) <=> array_search($b['role'], ['SALES', 'ASM', 'RGM'])) ?: lcn_($a['nama'], $b['nama']));
+    return $out;
+}
+function kpiExportAdminValPack_(array $source, array $u, string $period, array $selection): ?array {
+    if (!kpiExportAdminValAllowed_($u) || !truthy($selection['adminVal'] ?? null)) return null;
+    $sub = text_($selection['adminSub'] ?? ''); $nik = text_($selection['adminNik'] ?? ''); if ($sub === '') fail_('Pilih SUB REGION untuk validasi KPI.');
+    $list = array_values(array_filter(kpiExportAdminPeople_($source, $u), fn($x) => $x['sub'] === $sub && ($nik === '' || $x['nik'] === $nik)));
+    if (!$list) fail_('Tidak ada Sales/ASM/RGM di sub region itu dalam akses Anda.');
+    @set_time_limit(900); $rows = [];
+    foreach ($list as $x) { $p = person_($source, $x['nik']); if (!$p) continue; $ctx = kpiExportPersonCtx_($source, $p, $u, $period); foreach (kpiExportValidationRows_($source, $p, $u, $ctx, $period) as $r) $rows[] = $r; }
+    audit_($u['nik'], 'ADMIN_VALIDASI_KPI_XLSX', $period . ' ' . $sub . ' ' . ($nik ?: 'SEMUA'));
+    return ['sub' => $sub, 'region' => $list[0]['region'], 'label' => $nik !== '' ? $list[0]['nama'] : 'Semua (' . count($list) . ' orang)', 'count' => count($list), 'rows' => $rows];
+}
 function apiKPIExportOptions($token, $period = null) {
     $db = snapshot_(); $u = kpiExportGuard_($token, $db); $periods = kpiExportPeriods_($db); $period = text_($period);
     if (!in_array($period, $periods, true)) $period = $periods[0] ?? $period;
     $groups = truthy($period) ? kpiExportGroups_($db, $period) : [];
-    return ['periods' => $periods, 'period' => $period, 'ranking' => kpiExportRankAllowed_($u), 'rankingOnly' => kpiExportIsTopTier_($u), 'groups' => $groups, 'defaultRank' => 'FINAL', 'mine' => kpiExportMineAllowed_($u), 'team' => kpiExportMineAllowed_($u) ? kpiExportTeam_($db, $u) : []];
+    return ['periods' => $periods, 'period' => $period, 'ranking' => kpiExportRankAllowed_($u), 'rankingOnly' => kpiExportIsTopTier_($u), 'groups' => $groups, 'defaultRank' => 'FINAL', 'mine' => kpiExportMineAllowed_($u), 'team' => kpiExportMineAllowed_($u) ? kpiExportTeam_($db, $u) : [], 'adminVal' => kpiExportAdminValAllowed_($u) ? kpiExportAdminPeople_($db, $u) : null];
 }
 function kpiExportDetailRegions_(array $db, array $u): array {
     $all = RegionCore::regions($db['meta']);
@@ -516,6 +540,7 @@ function apiKPIExportData($token, $period = null, $selection = null) {
     if (!$rankingOnly && !$sheets) fail_('Tidak ada data KPI dalam hak akses untuk periode ini.');
     $res = ['name' => 'KPI-Report-' . $period . '.xlsx', 'period' => $period, 'rankGroup' => $rankGroup, 'groupNames' => $groups, 'ranking' => $ranking, 'rankingOnly' => $rankingOnly, 'sheets' => $sheets];
     $mine = kpiExportMinePack_($source, $u, $period, $selection); if ($mine) $res['mine'] = $mine;
+    $av = kpiExportAdminValPack_($source, $u, $period, $selection); if ($av) $res['mine'] = ['admin' => $av];
     if ($ranking) { $res['rankingSales'] = kpiExportNationalRows_($source, $period, 'SALES', $rankGroup, $groups); $res['rankingAsm'] = kpiExportNationalRows_($source, $period, 'ASM', $rankGroup, $groups); }
     audit_($u['nik'], 'KPI_XLSX_EXPORT', $period . ' ' . $rankGroup . ' ' . ($rankingOnly ? 'RANKING_ONLY' : implode('|', $detail)));
     return $res;
