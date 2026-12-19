@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup · Insentif Sales & ASM (nominal di Admin + export)</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#F3F6FA;color:#15303F;font-size:12px}
+.wrap{max-width:1280px;margin:0 auto;padding:18px}
+h1{font-size:17px;margin:0}.sub{color:#5B6B7A;margin:3px 0 14px}
+.sec{font-size:11px;font-weight:700;letter-spacing:.4px;color:#5B6B7A;margin:20px 0 8px}
+.card{background:#fff;border:1px solid #DCE3EB;border-radius:10px;box-shadow:0 4px 14px rgba(16,57,78,.06)}
+.ph{padding:12px 14px;border-bottom:1px solid #E6EBF1}.ph b{font-size:13px;display:block}.ph small{color:#5B6B7A;font-size:11px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;padding:10px 14px}
+.lbl{font-size:10px;font-weight:700;color:#5B6B7A;margin:0 0 4px;letter-spacing:.3px}
+.dd{height:32px;min-width:150px;border:1px solid #CBD5E0;border-radius:6px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:12px;background:#fff}
+.dd:after{content:'';width:7px;height:7px;border-right:1.5px solid #5B6B7A;border-bottom:1.5px solid #5B6B7A;transform:rotate(45deg);margin:-4px 0 0 8px}
+.seg{display:inline-flex;background:#E6EBF1;border-radius:6px;padding:3px;gap:3px}
+.seg span{padding:6px 14px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;color:#5B6B7A}
+.seg span.on{background:#fff;color:#10394E;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.pbtn{height:32px;border-radius:6px;border:1px solid #CBD5E0;background:#fff;font-weight:700;font-size:11px;padding:0 12px;cursor:pointer;color:#15303F}
+.pbtn.pri{background:#10394E;border-color:#10394E;color:#fff}
+.sp{flex:1}
+.sc{overflow:auto;padding:0 14px 14px}
+table.t{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.t th{background:#E6EBF1;font-size:10px;font-weight:700;padding:6px 8px;border:1px solid #D3DBE5;white-space:nowrap;text-align:right}
+table.t th.l,table.t td.l{text-align:left}
+table.t td{font-size:11px;padding:4px 8px;border:1px solid #E3E8EF;text-align:right;white-space:nowrap}
+table.t td.in{padding:2px 4px}table.t td.in input{width:76px;height:24px;border:1px solid #DCE3EB;border-radius:4px;text-align:right;font-size:11px;padding:0 6px;font-variant-numeric:tabular-nums}
+table.t td.in input:placeholder-shown{background:#F6F8FB}
+table.t tr.tot td{background:#E6EBF1;font-weight:700;border-top:2px solid #15303F}
+.na{color:#B7C1CC}
+.pen{background:#FBE3E1;color:#B3261E;font-weight:700}
+.zero{color:#8A97A5}
+.ok{color:#12866A;font-weight:600}.mid{color:#B7791F;font-weight:600}.bad{color:#D2453F;font-weight:600}
+th.gb{border-left:3px solid #6D7F91!important}td.gb{border-left:3px solid #C9D3DE!important}
+.leg{font-size:10.5px;color:#5B6B7A;padding:0 14px 12px}
+.pop{max-width:520px;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(16,57,78,.12)}
+.poph{padding:14px 16px;border-bottom:1px solid #E6EBF1;font-weight:700;font-size:14px}
+.popb{padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.popb .dd{min-width:0}
+.foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid #E6EBF1}
+.hint{grid-column:1/-1;font-size:10.5px;color:#5B6B7A;line-height:1.45}
+.rule{display:grid;grid-template-columns:auto auto;gap:0;border:1px solid #DCE3EB;border-radius:8px;overflow:hidden;font-size:11px;width:max-content}
+.rule div{padding:5px 12px;border-bottom:1px solid #EEF1F5}.rule div:nth-child(odd){font-weight:700}
+.note{background:#fff;border:1px solid #DCE3EB;border-radius:10px;padding:10px 14px;font-size:11.5px;line-height:1.55}
+.two{display:grid;grid-template-columns:520px 1fr;gap:14px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>Insentif Sales &amp; ASM · nominal di Admin + export Excel</h1>
+<div class="sub">Hanya Admin &amp; Super Admin. Cara hitung sama untuk semua; nominal beda per REGION × core brand × jabatan. Punishment No Sale tetap terpisah.</div>
+
+<div class="sec">1 · ADMIN › MASTER &amp; KPI › NOMINAL INSENTIF (BARU)</div>
+<div class="card">
+ <div class="ph"><b>Nominal Insentif per Core Brand</b><small>Nominal per bulan bila skor kelompok KPI 100%. Kosong = bukan core brand / tidak ada insentif.</small></div>
+ <div class="bar">
+  <div><div class="lbl">PERIODE</div><div class="dd">Desember 2026</div></div>
+  <div><div class="lbl">JABATAN</div><div class="seg" id="jab"><span class="on" data-j="SALES">SALES</span><span data-j="ASM">ASM</span></div></div>
+  <div class="sp"></div>
+  <button class="pbtn">SALIN DARI PERIODE LALU</button><button class="pbtn">DOWNLOAD TEMPLATE</button><button class="pbtn">UPLOAD EXCEL</button><button class="pbtn pri">SIMPAN</button>
+ </div>
+ <div class="sc"><table class="t" id="nom"></table></div>
+ <div class="leg">Angka dalam Rupiah penuh. Region yang tidak diisi sama sekali (mis. KALIMANTAN, GROSS NAS, RISM JABAR, RISM JATENG) tidak dapat insentif. Perubahan dicatat di audit.</div>
+</div>
+
+<div class="sec">2 · EXPORT › INSENTIF (BARU, hanya Admin &amp; Super Admin)</div>
+<div class="two">
+ <div class="pop"><div class="poph">Export Insentif</div>
+  <div class="popb">
+   <div><div class="lbl">PERIODE KPI</div><div class="dd">Desember 2026</div></div>
+   <div><div class="lbl">JABATAN</div><div class="dd">Sales &amp; ASM</div></div>
+   <div><div class="lbl">REGION</div><div class="dd">Semua Region</div></div>
+   <div><div class="lbl">SUB REGION</div><div class="dd">Semua Sub Region</div></div>
+   <div class="hint">Admin: hanya region akses. Skor diambil dari KPI periode itu (sama dengan menu KPI). Satu sheet per jabatan.</div>
+  </div>
+  <div class="foot"><button class="pbtn">BATAL</button><button class="pbtn pri">EXPORT EXCEL INSENTIF</button></div></div>
+ <div class="card" style="padding:12px 14px"><div class="lbl" style="margin-bottom:8px">SKEMA PENCAIRAN (per kelompok KPI)</div>
+  <div class="rule"><div>≥ 100%</div><div>Nominal × skor KPI (maks 120%)</div><div>90 – 99%</div><div>90% nominal</div><div>80 – 89%</div><div>80% nominal</div><div>70 – 79%</div><div>70% nominal</div><div>60 – 69%</div><div>0</div><div style="color:#B3261E">&lt; 60%</div><div style="color:#B3261E">Penalty −50.000 per KPI brand</div></div></div>
+</div>
+
+<div class="sec">3 · ISI FILE · SHEET "INSENTIF SALES" (sheet "INSENTIF ASM" sama, nominal ASM)</div>
+<div class="card"><div class="ph"><b>INSENTIF SALES · DESEMBER 2026</b><small>Data KPI s.d. 18 Des 2026 · per kelompok KPI: SKOR | NOMINAL | CAIR | INSENTIF</small></div>
+ <div class="sc" style="padding-top:12px"><table class="t" id="ins"></table></div>
+ <div class="leg">CAIR = persentase pencairan sesuai skema. Sel merah muda = penalty (skor &lt; 60%). "–" = bukan core brand di region itu. Bila KPI belum lengkap (menunggu data) ditandai MENUNGGU DATA.</div></div>
+
+<div class="sec">4 · ATURAN</div>
+<div class="note"><ul style="margin:0;padding-left:18px">
+<li>Skor kelompok KPI = skor per core brand di menu KPI (sudah termasuk bobot, batas minimal/maksimal indikator).</li>
+<li>Total insentif = jumlah semua kelompok KPI; penalty mengurangi total (bisa minus). Punishment No Sale tidak dipotong di sini.</li>
+<li>Nominal disimpan per periode, jadi periode lama tetap memakai nominal saat itu. Sales nonaktif dan VACANT tidak ikut.</li>
+<li>RGM dan Telemarketing menyusul (belum di versi ini).</li>
+</ul></div>
+</div>
+<script>
+const B=['ITEL','MOTOPAD','MOTOROLA','REALME','TECNO','VILLAON'];
+const NOM={SALES:{'JABODETABEK':[500,500,,,,500],'JAWA BARAT':[500,500,,500,,500],'JAWA TENGAH':[500,500,,500,,500],'JAWA TIMUR':[500,500,,,,500],'BALI NUSRA':[500,500,,,,500],'SUMBAGUT':[,750,,,,750],'SUMBAGTENG':[,500,,,500,500],'SUMBAGSEL':[,500,,,500,500],'SULSEL':[,500,500,,,500],'SULTENG':[,500,500,,,500],'SULUT':[,500,500,,,500],'KALIMANTAN':[],'GROSS NAS':[],'RISM JABAR':[],'RISM JATENG':[]},
+ ASM:{'JABODETABEK':[1000,1500,,,,500],'JAWA BARAT':[800,1500,,700,,500],'JAWA TENGAH':[800,1500,,700,,500],'JAWA TIMUR':[1000,1500,,,,500],'BALI NUSRA':[1000,1500,,,,500],'SUMBAGUT':[,2000,,,,1000],'SUMBAGTENG':[,1250,,,1250,500],'SUMBAGSEL':[,1250,,,1250,500],'SULSEL':[,1300,700,,,1000],'SULTENG':[,1300,700,,,1000],'SULUT':[,1300,700,,,1000],'KALIMANTAN':[],'GROSS NAS':[],'RISM JABAR':[],'RISM JATENG':[]}};
+const f=n=>Number(n).toLocaleString('id-ID');let J='SALES';
+function nom(){const T=NOM[J];let h=`<tr><th class="l">REGION</th>${B.map(b=>`<th>${b}</th>`).join('')}<th>TOTAL</th></tr>`;
+ Object.entries(T).forEach(([r,a])=>{let t=0;h+=`<tr><td class="l">${r}</td>${B.map((b,i)=>{const v=a[i];if(v)t+=v*1000;return `<td class="in"><input value="${v?f(v*1000):''}" placeholder=""></td>`}).join('')}<td><b>${t?f(t):'<span class="na">–</span>'}</b></td></tr>`});
+ document.getElementById('nom').innerHTML=h;}
+function cair(s){return s>=100?Math.min(s,120)/100:s>=90?.9:s>=80?.8:s>=70?.7:s>=60?0:null}
+function ins(){const P=[['RIDHO ALFIAN','JAWA TIMUR','JAWA TIMUR 1','ASM JAWA TIMUR 1',[92,105,,,,55]],['DIMAS PRASETYO','JAWA TIMUR','JAWA TIMUR 1','ASM JAWA TIMUR 1',[101.4,88,,,,74]],['WAHYUDI','JAWA TIMUR','JAWA TIMUR 1','ASM JAWA TIMUR 1',[124,96,,,,63]],['BUDI SANTOSO','SUMBAGTENG','SUMBAGTENG 1','ASM SUMBAGTENG 1',[,99,,,58,110]]];
+ const SH=B.filter(b=>P.some(p=>p[4][B.indexOf(b)]!=null));
+ let h=`<tr><th class="l" rowspan="2">SALES</th><th class="l" rowspan="2">REGION</th><th class="l" rowspan="2">SUB REGION</th><th class="l" rowspan="2">ASM</th>${SH.map(b=>`<th class="gb" colspan="4" style="text-align:center">KPI ${b}</th>`).join('')}<th rowspan="2">TOTAL INSENTIF</th></tr><tr>${SH.map(()=>`<th class="gb">SKOR</th><th>NOMINAL</th><th>CAIR</th><th>INSENTIF</th>`).join('')}</tr>`;
+ const T=SH.map(()=>0);let G=0;
+ P.forEach(p=>{let tot=0;h+=`<tr><td class="l">${p[0]}</td><td class="l">${p[1]}</td><td class="l">${p[2]}</td><td class="l">${p[3]}</td>`;
+  SH.forEach((b,j)=>{const i=B.indexOf(b),s=p[4][i],n=(NOM.SALES[p[1]]||[])[i];if(s==null||!n){h+=`<td class="gb na">–</td><td class="na">–</td><td class="na">–</td><td class="na">–</td>`;return}
+   const c=cair(s),v=c===null?-50000:Math.round(n*1000*c);tot+=v;T[j]+=v;const cl=s>=100?'ok':s>=70?'mid':'bad';
+   h+=`<td class="gb ${cl}">${s.toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})}%</td><td>${f(n*1000)}</td><td>${c===null?'PENALTY':(Math.round(c*1000)/10).toLocaleString('id-ID')+'%'}</td><td class="${c===null?'pen':v===0?'zero':''}">${v===0?'-':f(v)}</td>`});
+  G+=tot;h+=`<td><b>${f(tot)}</b></td></tr>`});
+ h+=`<tr class="tot"><td class="l" colspan="4">TOTAL · ${P.length} SALES</td>${T.map(v=>`<td class="gb"></td><td></td><td></td><td>${f(v)}</td>`).join('')}<td>${f(G)}</td></tr>`;
+ document.getElementById('ins').innerHTML=h;}
+document.getElementById('jab').onclick=e=>{const s=e.target.closest('span');if(!s)return;J=s.dataset.j;document.querySelectorAll('#jab span').forEach(x=>x.classList.toggle('on',x===s));nom();};
+nom();ins();
+</script></body></html>

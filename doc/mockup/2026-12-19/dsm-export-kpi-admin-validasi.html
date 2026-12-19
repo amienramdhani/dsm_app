@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup · Export KPI Admin: VALIDASI KPI</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#F3F6FA;color:#15303F;font-size:12px}
+.wrap{max-width:1200px;margin:0 auto;padding:18px}
+h1{font-size:17px;margin:0}.sub{color:#5B6B7A;margin:3px 0 14px}
+.sec{font-size:11px;font-weight:700;letter-spacing:.4px;color:#5B6B7A;margin:18px 0 8px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.pop{background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(16,57,78,.12);overflow:visible}
+.poph{padding:14px 16px;border-bottom:1px solid #E6EBF1;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:10px;font-weight:700;padding:3px 7px;border-radius:5px}.tag.now{background:#EEF1F5;color:#5B6B7A}.tag.new{background:#E3F4EE;color:#0E7C6B}
+.popb{padding:12px 16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.lbl{font-size:10px;font-weight:700;color:#5B6B7A;margin:0 0 4px;letter-spacing:.3px}
+.dd{height:32px;border:1px solid #CBD5E0;border-radius:6px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:12px;background:#fff;cursor:pointer;white-space:nowrap;overflow:hidden}
+.dd:after{content:'';width:7px;height:7px;border-right:1.5px solid #5B6B7A;border-bottom:1.5px solid #5B6B7A;transform:rotate(45deg);margin-top:-4px;flex:none;margin-left:6px}
+.hintx{font-size:10.5px;color:#5B6B7A;line-height:1.45;margin:8px 0 2px}
+.opt{border:1px solid #DCE3EB;border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;gap:9px;align-items:flex-start;cursor:pointer;background:#fff}
+.opt.on{border-color:#0E7C6B;background:#F2FAF7}
+.ck{width:15px;height:15px;border:1.5px solid #94A3B4;border-radius:4px;flex:none;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff}
+.opt.on .ck{background:#0E7C6B;border-color:#0E7C6B}.lock{opacity:.6;cursor:default}
+.opt b{font-size:11.5px;display:block}.opt small{font-size:10.5px;color:#5B6B7A;line-height:1.35;display:block}
+.vbox{margin:2px 0 6px 24px;display:none}.vbox.on{display:block}
+.cnt{font-size:10.5px;color:#0E7C6B;font-weight:600;margin-top:6px}
+.pbtn{height:34px;border-radius:8px;border:0;font-weight:800;font-size:11.5px;padding:0 16px;cursor:pointer;letter-spacing:.3px}
+.pri{background:#10394E;color:#fff}.sec2{background:#EEF1F5;color:#15303F}
+.foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid #E6EBF1}
+.menu{position:relative}.list{position:absolute;z-index:5;left:0;right:0;top:34px;background:#fff;border:1px solid #CBD5E0;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.08);display:none;max-height:170px;overflow:auto}
+.list.on{display:block}.list div{padding:6px 10px;font-size:11.5px;cursor:pointer}.list div:hover{background:#F2F6FA}
+.xl{background:#fff;border:1px solid #DCE3EB;border-radius:10px;overflow:hidden}
+.xlh{padding:10px 14px;border-bottom:1px solid #E6EBF1}.xlh b{font-size:12.5px}.xlh div{font-size:11px;color:#5B6B7A;margin-top:2px}
+.sc{overflow:auto}
+table.xt{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.xt th{background:#E6EBF1;font-size:10px;font-weight:700;text-align:left;padding:6px 8px;border:1px solid #D3DBE5;white-space:nowrap}
+table.xt td{font-size:11px;padding:5px 8px;border:1px solid #E3E8EF;white-space:nowrap}
+table.xt .n{text-align:right}.g{color:#12866A;font-weight:600}.r{color:#D2453F;font-weight:600}
+.note{background:#fff;border:1px solid #DCE3EB;border-radius:10px;padding:10px 14px;font-size:11.5px;line-height:1.55}
+@media(max-width:900px){.cmp{grid-template-columns:1fr}.g3{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>Export KPI · Admin &amp; Super Admin bisa download VALIDASI KPI</h1>
+<div class="sub">Pilihan baru hanya untuk Admin dan Super Admin. ASM/RGM tetap seperti Update 19 Des 13.55.</div>
+
+<div class="sec">1 · POPUP EXPORT KPI ADMIN (SEKARANG vs USULAN) · klik VALIDASI KPI &amp; dropdown</div>
+<div class="cmp">
+ <div class="pop"><div class="poph">Export KPI <span class="tag now">SEKARANG</span></div>
+  <div class="popb"><div class="g2"><div><div class="lbl">PERIODE KPI</div><div class="dd">Desember 2026</div></div><div><div class="lbl">DASAR RANKING NASIONAL</div><div class="dd">Pilih kelompok KPI…</div></div></div>
+  <div class="hintx">ASM: detail KPI Sales area sendiri. RGM: detail KPI Sales + ASM area sendiri. Admin: detail sesuai sub region akses. Super Admin: detail semua Region. RGM/Admin/Super Admin juga mendapat Ranking Sales &amp; Ranking ASM nasional.</div></div>
+  <div class="foot"><button class="pbtn sec2">BATAL</button><button class="pbtn pri">EXPORT EXCEL KPI</button></div></div>
+
+ <div class="pop"><div class="poph">Export KPI <span class="tag new">USULAN</span></div>
+  <div class="popb"><div class="g2"><div><div class="lbl">PERIODE KPI</div><div class="dd">Desember 2026</div></div><div><div class="lbl">DASAR RANKING NASIONAL</div><div class="dd">KPI Akhir</div></div></div>
+  <div class="lbl" style="margin-top:12px">ISI FILE</div>
+  <div class="opt on lock"><span class="ck">✓</span><div><b>KPI DETAIL &amp; RANKING</b><small>Detail KPI per region akses + Ranking Sales &amp; ASM nasional (seperti sekarang)</small></div></div>
+  <div class="opt" id="ov"><span class="ck"></span><div><b>VALIDASI KPI</b><small>Rincian per dealer semua indikator, dihitung dengan KPI masing-masing orang. Satu sub region per download.</small></div></div>
+  <div class="vbox" id="vb">
+   <div class="g3">
+    <div class="menu"><div class="lbl">REGION</div><div class="dd" data-m="reg">JAWA TIMUR</div><div class="list" id="l-reg"></div></div>
+    <div class="menu"><div class="lbl">SUB REGION</div><div class="dd" data-m="sub">JAWA TIMUR 1</div><div class="list" id="l-sub"></div></div>
+    <div class="menu"><div class="lbl">ORANG</div><div class="dd" data-m="org">Semua (9)</div><div class="list" id="l-org"></div></div>
+   </div>
+   <div class="cnt" id="cnt">9 orang: 7 Sales · 1 ASM · 1 RGM · bisa beberapa menit</div>
+  </div>
+  </div>
+  <div class="foot"><button class="pbtn sec2">BATAL</button><button class="pbtn pri" id="dlb">EXPORT EXCEL KPI</button></div></div>
+</div>
+
+<div class="sec">2 · SHEET BARU "VALIDASI KPI" (muncul kalau dicentang)</div>
+<div class="xl"><div class="xlh"><b>VALIDASI KPI · SUB REGION JAWA TIMUR 1</b><div id="vh">Semua (9 orang) · Desember 2026 · filter kolom PEMILIK KPI / INDIKATOR / HASIL</div></div>
+<div class="sc"><table class="xt"><thead><tr><th>PEMILIK KPI</th><th>JABATAN</th><th>INDIKATOR</th><th>KODE</th><th>NAMA DEALER</th><th>REGION</th><th>SUB REGION</th><th>SALES</th><th class="n">UNIT</th><th class="n">OMZET</th><th>HASIL</th><th>STATUS AWAL</th><th>KETERANGAN</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+
+<div class="sec">3 · ATURAN</div>
+<div class="note"><ul style="margin:0;padding-left:18px">
+<li>Hanya Admin (region aksesnya saja) dan Super Admin (semua region). Pilihan REGION dan SUB REGION mengikuti akses.</li>
+<li>ORANG: Semua di sub region itu (Sales, ASM, RGM aktif; nonaktif dan VACANT tidak ikut) atau satu orang. Dropdown bisa diketik.</li>
+<li>Isi sama dengan Validasi KPI di layar (kroscek Admin): tiap orang dihitung dengan KPI-nya sendiri. Kolom JABATAN untuk membedakan Sales / ASM / RGM.</li>
+<li>Satu sub region per download supaya tidak timeout. Selama proses ada keterangan dan tombol dikunci.</li>
+</ul></div>
+</div>
+<script>
+const SUB={'JAWA TIMUR':['JAWA TIMUR 1','JAWA TIMUR 2'],'JABODETABEK':['JABODETABEK 1','JABODETABEK 2']};
+const ORG={'JAWA TIMUR 1':[['RIDHO ALFIAN','SALES'],['DIMAS PRASETYO','SALES'],['WAHYUDI','SALES'],['TRI YUDHA','SALES'],['ADI SAPUTRA','SALES'],['BAGUS PRAKOSO','SALES'],['EKO WIBOWO','SALES'],['ASM JAWA TIMUR 1','ASM'],['RGM JAWA TIMUR','RGM']]};
+const ROWS=[['RIDHO ALFIAN','SALES','SELL THRU TECNO','317.811','PT.AGRES INFO TEKNOLOGI','RIDHO ALFIAN',138,386400000,1,'','Ada transaksi bulan ini'],
+['RIDHO ALFIAN','SALES','DEALER RETENTION TECNO','317.811','PT.AGRES INFO TEKNOLOGI','RIDHO ALFIAN',138,386400000,1,'ACTIVE','Status awal ACTIVE → masuk RETENTION'],
+['DIMAS PRASETYO','SALES','MOD TECNO','008.338','ADELIA PHONE','DIMAS PRASETYO',1,2800000,0,'','Unit brand kurang 1 dari minimum 2'],
+['WAHYUDI','SALES','NOO SEMUA BRAND','321.007','BERKAH PONSEL','WAHYUDI',4,8400000,1,'','Order pertama brand bulan ini'],
+['ASM JAWA TIMUR 1','ASM','SELL THRU ITEL','320.114','BINTANG SELULER','WAHYUDI',9,9900000,1,'','Ada transaksi bulan ini'],
+['ASM JAWA TIMUR 1','ASM','DEALER REACTIVATION TECNO','319.568','SINAR JAYA CELL','DIMAS PRASETYO',6,16800000,1,'IDLE','Status awal IDLE → masuk REACTIVATION'],
+['RGM JAWA TIMUR','RGM','OMZET SEMUA BRAND','319.568','SINAR JAYA CELL','DIMAS PRASETYO',72,151200000,1,'','Ada omzet bulan ini'],
+['RGM JAWA TIMUR','RGM','DEALER RECOVERY ITEL','008.338','ADELIA PHONE','DIMAS PRASETYO',0,0,0,'PROSPECT','Belum ada ST brand indikator bulan ini']];
+let S={on:false,reg:'JAWA TIMUR',sub:'JAWA TIMUR 1',org:''};const f=n=>Number(n).toLocaleString('id-ID');
+const $=id=>document.getElementById(id);
+function draw(){
+ $('ov').classList.toggle('on',S.on);$('ov').querySelector('.ck').textContent=S.on?'✓':'';$('vb').classList.toggle('on',S.on);
+ $('dlb').textContent='EXPORT EXCEL KPI'+(S.on?' · +1 SHEET':'');
+ document.querySelector('[data-m=reg]').textContent=S.reg;document.querySelector('[data-m=sub]').textContent=S.sub;
+ const O=ORG[S.sub]||[];document.querySelector('[data-m=org]').textContent=S.org||('Semua ('+O.length+')');
+ const ns=O.filter(o=>o[1]==='SALES').length;
+ $('cnt').textContent=S.org?'1 orang':(O.length+' orang: '+ns+' Sales · '+O.filter(o=>o[1]==='ASM').length+' ASM · '+O.filter(o=>o[1]==='RGM').length+' RGM · bisa beberapa menit');
+ $('vh').textContent=(S.org?S.org:'Semua ('+O.length+' orang)')+' · Desember 2026 · filter kolom PEMILIK KPI / INDIKATOR / HASIL';
+ document.querySelector('.xlh b').textContent='VALIDASI KPI · SUB REGION '+S.sub;
+ const R=ROWS.filter(r=>!S.org||r[0]===S.org);
+ $('tb').innerHTML=R.length?R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${S.reg}</td><td>${S.sub}</td><td>${r[5]}</td><td class="n">${f(r[6])}</td><td class="n">${f(r[7])}</td><td class="${r[8]?'g':'r'}">${r[8]?'DIHITUNG':'TIDAK DIHITUNG'}</td><td>${r[9]}</td><td>${r[10]}</td></tr>`).join(''):'<tr><td colspan="13">Contoh data hanya untuk JAWA TIMUR 1.</td></tr>';
+}
+function list(m){const L=m==='reg'?Object.keys(SUB):m==='sub'?SUB[S.reg]:['Semua',...(ORG[S.sub]||[]).map(o=>o[0]+(o[1]!=='SALES'?' · '+o[1]:''))];
+ document.querySelectorAll('.list').forEach(x=>x.classList.remove('on'));const el=$('l-'+m);el.innerHTML=L.map(x=>`<div data-v="${x}">${x}</div>`).join('');el.classList.add('on');
+ el.onclick=e=>{const v=e.target.dataset.v;if(!v)return;if(m==='reg'){S.reg=v;S.sub=SUB[v][0];S.org='';}else if(m==='sub'){S.sub=v;S.org='';}else S.org=v==='Semua'?'':v.split(' · ')[0];el.classList.remove('on');draw();};}
+document.addEventListener('click',e=>{if(e.target.closest('#ov')){S.on=!S.on;draw();return;}const d=e.target.closest('.dd[data-m]');if(d){list(d.dataset.m);return;}if(!e.target.closest('.list'))document.querySelectorAll('.list').forEach(x=>x.classList.remove('on'));});
+draw();
+</script></body></html>

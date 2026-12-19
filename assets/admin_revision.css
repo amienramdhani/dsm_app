@@ -183,3 +183,6 @@
 .dsmMrgLbl{font:800 11px inherit;letter-spacing:.05em;color:#5B6F86;margin:0 0 8px}
 .dsmMrgHideSel{display:none!important}
 .dsmMrgPanel>.ph,.dsmMrgPanel>summary{display:none!important}
+/* 19 Des 2026 (mockup dsm-admin-rapikan no.4): tombol & chip Admin kotak sudut membulat, bukan kapsul. */
+html body .dsmCatBox button em,html body .dsmCatPick em,html body .apvTag,html body #userEditor .dsmRolePill,html body .dsmPend,html body .dsmTask em{border-radius:4px!important}
+html body .dsmMrgTab{border-radius:6px!important;text-transform:uppercase}

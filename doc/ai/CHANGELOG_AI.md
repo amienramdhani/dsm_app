@@ -1717,3 +1717,38 @@ Validation:
 ## 2026-12-18 · Data Product · Download & Upload (mockup dsm-master-product-upload)
 - lib/bulk.php: apiProductDownload (per brand), apiProductTemplate; apiStageMasterBulk PRODUCT: cukup KODE BARANG, sel/kolom kosong tidak diubah, validasi brand/field wajib/status, baris SAMA tidak disimpan, keterangan perubahan + jumlah transaksi ikut berubah.
 - assets/dsm.js: panel 3 langkah di Master Product (v6ProductUpHtml/v6ProductUpBind). api.php: RPC baru. panduan-content.js: topik a-product-upload.
+
+## 2026-12-19 · Generator ST: pemegang per brand barang & per tanggal transaksi
+- assets/generator/gen.js: ownerRow mencari pemegang pakai brand barang dulu (mis. MOTOPAD), baru brand utama Master_Brand bila brand itu tidak punya pemegang sendiri (kasus Agres 317.811: MOTOPAD terbaca TECNO → GROSS NAS). Label panel Beda Pemegang & sheet Transfer_Dealer ikut. Pemegang dicocokkan pada tanggal transaksi. index.html: gen.js?g=6.
+- lib/api_generator.php: genOwners_ kirim riwayat pemegang per brand [[from,to,nik]] (bukan pemegang hari ini). gen.js tetap menerima format lama.
+- Dites logika di node (Agres → RIDHO; transfer 10 Des: 5 Des RIDHO, 12 Des X). Belum dites dengan data asli server.
+
+## 2026-12-19 · Export KPI: KPI SAYA, VALIDASI KPI, VALIDASI TIM (mockup dsm-export-kpi-saya)
+- lib/api_export2.php: apiKPIExportOptions kirim mine/team (ASM & RGM); apiKPIExportData terima selection mine/validation/team/teamNik. KPI SAYA = PortalCore::kpi milik user (sama dengan menu KPI); validasi = kpiValidationCompute_ per indikator (sama dengan menu Validasi KPI). VALIDASI TIM: ASM = Sales, RGM = Sales + ASM di cakupan, tanpa nonaktif/VACANT; tiap orang dengan KPI-nya sendiri.
+- assets/dsm.js: pilihan ISI FILE di popup Export KPI (kxIsiFile/kxBind/kxPick), sheet tambahan kxSheets (style ditambahkan ke stylesheet lama, style lama tidak berubah).
+- panduan-content.js: topik Export KPI saya & validasi, Download Punishment No Sale.
+- Dites: workbook contoh dibuka openpyxl + LibreOffice; form dirender dengan CSS asli (1440 & 390). Belum dites dengan data asli server (waktu proses VALIDASI TIM belum terukur).
+
+## 2026-12-19 · Export Punishment No Sale 2 tabel (mockup dsm-export-nosale)
+- assets/nosale.js: xl() jadi 1 sheet: TABEL 1 aktual per tanggal (0 merah, libur abu, bebas kuning, – sebelum transaksi pertama, role SALES: · / ✕) + TABEL 2 punishment per tanggal (kena merah muda, 0 format accounting "-"), TOTAL, freeze kolom identitas. assets/searchable.js: nosale.js?v=20261219a.
+
+## 2026-12-19 · Export KPI Admin: VALIDASI KPI per sub region (mockup dsm-export-kpi-admin-validasi)
+- lib/api_export2.php: kpiExportAdminPeople_ (Sales/ASM/RGM aktif, non VACANT, region akses Admin; Super Admin semua), kpiExportAdminValPack_ (selection adminVal/adminSub/adminNik, satu sub region, audit ADMIN_VALIDASI_KPI_XLSX). Baris validasi kini membawa jabatan.
+- assets/dsm.js: ISI FILE Admin (kxAdminIsi/kxAdminBind/kxAdminPick: REGION → SUB REGION → ORANG, dropdown bisa diketik, keterangan jumlah), sheet VALIDASI KPI dengan kolom PEMILIK KPI + JABATAN.
+- panduan-content.js: topik Admin "Export KPI: validasi per sub region".
+- Dites: form dirender CSS asli 1440 & 390, sheet contoh dibuka openpyxl. Belum dites data asli.
+
+## 2026-12-19 · Insentif Sales & ASM (mockup dsm-insentif-v2)
+- lib/api_insentif.php (BARU): sheet Insentif_Nominal (PERIODE, JABATAN, REGION, KELOMPOK, NOMINAL) dan Insentif_Skema (PERIODE, JABATAN, URUT, MULAI, CARA SKOR/PERSEN/RUPIAH/PENALTY, NILAI) lewat putTable_ (tanpa migrasi DB). apiInsentifGet, apiInsentifSave (Admin hanya region akses, audit INSENTIF_SAVE), insCair_.
+- api.php: require + DSM_ALLOWED + DSM_WRITE_FNS.
+- lib/api_export2.php: selection insentif (Admin/Super Admin) → kpiExportInsentif_ per sheet region: nominal, % cair, rupiah per kelompok, total, omzet ST per brand kelompok (cube MTD s.d. cutoff, ASM = tim).
+- assets/dsm.js: panel Admin › Target & KPI › Insentif (v6InsentifPanel), pilihan INSENTIF di Export KPI Admin, blok (%) INSENTIF CAIR / INSENTIF CAIR / OMZET / OVERDUE (rumus SUM) di sheet detail; style tambahan lewat kxStyleExt.
+- panduan-content.js: topik Insentif Sales & ASM.
+- Dites: workbook contoh (LibreOffice/openpyxl), panel dirender CSS asli 1440 & 390. Belum dites data asli; omzet perlu dicocokkan dengan laporan.
+
+## 2026-12-19 · Rapikan Admin & Generator ST (mockup dsm-admin-rapikan)
+- assets/dsm.js: panel Publikasi Master (Master & kebijakan) disembunyikan lewat flag DSM_SHOW_PUBLISH_MASTER=false; kode & apiPublishConfig tetap ada.
+- assets/ui_rules.css: semua label.confirm (Upload Regional dan konfirmasi sejenis) = centang di kiri kalimat, kotak kuning → hijau saat dicentang (kecuali .dsmPortfolioLine). Versi aset ui_rules 20261219a.
+- assets/admin_revision.css: chip/tab Admin (apvTag, dsmRolePill, dsmPend, dsmTask, dsmCatBox, dsmMrgTab) kotak sudut membulat, bukan kapsul. Versi 20261219a.
+- assets/generator: emoji diganti ikon garis (GI), langkah MASTER gaya kartu DSM (garis kiri status, chip BARIS/BELUM ADA), nomor tahap, tombol 32px KAPITAL, tanpa huruf miring, header tabel #E6EBF1. gen.css?g=3, gen.js?g=7.
+- Dites render: Generator langkah MASTER desktop & HP; centang konfirmasi dengan CSS asli. Tab RAW DATA/FILTER/HASIL Generator dan panel Admin lain belum dilihat dengan data asli.

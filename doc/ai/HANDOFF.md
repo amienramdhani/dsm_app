@@ -888,3 +888,17 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
   - Pengajuan dealer tutup masuk Admin › Dealer › APPROVAL (chip DEALER TUTUP), ceklis + pilih semua, SETUJUI/TOLAK N TERPILIH (satu alasan tolak untuk semua), kolom KODE | NAMA DEALER (nama saja) | REGION | SUB REGION | DIAJUKAN OLEH (nama · jabatan, tanpa jam) | TANGGAL TUTUP | ALASAN | ST 3 BLN TERAKHIR | AKSI. Tab DEALER TUTUP sisa DAFTAR, UPLOAD/DOWNLOAD, RIWAYAT.
   - Tombol RESET AUTHENTICATOR di tabel Akun Pengguna (hanya akun yang pakai authenticator, Super Admin; pakai apiResetTfa).
 - Mockup dsm-upload-pilih-bulan.html DISETUJUI: pemilih bulan/tanggal DSM untuk Upload regional + semua kolom bulan (format "Desember 2026", mis. BULAN di Atur KPI).
+
+## Status 19 Des 2026 (akhir sesi)
+- Patokan kirim Amien terakhir: **Update 18 Des 13.45** (Transfer Dealer default otomatis, Master Product Download & Upload).
+- `lib/api_export2.php` (export KPI tanpa sales nonaktif) SUDAH dikirim ke Amien. Tidak ada perubahan tertunda.
+- Perlu dicek user setelah deploy: transfer dealer hilang dari sales lama; upload Lengkapi Master lewat panel Data Product; IPIN GLOBAL CELL per pemegang; export Brand/DOS RGM 2 region.
+- Mockup disimpan, belum dikerjakan: doc/mockup/2026-12-18/dsm-master-product-edit.html (Cari & Edit Product inline) — hanya bila user minta.
+- Usulan belum dikerjakan: Cek Kesehatan sales yg REGION berisi nama region; exclude dealer di Program mode ALL; optimasi form Program di HP.
+- 19 Des 12.30: Generator ST bug pemegang (brand MOTOPAD terbaca TECNO, pemegang hari ini bukan per tanggal) diperbaiki: lib/api_generator.php, assets/generator/gen.js, assets/generator/index.html. Belum dikirim ke Amien.
+- 19 Des 14.xx: Export KPI (KPI SAYA, VALIDASI KPI, VALIDASI TIM) + Export No Sale 2 tabel dikerjakan. Belum dikirim ke Amien. Cek di server: waktu proses VALIDASI TIM untuk RGM.
+- Patokan kirim Amien terbaru: **Update 19 Des 13.55** (Generator ST pemegang per brand/tanggal, Export KPI SAYA/VALIDASI/VALIDASI TIM, Export No Sale 2 tabel; 8 file). Cek setelah deploy: Agres 317.811 tidak lagi di Beda Pemegang; angka KPI SAYA = menu KPI; waktu proses VALIDASI TIM untuk RGM.
+- 19 Des 14.30: Export KPI Admin VALIDASI KPI per sub region dikerjakan (lib/api_export2.php, assets/dsm.js, panduan-content.js). Belum dikirim ke Amien (patokan masih Update 19 Des 13.55).
+- Patokan kirim Amien terbaru: **Update 19 Des 14.20** (Export KPI Admin VALIDASI KPI per sub region; 3 file). Tidak ada perubahan tertunda.
+- 19 Des 14.56 · INSENTIF (mockup doc/mockup/2026-12-19/dsm-insentif-v2.html) DISETUJUI, tunggu "gas": Admin › Master & KPI › INSENTIF (nominal per periode × jabatan SALES/ASM × REGION × kelompok KPI; skema pencairan per periode × jabatan, cara × SKOR maks / % NOMINAL / RUPIAH / PENALTY; download/upload, salin periode lalu). Export KPI Admin: pilihan INSENTIF menambah blok (%) INSENTIF CAIR, INSENTIF CAIR (penalty boleh minus, total boleh minus), OMZET (ST DPP+PPN MTD per brand kelompok, ikut pemilik dealer-brand), OVERDUE kosong (rumus SUM) di sheet detail region, Sales & ASM. Hanya Admin & Super Admin. RGM/Telemarketing menyusul. Punishment No Sale terpisah.
+- 19 Des 15.xx: INSENTIF dikerjakan (gas 14.58). Belum dikirim Amien. Cek: nominal tersimpan, angka insentif & omzet vs hitungan manual Excel JAWA TIMUR.

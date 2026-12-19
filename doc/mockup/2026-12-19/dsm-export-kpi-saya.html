@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup · Export KPI: KPI SAYA + VALIDASI KPI</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#F3F6FA;color:#15303F;font-size:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:18px}
+h1{font-size:17px;margin:0}.sub{color:#5B6B7A;margin:3px 0 14px}
+.sec{font-size:11px;font-weight:700;letter-spacing:.4px;color:#5B6B7A;margin:18px 0 8px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pop{background:#fff;border:1px solid #DCE3EB;border-radius:10px;box-shadow:0 4px 14px rgba(16,57,78,.07);overflow:hidden}
+.poph{padding:11px 14px;border-bottom:1px solid #E6EBF1;font-weight:700;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:10px;font-weight:700;padding:3px 7px;border-radius:5px}.tag.now{background:#EEF1F5;color:#5B6B7A}.tag.new{background:#E3F4EE;color:#0E7C6B}
+.popb{padding:12px 14px}
+.lbl{font-size:10px;font-weight:700;color:#5B6B7A;margin:0 0 4px}
+.dd{height:32px;border:1px solid #CBD5E0;border-radius:6px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:12px;background:#fff;margin-bottom:10px}
+.dd:after{content:'';width:7px;height:7px;border-right:1.5px solid #5B6B7A;border-bottom:1.5px solid #5B6B7A;transform:rotate(45deg);margin-top:-4px}
+.hintx{font-size:11px;color:#5B6B7A;line-height:1.45;margin:4px 0 10px}
+.opt{border:1px solid #DCE3EB;border-radius:8px;padding:9px 10px;margin-bottom:8px;display:flex;gap:9px;align-items:flex-start;cursor:pointer;background:#fff}
+.opt.on{border-color:#0E7C6B;background:#F2FAF7}
+.ck{width:16px;height:16px;border:1.5px solid #94A3B4;border-radius:4px;flex:none;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+.opt.on .ck{background:#0E7C6B;border-color:#0E7C6B}
+.opt b{font-size:11.5px;display:block}.opt small{font-size:10.5px;color:#5B6B7A}
+.lock{opacity:.55;cursor:default}
+.pbtn{height:32px;border-radius:6px;border:0;font-weight:700;font-size:11.5px;padding:0 14px;cursor:pointer}
+.pbtn.pri{background:#10394E;color:#fff}.pbtn.sec2{background:#fff;border:1px solid #CBD5E0;color:#15303F}
+.foot{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid #E6EBF1}
+.xl{background:#fff;border:1px solid #DCE3EB;border-radius:10px;overflow:hidden;box-shadow:0 4px 14px rgba(16,57,78,.07)}
+.xlh{padding:10px 14px;border-bottom:1px solid #E6EBF1}
+.xlh b{font-size:12.5px}.xlh div{font-size:11px;color:#5B6B7A;margin-top:2px}
+.sc{overflow:auto;max-height:430px}
+table.xt{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.xt th{background:#E6EBF1;color:#15303F;font-size:10px;font-weight:700;text-align:left;padding:6px 8px;border:1px solid #D3DBE5;white-space:nowrap;position:sticky;top:0}
+table.xt td{font-size:11px;padding:5px 8px;border:1px solid #E3E8EF;white-space:nowrap}
+table.xt .n{text-align:right}
+table.xt tr.tot td{background:#E6EBF1;font-weight:700;border-top:2px solid #15303F;position:sticky;bottom:0}
+table.xt tr.grp td{background:#F6F8FB;font-weight:700;font-size:10.5px;color:#10394E}
+.pc{display:inline-block;min-width:46px;text-align:right;font-weight:600}
+.g{color:#12866A}.a{color:#B7791F}.r{color:#D2453F}
+.tabs{display:flex;gap:2px;background:#EEF1F5;padding:4px 8px 0;border-top:1px solid #DCE3EB}
+.tab{padding:6px 12px;font-size:10.5px;font-weight:700;color:#5B6B7A;border-radius:6px 6px 0 0;cursor:pointer;letter-spacing:.3px}
+.tab.on{background:#fff;color:#10394E;box-shadow:0 -1px 0 #DCE3EB}
+.tab.newt:after{content:' BARU';color:#0E7C6B;font-size:9px}
+.note{background:#fff;border:1px solid #DCE3EB;border-radius:10px;padding:10px 14px;font-size:11.5px;line-height:1.55}
+.note li{margin:2px 0}
+@media(max-width:900px){.cmp{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>Export KPI · tambah KPI SAYA + VALIDASI KPI</h1>
+<div class="sub">Untuk ASM dan RGM. Contoh: ASM JAWA TIMUR 1, periode Desember 2026. Klik pilihan dan tab sheet di bawah.</div>
+
+<div class="sec">1 · POPUP EXPORT KPI (SEKARANG vs USULAN)</div>
+<div class="cmp">
+ <div class="pop"><div class="poph">Export KPI <span class="tag now">SEKARANG</span></div>
+  <div class="popb"><div class="lbl">PERIODE KPI</div><div class="dd">Desember 2026</div>
+  <div class="hintx">ASM: detail KPI Sales area sendiri. RGM: detail KPI Sales + ASM area sendiri.</div></div>
+  <div class="foot"><button class="pbtn sec2">BATAL</button><button class="pbtn pri">DOWNLOAD EXCEL</button></div></div>
+ <div class="pop"><div class="poph">Export KPI <span class="tag new">USULAN</span></div>
+  <div class="popb"><div class="lbl">PERIODE KPI</div><div class="dd">Desember 2026</div>
+  <div class="lbl">ISI FILE</div>
+  <div class="opt on lock"><span class="ck">✓</span><div><b>KPI TIM</b><small>Detail KPI Sales area sendiri (seperti sekarang)</small></div></div>
+  <div class="opt on" data-k="saya"><span class="ck">✓</span><div><b>KPI SAYA</b><small>Skor KPI pribadi per indikator</small></div></div>
+  <div class="opt on" data-k="val"><span class="ck">✓</span><div><b>VALIDASI KPI</b><small>Rincian per dealer semua indikator (isi sama dengan menu Validasi KPI)</small></div></div>
+  <div class="opt" data-k="tim"><span class="ck"></span><div><b>VALIDASI TIM</b><small>Rincian per dealer tiap Sales di bawah Anda, dihitung dengan KPI masing-masing Sales. File lebih lama disiapkan.</small></div></div>
+  <div id="pilih" style="display:none;margin:2px 0 6px 25px"><div class="lbl">SALES</div><div class="dd">Semua Sales (3)</div></div>
+  </div>
+  <div class="foot"><button class="pbtn sec2">BATAL</button><button class="pbtn pri" id="dlb">DOWNLOAD EXCEL · 3 SHEET</button></div></div>
+</div>
+
+<div class="sec">2 · ISI FILE EXCEL (klik tab sheet)</div>
+<div class="xl">
+ <div class="xlh" id="xh"></div>
+ <div class="sc" id="xb"></div>
+ <div class="tabs" id="tabs"></div>
+</div>
+
+<div class="sec">3 · ATURAN</div>
+<div class="note"><ul style="margin:0;padding-left:18px">
+<li>Hanya ASM dan RGM (Head of Sales/BOD tidak punya KPI pribadi). Isi KPI SAYA dan VALIDASI KPI = KPI milik user sendiri, sama dengan yang sudah bisa dilihat di layar. Hak akses tidak melebar.</li>
+<li>Angka diambil dari perhitungan KPI yang sama dengan aplikasi (bobot, batas minimal/maksimal, indikator info bobot 0).</li>
+<li>VALIDASI TIM (opsional, bawaan tidak dicentang): ASM = Sales di bawahnya, RGM = Sales + ASM di bawahnya; bisa pilih satu Sales atau semua. Tiap orang dihitung dengan KPI-nya sendiri.</li>
+<li>Kolom VALIDASI mengikuti data menu Validasi KPI: HASIL = DIHITUNG / TIDAK DIHITUNG, STATUS AWAL hanya terisi untuk Retention/Reactivation/Activation/Recovery, KETERANGAN = alasan dari aplikasi. Validasi menghitung dealer, jadi tidak ada target per dealer.</li>
+<li>VALIDASI KPI satu sheet, kolom INDIKATOR untuk filter di Excel. Menyiapkan file menampilkan keterangan proses, tombol dikunci sampai selesai.</li>
+</ul></div>
+</div>
+<script>
+const IND=[
+ ['KPI 1 - SELL THRU','SELL THRU TECNO',25,1200,1104,92.0,92.0],
+ ['KPI 1 - SELL THRU','SELL THRU ITEL',20,900,963,107.0,107.0],
+ ['KPI 1 - SELL THRU','SELL THRU MOTOROLA',15,400,284,71.0,71.0],
+ ['KPI 2 - MOD','MOD TECNO',15,180,171,95.0,95.0],
+ ['KPI 2 - MOD','MOD ITEL',10,150,158,105.3,105.3],
+ ['KPI 3 - NOO','NOO SEMUA BRAND',15,12,7,58.3,0.0]];
+const VAL=[
+ ['SELL THRU TECNO','317.811','PT.AGRES INFO TEKNOLOGI','RIDHO ALFIAN',138,386400000,'DIHITUNG','','Ada ST TECNO bulan ini'],
+ ['SELL THRU TECNO','320.114','BINTANG SELULER','WAHYUDI',0,0,'TIDAK DIHITUNG','','Brand / TYPE indikator belum ada'],
+ ['OMZET SEMUA BRAND','319.568','SINAR JAYA CELL','DIMAS PRASETYO',72,151200000,'DIHITUNG','','Ada omzet bulan ini'],
+ ['MOD TECNO','319.568','SINAR JAYA CELL','DIMAS PRASETYO',6,16800000,'DIHITUNG','','Minimal 2 unit tercapai'],
+ ['MOD TECNO','008.338','ADELIA PHONE','DIMAS PRASETYO',1,2800000,'TIDAK DIHITUNG','','Unit brand kurang 1 dari minimum 2'],
+ ['DA ACC ITEL','320.114','BINTANG SELULER','WAHYUDI',9,9900000,'TIDAK DIHITUNG','','Kurang 3 unit ACC (2 promotor × 6)'],
+ ['NOO SEMUA BRAND','321.007','BERKAH PONSEL','WAHYUDI',4,8400000,'DIHITUNG','','Order pertama 4 Des 2026'],
+ ['NOO SEMUA BRAND','317.811','PT.AGRES INFO TEKNOLOGI','RIDHO ALFIAN',138,386400000,'TIDAK DIHITUNG','','Bukan order pertama brand bulan ini / minimum unit belum tercapai'],
+ ['DEALER RETENTION TECNO','317.811','PT.AGRES INFO TEKNOLOGI','RIDHO ALFIAN',138,386400000,'DIHITUNG','ACTIVE','Status awal ACTIVE → masuk RETENTION'],
+ ['DEALER RETENTION TECNO','319.568','SINAR JAYA CELL','DIMAS PRASETYO',6,16800000,'TIDAK DIHITUNG','IDLE','Status awal IDLE → masuk REACTIVATION'],
+ ['DEALER REACTIVATION TECNO','319.568','SINAR JAYA CELL','DIMAS PRASETYO',6,16800000,'DIHITUNG','IDLE','Status awal IDLE → masuk REACTIVATION'],
+ ['DEALER ACTIVATION ITEL','320.114','BINTANG SELULER','WAHYUDI',9,9900000,'DIHITUNG','PASSIVE','Status awal PASSIVE → masuk ACTIVATION'],
+ ['DEALER RECOVERY ITEL','008.338','ADELIA PHONE','DIMAS PRASETYO',0,0,'TIDAK DIHITUNG','PROSPECT','Belum ada ST brand indikator bulan ini'],
+ ['IDDLE TECNO','321.044','MITRA PHONE','WAHYUDI',3,8400000,'DIHITUNG','','Kosong Okt–Nov, transaksi lagi Des'],
+ ['IDDLE TECNO','320.114','BINTANG SELULER','WAHYUDI',2,5600000,'TIDAK DIHITUNG','','Jeda belum tepat dua bulan kosong']];
+const VH=`<th>INDIKATOR</th><th>KODE</th><th>NAMA DEALER</th><th>REGION</th><th>SUB REGION</th><th>SALES</th><th class="n">UNIT</th><th class="n">OMZET</th><th>HASIL</th><th>STATUS AWAL</th><th>KETERANGAN</th>`;
+const vrow=v=>`<td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td><td>JAWA TIMUR</td><td>JAWA TIMUR 1</td><td>${v[3]}</td><td class="n">${f(v[4])}</td><td class="n">${f(v[5])}</td><td><b class="${v[6]==='DIHITUNG'?'g':'r'}" style="font-weight:600">${v[6]}</b></td><td>${v[7]}</td><td>${v[8]}</td>`;
+const f=n=>n===''?'':Number(n).toLocaleString('id-ID');
+const pc=v=>`<span class="pc ${v>=100?'g':v>=80?'a':'r'}">${v.toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})}%</span>`;
+let on={saya:true,val:true,tim:false},cur='tim';
+function sheets(){return [['tim','KPI TIM'],...(on.saya?[['saya','KPI SAYA']]:[]),...(on.val?[['val','VALIDASI KPI']]:[]),...(on.tim?[['vt','VALIDASI TIM']]:[])]}
+function draw(){
+ const S=sheets();if(!S.some(s=>s[0]===cur))cur='tim';
+ document.getElementById('dlb').textContent='DOWNLOAD EXCEL · '+S.length+' SHEET';
+ document.getElementById('tabs').innerHTML=S.map(s=>`<div class="tab ${s[0]===cur?'on':''} ${s[0]!=='tim'?'newt':''}" data-t="${s[0]}">${s[1]}</div>`).join('');
+ const h=document.getElementById('xh'),b=document.getElementById('xb');
+ if(cur==='tim'){h.innerHTML='<b>KPI TIM</b><div>Sheet yang sudah ada sekarang, tidak berubah.</div>';
+  b.innerHTML=`<table class="xt"><tr><th>SALES</th><th>REGION</th><th>SUB REGION</th><th>ASM</th><th class="n">KPI 1 - SELL THRU</th><th class="n">KPI 2 - MOD</th><th class="n">KPI 3 - NOO</th><th class="n">KPI AKHIR</th></tr>
+  ${[['RIDHO ALFIAN',98.4,101.2,66.7,93.1],['DIMAS PRASETYO',87.5,94.0,50.0,84.0],['WAHYUDI',91.2,97.1,58.3,88.6]].map(r=>`<tr><td>${r[0]}</td><td>JAWA TIMUR</td><td>JAWA TIMUR 1</td><td>ASM JAWA TIMUR 1</td>${r.slice(1).map(v=>`<td class="n">${pc(v)}</td>`).join('')}</tr>`).join('')}
+  <tr class="tot"><td colspan="4">TOTAL TIM</td><td class="n">${pc(92.4)}</td><td class="n">${pc(97.6)}</td><td class="n">${pc(58.3)}</td><td class="n">${pc(88.7)}</td></tr></table>`;}
+ else if(cur==='saya'){h.innerHTML='<b>KPI SAYA · ASM JAWA TIMUR 1</b><div>REGION JAWA TIMUR · SUB REGION JAWA TIMUR 1 · Desember 2026 · data s.d. 18 Des 2026</div>';
+  let rows='',g='',tot=0;IND.forEach(i=>{if(i[0]!==g){g=i[0];rows+=`<tr class="grp"><td colspan="7">${g}</td></tr>`}const sk=i[6]*i[2]/100;tot+=sk;
+   rows+=`<tr><td>${i[1]}</td><td class="n">${i[2]}%</td><td class="n">${f(i[3])}</td><td class="n">${f(i[4])}</td><td class="n">${pc(i[5])}</td><td class="n">${i[6].toLocaleString('id-ID',{minimumFractionDigits:1})}</td><td class="n">${sk.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr>`});
+  b.innerHTML=`<table class="xt"><tr><th>INDIKATOR</th><th class="n">BOBOT</th><th class="n">TARGET</th><th class="n">AKTUAL</th><th class="n">% CAPAI</th><th class="n">SKOR</th><th class="n">SKOR × BOBOT</th></tr>${rows}
+  <tr class="tot"><td>TOTAL SKOR KPI</td><td class="n">100%</td><td></td><td></td><td></td><td></td><td class="n">${tot.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr></table>`;}
+ else if(cur==='vt'){h.innerHTML='<b>VALIDASI TIM · ASM JAWA TIMUR 1</b><div>Tiap Sales dihitung dengan KPI-nya sendiri · kolom sama dengan VALIDASI KPI, diurut per SALES</div>';
+  const T=VAL.slice().sort((x,y)=>x[3].localeCompare(y[3]));b.innerHTML=`<table class="xt"><tr>${VH}</tr>${T.map(v=>`<tr>${vrow(v)}</tr>`).join('')}</table>`;}
+ else{h.innerHTML='<b>VALIDASI KPI · ASM JAWA TIMUR 1</b><div>Semua indikator, rincian per dealer · UNIT/OMZET = brand indikator bulan ini · filter INDIKATOR / HASIL di Excel</div>';
+  let g='';b.innerHTML=`<table class="xt"><tr>${VH}</tr>${VAL.map(v=>`<tr>${vrow(v)}</tr>`).join('')}</table>`;}
+}
+document.addEventListener('click',e=>{const o=e.target.closest('.opt[data-k]');if(o){on[o.dataset.k]=!on[o.dataset.k];o.classList.toggle('on');o.querySelector('.ck').textContent=on[o.dataset.k]?'✓':'';document.getElementById('pilih').style.display=on.tim?'block':'none';if(on[o.dataset.k]&&o.dataset.k==='tim')cur='vt';draw();}
+ const t=e.target.closest('.tab');if(t){cur=t.dataset.t;draw();}});
+draw();
+</script></body></html>

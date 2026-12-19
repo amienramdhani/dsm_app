@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup v2 · Insentif per kelompok KPI, skema bisa diubah, masuk Export KPI</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#F3F6FA;color:#15303F;font-size:12px}
+.wrap{max-width:1320px;margin:0 auto;padding:18px}
+h1{font-size:17px;margin:0}.sub{color:#5B6B7A;margin:3px 0 14px}
+.sec{font-size:11px;font-weight:700;letter-spacing:.4px;color:#5B6B7A;margin:20px 0 8px}
+.card{background:#fff;border:1px solid #DCE3EB;border-radius:10px;box-shadow:0 4px 14px rgba(16,57,78,.06)}
+.ph{padding:12px 14px;border-bottom:1px solid #E6EBF1}.ph b{font-size:13px;display:block}.ph small{color:#5B6B7A;font-size:11px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;padding:10px 14px}
+.lbl{font-size:10px;font-weight:700;color:#5B6B7A;margin:0 0 4px;letter-spacing:.3px}
+.dd{height:32px;min-width:150px;border:1px solid #CBD5E0;border-radius:6px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:12px;background:#fff}
+.dd:after{content:'';width:7px;height:7px;border-right:1.5px solid #5B6B7A;border-bottom:1.5px solid #5B6B7A;transform:rotate(45deg);margin:-4px 0 0 8px}
+.dd.s{min-width:0;height:26px;font-size:11px}
+.seg{display:inline-flex;background:#E6EBF1;border-radius:6px;padding:3px;gap:3px}
+.seg span{padding:6px 14px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;color:#5B6B7A}
+.seg span.on{background:#fff;color:#10394E;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.pbtn{height:32px;border-radius:6px;border:1px solid #CBD5E0;background:#fff;font-weight:700;font-size:11px;padding:0 12px;cursor:pointer;color:#15303F}
+.pbtn.pri{background:#10394E;border-color:#10394E;color:#fff}.pbtn.sm{height:26px;padding:0 9px;font-size:10.5px}
+.sp{flex:1}
+.sc{overflow:auto;padding:0 14px 14px}
+table.t{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.t th{background:#E6EBF1;font-size:10px;font-weight:700;padding:6px 8px;border:1px solid #D3DBE5;white-space:nowrap;text-align:right}
+table.t th.l,table.t td.l{text-align:left}
+table.t td{font-size:11px;padding:4px 8px;border:1px solid #E3E8EF;text-align:right;white-space:nowrap}
+table.t td.in{padding:2px 4px}table.t td.in input{width:80px;height:24px;border:1px solid #DCE3EB;border-radius:4px;text-align:right;font-size:11px;padding:0 6px;font-variant-numeric:tabular-nums}
+table.t td.in input:placeholder-shown{background:#F6F8FB}
+.na{color:#B7C1CC}
+.cols{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:start}
+.sk td{vertical-align:middle}
+.xl{background:#fff;border:1px solid #C9D3DE;overflow:auto}
+table.x{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:11px}
+table.x td,table.x th{padding:3px 7px;white-space:nowrap;border:1px solid #D9E0E8}
+table.x th{font-size:10px;font-weight:700}
+.h-id{background:#E6EBF1}.h-kpi{background:#DCE6F2}.h-pct{background:#E3F4EE}.h-rp{background:#FFF1D6}
+.grp td{border:0;text-align:center;font-weight:700;font-size:10.5px;padding:5px}
+.g-om{background:#D6E4F5!important}.g-od{background:#F3E1E1!important}.h-om{background:#E8F0FA}.h-od{background:#FBEDED}
+.g-kpi{background:#C7D7EA!important}.g-pct{background:#C9EBDD!important}.g-rp{background:#FFE2A8!important}
+td.r{text-align:right}td.c{text-align:center}
+.pk{background:#FBE3E1;color:#B3261E;font-weight:700}
+.tot td{background:#E6EBF1;font-weight:700;border-top:2px solid #15303F}
+.new{outline:2px dashed #0E7C6B;outline-offset:-2px}
+.tag{font-size:10px;font-weight:700;padding:3px 7px;border-radius:5px;background:#E3F4EE;color:#0E7C6B;margin-left:6px}
+.opt{border:1px solid #DCE3EB;border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;gap:9px;align-items:flex-start;background:#fff;cursor:pointer}
+.opt.on{border-color:#0E7C6B;background:#F2FAF7}.lock{opacity:.6;cursor:default}
+.ck{width:15px;height:15px;border:1.5px solid #94A3B4;border-radius:4px;flex:none;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff}
+.opt.on .ck{background:#0E7C6B;border-color:#0E7C6B}
+.opt b{font-size:11.5px;display:block}.opt small{font-size:10.5px;color:#5B6B7A;display:block}
+.pop{max-width:560px;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(16,57,78,.12)}
+.poph{padding:14px 16px;border-bottom:1px solid #E6EBF1;font-weight:700;font-size:14px}
+.popb{padding:12px 16px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid #E6EBF1}
+.note{background:#fff;border:1px solid #DCE3EB;border-radius:10px;padding:10px 14px;font-size:11.5px;line-height:1.55}
+@media(max-width:1000px){.cols{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>Insentif v2 · per kelompok KPI, skema bisa diubah, langsung di Export KPI</h1>
+<div class="sub">Hanya Admin &amp; Super Admin. Nominal dan skema disimpan per periode (bulan ini kebetulan seperti di bawah).</div>
+
+<div class="sec">1 · ADMIN › MASTER &amp; KPI › INSENTIF (BARU)</div>
+<div class="bar card" style="margin-bottom:10px">
+ <div><div class="lbl">PERIODE</div><div class="dd">Desember 2026</div></div>
+ <div><div class="lbl">JABATAN</div><div class="seg" id="jab"><span class="on" data-j="SALES">SALES</span><span data-j="ASM">ASM</span></div></div>
+ <div class="sp"></div><button class="pbtn">SALIN DARI PERIODE LALU</button><button class="pbtn">DOWNLOAD TEMPLATE</button><button class="pbtn">UPLOAD EXCEL</button><button class="pbtn pri">SIMPAN</button>
+</div>
+<div class="cols">
+ <div class="card"><div class="ph"><b>Nominal per Kelompok KPI</b><small>Kolom = kelompok KPI periode ini (dari Atur KPI). Nominal per bulan bila skor kelompok 100%. Kosong = tidak ada insentif.</small></div>
+  <div class="sc" style="padding-top:10px"><table class="t" id="nom"></table></div></div>
+ <div class="card"><div class="ph"><b id="skt">Skema Pencairan SALES</b><small>Per jabatan (ikut tab SALES / ASM) &amp; per periode, berlaku untuk semua kelompok KPI. Urut dari skor tertinggi. Contoh ASM: penalty 100.000 dan baris 80% pakai RUPIAH.</small></div>
+  <div class="sc" style="padding-top:10px"><table class="t sk" id="sk"></table>
+  <div style="margin-top:8px;display:flex;gap:6px"><button class="pbtn sm" id="addR">+ TAMBAH BARIS</button></div>
+  <div style="font-size:10.5px;color:#5B6B7A;margin-top:8px;line-height:1.45">CARA: <b>× SKOR</b> = nominal × skor (dibatasi MAKS) · <b>% NOMINAL</b> = nominal × persen tetap · <b>RUPIAH</b> = cair langsung sebesar rupiah ini · <b>PENALTY</b> = potongan rupiah per kelompok KPI.</div></div></div>
+</div>
+
+<div class="sec">2 · POPUP EXPORT KPI (ADMIN) · tambah pilihan INSENTIF</div>
+<div class="pop"><div class="poph">Export KPI</div><div class="popb">
+ <div class="g2"><div><div class="lbl">PERIODE KPI</div><div class="dd">Desember 2026</div></div><div><div class="lbl">DASAR RANKING NASIONAL</div><div class="dd">KPI Akhir</div></div></div>
+ <div class="lbl">ISI FILE</div>
+ <div class="opt on lock"><span class="ck">✓</span><div><b>KPI DETAIL &amp; RANKING</b><small>Seperti sekarang</small></div></div>
+ <div class="opt on" id="oi"><span class="ck">✓</span><div><b>INSENTIF</b><small>Tambah kolom (%) INSENTIF CAIR dan INSENTIF CAIR di sheet detail tiap region (Sales &amp; ASM)</small></div></div>
+ <div class="opt"><span class="ck"></span><div><b>VALIDASI KPI</b><small>Rincian per dealer per sub region (sudah ada, Update 19 Des 14.20)</small></div></div>
+</div><div class="foot"><button class="pbtn">BATAL</button><button class="pbtn pri">EXPORT EXCEL KPI</button></div></div>
+
+<div class="sec">3 · SHEET DETAIL REGION (yang sudah ada) · kolom insentif menempel di kanan KPI AKHIR <span class="tag">BARU = garis putus hijau</span></div>
+<div class="xl" id="xl"></div>
+
+<div class="sec">4 · ATURAN</div>
+<div class="note"><ul style="margin:0;padding-left:18px">
+<li>Insentif dihitung per kelompok KPI dari skor kelompok di sheet itu (KPI AKHIR per brand), lalu dijumlah jadi TOTAL INSENTIF. Penalty mengurangi total.</li>
+<li>Baris "Rp nominal" di atas judul = nominal region × kelompok untuk jabatan itu. Blok ASM di bawah blok Sales memakai nominal ASM.</li>
+<li>Kelompok yang tidak punya nominal di region itu tampil "-". Punishment No Sale tidak dipotong.</li>
+<li>Skema per jabatan: nominal penalty Sales dan ASM boleh beda, dan tiap baris bisa % atau langsung rupiah.</li>
+<li>Skema &amp; nominal tersimpan per periode; export periode lama memakai skema &amp; nominal saat itu. Perubahan dicatat di audit.</li>
+<li>OMZET = omzet Sell Thru (DPP+PPN) MTD s.d. tanggal data per brand kelompok KPI, ikut pemilik dealer-brand seperti KPI. OVERDUE dikosongkan untuk diisi manual; kolom TOTAL dan baris TOTAL sudah berisi rumus SUM, jadi otomatis terjumlah setelah diisi (tampil - selama kosong).</li>
+<li>Kolom insentif, omzet, overdue hanya muncul untuk Admin &amp; Super Admin (ASM/RGM tetap file seperti sekarang).</li>
+</ul></div>
+</div>
+<script>
+const G=['KPI ITEL','KPI MOTOPAD','KPI MOTOROLA','KPI REALME','KPI TECNO','KPI VILLAON'];
+const NOM={SALES:{'JABODETABEK':[500,500,,,,500],'JAWA BARAT':[500,500,,500,,500],'JAWA TENGAH':[500,500,,500,,500],'JAWA TIMUR':[500,500,,,,500],'BALI NUSRA':[500,500,,,,500],'SUMBAGUT':[,750,,,,750],'SUMBAGTENG':[,500,,,500,500],'SUMBAGSEL':[,500,,,500,500],'SULSEL':[,500,500,,,500],'SULTENG':[,500,500,,,500],'SULUT':[,500,500,,,500],'KALIMANTAN':[],'GROSS NAS':[],'RISM JABAR':[],'RISM JATENG':[]},
+ ASM:{'JABODETABEK':[1000,1500,,,,500],'JAWA BARAT':[800,1500,,700,,500],'JAWA TENGAH':[800,1500,,700,,500],'JAWA TIMUR':[1000,1500,,,,500],'BALI NUSRA':[1000,1500,,,,500],'SUMBAGUT':[,2000,,,,1000],'SUMBAGTENG':[,1250,,,1250,500],'SUMBAGSEL':[,1250,,,1250,500],'SULSEL':[,1300,700,,,1000],'SULTENG':[,1300,700,,,1000],'SULUT':[,1300,700,,,1000],'KALIMANTAN':[],'GROSS NAS':[],'RISM JABAR':[],'RISM JATENG':[]}};
+const SKJ={SALES:[[100,'× SKOR',120],[90,'% NOMINAL',90],[80,'% NOMINAL',80],[70,'% NOMINAL',70],[60,'% NOMINAL',0],[0,'PENALTY',50000]],ASM:[[100,'× SKOR',120],[90,'% NOMINAL',90],[80,'RUPIAH',600000],[70,'% NOMINAL',70],[60,'% NOMINAL',0],[0,'PENALTY',100000]]};let SK=SKJ.SALES;
+const f=n=>Number(n).toLocaleString('id-ID');let J='SALES';
+function nom(){const T=NOM[J];let h=`<tr><th class="l">REGION</th>${G.map(b=>`<th>${b}</th>`).join('')}<th>TOTAL</th></tr>`;
+ Object.entries(T).forEach(([r,a])=>{let t=0;h+=`<tr><td class="l">${r}</td>${G.map((b,i)=>{const v=a[i];if(v)t+=v*1000;return `<td class="in"><input value="${v?f(v*1000):''}" placeholder=""></td>`}).join('')}<td><b>${t?f(t):'<span class="na">–</span>'}</b></td></tr>`});
+ document.getElementById('nom').innerHTML=h;}
+function sk(){let h=`<tr><th class="l">SKOR MULAI</th><th class="l">CARA</th><th>NILAI</th><th></th></tr>`;
+ SK.forEach((r,i)=>{const hi=i?SK[i-1][0]:null;h+=`<tr><td class="l">≥ <input style="width:46px;height:24px;border:1px solid #DCE3EB;border-radius:4px;text-align:right;font-size:11px;padding:0 5px" value="${r[0]}">%${hi!=null?` <span style="color:#8A97A5;font-size:10px">s.d. ${hi-1}%</span>`:''}</td><td class="l"><div class="dd s">${r[1]}</div></td><td class="in"><input value="${r[1]==='PENALTY'||r[1]==='RUPIAH'?f(r[2]):r[2]}"> ${r[1]==='PENALTY'||r[1]==='RUPIAH'?'Rp':r[1]==='× SKOR'?'% maks':'%'}</td><td><button class="pbtn sm" data-del="${i}">HAPUS</button></td></tr>`});
+ document.getElementById('sk').innerHTML=h;}
+function cair(s){const K=SKJ.SALES;for(const r of K)if(s>=r[0])return r[1]==='× SKOR'?{p:Math.min(s,r[2])/100}:r[1]==='PENALTY'?{pen:r[2]}:r[1]==='RUPIAH'?{rp:r[2]}:{p:r[2]/100};return {p:0}}
+function xl(){const B=['ITEL','MOTOPAD','VILLAON'],N=[500000,500000,500000];
+ const P=[['ARHMAN ISMAIL RATULOLY','ARHMAN ISMAIL RATULOLY','BALI NUSRA',[11.9,20.4,0],10.8],['TEDY BRAMASTA ALFIANTORO','RIDHO SETIAWAN','JAWA TIMUR 1',[37.4,71.7,71.5],60.2],['VACANT JAWA TIMUR 1','RIDHO SETIAWAN','JAWA TIMUR 1',[23.8,95,0],39.6],['VACANT MADURA','RIDHO SETIAWAN','JAWA TIMUR 1',[74.7,0,25],33.2],['M RIZKI ZAINUR ROZIKIN','SURYO DANU KUSUMA','JAWA TIMUR 2',[67.1,20.7,33.9],40.6],['MIFTAKHUL HUDA','DANIEL KURNIAWAN SUAWA','JAWA TIMUR 3',[25.7,0,80],35.2],['WAHYUDI TRI MARYONO','DANIEL KURNIAWAN SUAWA','JAWA TIMUR 3',[104.2,98.6,123],108.1]];
+ let h=`<table class="x"><tr><td colspan="16" style="border:0;font-weight:700;font-size:13px;padding:8px 7px 0">Pencapaian KPI Sales JAWA TIMUR</td></tr><tr><td colspan="16" style="border:0;font-weight:700;font-size:10.5px;padding:2px 7px 8px">PERIODE : 18 Desember 2026</td></tr>
+ <tr class="grp"><td colspan="3" style="background:none"></td><td colspan="4" class="g-kpi">KPI AKHIR</td><td style="background:none;border:0"></td><td colspan="3" class="g-pct new">(%) INSENTIF CAIR</td><td style="background:none;border:0"></td><td colspan="4" class="g-rp new">INSENTIF CAIR</td><td style="background:none;border:0"></td><td colspan="4" class="g-om new">OMZET</td><td style="background:none;border:0"></td><td colspan="4" class="g-od new">OVERDUE</td></tr>
+ <tr><td colspan="12" style="border:0"></td>${N.map(n=>`<td class="r" style="border:0;font-size:10px;color:#5B6B7A">Rp ${f(n)}</td>`).join('')}<td style="border:0"></td></tr>
+ <tr><th class="h-id">SALES</th><th class="h-id">ASM</th><th class="h-id">SUB REGION</th>${B.map(b=>`<th class="h-kpi">${b} %</th>`).join('')}<th class="h-kpi">KPI AKHIR</th><td style="border:0"></td>${B.map(b=>`<th class="h-pct">${b} %</th>`).join('')}<td style="border:0"></td>${B.map(b=>`<th class="h-rp">${b} Rp</th>`).join('')}<th class="h-rp">TOTAL INSENTIF</th><td style="border:0"></td>${B.map(b=>`<th class="h-om">${b} Rp</th>`).join('')}<th class="h-om">TOTAL OMZET</th><td style="border:0"></td>${B.map(b=>`<th class="h-od">${b} Rp</th>`).join('')}<th class="h-od">TOTAL OVERDUE</th></tr>`;
+ const T=[0,0,0];let GT=0;const OT=[0,0,0];let OG=0;const OM=[[115753000,138657000,71020000],[60053000,97105000,113816000],[75968000,72303000,92954000],[146623000,111104000,144300000],[98381000,143234000,73927000],[135072000,59754000,114795000],[66610000,112636000,55634000]];
+ P.forEach((p,pi)=>{let tot=0;const cs=p[3].map(s=>cair(s));const v=cs.map((c,i)=>c.pen?-c.pen:c.rp!=null?c.rp:Math.round(N[i]*c.p));v.forEach((x,i)=>{T[i]+=x;tot+=x});GT+=tot;
+  h+=`<tr><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td>${p[3].map(s=>`<td class="r">${s.toLocaleString('id-ID',{minimumFractionDigits:1})}%</td>`).join('')}<td class="r"><b>${p[4].toLocaleString('id-ID',{minimumFractionDigits:1})}%</b></td><td style="border:0"></td>${cs.map(c=>`<td class="r">${c.pen?'PENALTY':c.rp!=null?'Rp':(Math.round(c.p*1000)/10).toLocaleString('id-ID',{minimumFractionDigits:1})+'%'}</td>`).join('')}<td style="border:0"></td>${v.map(x=>`<td class="r ${x<0?'pk':''}">${x===0?'-':f(x)}</td>`).join('')}<td class="r"><b>${tot===0?'-':f(tot)}</b></td><td style="border:0"></td>${OM[pi].map((x,i)=>{OT[i]+=x;OG+=x;return `<td class="r">${f(x)}</td>`}).join('')}<td class="r"><b>${f(OM[pi].reduce((a,b)=>a+b,0))}</b></td><td style="border:0"></td>${B.map(()=>'<td class="r" style="color:#B7C1CC">-</td>').join('')}<td class="r" style="color:#B7C1CC">-</td></tr>`});
+ h+=`<tr class="tot"><td>TOTAL</td><td></td><td></td><td class="r">39,5%</td><td class="r">41,1%</td><td class="r">31,0%</td><td class="r">37,2%</td><td style="border:0;background:none"></td><td></td><td></td><td></td><td style="border:0;background:none"></td>${T.map(x=>`<td class="r">${f(x)}</td>`).join('')}<td class="r">${f(GT)}</td><td style="border:0;background:none"></td>${OT.map(x=>`<td class="r">${f(x)}</td>`).join('')}<td class="r">${f(OG)}</td><td style="border:0;background:none"></td>${B.map(()=>'<td class="r">-</td>').join('')}<td class="r">-</td></tr></table>`;
+ document.getElementById('xl').innerHTML=h;}
+document.getElementById('jab').onclick=e=>{const s=e.target.closest('span');if(!s)return;J=s.dataset.j;SK=SKJ[J];document.querySelectorAll('#jab span').forEach(x=>x.classList.toggle('on',x===s));nom();sk();document.getElementById('skt').textContent='Skema Pencairan '+J;};
+document.getElementById('addR').onclick=()=>{SK.splice(SK.length-1,0,[50,'% NOMINAL',0]);sk();};
+document.addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){SK.splice(+d.dataset.del,1);sk();xl();}const o=e.target.closest('.opt:not(.lock)');if(o){o.classList.toggle('on');o.querySelector('.ck').textContent=o.classList.contains('on')?'✓':'';}});
+nom();sk();xl();
+</script></body></html>

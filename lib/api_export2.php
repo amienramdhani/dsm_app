@@ -440,7 +440,7 @@ function apiKPIExportOptions($token, $period = null) {
     $db = snapshot_(); $u = kpiExportGuard_($token, $db); $periods = kpiExportPeriods_($db); $period = text_($period);
     if (!in_array($period, $periods, true)) $period = $periods[0] ?? $period;
     $groups = truthy($period) ? kpiExportGroups_($db, $period) : [];
-    return ['periods' => $periods, 'period' => $period, 'ranking' => kpiExportRankAllowed_($u), 'rankingOnly' => kpiExportIsTopTier_($u), 'groups' => $groups, 'defaultRank' => 'FINAL', 'mine' => kpiExportMineAllowed_($u), 'team' => kpiExportMineAllowed_($u) ? kpiExportTeam_($db, $u) : [], 'adminVal' => kpiExportAdminValAllowed_($u) ? kpiExportAdminPeople_($db, $u) : null];
+    return ['periods' => $periods, 'period' => $period, 'ranking' => kpiExportRankAllowed_($u), 'rankingOnly' => kpiExportIsTopTier_($u), 'groups' => $groups, 'defaultRank' => 'FINAL', 'mine' => kpiExportMineAllowed_($u), 'team' => kpiExportMineAllowed_($u) ? kpiExportTeam_($db, $u) : [], 'adminVal' => kpiExportAdminValAllowed_($u) ? kpiExportAdminPeople_($db, $u) : null, 'insentif' => kpiExportAdminValAllowed_($u)];
 }
 function kpiExportDetailRegions_(array $db, array $u): array {
     $all = RegionCore::regions($db['meta']);
@@ -481,7 +481,7 @@ function kpiExportGroupDefs_($k): array {
         }, $g['indicators'] ?? [])];
     }, $k['groups'] ?? []);
 }
-function kpiExportRegionSheet_(array $source, array $u, string $period, $big) {
+function kpiExportRegionSheet_(array $source, array $u, string $period, $big, ?array $ins = null) {
     $people = $source['meta']['people']; $base = js_set(kpiExportBaseIds_($source, $u));
     $allSales = array_values(js_filter($people, fn($p) => truthy($p['sales'] ?? null) && ($p['wilayah'] ?? null) === $big && isset($base[(string) $p['nik']])));
     if (!$allSales) return null;
@@ -499,7 +499,35 @@ function kpiExportRegionSheet_(array $source, array $u, string $period, $big) {
     $asmRows = js_sort($asmRows, fn($a, $b) => lcn_($a['subRegion'], $b['subRegion']) ?: lcn_($a['nama'], $b['nama']));
     $kt = PortalCore::kpi($db, $period, $ids, $big); $total = kpiExportSlimKpi_($kt); $defs = kpiExportGroupDefs_($kt);
     $scopeLabel = $u['role'] === 'ASM' ? js_str($u['nama'] ?? null) . ' · ' . js_or(kpiExportSub_($u), $big) : $big;
-    return ['region' => $big, 'scopeLabel' => $scopeLabel, 'cutoff' => $cutoff, 'groups' => $defs, 'salesRows' => $salesRows, 'salesTotal' => $total, 'asmRows' => $asmRows, 'asmTotal' => $asmRows ? $total : null];
+    $out = ['region' => $big, 'scopeLabel' => $scopeLabel, 'cutoff' => $cutoff, 'groups' => $defs, 'salesRows' => $salesRows, 'salesTotal' => $total, 'asmRows' => $asmRows, 'asmTotal' => $asmRows ? $total : null];
+    if ($ins !== null) $out['insentif'] = kpiExportInsentif_($db, $people, $period, (string) $big, $cutoff, $defs, $salesRows, $asmRows, $ins);
+    return $out;
+}
+/* 19 Des 2026 (mockup dsm-insentif-v2): insentif per kelompok KPI + omzet ST per brand kelompok, untuk sheet detail region (Admin/Super Admin). */
+function kpiExportGroupBrand_(array $g): string {
+    $c = []; foreach ($g['indicators'] ?? [] as $i) { $b = js_upper(js_str($i['brand'] ?? '')); if ($b !== '' && $b !== 'ALL') $c[$b] = ($c[$b] ?? 0) + 1; }
+    if ($c) { arsort($c); return (string) array_key_first($c); }
+    return trim(preg_replace('/^KPI\s*(\d+\s*-\s*)?/i', '', js_upper(js_str($g['name'] ?? ''))));
+}
+function kpiExportInsentif_(array $db, array $people, string $period, string $big, $cutoff, array $defs, array $salesRows, array $asmRows, array $ins): array {
+    $cut = (string) ($cutoff ?: PortalCore::end($period)); $brands = array_map('kpiExportGroupBrand_', $defs); $names = array_map(fn($g) => js_upper(js_str($g['name'] ?? '')), $defs);
+    $om = []; foreach ($db['cubes'][$period] ?? [] as $r) if (($r['date'] ?? '') <= $cut) { $om[(string) $r['nik']][js_upper((string) $r['brand'])] = ($om[(string) $r['nik']][js_upper((string) $r['brand'])] ?? 0) + (float) ($r['a'] ?? 0); }
+    $calc = function (array $rows, string $jab, bool $team) use ($ins, $big, $names, $brands, $om, $people) {
+        $nom = $ins['nominal'][$jab][js_upper($big)] ?? []; $sk = $ins['skema'][$jab] ?? []; $res = [];
+        foreach ($rows as $row) {
+            $byName = []; foreach ($row['kpi']['groups'] ?? [] as $g) $byName[js_upper(js_str($g['name'] ?? ''))] = $g;
+            $ids = $team ? PortalCore::scope($people, $row['nik']) : [$row['nik']]; $cells = []; $tot = 0.0; $omz = []; $omt = 0.0;
+            foreach ($names as $k => $gn) {
+                $n = (float) ($nom[$gn] ?? 0); $g = $byName[$gn] ?? null; $sc = $g && $g['score'] !== null && !truthy($g['na'] ?? null) ? (float) $g['score'] : null;
+                $c = $n > 0 ? insCair_($sk, $n, $sc) : ['pct' => null, 'label' => '', 'rp' => null]; if ($c['rp'] !== null) $tot += $c['rp'];
+                $cells[] = ['nominal' => $n > 0 ? $n : null, 'pct' => $c['pct'], 'label' => $c['label'], 'rp' => $c['rp'], 'pending' => $g ? truthy($g['pending'] ?? null) : false];
+                $o = 0.0; foreach ($ids as $id) $o += (float) ($om[(string) $id][$brands[$k]] ?? 0); $omz[] = $o; $omt += $o;
+            }
+            $res[] = ['nik' => $row['nik'], 'cells' => $cells, 'total' => $tot, 'omzet' => $omz, 'omzetTotal' => $omt];
+        }
+        return ['nominal' => array_map(fn($gn) => ($nom[$gn] ?? 0) > 0 ? (float) $nom[$gn] : null, $names), 'rows' => $res];
+    };
+    return ['brands' => $brands, 'sales' => $calc($salesRows, 'SALES', false), 'asm' => $asmRows ? $calc($asmRows, 'ASM', true) : null, 'hasSkema' => ['SALES' => !empty($ins['skema']['SALES']), 'ASM' => !empty($ins['skema']['ASM'])]];
 }
 function kpiExportNationalRows_(array $source, string $period, string $level, string $rankGroup, array $groupNames): array {
     $people = $source['meta']['people']; $allIds = array_map(fn($p) => $p['nik'], $people); $db = coverageView_($source, $period, $allIds, 'ST');
@@ -535,7 +563,8 @@ function apiKPIExportData($token, $period = null, $selection = null) {
     $source = snapshot_(); $u = kpiExportGuard_($token, $source); $period = PortalCore::month($period); $selection = is_array($selection) ? $selection : [];
     $groups = kpiExportGroups_($source, $period); $rankGroup = js_or(text_($selection['rankGroup'] ?? null), 'FINAL');
     if ($rankGroup !== 'FINAL' && !in_array($rankGroup, $groups, true)) fail_('Kelompok KPI untuk ranking tidak tersedia pada periode ini.');
-    $detail = kpiExportDetailRegions_($source, $u); $sheets = array_values(array_filter(array_map(fn($r) => kpiExportRegionSheet_($source, $u, $period, $r), $detail), fn($x) => $x !== null));
+    $ins = null; if (truthy($selection['insentif'] ?? null) && in_array($u['role'], ['ADMIN', 'SUPER ADMIN'], true) && function_exists('insNominal_')) $ins = ['nominal' => insNominal_($period), 'skema' => insSkema_($period)];
+    $detail = kpiExportDetailRegions_($source, $u); $sheets = array_values(array_filter(array_map(fn($r) => kpiExportRegionSheet_($source, $u, $period, $r, $ins), $detail), fn($x) => $x !== null));
     $ranking = kpiExportRankAllowed_($u); $rankingOnly = kpiExportIsTopTier_($u);
     if (!$rankingOnly && !$sheets) fail_('Tidak ada data KPI dalam hak akses untuk periode ini.');
     $res = ['name' => 'KPI-Report-' . $period . '.xlsx', 'period' => $period, 'rankGroup' => $rankGroup, 'groupNames' => $groups, 'ranking' => $ranking, 'rankingOnly' => $rankingOnly, 'sheets' => $sheets];
