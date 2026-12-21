@@ -922,3 +922,7 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - 19 Des 16.27 · REQUEST BERIKUTNYA (belum dibahas): cara Admin mengecek kesesuaian dealer vs sales yang maintain, yang mudah & simple. Mulai dari diskusi + mockup di sesi berikutnya.
 - 21 Des 09.25: fix tombol dobel popup (form_kit.js, admin_revision.js, searchable.js). Kiriman 19 Des (Update 15.15 → sekarang) BELUM dikirim ke Amien.
 - 21 Des 10.40: kolom SALES master dealer disamakan dengan NIK default (dealer.php, bulk.php, api_portfolio.php, default_fix.php, api.php, dsm.js). Belum dikirim Amien. Setelah deploy: Admin › Perbaiki default dealer › PERBAIKI NAMA SALES sekali.
+- Patokan kirim Amien terbaru: **Update 21 Des 10.50** (12 file sejak Update 19 Des 15.15, s.d. commit faf1ffd). Tidak ada perubahan tertunda. Masih terbuka: usulan perbaikan Alihkan Portofolio (skip langkah dealer bila 0, lepas rangkap langsung bila kosong, pesan jelas) menunggu jawaban/gas; request cek kesesuaian dealer-sales menunggu jawaban.
+- 21 Des 11.30: Kelengkapan Data per Brand dipasang (api_export2.php, api.php, dsm.js, admin_revision.js, searchable.js). Belum dikirim Amien.
+- Patokan kirim Amien terbaru: **Update 21 Des 11.20** (ditulis user '12 Des 11.20'), s.d. commit a9b2b5b. Tidak ada perubahan tertunda.
+- 21 Des: latar default jadi Abu Polos (ui_prefs.js). Belum dikirim Amien.

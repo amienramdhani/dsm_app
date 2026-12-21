@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · Kelengkapan per Brand</title><style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#EEF2F7;color:#1b2733;padding:18px}
+h1{font-size:15px;margin:0 0 4px}.sub{font-size:11px;color:#5B6B7A;margin:0 0 14px}
+.box{background:#fff;border:1px solid #d3dae3;border-radius:10px;padding:14px;margin-bottom:16px}
+.lbl{font-size:10px;font-weight:700;letter-spacing:.5px;color:#fff;background:#64748b;display:inline-block;padding:3px 8px;border-radius:4px;margin-bottom:8px}.lbl.n{background:#12866A}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tb{height:32px;padding:0 14px;border:1px solid #d3dae3;border-radius:6px;background:#fff;font-size:11px;font-weight:700;cursor:pointer}.tb.on{background:#B8860B;color:#fff;border-color:#B8860B}
+.ph b{font-size:12px;display:block}.ph small{display:block;font-size:10.5px;color:#5B6B7A;margin:2px 0 8px}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.bar select{height:32px;border:1px solid #d3dae3;border-radius:6px;padding:0 8px;font-size:11px;min-width:190px}
+.leg{font-size:9.5px;color:#5B6B7A;letter-spacing:.3px}
+.sc{max-height:440px;overflow:auto;border:1px solid #d3dae3;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:11px}
+th{position:sticky;top:0;background:#E6EBF1;font-size:10px;font-weight:700;text-align:left;padding:5px 8px;border:1px solid #d9e0e8;white-space:nowrap;z-index:1}
+th.st{background:#DCE8F7}th.so{background:#F7E6D8}
+td{padding:4px 8px;border:1px solid #e3e8ee;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.br td{cursor:pointer}tr.br:hover td{background:#F5F8FB}
+td.ok{color:#12866A}td.late{color:#D2453F;font-weight:600}td.none{color:#94a3b8}
+.cv{display:inline-block;width:14px;color:#64748b}
+tr.sub td{background:#FAFBFC;font-size:10.5px}tr.sub td:first-child{padding-left:26px;color:#475569}
+.old th{background:#E6EBF1}
+</style></head><body>
+<h1>Kelengkapan Data · per Brand</h1><p class="sub">Admin › Data Harian › Kelengkapan Data. Contoh data Desember 2026, cutoff upload region ST 18 Des, SO 19 Des.</p>
+<div class="box"><span class="lbl">SEKARANG</span><div class="ph"><b>KELENGKAPAN DATA PER REGION</b><small>Bulan pilihan di header</small></div>
+<div class="sc" style="max-height:150px"><table class="old"><tr><th>JENIS</th><th>BULAN</th><th>REGION INDUK</th><th>LENGKAP SAMPAI</th></tr>
+<tr><td>ST</td><td>2026-12</td><td>GROSS NAS</td><td>18 Des 2026</td></tr><tr><td>ST</td><td>2026-12</td><td>JABODETABEK</td><td>18 Des 2026</td></tr><tr><td>…</td><td></td><td></td><td></td></tr></table></div></div>
+<div class="box"><span class="lbl n">USULAN</span>
+<div class="tabs"><button class="tb" data-t="reg">PER REGION</button><button class="tb on" data-t="brand">PER BRAND</button><button class="tb">PETA</button></div>
+<div id="vReg" style="display:none"><div class="ph"><b>KELENGKAPAN DATA PER REGION</b><small>Tabel lama, tidak berubah</small></div></div>
+<div id="vBrand"><div class="ph"><b>KELENGKAPAN DATA PER BRAND</b><small>Tanggal transaksi terakhir tiap brand pada bulan pilihan di header. Klik brand untuk melihat per region.</small></div>
+<div class="bar"><select id="fReg"><option value="">Semua Region</option></select><span class="leg">● SAMA DENGAN UPLOAD · <span style="color:#D2453F">● LEBIH LAMA DARI UPLOAD</span> · − TIDAK ADA TRANSAKSI</span></div>
+<div class="sc"><table><thead><tr><th>BRAND</th><th class="st">ST LENGKAP SAMPAI</th><th class="st">REGION TERTINGGAL</th><th class="so">SO LENGKAP SAMPAI</th><th class="so">REGION TERTINGGAL</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+</div>
+<script>
+const REGS=["GROSS NAS", "JABODETABEK", "JAWA BARAT", "JAWA TENGAH", "JAWA TIMUR", "KALIMANTAN", "SULAWESI SELATAN", "SULAWESI TENGAH", "SULAWESI UTARA", "SUMATERA BAG. SELATAN", "SUMATERA BAG. TENGAH", "SUMATERA BAG. UTARA"],BR=[["ADVAN", 18, 19], ["INFINIX", 18, 19], ["ITEL", 18, 17], ["MOTOPAD", 16, 19], ["OPPO", 18, 19], ["REALME", 18, 15], ["SAMSUNG", 18, 19], ["TECNO", 17, 19], ["VIVO", 18, 19], ["XIAOMI", 18, 19]],CUT={st:18,so:19};
+const rnd=(s)=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%997;return h};
+function cell(b,r,k){const base=k==='st'?b[1]:b[2];const h=rnd(b[0]+r+k);if(h%23===0)return null;let d=Math.min(base,CUT[k]);if(h%9===0)d=Math.max(1,d-(h%4)-1);return d}
+const fmt=d=>d==null?'−':d+' Des 2026';
+const cls=(d,k)=>d==null?'none':d<CUT[k]?'late':'ok';
+const fr=document.getElementById('fReg');REGS.forEach(r=>fr.insertAdjacentHTML('beforeend',`<option>${r}</option>`));
+const open=new Set();
+function draw(){const rs=fr.value?[fr.value]:REGS;let h='';BR.forEach(b=>{const st=rs.map(r=>cell(b,r,'st')),so=rs.map(r=>cell(b,r,'so'));const mx=a=>{const v=a.filter(x=>x!=null);return v.length?Math.min(...v):null};const lag=(a,k)=>a.filter(x=>x!=null&&x<CUT[k]).length;const s1=mx(st),s2=mx(so),l1=lag(st,'st'),l2=lag(so,'so');const o=open.has(b[0]);
+h+=`<tr class="br" data-b="${b[0]}"><td><span class="cv">${o?'▾':'▸'}</span><b>${b[0]}</b></td><td class="${cls(s1,'st')}">${fmt(s1)}</td><td>${l1?l1+' REGION':'−'}</td><td class="${cls(s2,'so')}">${fmt(s2)}</td><td>${l2?l2+' REGION':'−'}</td></tr>`;
+if(o)rs.forEach((r,i)=>h+=`<tr class="sub"><td>${r}</td><td class="${cls(st[i],'st')}">${fmt(st[i])}</td><td></td><td class="${cls(so[i],'so')}">${fmt(so[i])}</td><td></td></tr>`)});document.getElementById('tb').innerHTML=h}
+document.getElementById('tb').onclick=e=>{const t=e.target.closest('tr.br');if(!t)return;const b=t.dataset.b;open.has(b)?open.delete(b):open.add(b);draw()};
+fr.onchange=draw;
+document.querySelectorAll('.tb[data-t]').forEach(x=>x.onclick=()=>{document.querySelectorAll('.tb').forEach(y=>y.classList.toggle('on',y===x));document.getElementById('vReg').style.display=x.dataset.t==='reg'?'':'none';document.getElementById('vBrand').style.display=x.dataset.t==='brand'?'':'none'});
+draw();
+</script></body></html>

@@ -14,9 +14,9 @@
     if (b[3]) h.dataset.bgdark = '1'; else delete h.dataset.bgdark;
     try { localStorage.setItem(LS, b[0]); } catch (e) { }
   }
-  try { apply(localStorage.getItem(LS) || 'langit'); } catch (e) { apply('langit'); }
+  try { apply(localStorage.getItem(LS) || 'abu'); } catch (e) { apply('abu'); }
 
-  const ui = window.dsmUi = { prefs: { bg: 'langit', pins: [], recent: [] }, BG };
+  const ui = window.dsmUi = { prefs: { bg: 'abu', pins: [], recent: [] }, BG };
   ui.save = function (patch) {
     Object.assign(ui.prefs, patch || {});
     if (patch && patch.bg) apply(patch.bg);
@@ -30,14 +30,14 @@
   setInterval(() => {
     let b = null; try { b = (typeof BOOT !== 'undefined') ? BOOT : null; } catch (e) { b = null; }
     if (!b || b === seen) return; seen = b;
-    const p = b.ui || {}; ui.prefs = { bg: p.bg || 'langit', pins: Array.isArray(p.pins) ? p.pins : [], recent: Array.isArray(p.recent) ? p.recent : [] };
+    const p = b.ui || {}; ui.prefs = { bg: p.bg || 'abu', pins: Array.isArray(p.pins) ? p.pins : [], recent: Array.isArray(p.recent) ? p.recent : [] };
     apply(ui.prefs.bg); try { window.dispatchEvent(new Event('dsm-ui-prefs')); } catch (e) { }
   }, 400);
 
   /* ---------- Pemilih latar (Lainnya › Tampilan) ---------- */
   function openPicker() {
     document.getElementById('uiBgSheet')?.remove();
-    const cur = ui.prefs.bg || document.documentElement.dataset.bg || 'langit';
+    const cur = ui.prefs.bg || document.documentElement.dataset.bg || 'abu';
     const sw = b => `<button type="button" class="uiSw${b[0] === cur ? ' on' : ''}" data-bg="${b[0]}"><i style="background:${b[2]}"></i><span>${esc(b[1])}</span></button>`;
     const o = document.createElement('div'); o.id = 'uiBgSheet'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
     o.innerHTML = `<div class="uiBox"><div class="uiGrab"></div><div class="uiHd"><b>TAMPILAN · LATAR BELAKANG</b><button type="button" data-x aria-label="Tutup">✕</button></div>

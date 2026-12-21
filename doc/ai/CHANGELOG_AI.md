@@ -1780,3 +1780,12 @@ Validation:
 - lib/api_portfolio.php: Alihkan Portofolio ikut menulis nama SALES.
 - lib/default_fix.php: Perbaiki default dealer ikut menulis nama SALES; apiSalesNameDiff / apiSalesNameFix (Super Admin) + tombol PERBAIKI NAMA SALES di panel Perbaiki default dealer (hanya label, tanpa publish). api.php: daftar RPC.
 - Belum dites dengan data asli.
+
+## 2026-12-21 · Kelengkapan Data per Brand (mockup dsm-kelengkapan-per-brand)
+- lib/api_export2.php: apiCoverageBrand (tanggal transaksi terakhir per brand × region induk, ST dari cubes, SO dari dsm_move/moves; plus cutoff upload). api.php: DSM_ALLOWED.
+- assets/dsm.js: panel "Kelengkapan data per brand" (v6CovBrandInit): filter Region, klik brand buka per region, merah bila lebih lama dari upload.
+- assets/admin_revision.js: tab Kelengkapan Data jadi PER REGION · PER BRAND · PETA (v=20261221b di searchable.js).
+- Dites di halaman uji dengan CSS asli + data contoh; belum dengan data server.
+
+## 2026-12-21 · Latar default Abu Polos
+- assets/ui_prefs.js: default latar 'langit' -> 'abu'. Pilihan yang sudah disimpan user tidak berubah.
