@@ -19,7 +19,7 @@ const GROUPS=[
   ['TERKAIT',[T(null,'',{link:'region per brand',label:'Region per brand & target Big Region',sub:'Ada di tab KPI & Target'})]]]],
  ['r','Region','#0891B2','🗺️','Wilayah, sub region, kelengkapan',[
   ['WILAYAH',[T(/^region dealer/i,'big region per dealer validasi cek region dealer curiga'),T(/region map/i,'wilayah peta region'),T(/big region per dealer/i,'wilayah region'),T(/validasi region dealer/i,'cek curiga beda wilayah sales'),T(/sub region/i,'asm rgm atasan wilayah vacant jadwal'),T(/wilayah tambahan/i,'multi region lebih dari satu region sales asm pegang 2 region luar area'),T(/cek region dealer/i,'validasi cek beda region master default sales kota dugaan perbaiki dealer salah region')]],
-  ['KELENGKAPAN DATA',[T(/^kelengkapan data$/i,'kelengkapan peta lengkap region belum upload kalender'),T(/kelengkapan data per region/i,'lengkap region belum upload'),T(/peta kelengkapan/i,'kalender lengkap tanggal')]],
+  ['KELENGKAPAN DATA',[T(/^kelengkapan data$/i,'kelengkapan peta lengkap region belum upload kalender'),T(/kelengkapan data per region/i,'lengkap region belum upload'),T(/kelengkapan data per brand/i,'lengkap brand tanggal terakhir'),T(/peta kelengkapan/i,'kalender lengkap tanggal')]],
   ['TERKAIT',[T(null,'',{link:'region per brand',label:'Region per brand & target Big Region',sub:'Ada di tab KPI & Target'})]]]],
  ['kt','KPI & Target','#7C4DCE','🎯','Target & indikator',[
   ['TARGET',[T(/edit target/i,'target bulan sales'),T(/region per brand/i,'brand target region big region wilayah')]],
@@ -52,7 +52,7 @@ const MERGES=[
  {name:'Download & Upload Master',ic:'🗂️',hint:'Admin: download · Super Admin: download + upload',kind:'master'},
  /* 19 Des 2026 (mockup dsm-admin-menu-rapi): Region Dealer & Kelengkapan Data digabung jadi tab */
  {name:'Region Dealer · Super Admin',ic:'🗺️',hint:'Dealer yang perlu dicek & semua dealer per region',kind:'tabs',subs:[['cek','PERLU DICEK',/^validasi region dealer/i],['all','SEMUA DEALER',/^big region per dealer/i]]},
- {name:'Kelengkapan Data',ic:'📅',hint:'Kelengkapan ST/SO per region · tabel & peta',kind:'tabs',subs:[['tbl','TABEL',/^kelengkapan data per region/i],['peta','PETA',/^peta kelengkapan/i]]}
+ {name:'Kelengkapan Data',ic:'📅',hint:'Kelengkapan ST/SO per region · tabel & peta',kind:'tabs',subs:[['tbl','PER REGION',/^kelengkapan data per region/i],['brand','PER BRAND',/^kelengkapan data per brand/i],['peta','PETA',/^peta kelengkapan/i]]}
 ];
 function mergeAdminPanels(list){
  const kids=()=>[...list.querySelectorAll(':scope>details.adminFeature')];

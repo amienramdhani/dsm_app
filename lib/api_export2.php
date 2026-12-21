@@ -682,6 +682,32 @@ function apiCoverageMatrix($token, $brand = null) {
     return ['brand' => $brand, 'brands' => $brands, 'months' => $months, 'rows' => $rows, 'base' => StockCore::BASE];
 }
 
+/** 21 Des 2026 (mockup dsm-kelengkapan-per-brand): tanggal transaksi terakhir per brand × region induk, ST & SO, bulan pilihan. Murni informasi Admin. */
+function apiCoverageBrand($token, $period = null) {
+    $db = snapshot_(); guard_($token, true, false, $db);
+    $parts = $db['parts'] ?? []; $per = [];
+    foreach (['ST', 'SO'] as $k) foreach (array_keys($parts[$k] ?? []) as $p) $per[$p] = 1;
+    $p = truthy($period) ? js_str($period) : ($per ? max(array_keys($per)) : '');
+    $prod = $db['meta']['products'] ?? []; $brands = []; $regs = [];
+    foreach ($prod as $x) if (truthy($x['device'] ?? false) && truthy($x['brand'] ?? '')) $brands[(string) $x['brand']] = 1;
+    foreach (['ST', 'SO'] as $k) foreach (array_keys($parts[$k][$p] ?? []) as $r) $regs[(string) $r] = 1;
+    foreach ($db['meta']['regionList'] ?? [] as $r) $regs[(string) $r] = 1;
+    $st = []; $so = [];
+    foreach ($db['cubes'][$p] ?? [] as $t) { $b = (string) ($t['brand'] ?? ''); $r = (string) ($t['region'] ?? ''); $d = (string) ($t['date'] ?? '');
+        if ($b === '' || $d === '' || (float) ($t['q'] ?? 0) == 0 || !isset($brands[$b])) continue; $regs[$r] = 1; if (strcmp($d, $st[$b][$r] ?? '') > 0) $st[$b][$r] = $d; }
+    $add = function ($b, $r, $d) use (&$so, &$regs, $brands) { $b = (string) $b; $r = (string) $r; $d = substr((string) $d, 0, 10); if (!isset($brands[$b]) || $d === '') return; $regs[$r] = 1; if (strcmp($d, $so[$b][$r] ?? '') > 0) $so[$b][$r] = $d; };
+    $from = $p . "-01"; $to = $p !== "" ? PortalCore::end($p) : ""; $snap = $p !== '' && function_exists('movesSnap_') ? movesSnap_($db) : null;
+    if ($p === '') {}
+    elseif ($snap === null) { foreach ($db['stock']['moves'] ?? [] as $t) { $d = (string) ($t['date'] ?? ''); if (($t['outQty'] ?? 0) <= 0 || strcmp($d, $from) < 0 || strcmp($d, $to) > 0) continue; $add($prod[$t['sku']]['brand'] ?? '', $t['region'] ?? '', $d); } }
+    else { store_schema_(); $q = db_()->prepare('SELECT region, kode_produk, MAX(tanggal) FROM dsm_move WHERE snap = ? AND out_qty > 0 AND tanggal BETWEEN ? AND ? GROUP BY region, kode_produk'); $q->execute([$snap, $from, $to]);
+        foreach ($q->fetchAll(PDO::FETCH_NUM) as [$r, $sku, $d]) $add($prod[$sku]['brand'] ?? '', $r, $d); }
+    $regs = array_values(array_filter(array_keys($regs), fn($r) => $r !== '')); sort($regs, SORT_STRING);
+    $b = array_keys($brands); sort($b, SORT_STRING);
+    $cut = []; foreach ($regs as $r) $cut[$r] = ['st' => $parts['ST'][$p][$r]['cutoff'] ?? null, 'so' => $parts['SO'][$p][$r]['cutoff'] ?? null];
+    $rows = []; foreach ($b as $x) { if (!isset($st[$x]) && !isset($so[$x])) continue; $rows[] = ['brand' => $x, 'st' => js_obj($st[$x] ?? []), 'so' => js_obj($so[$x] ?? [])]; }
+    return ['period' => $p, 'regions' => $regs, 'cutoff' => js_obj($cut), 'rows' => $rows];
+}
+
 // ---------------- Export Summary (XLSX) ----------------
 function exportGrowth_($now, $prev, $available) {
     if (!truthy($available) || $prev === null) return null;
