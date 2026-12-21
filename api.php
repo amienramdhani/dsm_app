@@ -144,6 +144,10 @@ try {
     // Sesi internal Agent API (bot Telegram) tidak boleh dipakai lewat pintu browser sama sekali.
     $atk = $args[0] ?? null; if (is_array($atk)) $atk = $atk['token'] ?? null;
     if (is_string($atk) && strlen($atk) >= 30 && strlen($atk) <= 200) { $as = session_get_('SESSION_' . hash_($atk)); if ($as && (!empty($as['agent']) || !empty($as['warm']))) throw new AppError('SESI: Silakan masuk kembali. (S7)'); /* sesi internal (bot / panaskan cache) */ }
+    // 21 Des 2026: riwayat akses juga untuk permintaan yang dilayani cache (authSession_ tidak terpanggil saat cache hit). Maks 1 tulis per 10 menit per orang.
+    if (isset($as) && is_array($as) && empty($as['agent']) && empty($as['warm']) && !empty($as['nik']) && (int) ($as['until'] ?? 0) > now_ms() && function_exists('aksesHit_')) {
+        aksesHit_((string) $as['nik']);
+    }
     if (in_array($fn, DSM_WRITE_FNS, true)) {
         $tk = $args[0] ?? null; if (is_array($tk)) $tk = $tk['token'] ?? null;
         if (is_string($tk) && strlen($tk) >= 30 && strlen($tk) <= 200) {

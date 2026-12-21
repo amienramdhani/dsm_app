@@ -14,6 +14,12 @@ function aksesTouch_(string $nik): void {
         db_()->prepare('INSERT INTO dsm_akses (nik,tgl,first_ms,last_ms,hits) VALUES (?,?,?,?,1) ON DUPLICATE KEY UPDATE last_ms=GREATEST(last_ms,VALUES(last_ms)), hits=hits+1')->execute([$nik, jkt_date('Y-m-d'), $now, $now]);
     } catch (Throwable $e) { error_log('[dsm] akses gagal: ' . $e->getMessage()); }
 }
+/** Untuk permintaan yang dilayani cache: tulis hanya bila akses terakhir hari ini > 10 menit lalu. */
+function aksesHit_(string $nik): void {
+    if ($nik === '') return;
+    try { aksesSchema_(); $q = db_()->prepare('SELECT last_ms FROM dsm_akses WHERE nik=? AND tgl=?'); $q->execute([$nik, jkt_date('Y-m-d')]); $l = $q->fetchColumn();
+        if ($l === false || now_ms() - (int) $l > 600000) aksesTouch_($nik); } catch (Throwable $e) {}
+}
 function apiAksesRiwayat($token, $days = 14) {
     $db = snapshot_(); $u = adminGuard_($token, $db); aksesSchema_();
     $days = max(7, min(60, (int) $days)); $today = jkt_date('Y-m-d');

@@ -1803,3 +1803,7 @@ Validation:
 - assets/dsm.js v6AksesPanel: kartu, filter Region/RGM/Jabatan, AKUN AKTIF/NONAKTIF/SEMUA, batas 3/7/14 hari, kelompok RGM (awal tertutup), kolom ATASAN, akses terakhir + jam, kotak 14 hari, SALIN GAMBAR (canvas → clipboard, cadangan unduh PNG), DOWNLOAD EXCEL.
 - assets/admin_revision.js grup Pengguna (v=20261221c); panduan-content.js topik a-riwayat-akses.
 - Dites halaman uji CSS asli dengan data contoh; belum dengan data server.
+
+## 2026-12-21 · Fix Riwayat Akses tidak tercatat
+- Penyebab: sebagian besar permintaan dilayani cache di api.php (fungsi & authSession_ tidak terpanggil), jadi akses hanya tercatat saat login.
+- api.php: sebelum cache, catat akses dari sesi token (aksesHit_). lib/api_akses.php: aksesHit_ (baca last_ms hari ini, tulis bila > 10 menit).
