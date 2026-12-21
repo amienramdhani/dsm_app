@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · Generator · Transaksi beda pemegang</title><style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#EEF2F7;color:#1b2733;padding:18px}h1{font-size:15px;margin:0 0 4px}.sub{font-size:11px;color:#5B6B7A;margin:0 0 14px}
+.box{background:#fff;border:1px solid #d3dae3;border-radius:10px;padding:14px;margin-bottom:16px;max-width:900px}
+.lbl{font-size:10px;font-weight:700;color:#fff;background:#64748b;display:inline-block;padding:3px 8px;border-radius:4px;margin-bottom:8px}.lbl.n{background:#12866A}
+.hd{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}.hd b{font-size:12px}.hd small{font-size:10.5px;color:#5B6B7A}
+.tg{margin-left:auto;height:28px;border:1px solid #d3dae3;background:#fff;border-radius:6px;padding:0 10px;font-size:10.5px;font-weight:700;cursor:pointer}
+.tg.on{background:#1b2733;color:#fff;border-color:#1b2733}
+.sc{max-height:300px;overflow:auto;border:1px solid #d3dae3;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:11px}th{position:sticky;top:0;background:#E6EBF1;font-size:10px;font-weight:700;text-align:left;padding:5px 8px;border:1px solid #d9e0e8;white-space:nowrap}
+td{padding:4px 8px;border:1px solid #e3e8ee;white-space:nowrap;font-variant-numeric:tabular-nums}td.r,th.r{text-align:right}
+tr.bad td{background:#FFF6DB}tr.bad td:first-child{box-shadow:inset 4px 0 0 #E0A100}
+.pill{display:inline-block;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:4px;background:#FCE7B2;color:#8a5a00}
+.leg{font-size:9.5px;color:#5B6B7A;margin-top:6px;letter-spacing:.3px}
+</style></head><body><h1>Generator ST · Beda Pemegang · rincian dealer</h1><p class="sub">Contoh: RIDO ALFIAN → pemegang GROSS NAS · 317.811 PT.AGRES INFO TEKNOLOGI · Trx 2 · 100 unit</p>
+<div class="box"><span class="lbl">SEKARANG</span><div class="hd"><b>Semua transaksi di dealer 317.811 · PT.AGRES INFO TEKNOLOGI</b><small>20 baris</small></div><div class="sc" id="old"></div><div class="leg">Tidak ada pembeda mana yang dihitung beda pemegang.</div></div>
+<div class="box"><span class="lbl n">USULAN</span><div class="hd"><b id="ttl"></b><small id="cnt"></small><button class="tg" id="tg">LIHAT SEMUA TRANSAKSI (20)</button></div><div class="sc" id="neu"></div><div class="leg">▮ <span style="color:#8a5a00">KUNING = DIHITUNG BEDA PEMEGANG</span> · PUTIH = HANYA KONTEKS (SUDAH SESUAI)</div></div>
+<script>
+const R=[["1 Des 2026", "2612000233", "MOTOROLA - HP - G67 POWER 5G 8GB 256GB - CILANTRO", 8, 0], ["3 Des 2026", "2612000663", "MOTOPAD - TAB - MOTOPAD 60 LITE 4GB 128GB - SKY GRAY ZAGK000", 100, 0], ["4 Des 2026", "2612001114", "MOTOPAD - TAB - MOTOPAD 60 NEO 11.0 4GB 128GB - MALIBU BLUE", 50, 0], ["4 Des 2026", "2612001117", "MOTOPAD - TAB - MOTOPAD 60 NEO 11.0 8GB 128GB - MALIBU BLUE", 25, 0], ["8 Des 2026", "2612002086", "MOTOPAD - KEYBOARD - ZG38C07097 IDEA TAB - NEO", 50, 0], ["8 Des 2026", "2612002173", "TECNO - MEGAPAD SE 2 - T1002 4/128 - N - DEEP GREY-S", 70, 1], ["8 Des 2026", "2612002173", "TECNO - MEGAPAD SE 2 - T1002 4/128 - N - SANDY TITANIUM-S", 30, 1], ["11 Des 2026", "2612002710", "MOTOPAD - TAB - MOTOPAD 60 NEO 11.0 4GB 128GB - MALIBU BLUE", 50, 0], ["11 Des 2026", "2612002710", "LENOVO - TAB - IDEA TAB 4GB 128GB - LUNA GREY ZAFR1185ID", 50, 0], ["15 Des 2026", "2612003552", "ITEL - HP - P10005L VISTAB 11 4GB 128GB KOMPLIT - BLUE", 25, 0]];let all=false;
+const tbl=(rs,mark)=>`<table><tr><th>TANGGAL</th><th>NO TRANSAKSI</th><th>SALES</th><th>NAMA BARANG</th>${mark?'<th>KETERANGAN</th>':''}<th class="r">QTY</th></tr>${rs.map(r=>`<tr class="${mark&&r[4]?'bad':''}"><td>${r[0]}</td><td>${r[1]}</td><td>RIDO ALFIAN</td><td>${r[2]}</td>${mark?`<td>${r[4]?'<span class="pill">BEDA PEMEGANG · GROSS NAS</span>':'<span style="color:#12866A">SESUAI</span>'}</td>`:''}<td class="r">${r[3]}</td></tr>`).join('')}</table>`;
+document.getElementById('old').innerHTML=tbl(R,false);
+function draw(){const rs=all?R:R.filter(r=>r[4]);document.getElementById('neu').innerHTML=tbl(rs,true);document.getElementById('ttl').textContent=all?'Semua transaksi di dealer 317.811 · PT.AGRES INFO TEKNOLOGI':'Transaksi beda pemegang · 317.811 PT.AGRES INFO TEKNOLOGI';document.getElementById('cnt').textContent=all?'20 baris · 2 bermasalah':'2 baris · 100 unit';const t=document.getElementById('tg');t.textContent=all?'HANYA YANG BERMASALAH (2)':'LIHAT SEMUA TRANSAKSI (20)';t.classList.toggle('on',all)}
+document.getElementById('tg').onclick=()=>{all=!all;draw()};draw();
+</script></body></html>

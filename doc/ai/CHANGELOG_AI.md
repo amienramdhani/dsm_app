@@ -1789,3 +1789,9 @@ Validation:
 
 ## 2026-12-21 · Latar default Abu Polos
 - assets/ui_prefs.js: default latar 'langit' -> 'abu'. Pilihan yang sudah disimpan user tidak berubah.
+
+## 2026-12-21 · Transfer Dealer bisa mundur tanggal
+- lib/bulk.php transferRows_: baris dilewati SUDAH SESUAI hanya bila sales tujuan sudah pemilik PADA TANGGAL EFEKTIF. Sales tujuan yang baru jadi pemilik setelah tanggal itu (master telat) sekarang diproses: assignment lamanya diganti (replaceFuture), mulai dari tanggal yang lebih awal.
+
+## 2026-12-21 · Generator: rincian dealer hanya transaksi beda pemegang
+- assets/generator/gen.js trxDetail: bawaan hanya transaksi beda pemegang (x.pk), tombol LIHAT SEMUA TRANSAKSI / HANYA YANG BERMASALAH, kolom KETERANGAN, sorot kuning; gen.css; index.html g=4/g=8.

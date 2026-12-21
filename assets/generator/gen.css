@@ -319,3 +319,11 @@ body i,body em{font-style:normal}
 .mst.ok{background:#E3F4EE;color:#0E7C6B}.mst.wait{background:#FFF1D6;color:#8A6100}
 .fai{color:#fff}.fai .gico{width:18px;height:18px}.drop .ic{color:#5B6B7A}.drop .ic .gico{width:28px;height:28px}
 .sc table th,.tbl th,table th{background:#E6EBF1;color:#15303F}
+
+/* 21 Des 2026: rincian transaksi beda pemegang */
+.trx-h .trxAll{margin-left:auto;float:right;height:26px;border:1px solid #d3dae3;background:#fff;border-radius:6px;padding:0 10px;font:700 10.5px Inter,system-ui,sans-serif;cursor:pointer;color:#1b2733}
+.trx-h .trxAll.on{background:#1b2733;color:#fff;border-color:#1b2733}
+.trx-w tr.trxBad td{background:#FFF6DB!important}.trx-w tr.trxBad td:first-child{box-shadow:inset 4px 0 0 #E0A100}
+.trx-w .trxPill{display:inline-block;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:4px;background:#FCE7B2;color:#8a5a00;white-space:nowrap}
+.trx-w .trxOk{color:#12866A;font-size:10.5px}
+.trx-w .trxLeg{font-size:9.5px;color:#5B6B7A;margin-top:6px;letter-spacing:.3px}.trx-w .trxLeg b{color:#8a5a00}

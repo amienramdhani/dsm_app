@@ -927,3 +927,6 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - Patokan kirim Amien terbaru: **Update 21 Des 11.20** (ditulis user '12 Des 11.20'), s.d. commit a9b2b5b. Tidak ada perubahan tertunda.
 - 21 Des: latar default jadi Abu Polos (ui_prefs.js). Belum dikirim Amien.
 - Patokan kirim Amien terbaru: **Update 21 Des 11.25** (s.d. commit 6dc24fc). Tidak ada perubahan tertunda.
+- 21 Des 11.50: Transfer Dealer bisa mundurkan tanggal (lib/bulk.php). Belum dikirim Amien.
+- Patokan kirim Amien terbaru: **Update 21 Des 11.50** (s.d. commit 52934bb). Tidak ada perubahan tertunda.
+- 21 Des 12.15: Generator rincian dealer sorot transaksi bermasalah (gen.js, gen.css, generator/index.html). Belum dikirim Amien.
