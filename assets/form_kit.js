@@ -40,8 +40,12 @@
     form.querySelectorAll = findAll; form.querySelector = sel => findAll(sel)[0] || null;
     btn.setAttribute('form', form.id); btn.classList.add('mfP'); if (/hapus|tutup dealer|gabung|nonaktif/i.test(btn.textContent)) btn.classList.add('danger');
     const foot = document.createElement('div'); foot.className = 'mfoot';
+    /* 21 Des 2026: jangan dobel — bila form sudah punya tombol Batal/Tutup sendiri, tombol itu disembunyikan (kaki punya Batal), dan wadah tombol simpan bawaan (.dsmSaveBar) yang jadi kosong ikut disembunyikan. */
+    nq.call(form, 'button[type=button]').forEach(b => { if (/^\s*(batal|tutup)\s*$/i.test(b.textContent || '')) b.style.setProperty('display', 'none', 'important'); });
+    const oldBar = btn.closest('.dsmSaveBar');
     const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'mfB'; cancel.textContent = 'Batal'; cancel.onclick = () => { try { closeModal(); } catch (e) { mask.classList.remove('on'); } };
     foot.append(cancel, btn); box.appendChild(foot);
+    if (oldBar && !oldBar.querySelector('button,input')) oldBar.style.setProperty('display', 'none', 'important');
     const check = () => { if (!btn.dataset.busy) btn.disabled = !form.checkValidity(); };
     form.addEventListener('input', check); form.addEventListener('change', check); check();
     // tombol yang di-disable kode lama saat menyimpan tetap dihormati

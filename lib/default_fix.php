@@ -81,7 +81,7 @@ function apiDefaultFixApply($token, $items = null, $reason = null) {
         checkpoint_($u['nik'], 'Perbaiki default dealer ' . count($pick) . ' · ' . $reason);
         try {
             $today = jkt_date('Y-m-d'); $heads = array_map('text_', $beforeC[0]); $objs = table_('Master_Customer');
-            foreach ($objs as &$c) { $k = text_($c['KODE CUSTOMER'] ?? ''); if (isset($pick[$k])) $c['NIK SALES'] = $pick[$k]; } unset($c);
+            foreach ($objs as &$c) { $k = text_($c['KODE CUSTOMER'] ?? ''); if (isset($pick[$k])) { $c['NIK SALES'] = $pick[$k]; if (in_array('SALES', $heads, true)) $c['SALES'] = dfNama_($db, $pick[$k]); } } unset($c); // 21 Des 2026: nama SALES ikut
             putTable_('Master_Customer', $heads, array_map(fn($r) => array_map(fn($h) => $r[$h] ?? '', $heads), $objs));
             $hist = optionalTable_('Dealer_Assignment_History'); $now = iso_now();
             foreach ($pick as $dl => $nik) $hist = transferDefaultHistory_($hist, $dl, $nik, $today, 'Perbaiki default dealer · ' . $reason, $plan[$dl]['master'], $u['nik'], $now);
@@ -92,5 +92,25 @@ function apiDefaultFixApply($token, $items = null, $reason = null) {
             audit_($u['nik'], 'DEFAULT_FIX', count($pick) . ' dealer · ' . implode(',', array_slice(array_map(fn($k, $v) => $k . '→' . $v, array_keys($pick), $pick), 0, 60)) . ' · ' . $reason);
             return ['ok' => true, 'fixed' => count($pick), 'skipped' => count($items) - count($pick)];
         } catch (Throwable $e) { if ($beforeC) restoreGrid_('Master_Customer', $beforeC); if ($beforeH) restoreGrid_('Dealer_Assignment_History', $beforeH); throw $e; }
+    });
+}
+
+/* 21 Des 2026: samakan kolom teks SALES di Master_Customer dengan nama dari NIK SALES (label basi setelah transfer). Hanya label; tidak mengubah pemegang/KPI. */
+function dfSalesNameDiff_(array $db): array {
+    $g = readGrid_('Master_Customer'); if (!$g) return ['heads' => [], 'rows' => []];
+    $heads = array_map('text_', $g[0]); if (!in_array('SALES', $heads, true)) return ['heads' => $heads, 'rows' => []];
+    $out = []; foreach (table_('Master_Customer') as $i => $c) { $nik = text_($c['NIK SALES'] ?? ''); if ($nik === '') continue; $nm = dfNama_($db, $nik); if ($nm !== '' && text_($c['SALES'] ?? '') !== $nm) $out[] = $i; }
+    return ['heads' => $heads, 'rows' => $out];
+}
+function apiSalesNameDiff($token) { [$db] = dfGuard_($token); return ['count' => count(dfSalesNameDiff_($db)['rows'])]; }
+function apiSalesNameFix($token) {
+    return with_lock_(function () use ($token) {
+        [$db, $u] = dfGuard_($token); $d = dfSalesNameDiff_($db); if (!$d['rows']) return ['fixed' => 0];
+        $before = readGrid_('Master_Customer'); $heads = $d['heads']; $objs = table_('Master_Customer'); $n = 0;
+        foreach ($d['rows'] as $i) { $nm = dfNama_($db, text_($objs[$i]['NIK SALES'] ?? '')); if ($nm !== '') { $objs[$i]['SALES'] = $nm; $n++; } }
+        try { putTable_('Master_Customer', $heads, array_map(fn($r) => array_map(fn($h) => $r[$h] ?? '', $heads), $objs)); }
+        catch (Throwable $e) { if ($before) restoreGrid_('Master_Customer', $before); throw $e; }
+        audit_($u['nik'], 'SALES_NAME_FIX', $n . ' dealer · kolom SALES disamakan dengan NIK SALES');
+        return ['fixed' => $n];
     });
 }

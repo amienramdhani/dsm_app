@@ -189,7 +189,7 @@ function apiDealerEditDetail($token, $uniq) {
         }
     } catch (Throwable $e) {}
     $fields = [];
-    foreach ($g['heads'] as $h) if (!in_array($h, [UNIQ_COL, 'KODE CUSTOMER', 'NIK SALES', 'NAMA INDUK CUSTOMER'], true)) $fields[] = ['key' => $h, 'value' => text_($r[$h] ?? null)];
+    foreach ($g['heads'] as $h) if (!in_array($h, [UNIQ_COL, 'KODE CUSTOMER', 'NIK SALES', 'NAMA INDUK CUSTOMER'], true)) $fields[] = ($h === 'SALES' && $p) ? ['key' => $h, 'value' => (string) $p['nama'], 'readonly' => true] /* 21 Des 2026: SALES = nama dari NIK SALES default (tidak lagi teks bebas yang bisa basi) */ : ['key' => $h, 'value' => text_($r[$h] ?? null)];
     return ['uniq' => $uniq, 'induk' => $k, 'namaInduk' => text_($r['NAMA INDUK CUSTOMER'] ?? null), 'namaIndukList' => $names, 'nik' => text_($r['NIK SALES'] ?? null), 'sales' => $p ? $p['nama'] : '', 'big' => $p ? ($p['wilayah'] ?? null) : '', 'bigEdit' => dealerBigEdit_($db, $u, $k, text_($r['NIK SALES'] ?? null)), 'fields' => $fields, 'siblings' => $sib, 'closed' => js_or($closed[$k] ?? null, ''), 'tx' => dealerTxCount_($db, $k, $uniq), 'history' => $hist, 'superuser' => $u['role'] === 'SUPER ADMIN'];
 }
 function apiDealerIndukPeek($token, $uniq, $baru) {

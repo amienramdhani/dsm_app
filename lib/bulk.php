@@ -297,6 +297,8 @@ function apiDealerDownloadAll($token) {
     if ($u['role'] !== 'SUPER ADMIN') { $ok = []; foreach ($db['meta']['people'] as $p) if (canManageUser_($u, $p)) $ok[(string) $p['nik']] = 1; $rows = array_values(js_filter($rows, fn($r) => isset($ok[text_($r[$ni] ?? null)]))); }
     $rows = array_map(fn($r) => array_map(fn($v) => (string) ($v ?? ''), $r), $rows);
     $rows = custExportContact_($heads, $rows);
+    // 21 Des 2026: kolom SALES (teks lama) disamakan dengan nama dari NIK SALES supaya tidak basi setelah transfer
+    $si = array_search('SALES', $heads, true); if ($si !== false && $ni !== false) foreach ($rows as &$rr) { $nm = personNameByNik_($db, text_($rr[$ni] ?? '')); if ($nm !== '') $rr[$si] = $nm; } unset($rr);
     [$outHeads,$outRows] = addRefAfter_(uniqOutHeads_($heads),$rows,'NIK SALES','NAMA SALES',fn($r,$h)=>personNameByNik_($db,text_($r[array_search('NIK SALES',$h,true)]??'')));
     return workingXlsx_('Data-Dealer-' . jkt_date('Ymd') . '.xlsx', 'Master_Customer', $outHeads, $outRows,
         ['1 baris = 1 toko. KODE_DEALER = kode toko unik, KODE_DEALER_INDUK = kode induk (dipakai hitung MOD per induk).', 'NIK SALES jangan diubah di sini — pindah pemegang pakai Transfer Dealer.', 'NAMA SALES hanya referensi dan diabaikan saat upload.', 'Format kolom kode & No. HP sebagai Teks supaya angka 0 di depan tidak hilang.'], ['KODE_DEALER','KODE_DEALER_INDUK','NIK SALES'], ['NAMA SALES']);
@@ -644,7 +646,7 @@ function transferDefaultHistory_(array $hist, string $dealer, string $newNik, st
 /** Pindahkan HANYA default dealer (NIK SALES di Master_Customer + riwayat generik), tanpa menyentuh penugasan per brand. */
 function transferMoveDefault_(array $db, array $u, string $dealer, string $newNik, string $date, string $note): void {
     $g = readGrid_('Master_Customer'); $heads = array_map('text_', $g[0]); $objects = table_('Master_Customer'); $master = dbaMasterNik_($db, $dealer);
-    foreach ($objects as &$c) if (text_($c['KODE CUSTOMER'] ?? null) === $dealer) $c['NIK SALES'] = $newNik; unset($c);
+    $nmNew = personNameByNik_($db, $newNik); foreach ($objects as &$c) if (text_($c['KODE CUSTOMER'] ?? null) === $dealer) { $c['NIK SALES'] = $newNik; if ($nmNew !== '' && array_key_exists('SALES', $c)) $c['SALES'] = $nmNew; } unset($c); // 21 Des 2026: nama SALES ikut
     putTable_('Master_Customer', $heads, array_map(fn($r) => array_map(fn($h) => $r[$h] ?? '', $heads), $objects));
     $history = transferDefaultHistory_(optionalTable_('Dealer_Assignment_History'), $dealer, $newNik, $date, $note, $master, $u['nik'], iso_now());
     putTable_('Dealer_Assignment_History', ASSIGNMENT_HEADERS, array_map(fn($r) => array_map(fn($h) => $r[$h] ?? '', ASSIGNMENT_HEADERS), $history));
@@ -657,7 +659,7 @@ function apiCommitDealerTransfer($token, $id, $reason = null) {
         try{
             foreach($rows as $t){
                 foreach($t['brands'] as $b){$r=dbaSet_($db,$u,$t['dealer'],$b,$t['newNik'],$t['date'],js_or($t['note'],$reason),'BULK_TRANSFER',false,true);$logs[]=$t['dealer'].' · '.$b.' · '.dealerBrandOwnerLabel_($r['before']).' → '.dealerBrandOwnerLabel_($r['after']).' · '.$t['date'];}
-                if($t['brand']==='ALL'){$allChanged=true;$heads=array_map('text_',$beforeCustomer[0]);$objects=table_('Master_Customer');foreach($objects as &$c)if(text_($c['KODE CUSTOMER']??null)===$t['dealer'])$c['NIK SALES']=$t['newNik'];unset($c);putTable_('Master_Customer',$heads,array_map(fn($r)=>array_map(fn($h)=>$r[$h]??'',$heads),$objects));
+                if($t['brand']==='ALL'){$allChanged=true;$heads=array_map('text_',$beforeCustomer[0]);$objects=table_('Master_Customer');foreach($objects as &$c)if(text_($c['KODE CUSTOMER']??null)===$t['dealer']){$c['NIK SALES']=$t['newNik'];$nmN=personNameByNik_($db,(string)$t['newNik']);if($nmN!==''&&array_key_exists('SALES',$c))$c['SALES']=$nmN;}unset($c);putTable_('Master_Customer',$heads,array_map(fn($r)=>array_map(fn($h)=>$r[$h]??'',$heads),$objects));
                     $history=optionalTable_('Dealer_Assignment_History');$now=iso_now();$active=null;foreach($history as $i=>$h)if(text_($h['KODE CUSTOMER']??null)===$t['dealer']&&text_($h['BERLAKU_SAMPAI']??null)==='')$active=$i;if($active!==null)$history[$active]['BERLAKU_SAMPAI']=dayAfter_($t['date'],-1);else $history[]=['KODE CUSTOMER'=>$t['dealer'],'NIK SALES'=>dbaMasterNik_($db,$t['dealer']),'BERLAKU_MULAI'=>'','BERLAKU_SAMPAI'=>dayAfter_($t['date'],-1),'SUMBER'=>'SEED','NOTE'=>'Owner sebelum transfer semua brand','UPDATED_BY'=>$u['nik'],'UPDATED_AT'=>$now];$history[]=['KODE CUSTOMER'=>$t['dealer'],'NIK SALES'=>$t['newNik'],'BERLAKU_MULAI'=>$t['date'],'BERLAKU_SAMPAI'=>'','SUMBER'=>'BULK_TRANSFER_ALL','NOTE'=>js_or($t['note'],$reason),'UPDATED_BY'=>$u['nik'],'UPDATED_AT'=>$now];putTable_('Dealer_Assignment_History',ASSIGNMENT_HEADERS,array_map(fn($r)=>array_map(fn($h)=>$r[$h]??'',ASSIGNMENT_HEADERS),$history));
                 }
                 if(!empty($t['moveDefault'])){transferMoveDefault_($db,$u,$t['dealer'],$t['newNik'],$t['date'],js_or($t['note'],$reason));$defChanged=true;$logs[]=$t['dealer'].' · DEFAULT → '.$t['newNik'].' · '.$t['date'];}

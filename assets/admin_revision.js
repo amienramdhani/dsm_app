@@ -8,6 +8,7 @@ const GROUPS=[
  ['ap','Approval','#E5354E','✅','Persetujuan menunggu',[['',[T(/^approval/i,'setuju persetujuan approve')]]]],
  ['h','Data Harian','#F07A0C','📊','Upload & publikasi data',[
   ['DATA MASUK',[T(/generator sell thru/i,'st raw screening filter beda pemegang olah'),T(/upload regional/i,'sell thru sell out harian st so upload'),T(/^publikasi data/i,'publikasi antrean publish tahan cron perbarui'),T(/dos internal/i,'scm stok pin divisi lihat dos harian')]],
+  ['KUALITAS DATA',[T(/catatan kualitas/i,'kualitas error janggal')]],
   ['HATI-HATI',[T(/pemulihan regional/i,'restore rollback kembalikan',{w:1})]]]],
  ['d','Dealer','#0E9F6E','🏪','Data & kepemilikan dealer',[
   ['SERING DIPAKAI',[T(/cari & edit dealer/i,'customer toko kontak sales edit'),T(/^tambah dealer/i,'customer baru noo'),T(/^data dealer/i,'customer massal tambah edit upload download bulk dealer field kontak telepon alamat pic hp template baru'),T(/upload dealer/i,'customer massal tambah edit upload'),T(/bulk edit customer/i,'dealer massal field'),T(/update kontak/i,'kontak telepon alamat pic massal hp')]],
@@ -17,20 +18,20 @@ const GROUPS=[
   ['SEMUA SETELAN BRAND',[T(/brand & klasifikasi/i,'brand aktif kelas klasifikasi'),T(/aturan status dealer/i,'ambang status dealer pola brand'),T(/brand · ambang/i,'ambang status dealer brand'),T(/pic dealer/i,'pic sales brand'),T(/product rules|aturan produk/i,'aturan produk brand type'),T(/master product/i,'type barang produk brand')]],
   ['TERKAIT',[T(null,'',{link:'region per brand',label:'Region per brand & target Big Region',sub:'Ada di tab KPI & Target'})]]]],
  ['r','Region','#0891B2','🗺️','Wilayah, sub region, kelengkapan',[
-  ['WILAYAH',[T(/region map/i,'wilayah peta region'),T(/big region per dealer/i,'wilayah region'),T(/validasi region dealer/i,'cek curiga beda wilayah sales'),T(/sub region/i,'asm rgm atasan wilayah vacant jadwal'),T(/wilayah tambahan/i,'multi region lebih dari satu region sales asm pegang 2 region luar area'),T(/cek region dealer/i,'validasi cek beda region master default sales kota dugaan perbaiki dealer salah region')]],
-  ['KELENGKAPAN DATA',[T(/kelengkapan data per region/i,'lengkap region belum upload'),T(/peta kelengkapan/i,'kalender lengkap tanggal')]],
+  ['WILAYAH',[T(/^region dealer/i,'big region per dealer validasi cek region dealer curiga'),T(/region map/i,'wilayah peta region'),T(/big region per dealer/i,'wilayah region'),T(/validasi region dealer/i,'cek curiga beda wilayah sales'),T(/sub region/i,'asm rgm atasan wilayah vacant jadwal'),T(/wilayah tambahan/i,'multi region lebih dari satu region sales asm pegang 2 region luar area'),T(/cek region dealer/i,'validasi cek beda region master default sales kota dugaan perbaiki dealer salah region')]],
+  ['KELENGKAPAN DATA',[T(/^kelengkapan data$/i,'kelengkapan peta lengkap region belum upload kalender'),T(/kelengkapan data per region/i,'lengkap region belum upload'),T(/peta kelengkapan/i,'kalender lengkap tanggal')]],
   ['TERKAIT',[T(null,'',{link:'region per brand',label:'Region per brand & target Big Region',sub:'Ada di tab KPI & Target'})]]]],
  ['kt','KPI & Target','#7C4DCE','🎯','Target & indikator',[
   ['TARGET',[T(/edit target/i,'target bulan sales'),T(/region per brand/i,'brand target region big region wilayah')]],
-  ['KPI',[T(/atur kpi/i,'bobot indikator brand kpi'),T(/kpi khusus/i,'type indikator khusus'),T(/kpi telemarketing/i,'telemarketing tm target'),T(/penugasan telemarketing/i,'telemarketing follow up telepon')]]]],
+  ['KPI',[T(/atur kpi/i,'bobot indikator brand kpi'),T(/kpi khusus/i,'type indikator khusus'),T(/kpi telemarketing/i,'telemarketing tm target'),T(/kredit tetap ke penjual/i,'kredit sales penjual'),T(/^insentif/i,'insentif nominal skema pencairan bonus sales asm',{sub:'Nominal & skema pencairan Sales / ASM per periode'})]]]],
  ['md','Master Data','#6D3FD8','🗂️','Master, kalender, publikasi',[
   ['SERING DIPAKAI',[T(/^download & upload master/i,'massal upload download bulk master dealer customer product sales target kpi region'),T(/bulk master/i,'massal upload download master'),T(/download data master/i,'download working file master'),T(/cek kesehatan/i,'health error master'),T(/^master & kebijakan/i,'publish kebijakan terbitkan publikasi',{name:'Publikasi Master'})]],
   ['KALENDER & FORM ORDER',[T(/hari libur/i,'kalender libur cuti'),T(/badan usaha/i,'order pt cv form order')]]]],
- ['u','Pengguna & Akses','#2B7BE0','👤','Akun, PIN, izin',[['',[T(/akun pengguna/i,'user login pin role'),T(/tambah user/i,'user massal'),T(/keamanan akun/i,'security pin 2fa sesi'),T(/hak export/i,'download izin export'),T(/kredit tetap ke penjual/i,'kredit sales penjual')]]]],
+ ['u','Pengguna & Akses','#2B7BE0','👤','Akun, PIN, izin',[['',[T(/akun pengguna/i,'user login pin role'),T(/tambah user/i,'user massal'),T(/keamanan akun/i,'security pin 2fa sesi'),T(/penugasan telemarketing/i,'telemarketing follow up telepon'),T(/hak export/i,'download izin export')]]]],
  ['s','Sistem','#6F7B8E','⚙️','Telegram, backup & log',[
   ['TELEGRAM',[T(/sambungan telegram|telegram/i,'bot notif telegram'),T(/notifikasi khusus/i,'push pesan notifikasi')]],
   ['DATA & PENYIMPANAN',[T(/autobackup|backup/i,'cadangan backup'),T(/status sync/i,'sinkron sync'),T(/kunci periode/i,'lock bulan final tutup periode')]],
-  ['LOG & PENGECEKAN',[T(/riwayat aktivitas/i,'audit log aktivitas'),T(/catatan kualitas/i,'kualitas error janggal')]],
+  ['LOG & PENGECEKAN',[T(/riwayat aktivitas/i,'audit log aktivitas')]],
   ['LAINNYA',[T(/.*/,'',{rest:1})]]]],
 ];
 const HOME=['home','Beranda Admin','#0B5CAD','🏠','Ringkasan & sematan'];
@@ -48,7 +49,10 @@ function ago(t){const m=Math.round((Date.now()-t)/60000);if(m<1)return'baru';if(
 /* ---------- 1b: penggabungan panel. Isi panel lama DIPINDAH (bukan ditulis ulang), jadi tombol, form, dan proses backend tetap yang lama. ---------- */
 const MERGES=[
  /* 11 Des 2026: Upload Massal Dealer diganti satu panel 'Data Dealer · Download & Upload' (tidak di-merge lagi) */
- {name:'Download & Upload Master',ic:'🗂️',hint:'Admin: download · Super Admin: download + upload',kind:'master'}
+ {name:'Download & Upload Master',ic:'🗂️',hint:'Admin: download · Super Admin: download + upload',kind:'master'},
+ /* 19 Des 2026 (mockup dsm-admin-menu-rapi): Region Dealer & Kelengkapan Data digabung jadi tab */
+ {name:'Region Dealer · Super Admin',ic:'🗺️',hint:'Dealer yang perlu dicek & semua dealer per region',kind:'tabs',subs:[['cek','PERLU DICEK',/^validasi region dealer/i],['all','SEMUA DEALER',/^big region per dealer/i]]},
+ {name:'Kelengkapan Data',ic:'📅',hint:'Kelengkapan ST/SO per region · tabel & peta',kind:'tabs',subs:[['tbl','TABEL',/^kelengkapan data per region/i],['peta','PETA',/^peta kelengkapan/i]]}
 ];
 function mergeAdminPanels(list){
  const kids=()=>[...list.querySelectorAll(':scope>details.adminFeature')];
@@ -172,7 +176,7 @@ function polishUserForm(form){
  const acting=form.querySelector('input[name="acting"]'),confirm=acting?.closest('label.confirm');if(confirm)pi.appendChild(confirm);uf.replaceChildren(ident,struct,port);const role=form.elements.role,region=form.elements.region,portfolio=form.elements.portfolio,wasActing=!!acting?.checked;if(portfolio)portfolio.dataset.lastPortfolio=portfolio.value||region?.value||'';
  const tools=document.createElement('div');tools.className='dsmPortfolioTools';if(wasActing&&form.elements.nik?.readOnly){const btn=document.createElement('button');btn.type='button';btn.className='chip';btn.textContent='Alihkan Portofolio';btn.onclick=()=>window.dsmPortfolioTransfer?.open({sourceNik:form.elements.nik.value,reason:(role?.value==='SALES'?'Resign':'Berhenti rangkap Sales'),onDone:async()=>{if(typeof start==='function')await start()}});tools.appendChild(btn)}const help=document.createElement('span');help.className='dsmPortfolioHelp';help.textContent='Dealer, target, dan aktual MTD dipindahkan lewat satu proses supaya data tidak putus.';tools.appendChild(help);port.appendChild(tools);const warn=document.createElement('div');warn.className='dsmPortfolioWarn';warn.hidden=true;warn.textContent='Portofolio Sales akan dimatikan. Jika masih ada dealer/target aktif, gunakan “Alihkan Portofolio” terlebih dahulu.';port.appendChild(warn);
  function syncPortfolio(){const allow=['ASM','RGM'].includes(role?.value||'');port.hidden=!allow;if(!allow&&acting){acting.checked=false;acting.disabled=true}else if(acting)acting.disabled=false;if(!portfolio||!acting)return;if(!acting.checked){if(portfolio.value)portfolio.dataset.lastPortfolio=portfolio.value;portfolio.value='';portfolio.disabled=true;portfolio.closest('label')?.classList.add('dsmPortfolioDisabled');portfolio.dispatchEvent(new Event('change',{bubbles:true}));warn.hidden=!wasActing}else{portfolio.disabled=false;portfolio.closest('label')?.classList.remove('dsmPortfolioDisabled');if(!portfolio.value)portfolio.value=portfolio.dataset.lastPortfolio||region?.value||'';portfolio.dispatchEvent(new Event('change',{bubbles:true}));warn.hidden=true}}
- role?.addEventListener('change',syncPortfolio);acting?.addEventListener('change',syncPortfolio);region?.addEventListener('change',()=>{if(acting?.checked&&portfolio&&!portfolio.value){portfolio.value=region.value;portfolio.dispatchEvent(new Event('change',{bubbles:true}))}});syncPortfolio();const save=form.querySelector('button[type="submit"],button:not([type])');if(save&&save.parentElement===form){const bar=document.createElement('div');bar.className='dsmSaveBar';save.replaceWith(bar);bar.appendChild(save)}
+ role?.addEventListener('change',syncPortfolio);acting?.addEventListener('change',syncPortfolio);region?.addEventListener('change',()=>{if(acting?.checked&&portfolio&&!portfolio.value){portfolio.value=region.value;portfolio.dispatchEvent(new Event('change',{bubbles:true}))}});syncPortfolio();const save=form.querySelector('button[type="submit"],button:not([type])');if(save&&save.parentElement===form&&!save.getAttribute('form')/* 21 Des 2026: tombol sudah dipindah ke kaki modal → jangan bikin bar kedua */){const bar=document.createElement('div');bar.className='dsmSaveBar';save.replaceWith(bar);bar.appendChild(save)}
  try{
   const nm=form.elements.nama,nk=form.elements.nik,hero=document.createElement('div');hero.className='dsmUserHero';
   const ini=v=>(String(v||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('')||'?').toUpperCase();

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup · Rapikan menu Admin</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#F3F6FA;color:#15303F;font-size:12px}
+.wrap{max-width:1280px;margin:0 auto;padding:18px}
+h1{font-size:17px;margin:0}.sub{color:#5B6B7A;margin:3px 0 12px}
+.sec{font-size:11px;font-weight:700;letter-spacing:.4px;color:#5B6B7A;margin:22px 0 8px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.card{background:#fff;border:1px solid #DCE3EB;border-radius:10px;box-shadow:0 4px 14px rgba(16,57,78,.06);position:relative}
+.tag{position:absolute;top:10px;right:12px;font-size:10px;font-weight:700;padding:3px 7px;border-radius:5px;background:#EEF1F5;color:#5B6B7A}.tag.new{background:#E3F4EE;color:#0E7C6B}
+.ph{padding:12px 14px;border-bottom:1px solid #E6EBF1}.ph b{font-size:13px;display:block;letter-spacing:.3px}.ph small{color:#5B6B7A;font-size:11px}
+.pb{padding:12px 14px}
+/* menu map */
+.mp{padding:34px 14px 12px}
+.tb{margin-bottom:10px}.tb>b{display:block;font-size:11px;letter-spacing:.3px;margin-bottom:4px}
+.it{display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid #E3E8EF;border-radius:6px;margin:3px 0;font-size:11px;background:#fff}
+.it.mv{border-color:#1E5FB8;background:#EEF4FC}.it.mg{border-color:#0E7C6B;background:#F2FAF7}.it.hd{opacity:.45;text-decoration:line-through}.it.out{border-style:dashed;color:#8A97A5}
+.it i{font-style:normal;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:3px;margin-left:auto}
+.mv i{background:#DCE6F2;color:#1E5FB8}.mg i{background:#E3F4EE;color:#0E7C6B}.hd i{background:#EEF1F5;color:#5B6B7A}.out i{background:#FFF1D6;color:#8A6100}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:#5B6B7A;margin:6px 0 0}
+.leg span{display:inline-flex;align-items:center;gap:5px}.sw{width:14px;height:10px;border-radius:2px;border:1px solid}
+/* common */
+.b{height:32px;border-radius:6px;border:1px solid #CBD5E0;background:#fff;font-weight:700;font-size:11px;padding:0 14px;color:#15303F;cursor:pointer;white-space:nowrap}
+.b.pri{background:#10394E;border-color:#10394E;color:#fff}.b.sm{height:24px;padding:0 8px;font-size:10px}
+.st{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #EEF1F5}.st:last-child{border:0}
+.n{width:20px;height:20px;border-radius:5px;background:#10394E;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.st b{font-size:11.5px;display:block;margin-bottom:2px}.st p{margin:0 0 6px;font-size:11px;color:#5B6B7A;line-height:1.45}
+.seg{display:inline-flex;border:1px solid #CBD5E0;border-radius:6px;overflow:hidden;margin-bottom:8px}.seg button{height:30px;border:0;border-right:1px solid #CBD5E0;background:#fff;font-weight:700;font-size:11px;padding:0 12px;cursor:pointer;color:#5B6B7A}.seg button:last-child{border-right:0}.seg button.on{background:#10394E;color:#fff}.seg em{font-style:normal;opacity:.75;margin-left:4px}
+table.t{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.t th{background:#E6EBF1;font-size:10px;font-weight:700;padding:6px 8px;border:1px solid #D3DBE5;white-space:nowrap;text-align:left}
+table.t td{font-size:11px;padding:4px 8px;border:1px solid #E3E8EF;white-space:nowrap}
+table.t .n2{text-align:right}
+.chipw{display:inline-block;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;background:#FFF1D6;color:#8A6100}
+.dd{height:32px;width:220px;border:1px solid #CBD5E0;border-radius:6px;display:inline-flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:12px;background:#fff}
+.dd:after{content:'';width:7px;height:7px;border-right:1.5px solid #5B6B7A;border-bottom:1.5px solid #5B6B7A;transform:rotate(45deg);margin:-4px 0 0 8px}
+.mode{display:flex;gap:6px;margin:4px 0 6px}.mode label{display:inline-flex;align-items:center;gap:6px;height:28px;border:1px solid #D5DDE6;border-radius:6px;padding:0 10px;font-size:11px;font-weight:700;cursor:pointer}.mode label.on{border-color:#1E5FB8;background:#EEF4FC;color:#1E5FB8}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.grid div{height:30px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+.note{font-size:10.5px;color:#5B6B7A;margin-top:8px;line-height:1.45}
+@media(max-width:900px){.cmp{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>Rapikan menu Admin</h1>
+<div class="sub">Semua usulan nomor 1–9 dalam satu file. Fungsi tidak berubah; hanya digabung, dipindah, atau disembunyikan (kode tetap ada). Bagian 2–5 bisa diklik.</div>
+
+<div class="sec">1 · PETA MENU ADMIN (SEBELUM vs SESUDAH)</div>
+<div class="cmp">
+ <div class="card"><span class="tag">SEBELUM</span><div class="mp">
+  <div class="tb"><b>DEALER</b><div class="it">Cari &amp; edit dealer</div><div class="it">Data Dealer · Download &amp; Upload</div><div class="it">Edit massal dealer</div><div class="it">Transfer dealer · Riwayat · Perbaiki default · Dealer tutup</div><div class="it">Ganti kode induk</div></div>
+  <div class="tb"><b>REGION</b><div class="it">Region Map</div><div class="it">Big Region per dealer</div><div class="it">Validasi Region Dealer</div><div class="it">Sub Region · ASM &amp; RGM</div><div class="it">Kelengkapan data per region</div><div class="it">Peta kelengkapan data</div></div>
+  <div class="tb"><b>KPI &amp; TARGET</b><div class="it">Edit target · Region per brand</div><div class="it">Atur KPI · KPI Khusus · KPI Telemarketing</div><div class="it">Penugasan Telemarketing</div><div class="it">Insentif</div></div>
+  <div class="tb"><b>MASTER DATA</b><div class="it">Download data master</div><div class="it">Bulk master &amp; kebijakan</div><div class="it">Cek Kesehatan Master</div><div class="it">Publikasi Master</div><div class="it">Hari libur · Badan usaha Form Order</div></div>
+  <div class="tb"><b>PENGGUNA &amp; AKSES</b><div class="it">Akun pengguna</div><div class="it">Tambah user massal</div><div class="it">Keamanan akun · Hak export</div><div class="it">Kredit tetap ke penjual</div></div>
+  <div class="tb"><b>DATA HARIAN</b><div class="it">Generator Sell Thru · Upload regional · Publikasi data · DOS Internal</div><div class="it">Pemulihan regional</div></div>
+  <div class="tb"><b>SISTEM</b><div class="it">Telegram · Notifikasi khusus</div><div class="it">Autobackup · Status Sync · Kunci periode</div><div class="it">Riwayat aktivitas · Catatan kualitas data</div><div class="it">Alat ukur performa · Video tutorial login</div></div>
+ </div></div>
+ <div class="card"><span class="tag new">SESUDAH</span><div class="mp">
+  <div class="tb"><b>DEALER</b><div class="it">Cari &amp; edit dealer</div><div class="it mg">Data Dealer · Download &amp; Upload<i>+ EDIT MASSAL (1)</i></div><div class="it">Transfer dealer · Riwayat · Perbaiki default · Dealer tutup</div><div class="it">Ganti kode induk</div></div>
+  <div class="tb"><b>REGION</b><div class="it">Region Map</div><div class="it mg">Region Dealer<i>GABUNG (2)</i></div><div class="it">Sub Region · ASM &amp; RGM</div><div class="it mg">Kelengkapan Data<i>TABEL / PETA (3)</i></div></div>
+  <div class="tb"><b>KPI &amp; TARGET</b><div class="it">Edit target · Region per brand</div><div class="it">Atur KPI · KPI Khusus · KPI Telemarketing</div><div class="it mv">Kredit tetap ke penjual<i>PINDAH (6)</i></div><div class="it">Insentif</div></div>
+  <div class="tb"><b>MASTER DATA</b><div class="it mg">Download &amp; Upload Master<i>GABUNG (4)</i></div><div class="it">Cek Kesehatan Master</div><div class="it hd">Publikasi Master<i>SEMBUNYI</i></div><div class="it">Hari libur · Badan usaha Form Order</div></div>
+  <div class="tb"><b>PENGGUNA &amp; AKSES</b><div class="it">Akun pengguna <span style="color:#8A97A5">(+ Tambah user massal)</span></div><div class="it">Keamanan akun · Hak export</div><div class="it mv">Penugasan Telemarketing<i>PINDAH (5)</i></div></div>
+  <div class="tb"><b>DATA HARIAN</b><div class="it">Generator Sell Thru · Upload regional · Publikasi data · DOS Internal</div><div class="it mv">Catatan kualitas data<i>PINDAH (7)</i></div><div class="it">Pemulihan regional</div></div>
+  <div class="tb"><b>SISTEM</b><div class="it">Telegram · Notifikasi khusus</div><div class="it">Autobackup · Kunci periode</div><div class="it hd">Status Sync<i>SEMBUNYI (9)</i></div><div class="it">Riwayat aktivitas</div><div class="it hd">Alat ukur performa<i>SEMBUNYI (8)</i></div><div class="it">Video tutorial login</div></div>
+  <div class="leg"><span><i class="sw" style="background:#F2FAF7;border-color:#0E7C6B"></i>DIGABUNG</span><span><i class="sw" style="background:#EEF4FC;border-color:#1E5FB8"></i>DIPINDAH</span><span><i class="sw" style="background:#fff;border-color:#CBD5E0;opacity:.45"></i>DISEMBUNYIKAN (kode tetap)</span></div>
+ </div></div>
+</div>
+
+<div class="sec">2 · (1) DATA DEALER · DOWNLOAD &amp; UPLOAD + EDIT MASSAL</div>
+<div class="card"><div class="ph"><b>DATA DEALER · DOWNLOAD &amp; UPLOAD</b><small>Satu tempat untuk tambah dealer baru, ubah data dealer, kontak, dan edit massal kolom tertentu.</small></div><div class="pb">
+ <div class="st"><span class="n">1</span><div><b>PILIH CARA</b><div class="mode" id="md"><label class="on" data-m="full">FILE LENGKAP (tambah &amp; ubah)</label><label data-m="mass">EDIT MASSAL KOLOM TERTENTU</label></div><p id="mdp">Download data dealer sekarang, ubah di Excel, upload lagi. Kolom yang tidak ada / sel kosong tidak diubah.</p></div></div>
+ <div class="st"><span class="n">2</span><div><b>DOWNLOAD</b><p id="dlp">Data dealer sesuai akses atau template kosong untuk dealer baru.</p><button class="b">DOWNLOAD DATA DEALER</button> <button class="b">DOWNLOAD TEMPLATE</button></div></div>
+ <div class="st"><span class="n">3</span><div><b>UPLOAD &amp; PERIKSA</b><p>Hasil periksa tampil sebelum disimpan. Baris salah dilewati.</p><button class="b pri">PILIH FILE &amp; PERIKSA</button></div></div>
+ <div class="note">Panel "Edit massal dealer" terpisah dihilangkan; fungsinya masuk ke pilihan cara di langkah 1 (proses simpan sama dengan sekarang).</div>
+</div></div>
+
+<div class="sec">3 · (2) REGION DEALER (gabungan Big Region per dealer + Validasi Region Dealer)</div>
+<div class="card"><div class="ph"><b>REGION DEALER · SUPER ADMIN</b><small>Daftar dealer per region dan tanda dealer yang regionnya mencurigakan, dalam satu panel.</small></div><div class="pb">
+ <div class="seg" id="rg"><button data-r="curiga" class="on">PERLU DICEK<em>12</em></button><button data-r="semua">SEMUA DEALER<em>3.410</em></button></div>
+ <div style="display:flex;gap:8px;margin-bottom:8px"><span class="dd">Semua Region</span><span class="dd">Semua Sub Region</span><input style="height:32px;border:1px solid #CBD5E0;border-radius:6px;padding:0 10px;width:220px" placeholder="Cari kode / nama dealer"></div>
+ <table class="t"><thead><tr><th>KODE</th><th>NAMA DEALER</th><th>REGION</th><th>SUB REGION</th><th>SALES</th><th id="rh">TANDA</th><th>TINDAKAN</th></tr></thead><tbody id="rb"></tbody></table>
+ <div class="note">PERLU DICEK = isi panel Validasi Region Dealer sekarang (tanda curiga). SEMUA DEALER = isi panel Big Region per dealer sekarang. Tombol UBAH memakai alur PINDAH REGION / KOREKSI SALAH INPUT yang sudah ada.</div>
+</div></div>
+
+<div class="sec">4 · (3) KELENGKAPAN DATA (gabungan Kelengkapan per region + Peta kelengkapan)</div>
+<div class="card"><div class="ph"><b>KELENGKAPAN DATA</b><small>Status data ST/SO per region sampai tanggal terakhir.</small></div><div class="pb">
+ <div class="seg" id="kl"><button data-k="tabel" class="on">TABEL</button><button data-k="peta">PETA</button></div>
+ <div id="kb"></div>
+</div></div>
+
+<div class="sec">5 · (4) DOWNLOAD &amp; UPLOAD MASTER (gabungan Download data master + Bulk master)</div>
+<div class="cmp">
+ <div class="card"><span class="tag">ADMIN</span><div class="ph" style="padding-top:34px"><b>DOWNLOAD &amp; UPLOAD MASTER</b><small>Admin: download. Upload khusus Super Admin.</small></div><div class="pb"><div class="lbl" style="font-size:10px;font-weight:700;color:#5B6B7A;margin-bottom:4px">JENIS MASTER</div><span class="dd">Master Product</span> <button class="b">DOWNLOAD</button></div></div>
+ <div class="card"><span class="tag new">SUPER ADMIN</span><div class="ph" style="padding-top:34px"><b>DOWNLOAD &amp; UPLOAD MASTER</b><small>Download working file, ubah, lalu upload. Simpan dulu, publikasi di belakang.</small></div><div class="pb"><div style="font-size:10px;font-weight:700;color:#5B6B7A;margin-bottom:4px">JENIS MASTER</div><span class="dd">Master Product</span> <button class="b">DOWNLOAD</button> <button class="b pri">UPLOAD &amp; PERIKSA</button></div></div>
+</div>
+
+<div class="sec">6 · (5–9) PINDAH &amp; SEMBUNYI</div>
+<div class="card"><div class="pb" style="line-height:1.7">
+ <b>(5)</b> Penugasan Telemarketing → tab PENGGUNA &amp; AKSES · <b>(6)</b> Kredit tetap ke penjual → tab KPI &amp; TARGET · <b>(7)</b> Catatan kualitas data → tab DATA HARIAN · <b>(8)</b> Alat ukur performa disembunyikan · <b>(9)</b> Status Sync disembunyikan. Isi panel tidak berubah; hanya letaknya di menu. Panel yang disembunyikan bisa dimunculkan lagi lewat satu flag.
+</div></div>
+</div>
+<script>
+const MD={full:['Download data dealer sekarang, ubah di Excel, upload lagi. Kolom yang tidak ada / sel kosong tidak diubah.','Data dealer sesuai akses atau template kosong untuk dealer baru.'],mass:['Pilih kolom yang mau diubah massal (mis. STATUS, SALES, KONTAK), isi kode dealer + nilai baru.','Template berisi KODE_DEALER + kolom yang dipilih saja.']};
+document.getElementById('md').onclick=e=>{const l=e.target.closest('label');if(!l)return;document.querySelectorAll('#md label').forEach(x=>x.classList.toggle('on',x===l));document.getElementById('mdp').textContent=MD[l.dataset.m][0];document.getElementById('dlp').textContent=MD[l.dataset.m][1];};
+const RC=[['008.338','ADELIA PHONE','JAWA TIMUR','JAWA TIMUR 1','DIMAS PRASETYO','Region sales beda'],['319.568','SINAR JAYA CELL','JAWA TIMUR','JAWA TIMUR 2','WAHYUDI','Kota di luar region'],['317.811','PT.AGRES INFO TEKNOLOGI','JABODETABEK','JABODETABEK 1','RIDHO ALFIAN','']];
+function rg(m){document.getElementById('rh').textContent=m==='curiga'?'TANDA':'DIUBAH TERAKHIR';document.getElementById('rb').innerHTML=(m==='curiga'?RC.slice(0,2):RC).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${m==='curiga'?`<span class="chipw">${r[5].toUpperCase()}</span>`:'12 Des 2026'}</td><td><button class="b sm">UBAH</button></td></tr>`).join('');}
+document.getElementById('rg').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#rg button').forEach(x=>x.classList.toggle('on',x===b));rg(b.dataset.r);};rg('curiga');
+const K=[['JABODETABEK','18 Des','18 Des',1],['JAWA BARAT','18 Des','17 Des',.5],['JAWA TIMUR','18 Des','18 Des',1],['KALIMANTAN','15 Des','—',0],['SULAWESI SELATAN','18 Des','18 Des',1],['SUMATERA BAG. UTARA','17 Des','16 Des',.5]];
+function kl(m){document.getElementById('kb').innerHTML=m==='tabel'?`<table class="t"><thead><tr><th>REGION</th><th>ST LENGKAP S.D.</th><th>SO LENGKAP S.D.</th><th>STATUS</th></tr></thead><tbody>${K.map(k=>`<tr><td>${k[0]}</td><td>${k[1]}</td><td>${k[2]}</td><td><span class="chipw" style="${k[3]===1?'background:#E3F4EE;color:#0E7C6B':k[3]===0?'background:#FDEDEC;color:#B3261E':''}">${k[3]===1?'LENGKAP':k[3]===0?'BELUM ADA':'SEBAGIAN'}</span></td></tr>`).join('')}</tbody></table>`:`<div class="grid">${K.map(k=>`<div style="background:${k[3]===1?'#12866A':k[3]===0?'#D2453F':'#F0A400'}">${k[0]}</div>`).join('')}</div>`;}
+document.getElementById('kl').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#kl button').forEach(x=>x.classList.toggle('on',x===b));kl(b.dataset.k);};kl('tabel');
+</script></body></html>

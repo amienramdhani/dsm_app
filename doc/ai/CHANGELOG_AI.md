@@ -1752,3 +1752,31 @@ Validation:
 - assets/admin_revision.css: chip/tab Admin (apvTag, dsmRolePill, dsmPend, dsmTask, dsmCatBox, dsmMrgTab) kotak sudut membulat, bukan kapsul. Versi 20261219a.
 - assets/generator: emoji diganti ikon garis (GI), langkah MASTER gaya kartu DSM (garis kiri status, chip BARIS/BELUM ADA), nomor tahap, tombol 32px KAPITAL, tanpa huruf miring, header tabel #E6EBF1. gen.css?g=3, gen.js?g=7.
 - Dites render: Generator langkah MASTER desktop & HP; centang konfirmasi dengan CSS asli. Tab RAW DATA/FILTER/HASIL Generator dan panel Admin lain belum dilihat dengan data asli.
+
+## 2026-12-19 · Fix Insentif: nominal tersimpan tidak tampil lagi
+- lib/api_insentif.php: nama kelompok KPI di apiInsentifGet disamakan KAPITAL (nominal disimpan KAPITAL; kelompok di Atur KPI huruf campur → kolom tampil kosong setelah refresh).
+- assets/dsm.js: setelah SIMPAN panel dibaca ulang dari server; gagal simpan tampil merah + alert (mis. Mode Demo hanya-baca).
+- Dites: simulasi PHP simpan → baca ulang dengan nama kelompok huruf campur.
+
+## 2026-12-19 · Akun Pengguna rapi (mockup dsm-akun-pengguna, opsi A)
+- assets/dsm.js: tabel Akun pengguna NIK | NAMA | JABATAN | REGION | STATUS (chip AKTIF/NONAKTIF/VACANT + AUTH) | PIN | TINDAKAN; tombol EDIT, RESET PIN, PERANGKAT sebaris + menu ⋯ (RESET AUTHENTICATOR, NONAKTIFKAN/AKTIFKAN; data-attribute & handler lama tetap). Tombol pisah status SEMUA/AKTIF/NONAKTIF/AUTHENTICATOR AKTIF/VACANT (diingat per perangkat, menggantikan centang Tampilkan VACANT), kelompok per REGION, filter satu baris, jumlah akun, HAPUS AKUN merah.
+- Dites render dengan CSS asli (desktop). HP belum dicek di aplikasi asli.
+
+## 2026-12-19 · Antrean rapikan Admin (gas 16.13)
+- assets/dos_admin.js: FIX Catatan Aktivitas kosong (log.json berupa array [waktu,pelaku,aksi,keterangan]); kartu kecil mint, link ringkas, tab AKUN SCM / PIN LIHAT / ALAMAT TERKUNCI / AKTIVITAS (diingat per perangkat). Versi 20261219a.
+- assets/dsm.js: Insentif Enter turun/Tab kanan, ubah skema tanpa render ulang (urut saat simpan/tambah/hapus), tombol Upload sejajar; Status Sync disembunyikan (window.DSM_SHOW_STATUS_SYNC); Keamanan Akun (kartu ringkas, tombol pisah status, NIK kolom, chip kotak, gagal ≥3 merah); Hak Export opsi B (chip, pilih semua/kosongkan, tabel daftar hak + EDIT); Tambah user massal jadi tombol + popup 3 langkah di Akun pengguna.
+- assets/admin_revision.js: Penugasan Telemarketing → Pengguna & Akses, Kredit tetap → KPI & Target, Catatan kualitas → Data Harian; gabung tab Region Dealer (Validasi + Big Region per dealer) dan Kelengkapan Data (Tabel + Peta) memakai mekanisme MERGES yang sudah ada. Versi 20261219b.
+- Edit massal dealer & Download/Upload Master ternyata SUDAH tergabung di kode (panel lama di-flag 11 Des; MERGES master) → tidak ada perubahan.
+- Dites render dengan CSS asli: DOS Internal, Insentif (Enter/Tab/skema), Keamanan Akun, Hak Export. Gabungan tab Region Dealer & Kelengkapan dan popup user massal belum bisa dirender di halaman uji (butuh halaman Admin lengkap).
+
+## 2026-12-21 · Tombol dobel di popup form
+- assets/form_kit.js: bila form punya tombol Batal/Tutup sendiri → disembunyikan (kaki modal sudah punya BATAL); wadah .dsmSaveBar yang kosong setelah tombol simpan dipindah ke kaki → disembunyikan. Kena: Edit user, Demo · Lihat sebagai pengguna, dan popup form lain sejenis.
+- assets/admin_revision.js: polishUserForm tidak membuat bar simpan kedua bila tombol sudah di kaki modal. Versi 20261221a.
+- Dites: halaman uji form_kit (1 BATAL, 1 tombol simpan, bar kosong tersembunyi).
+
+## 2026-12-21 · Kolom SALES di master dealer tidak basi lagi
+- lib/dealer.php: Cari & edit dealer → SALES = nama dari NIK Sales default, baca-saja (+ assets/dsm.js keterangan "Otomatis dari NIK Sales default").
+- lib/bulk.php: Download Data Dealer kolom SALES diisi nama dari NIK SALES; Transfer Dealer (commit & pindah default) ikut menulis nama SALES.
+- lib/api_portfolio.php: Alihkan Portofolio ikut menulis nama SALES.
+- lib/default_fix.php: Perbaiki default dealer ikut menulis nama SALES; apiSalesNameDiff / apiSalesNameFix (Super Admin) + tombol PERBAIKI NAMA SALES di panel Perbaiki default dealer (hanya label, tanpa publish). api.php: daftar RPC.
+- Belum dites dengan data asli.

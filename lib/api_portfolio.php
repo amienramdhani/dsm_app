@@ -216,7 +216,7 @@ function ptAssignDealer_(array $db,array $u,string $src,string $dealer,string $t
         if(!$hasBase&&$master===$src&&$gd===$date)$next[]=['KODE CUSTOMER'=>$dealer,'NIK SALES'=>$src,'BERLAKU_MULAI'=>'','BERLAKU_SAMPAI'=>dayAfter_($gd,-1),'SUMBER'=>'SEED','NOTE'=>'Owner sebelum alih portofolio','UPDATED_BY'=>$u['nik'],'UPDATED_AT'=>$now];
         $next[]=['KODE CUSTOMER'=>$dealer,'NIK SALES'=>$to,'BERLAKU_MULAI'=>$gd,'BERLAKU_SAMPAI'=>$clip!==''?dayAfter_($clip,-1):'','SUMBER'=>'PORTFOLIO_TRANSFER','NOTE'=>$reason,'UPDATED_BY'=>$u['nik'],'UPDATED_AT'=>$now];
         putTable_('Dealer_Assignment_History',ASSIGNMENT_HEADERS,array_map(fn($r)=>array_map(fn($h)=>$r[$h]??'',ASSIGNMENT_HEADERS),$next));
-        if(!$future&&$master===$src&&$clip===''){$g=readGrid_('Master_Customer');$heads=array_map('text_',$g[0]);$rows=table_('Master_Customer');foreach($rows as &$r)if(text_($r['KODE CUSTOMER']??'')===$dealer)$r['NIK SALES']=$to;unset($r);putTable_('Master_Customer',$heads,array_map(fn($r)=>array_map(fn($h)=>$r[$h]??'',$heads),$rows));}}
+        if(!$future&&$master===$src&&$clip===''){$g=readGrid_('Master_Customer');$heads=array_map('text_',$g[0]);$rows=table_('Master_Customer');foreach($rows as &$r)if(text_($r['KODE CUSTOMER']??'')===$dealer){$r['NIK SALES']=$to;$tp=PortalCore::person($db['meta']['people'],$to);if($tp&&array_key_exists('SALES',$r))$r['SALES']=(string)$tp['nama'];}unset($r);putTable_('Master_Customer',$heads,array_map(fn($r)=>array_map(fn($h)=>$r[$h]??'',$heads),$rows));}}
     return $n;
 }
 function ptPartsForPublish_(array $db,array $meta,string $period,?array $acc=null): ?array {
