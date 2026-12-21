@@ -1795,3 +1795,11 @@ Validation:
 
 ## 2026-12-21 · Generator: rincian dealer hanya transaksi beda pemegang
 - assets/generator/gen.js trxDetail: bawaan hanya transaksi beda pemegang (x.pk), tombol LIHAT SEMUA TRANSAKSI / HANYA YANG BERMASALAH, kolom KETERANGAN, sorot kuning; gen.css; index.html g=4/g=8.
+
+## 2026-12-21 · Riwayat Akses Pengguna (mockup dsm-riwayat-akses-v6)
+- lib/api_akses.php (BARU): tabel dsm_akses (nik,tgl,first_ms,last_ms,hits), aksesTouch_, apiAksesRiwayat (14 hari, ASM/RGM/atasan dari rantai NIK ATASAN, riwayat lama dari Audit_Log LOGIN). Admin & Super Admin; Admin/Super Admin & VACANT tidak ditampilkan.
+- lib/auth.php: akses dicatat saat login dan saat sesi digeser (maks tiap 10 menit, + saat ganti hari); WARM/AGENT_TG tidak dihitung.
+- api.php: require + DSM_ALLOWED.
+- assets/dsm.js v6AksesPanel: kartu, filter Region/RGM/Jabatan, AKUN AKTIF/NONAKTIF/SEMUA, batas 3/7/14 hari, kelompok RGM (awal tertutup), kolom ATASAN, akses terakhir + jam, kotak 14 hari, SALIN GAMBAR (canvas → clipboard, cadangan unduh PNG), DOWNLOAD EXCEL.
+- assets/admin_revision.js grup Pengguna (v=20261221c); panduan-content.js topik a-riwayat-akses.
+- Dites halaman uji CSS asli dengan data contoh; belum dengan data server.

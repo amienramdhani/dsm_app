@@ -230,6 +230,7 @@ function issue_(array $a, string $deviceId = '', ?string $deviceName = null): st
     db_()->prepare('DELETE FROM _sessions WHERE nik = ? AND device_id = ?')->execute([$nik, $deviceId]);
     $token = hash_(uuid_() . uuid_() . now_ms());
     $until = now_ms() + deviceIdleMs_($role, $nik);
+    if (function_exists('aksesTouch_')) aksesTouch_($nik);
     session_put_('SESSION_' . hash_($token), ['nik' => $nik, 'version' => (int) num_($a['VERSI']), 'until' => $until, 'role' => $role, 'deviceId' => $deviceId, 'touched' => now_ms()]);
     return $token;
 }
@@ -245,10 +246,11 @@ function authSession_($token): array {
     if ((int) num_($a['VERSI']) !== (int) $s['version']) fail_('SESI: Silakan masuk kembali. (S6)');
     // Sesi berjalan (sliding): selama masih aktif, batas waktu digeser maju. Ditahan maks tiap 10 menit biar hemat query.
     $now = now_ms();
-    if (!isset($s['touched']) || $now - (int) $s['touched'] > DEVICE_TOUCH_MS) {
+    if (!isset($s['touched']) || $now - (int) $s['touched'] > DEVICE_TOUCH_MS || gmdate('Ymd', intdiv((int) $s['touched'], 1000) + 25200) !== gmdate('Ymd', intdiv($now, 1000) + 25200)) { // 21 Des 2026: + ganti hari, untuk riwayat akses
         $s['until'] = $now + deviceIdleMs_((string) ($s['role'] ?? ''), (string) ($s['nik'] ?? '')); $s['touched'] = $now;
         session_put_($key, $s);
         if (!empty($s['deviceId'])) deviceTouch_((string) $s['nik'], (string) $s['deviceId']);
+        if (empty($s['warm']) && !in_array((string) ($s['deviceId'] ?? ''), ['WARM', 'AGENT_TG'], true) && function_exists('aksesTouch_')) aksesTouch_((string) $s['nik']);
     }
     return ['key' => $key, 's' => $s, 'a' => $a];
 }

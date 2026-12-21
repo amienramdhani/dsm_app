@@ -27,7 +27,7 @@ const GROUPS=[
  ['md','Master Data','#6D3FD8','🗂️','Master, kalender, publikasi',[
   ['SERING DIPAKAI',[T(/^download & upload master/i,'massal upload download bulk master dealer customer product sales target kpi region'),T(/bulk master/i,'massal upload download master'),T(/download data master/i,'download working file master'),T(/cek kesehatan/i,'health error master'),T(/^master & kebijakan/i,'publish kebijakan terbitkan publikasi',{name:'Publikasi Master'})]],
   ['KALENDER & FORM ORDER',[T(/hari libur/i,'kalender libur cuti'),T(/badan usaha/i,'order pt cv form order')]]]],
- ['u','Pengguna & Akses','#2B7BE0','👤','Akun, PIN, izin',[['',[T(/akun pengguna/i,'user login pin role'),T(/tambah user/i,'user massal'),T(/keamanan akun/i,'security pin 2fa sesi'),T(/penugasan telemarketing/i,'telemarketing follow up telepon'),T(/hak export/i,'download izin export')]]]],
+ ['u','Pengguna & Akses','#2B7BE0','👤','Akun, PIN, izin',[['',[T(/akun pengguna/i,'user login pin role'),T(/tambah user/i,'user massal'),T(/keamanan akun/i,'security pin 2fa sesi'),T(/riwayat akses/i,'akses login aktif tidak akses'),T(/penugasan telemarketing/i,'telemarketing follow up telepon'),T(/hak export/i,'download izin export')]]]],
  ['s','Sistem','#6F7B8E','⚙️','Telegram, backup & log',[
   ['TELEGRAM',[T(/sambungan telegram|telegram/i,'bot notif telegram'),T(/notifikasi khusus/i,'push pesan notifikasi')]],
   ['DATA & PENYIMPANAN',[T(/autobackup|backup/i,'cadangan backup'),T(/status sync/i,'sinkron sync'),T(/kunci periode/i,'lock bulan final tutup periode')]],
