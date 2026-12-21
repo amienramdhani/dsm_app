@@ -926,3 +926,4 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - 21 Des 11.30: Kelengkapan Data per Brand dipasang (api_export2.php, api.php, dsm.js, admin_revision.js, searchable.js). Belum dikirim Amien.
 - Patokan kirim Amien terbaru: **Update 21 Des 11.20** (ditulis user '12 Des 11.20'), s.d. commit a9b2b5b. Tidak ada perubahan tertunda.
 - 21 Des: latar default jadi Abu Polos (ui_prefs.js). Belum dikirim Amien.
+- Patokan kirim Amien terbaru: **Update 21 Des 11.25** (s.d. commit 6dc24fc). Tidak ada perubahan tertunda.
