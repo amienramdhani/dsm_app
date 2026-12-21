@@ -1807,3 +1807,7 @@ Validation:
 ## 2026-12-21 · Fix Riwayat Akses tidak tercatat
 - Penyebab: sebagian besar permintaan dilayani cache di api.php (fungsi & authSession_ tidak terpanggil), jadi akses hanya tercatat saat login.
 - api.php: sebelum cache, catat akses dari sesi token (aksesHit_). lib/api_akses.php: aksesHit_ (baca last_ms hari ini, tulis bila > 10 menit).
+
+## 2026-12-21 · Riwayat Akses: kotak ikut 3/7/14 hari, mulai 21 Des
+- lib/api_akses.php: log LOGIN lama tidak dipakai; AKSES_START=2026-12-21; kirim start.
+- assets/dsm.js v6AksesPanel: jumlah kotak & HARI AKSES ikut pilihan 3/7/14, hari sebelum 21 Des = kotak putih putus-putus (belum tercatat), status BELUM AKSES bila belum membuka sejak 21 Des & pencatatan belum sepanjang batas; chip TIDAK AKSES hanya yang benar-benar tidak akses; JARANG = akses < separuh hari tercatat. Gambar & Excel ikut. panduan-content.js.

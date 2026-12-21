@@ -934,3 +934,4 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - 21 Des 16.10: Riwayat Akses Pengguna dipasang. Belum dikirim Amien.
 - Patokan kirim Amien terbaru: **Update 21 Des 16.10** (s.d. commit fbb219f). Tidak ada perubahan tertunda.
 - 21 Des 17.00: fix riwayat akses (api.php, lib/api_akses.php). Belum dikirim Amien.
+- 21 Des 17.15: Riwayat Akses kotak ikut 3/7/14 + mulai 21 Des. Belum dikirim Amien.
