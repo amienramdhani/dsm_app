@@ -598,8 +598,8 @@ function transferRows_(array $rows, array $db, array $u, bool $skipSame = false)
         $checkBrands=$brand==='ALL'?$brands:[$brand]; $olds=[];
         foreach($checkBrands as $b){$o=dealerBrandOwner_($db,$dealer,$b,$date,$idx);if($o['nik']==='')continue;if(!dbaCanManageNik_($u,$db,$o['nik']))fail_('Baris '.($i+2).': PIC sumber '.$b.' di luar kewenangan.');$olds[$b]=$o;}
         if(!$olds) fail_('Baris '.($i+2).': PIC saat ini tidak ditemukan.');
-        // 8 Des 2026: brand yang (pada tanggal efektif ATAU hari ini) sudah dipegang sales tujuan dianggap SUDAH SESUAI → dilewati, bukan ditolak.
-        $todo=[];foreach($olds as $b=>$o){$now=$date===$today?$o:dealerBrandOwner_($db,$dealer,$b,$today,$idx);if($o['nik']!==$nik&&$now['nik']!==$nik)$todo[$b]=$o;}
+        // 8 Des 2026 (diubah 21 Des: hanya tanggal efektif): brand yang sudah dipegang sales tujuan dianggap SUDAH SESUAI → dilewati, bukan ditolak.
+        $todo=[];foreach($olds as $b=>$o){if($o['nik']!==$nik)$todo[$b]=$o;} // 21 Des 2026: sales tujuan sudah pemilik HARI INI tapi belum pada tanggal efektif = mundurkan tanggal (master telat), tidak dilewati
         $defOk=$brand!=='ALL'||dbaMasterNik_($db,$dealer)===$nik;
         if(!$todo&&$defOk){ if($skipSame) continue; fail_('SUDAH SESUAI: '.$dealer.' · '.$brand.' sudah dipegang '.$nik.'.'); }
         if($todo){$olds=$todo;$checkBrands=array_keys($todo);}else $checkBrands=[]; // ALL: brand sudah sesuai semua, tinggal default
