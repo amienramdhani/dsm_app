@@ -937,3 +937,5 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - 21 Des 17.15: Riwayat Akses kotak ikut 3/7/14 + mulai 21 Des. Belum dikirim Amien.
 - Patokan kirim Amien terbaru: **Update 21 Des 17.05** (s.d. commit 09df3f2). Tidak ada perubahan tertunda.
 - 21 Des 19.50: Riwayat Akses v8 (penggunaan menu) dipasang. Belum dikirim Amien.
+- Patokan kirim Amien terbaru: **Update 22 Des 08.20** (s.d. commit 6e12d33). Tidak ada perubahan tertunda.
+- 22 Des 08.40: preview gambar + fix HANYA BUKA palsu (dsm.js, api_akses.php). Belum dikirim Amien.

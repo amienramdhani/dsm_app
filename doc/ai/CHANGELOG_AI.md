@@ -1818,3 +1818,7 @@ Validation:
 - assets/dsm.js: pencatat penggunaan (durasi aktif = tampil + input < 60 dtk, aksi ulik = klik/ubah di #view, kirim tiap 60 dtk & saat disembunyikan); aksesMount (panel): kolom DURASI AKTIF, RATA-RATA AKSES / HARI, MENU PALING SERING, AKSI ULIK, status HANYA BUKA (< 10 mnt sebagian besar hari), kartu HANYA BUKA, rincian 1 orang (7 hari, urutan hari ini, ringkasan per menu), SALIN GAMBAR gabungan (tabel + durasi per menu), SALIN GAMBAR RINCIAN, Excel.
 - assets/tim_v2.js: tab AKSES TIM (RGM, Head of Sales, COO, CCO, BOD, Admin, Super Admin).
 - panduan-content.js diperbarui. Dites halaman uji CSS asli dengan data contoh; belum dengan data server.
+
+## 2026-12-22 · Riwayat Akses: preview gambar + fix HANYA BUKA palsu
+- assets/dsm.js: setelah SALIN GAMBAR / SALIN GAMBAR RINCIAN tampil PREVIEW GAMBAR (bisa digeser, TUTUP PREVIEW). Hari dinilai ungu/HANYA BUKA hanya bila orang itu punya data penggunaan menu di hari itu (akses dari versi lama/belum terkirim tidak dianggap < 10 mnt).
+- lib/api_akses.php: pakaiStart null bila belum ada data.

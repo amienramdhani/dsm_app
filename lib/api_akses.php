@@ -82,5 +82,5 @@ function apiAksesRiwayat($token, $days = 14) {
             'asm' => $asm ? (string) $asm['nama'] : '', 'atasan' => (string) (($by[(string) ($p['atasan'] ?? '')]['nama'] ?? '') ?: ''), 'rgm' => $rgm ? (string) $rgm['nama'] : '', 'off' => isset($off[$nik]),
             'd' => array_map(fn($d) => isset($acc[$nik][$d]) ? 1 : 0, $list), 'last' => $last[$nik] ?? null,
             'sec' => array_map(fn($d) => (int) ($pk[$nik]['d'][$d] ?? 0), $list), 'menu' => js_obj($pk[$nik]['m'] ?? []), 'aksi' => js_obj($pk[$nik]['a'] ?? [])]; }
-    return ['days' => $list, 'start' => AKSES_START, 'pakaiStart' => $ps ?: $today, 'menus' => PAKAI_MENU, 'scope' => $ok === null ? 'ALL' : 'TEAM', 'me' => (string) $u['nama'], 'rows' => $rows];
+    return ['days' => $list, 'start' => AKSES_START, 'pakaiStart' => $ps ?: null, 'menus' => PAKAI_MENU, 'scope' => $ok === null ? 'ALL' : 'TEAM', 'me' => (string) $u['nama'], 'rows' => $rows];
 }
