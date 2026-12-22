@@ -939,3 +939,6 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - 21 Des 19.50: Riwayat Akses v8 (penggunaan menu) dipasang. Belum dikirim Amien.
 - Patokan kirim Amien terbaru: **Update 22 Des 08.20** (s.d. commit 6e12d33). Tidak ada perubahan tertunda.
 - 22 Des 08.40: preview gambar + fix HANYA BUKA palsu (dsm.js, api_akses.php). Belum dikirim Amien.
+- Patokan kirim Amien terbaru: **Update 22 Des 08.40** (s.d. commit 2620b43). Tidak ada perubahan tertunda.
+- 22 Des 09.30: Atur KPI label ikut metrik + peringatan (dsm.js). Belum dikirim Amien.
+- 22 Des 09.35: fix filter Big Region Rincian KPI Tim (dsm.js). Belum dikirim Amien.

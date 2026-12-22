@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · Atur KPI · Label ikut metrik</title><style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}body{margin:0;background:#EEF2F7;color:#1b2733;padding:18px}
+h1{font-size:15px;margin:0 0 4px}.sub{font-size:11px;color:#5B6B7A;margin:0 0 14px}.box{background:#fff;border:1px solid #d3dae3;border-radius:10px;padding:14px;margin-bottom:16px}
+.lbl{font-size:10px;font-weight:700;color:#fff;background:#64748b;display:inline-block;padding:3px 8px;border-radius:4px;margin-bottom:8px}.lbl.n{background:#12866A}
+table{border-collapse:collapse;width:100%;font-size:11px}th{background:#E6EBF1;font-size:10px;font-weight:700;text-align:left;padding:5px 8px;border:1px solid #d9e0e8;white-space:nowrap}td{padding:4px 8px;border:1px solid #e3e8ee;vertical-align:top}
+select,input{height:32px;border:1px solid #d3dae3;border-radius:6px;padding:0 8px;font-size:11px;width:100%}input.n{width:60px;text-align:right}
+tr.warn td{background:#FFF8E6}.wb{display:flex;gap:6px;align-items:center;margin-top:4px;font-size:10px;color:#8a5a00;font-weight:600}
+.btn{height:26px;border:1px solid #E0A100;background:#fff;border-radius:6px;padding:0 8px;font-size:10px;font-weight:700;cursor:pointer;color:#8a5a00;white-space:nowrap}
+.ban{background:#FFF6DB;border:1px solid #F3D57A;color:#7a5200;border-radius:6px;padding:8px 10px;font-size:11px;margin-bottom:8px;display:flex;gap:8px;align-items:center}.ban .btn{margin-left:auto}
+.ok{font-size:10px;color:#12866A;margin-top:4px}.leg{font-size:9.5px;color:#5B6B7A;margin-top:8px}
+.ex{display:inline-block;font-size:10px;color:#475569;background:#EEF2F7;border-radius:4px;padding:1px 6px}
+</style></head><body>
+<h1>Admin › Atur KPI · level ASM · RIAU · Desember 2026</h1><p class="sub">Usulan: label indikator ikut berubah saat METRIK/BRAND diganti, dan peringatan kalau label tidak cocok dengan metriknya. Coba ganti METRIK di baris mana pun.</p>
+<div class="box"><span class="lbl">SEKARANG</span>
+<table><tr><th>METRIK</th><th>BRAND</th><th>BOBOT %</th><th>MIN %</th><th>MAKS %</th><th>LABEL</th></tr>
+<tr><td><select><option>Dealer Activation</option></select></td><td><select><option>TECNO</option></select></td><td><input class="n" value="15"></td><td><input class="n" value="60"></td><td><input class="n" value="120"></td><td><input value="Dealer Recovery TECNO"></td></tr></table>
+<div class="leg">Metrik sudah Dealer Activation, label masih "Dealer Recovery TECNO" → di KPI tampil sebagai Recovery, angkanya punya Activation.</div></div>
+<div class="box"><span class="lbl n">USULAN</span>
+<div class="ban" id="ban"></div>
+<table><thead><tr><th style="width:170px">METRIK</th><th style="width:110px">BRAND</th><th>BOBOT %</th><th>MIN %</th><th>MAKS %</th><th>LABEL</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="leg">LABEL KOSONG = OTOMATIS (nama metrik + brand) · LABEL OTOMATIS IKUT BERUBAH SAAT METRIK/BRAND DIGANTI · LABEL BUATAN SENDIRI TIDAK DIUBAH, TAPI DIBERI PERINGATAN KALAU MENYEBUT METRIK LAIN · TOMBOL SIMPAN TETAP BISA DIPAKAI</div></div>
+<script>
+const MT={QTY:'ST',DA:'DA',NOO:'NOO',RECOVERY:'Dealer Recovery',REACTIVATION:'Dealer Reactivation',ACTIVATION:'Dealer Activation',RETENTION:'Dealer Retention'};
+const R=[{m:'QTY',b:'ALL',w:50,mn:0,l:'ST TECNO ALL TYPE'},{m:'REACTIVATION',b:'TECNO',w:15,mn:60,l:''},{m:'ACTIVATION',b:'TECNO',w:15,mn:60,l:'Dealer Recovery TECNO'},{m:'RECOVERY',b:'TECNO',w:10,mn:0,l:'Dealer Recovery TECNO'}];
+const auto=r=>MT[r.m]+' '+(r.b==='ALL'?'ALL':r.b);
+const KW=['RECOVERY','REACTIVATION','ACTIVATION','RETENTION'];
+const bad=r=>{if(!r.l)return null;const L=r.l.toUpperCase();const hit=KW.filter(k=>new RegExp('\\b'+k+'\\b').test(L));if(KW.includes(r.m))return hit.length&&!hit.includes(r.m)?hit[0]:null;return hit.length?hit[0]:null};
+function draw(){const B=R.map((r,i)=>[r,i]).filter(([r])=>bad(r));
+ document.getElementById('ban').style.display=B.length?'':'none';document.getElementById('ban').innerHTML=`⚠ ${B.length} indikator labelnya menyebut metrik lain. Di KPI akan tampil dengan nama yang salah.<button class="btn" id="fixAll">PAKAI LABEL OTOMATIS (${B.length})</button>`;
+ document.getElementById('tb').innerHTML=R.map((r,i)=>{const x=bad(r);return `<tr class="${x?'warn':''}"><td><select data-i="${i}" data-k="m">${Object.keys(MT).map(k=>`<option value="${k}"${k===r.m?' selected':''}>${MT[k]}</option>`).join('')}</select></td><td><select data-i="${i}" data-k="b">${['ALL','TECNO','MOTOPAD','VILLAON'].map(k=>`<option${k===r.b?' selected':''}>${k}</option>`).join('')}</select></td><td><input class="n" value="${r.w}"></td><td><input class="n" value="${r.mn}"></td><td><input class="n" value="120"></td><td><input data-i="${i}" data-k="l" value="${r.l}" placeholder="otomatis: ${auto(r)}">${x?`<div class="wb">⚠ Label menyebut ${MT[x]}, metriknya ${MT[r.m]} <button class="btn" data-fix="${i}">PAKAI "${auto(r)}"</button></div>`:r.l?'':`<div class="ok">otomatis: ${auto(r)}</div>`}</td></tr>`}).join('');
+ const fa=document.getElementById('fixAll');if(fa)fa.onclick=()=>{B.forEach(([r])=>r.l='');draw()}}
+document.getElementById('tb').onchange=e=>{const t=e.target,i=+t.dataset.i,k=t.dataset.k;if(isNaN(i))return;const r=R[i],old=auto(r);if(k==='m')r.m=t.value;if(k==='b')r.b=t.value;if(k==='l')r.l=t.value;if((k==='m'||k==='b')&&r.l===old)r.l='';draw()};
+document.getElementById('tb').onclick=e=>{const b=e.target.closest('[data-fix]');if(b){R[+b.dataset.fix].l='';draw()}};
+draw();
+</script></body></html>

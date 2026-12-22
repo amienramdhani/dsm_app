@@ -1822,3 +1822,10 @@ Validation:
 ## 2026-12-22 · Riwayat Akses: preview gambar + fix HANYA BUKA palsu
 - assets/dsm.js: setelah SALIN GAMBAR / SALIN GAMBAR RINCIAN tampil PREVIEW GAMBAR (bisa digeser, TUTUP PREVIEW). Hari dinilai ungu/HANYA BUKA hanya bila orang itu punya data penggunaan menu di hari itu (akses dari versi lama/belum terkirim tidak dianggap < 10 mnt).
 - lib/api_akses.php: pakaiStart null bila belum ada data.
+
+## 2026-12-22 · Atur KPI: label ikut metrik + peringatan (mockup dsm-atur-kpi-label)
+- assets/dsm.js: v6KAutoLbl, v6KLblBad, v6KLabelWarn (dipanggil di v6KEditor). Ganti METRIK/BRAND: label yang sama dengan label otomatis lama dikosongkan (jadi otomatis). Label yang menyebut metrik lain (Recovery/Reactivation/Activation/Retention/IDDLE): baris kuning + tombol PAKAI "label otomatis", banner di atas tabel + PAKAI LABEL OTOMATIS (N). Peringatan diperbarui saat label selesai diketik tanpa menggambar ulang tabel (Tab/panah & posisi scroll tetap). Simpan tidak diblokir.
+- Logika dicek dengan uji node; tampilan editor belum dirender dengan data asli.
+
+## 2026-12-22 · Fix KPI › Rincian KPI Tim: filter Big Region
+- assets/dsm.js: filter Big Region dulu hanya menyaring akar pohon (RGM/ASM teratas) berdasarkan region si akar, sehingga ASM/Sales di region lain di bawah RGM yang sama hilang atau malah ikut tampil. Sekarang disaring per orang (ASM & Sales sesuai region masing-masing); daftar Big Region diambil dari semua orang di pohon.
