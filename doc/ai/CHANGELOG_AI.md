@@ -1832,3 +1832,9 @@ Validation:
 
 ## 2026-12-22 · Papan Peringkat: sembunyikan Sales nonaktif & VACANT
 - lib/api_main.php apiRank: Sales berakun NONAKTIF (isInactiveSales_) dan VACANT dilewati (dulu VACANT tampil di bawah tanpa peringkat, nonaktif tetap tampil).
+
+## 2026-12-22 · Riwayat Akses: status DURASI BELUM TERCATAT
+- assets/dsm.js: orang yang akses tapi tidak punya data penggunaan menu di periode tampil (aplikasi versi lama/belum dibuka ulang) diberi status DURASI BELUM TERCATAT (bukan RUTIN), total durasi '−'. Rata-rata akses/hari dibagi hari yang punya data durasi saja (dulu dibagi semua hari akses).
+
+## 2026-12-22 · Pertumbuhan per Type: 1 varian tetap bisa dibuka
+- assets/dsm.js: type dengan 1 varian (nama varian beda dari model, mis. RAM/storage) sekarang juga bisa dibuka ▸ untuk melihat variannya. Type tanpa info varian tetap baris biasa.
