@@ -1841,3 +1841,7 @@ Validation:
 
 ## 2026-12-22 · DOS: KONDISI DEALER–TYPE selalu 0 di tampilan lebar
 - lib/api_export2.php apiDos: tampilan WIDE (desktop, per brand/type lebar) kembali lebih awal tanpa statusCount, jadi kartu KONDISI DEALER–TYPE 0 semua. Sekarang statusCount dihitung dari pasangan dealer–type yang sama sebelum dirangkum.
+
+## 2026-12-22 · Riwayat Akses: kolom ANALISA, PERINGKAT, LAINNYA
+- lib/api_akses.php PAKAI_MENU + ANALISA, PERINGKAT; assets/dsm.js: menu lain (Panduan, AI, Export, dst.) digabung kolom LAINNYA di tabel/gambar/Excel (rincian per orang tetap nama aslinya); nama halaman lain dipetakan; kolom STATUS di gambar dilebarkan (chip DURASI BELUM TERCATAT tidak keluar kolom). Data ANALISA yang sudah tercatat langsung tampil.
+- 22 Des: PROGRAM & PERINGKAT dikeluarkan dari kolom (masuk LAINNYA).

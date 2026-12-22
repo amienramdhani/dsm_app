@@ -24,7 +24,7 @@ function aksesHit_(string $nik): void {
         if ($l === false || now_ms() - (int) $l > 600000) aksesTouch_($nik); } catch (Throwable $e) {}
 }
 const PAKAI_KEEP_DAYS = 7; // rincian menu disimpan 7 hari; urutan per kunjungan hanya hari ini
-const PAKAI_MENU = ['BERANDA', 'DEALER', 'BRAND', 'TRANSAKSI', 'TIM', 'KPI', 'DOS', 'PROGRAM'];
+const PAKAI_MENU = ['BERANDA', 'DEALER', 'BRAND', 'TRANSAKSI', 'TIM', 'KPI', 'ANALISA', 'DOS']; // menu lain digabung LAINNYA di tampilan
 /** Kirim dari browser: [{m:menu,t:tab,s:startMs,d:detikAktif,a:aksi,o:1 bila baru dibuka}] */
 function apiPakaiLog($token, $items = null) {
     if (!is_array($items) || !$items) return true;
