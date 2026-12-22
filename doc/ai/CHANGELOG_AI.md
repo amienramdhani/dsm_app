@@ -1838,3 +1838,6 @@ Validation:
 
 ## 2026-12-22 · Pertumbuhan per Type: 1 varian tetap bisa dibuka
 - assets/dsm.js: type dengan 1 varian (nama varian beda dari model, mis. RAM/storage) sekarang juga bisa dibuka ▸ untuk melihat variannya. Type tanpa info varian tetap baris biasa.
+
+## 2026-12-22 · DOS: KONDISI DEALER–TYPE selalu 0 di tampilan lebar
+- lib/api_export2.php apiDos: tampilan WIDE (desktop, per brand/type lebar) kembali lebih awal tanpa statusCount, jadi kartu KONDISI DEALER–TYPE 0 semua. Sekarang statusCount dihitung dari pasangan dealer–type yang sama sebelum dirangkum.

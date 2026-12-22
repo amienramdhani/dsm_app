@@ -947,3 +947,5 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - Patokan kirim Amien terbaru: **Update 22 Des 10.40** (s.d. commit ad47009, lib/api_main.php). Tidak ada perubahan tertunda.
 - 22 Des 10.55: status DURASI BELUM TERCATAT + rata-rata dibagi hari berdata (dsm.js). Belum dikirim Amien.
 - 22 Des 11.00: per type 1 varian bisa dibuka (dsm.js). Belum dikirim Amien.
+- Patokan kirim Amien terbaru: **Update 22 Des 10.55** (s.d. commit f24249f). Tidak ada perubahan tertunda.
+- 22 Des 11.10: fix kondisi DOS 0 (lib/api_export2.php). Belum dikirim Amien.
