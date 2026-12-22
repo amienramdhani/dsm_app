@@ -1811,3 +1811,10 @@ Validation:
 ## 2026-12-21 · Riwayat Akses: kotak ikut 3/7/14 hari, mulai 21 Des
 - lib/api_akses.php: log LOGIN lama tidak dipakai; AKSES_START=2026-12-21; kirim start.
 - assets/dsm.js v6AksesPanel: jumlah kotak & HARI AKSES ikut pilihan 3/7/14, hari sebelum 21 Des = kotak putih putus-putus (belum tercatat), status BELUM AKSES bila belum membuka sejak 21 Des & pencatatan belum sepanjang batas; chip TIDAK AKSES hanya yang benar-benar tidak akses; JARANG = akses < separuh hari tercatat. Gambar & Excel ikut. panduan-content.js.
+
+## 2026-12-21 · Riwayat Akses v8: penggunaan menu (mockup dsm-riwayat-akses-v8)
+- lib/api_akses.php: tabel dsm_pakai (nik,tgl,menu,tab,opens,sec,aksi; simpan 7 hari) & dsm_pakai_log (urutan hari ini); apiPakaiLog (kirim dari browser, demo/warm/agent diabaikan); aksesScope_ (RGM ke atas: tim lewat rantai ATASAN; Admin/Super Admin semua); apiAksesRincian; apiAksesRiwayat + sec/menu/aksi per hari, pakaiStart, menus, scope.
+- api.php: DSM_ALLOWED + apiAksesRincian, apiPakaiLog.
+- assets/dsm.js: pencatat penggunaan (durasi aktif = tampil + input < 60 dtk, aksi ulik = klik/ubah di #view, kirim tiap 60 dtk & saat disembunyikan); aksesMount (panel): kolom DURASI AKTIF, RATA-RATA AKSES / HARI, MENU PALING SERING, AKSI ULIK, status HANYA BUKA (< 10 mnt sebagian besar hari), kartu HANYA BUKA, rincian 1 orang (7 hari, urutan hari ini, ringkasan per menu), SALIN GAMBAR gabungan (tabel + durasi per menu), SALIN GAMBAR RINCIAN, Excel.
+- assets/tim_v2.js: tab AKSES TIM (RGM, Head of Sales, COO, CCO, BOD, Admin, Super Admin).
+- panduan-content.js diperbarui. Dites halaman uji CSS asli dengan data contoh; belum dengan data server.

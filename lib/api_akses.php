@@ -6,6 +6,8 @@ declare(strict_types=1);
 const AKSES_START = '2026-12-21'; // 21 Des 2026: hitungan mulai hari pencatatan akses; log login lama diabaikan
 function aksesSchema_(): void {
     static $done = false; if ($done) return; $done = true;
+    db_()->exec("CREATE TABLE IF NOT EXISTS dsm_pakai (nik VARCHAR(100) NOT NULL, tgl DATE NOT NULL, menu VARCHAR(40) NOT NULL, tab VARCHAR(60) NOT NULL DEFAULT '', opens INT NOT NULL DEFAULT 0, sec INT NOT NULL DEFAULT 0, aksi INT NOT NULL DEFAULT 0, PRIMARY KEY (nik, tgl, menu, tab)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    db_()->exec("CREATE TABLE IF NOT EXISTS dsm_pakai_log (id BIGINT NOT NULL AUTO_INCREMENT, nik VARCHAR(100) NOT NULL, tgl DATE NOT NULL, ms BIGINT NOT NULL, menu VARCHAR(40) NOT NULL, tab VARCHAR(60) NOT NULL DEFAULT '', sec INT NOT NULL DEFAULT 0, aksi INT NOT NULL DEFAULT 0, PRIMARY KEY (id), KEY k_nt (nik, tgl)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     db_()->exec("CREATE TABLE IF NOT EXISTS dsm_akses (nik VARCHAR(100) NOT NULL, tgl DATE NOT NULL, first_ms BIGINT NOT NULL, last_ms BIGINT NOT NULL, hits INT NOT NULL DEFAULT 1, PRIMARY KEY (nik, tgl)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 /** Catat akses (dipanggil dari login & sesi berjalan). Tidak boleh menggagalkan request. */
@@ -21,8 +23,45 @@ function aksesHit_(string $nik): void {
     try { aksesSchema_(); $q = db_()->prepare('SELECT last_ms FROM dsm_akses WHERE nik=? AND tgl=?'); $q->execute([$nik, jkt_date('Y-m-d')]); $l = $q->fetchColumn();
         if ($l === false || now_ms() - (int) $l > 600000) aksesTouch_($nik); } catch (Throwable $e) {}
 }
+const PAKAI_KEEP_DAYS = 7; // rincian menu disimpan 7 hari; urutan per kunjungan hanya hari ini
+const PAKAI_MENU = ['BERANDA', 'DEALER', 'BRAND', 'TRANSAKSI', 'TIM', 'KPI', 'DOS', 'PROGRAM'];
+/** Kirim dari browser: [{m:menu,t:tab,s:startMs,d:detikAktif,a:aksi,o:1 bila baru dibuka}] */
+function apiPakaiLog($token, $items = null) {
+    if (!is_array($items) || !$items) return true;
+    $auth = authSession_($token); $s = $auth['s'];
+    if (!empty($s['demoNik']) || !empty($s['warm']) || !empty($s['agent'])) return true;
+    $nik = (string) $s['nik']; aksesSchema_(); $pdo = db_(); $today = jkt_date('Y-m-d'); $n = 0;
+    $up = $pdo->prepare('INSERT INTO dsm_pakai (nik,tgl,menu,tab,opens,sec,aksi) VALUES (?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE opens=opens+VALUES(opens), sec=sec+VALUES(sec), aksi=aksi+VALUES(aksi)');
+    $lg = $pdo->prepare('INSERT INTO dsm_pakai_log (nik,tgl,ms,menu,tab,sec,aksi) VALUES (?,?,?,?,?,?,?)');
+    foreach (array_slice($items, 0, 60) as $it) { if (!is_array($it)) continue;
+        $m = mb_substr(js_upper(trim((string) ($it['m'] ?? ''))), 0, 40); $t = mb_substr(js_upper(trim((string) ($it['t'] ?? ''))), 0, 60); if ($m === '') continue;
+        $sec = max(0, min(3600, (int) ($it['d'] ?? 0))); $ak = max(0, min(500, (int) ($it['a'] ?? 0))); $op = !empty($it['o']) ? 1 : 0; $ms = (int) ($it['s'] ?? now_ms());
+        if (!$sec && !$op && !$ak) continue;
+        $tg = gmdate('Y-m-d', intdiv($ms, 1000) + 25200); if ($tg > $today || $tg < date('Y-m-d', strtotime($today . ' -1 day'))) $tg = $today;
+        $up->execute([$nik, $tg, $m, $t, $op, $sec, $ak]); if ($tg === $today) $lg->execute([$nik, $tg, $ms, $m, $t, $sec, $ak]); $n++; }
+    if ($n && random_int(1, 50) === 1) { $pdo->prepare('DELETE FROM dsm_pakai WHERE tgl < ?')->execute([date('Y-m-d', strtotime($today . ' -' . (PAKAI_KEEP_DAYS + 7) . ' day'))]); $pdo->prepare('DELETE FROM dsm_pakai_log WHERE tgl < ?')->execute([$today]); }
+    return true;
+}
+/** RGM ke atas: tim sendiri (rantai ATASAN); Admin & Super Admin: semua. */
+function aksesScope_(array $db, $token): array {
+    $u = guard_($token, false, false, $db); $role = js_upper((string) ($u['role'] ?? ''));
+    if (in_array($role, ['ADMIN', 'SUPER ADMIN'], true)) return [$u, null];
+    if (PortalCore::LEVEL[$role] ?? 0) { if ((PortalCore::LEVEL[$role] ?? 0) < 3) fail_('Riwayat akses hanya untuk RGM ke atas.'); } else fail_('Riwayat akses hanya untuk RGM ke atas.');
+    $by = []; foreach ($db['meta']['people'] ?? [] as $p) $by[(string) $p['nik']] = $p; $me = (string) $u['nik']; $ok = [];
+    foreach ($by as $nik => $p) { $seen = []; $q = $by[(string) ($p['atasan'] ?? '')] ?? null; while ($q && !isset($seen[$q['nik']])) { $seen[$q['nik']] = 1; if ((string) $q['nik'] === $me) { $ok[$nik] = 1; break; } $q = $by[(string) ($q['atasan'] ?? '')] ?? null; } }
+    return [$u, $ok];
+}
+function apiAksesRincian($token, $nik = null) {
+    $db = snapshot_(); [, $ok] = aksesScope_($db, $token); $nik = (string) $nik; if ($ok !== null && !isset($ok[$nik])) fail_('Di luar cakupan Anda.');
+    aksesSchema_(); $today = jkt_date('Y-m-d'); $from = date('Y-m-d', strtotime($today . ' -' . (PAKAI_KEEP_DAYS - 1) . ' day'));
+    $q = db_()->prepare('SELECT tgl, menu, tab, opens, sec, aksi FROM dsm_pakai WHERE nik=? AND tgl>=? ORDER BY tgl, sec DESC'); $q->execute([$nik, $from]);
+    $days = []; foreach ($q->fetchAll(PDO::FETCH_NUM) as [$d, $m, $t, $o, $sc, $a]) $days[$d][] = [$m, $t, (int) $o, (int) $sc, (int) $a];
+    $q = db_()->prepare('SELECT ms, menu, tab, sec, aksi FROM dsm_pakai_log WHERE nik=? AND tgl=? ORDER BY ms'); $q->execute([$nik, $today]);
+    $log = array_map(fn($r) => [(int) $r[0], $r[1], $r[2], (int) $r[3], (int) $r[4]], $q->fetchAll(PDO::FETCH_NUM));
+    return ['from' => $from, 'today' => $today, 'days' => js_obj($days), 'log' => $log];
+}
 function apiAksesRiwayat($token, $days = 14) {
-    $db = snapshot_(); $u = adminGuard_($token, $db); aksesSchema_();
+    $db = snapshot_(); [$u, $ok] = aksesScope_($db, $token); aksesSchema_();
     $days = max(7, min(60, (int) $days)); $today = jkt_date('Y-m-d');
     $from = date('Y-m-d', strtotime($today . ' -' . ($days - 1) . ' day')); $list = [];
     for ($t = strtotime($from); count($list) < $days; $t += 86400) $list[] = date('Y-m-d', $t);
@@ -30,13 +69,18 @@ function apiAksesRiwayat($token, $days = 14) {
     $q = db_()->prepare('SELECT nik, tgl, last_ms FROM dsm_akses WHERE tgl >= ? AND tgl >= ?'); $q->execute([$from, AKSES_START]);
     foreach ($q->fetchAll(PDO::FETCH_NUM) as [$n, $d, $ms]) { $acc[$n][$d] = 1; if ((int) $ms > ($last[$n] ?? 0)) $last[$n] = (int) $ms; }
     $q = db_()->prepare('SELECT nik, MAX(last_ms) FROM dsm_akses WHERE tgl >= ? GROUP BY nik'); $q->execute([AKSES_START]); foreach ($q->fetchAll(PDO::FETCH_NUM) as [$n, $ms]) if ((int) $ms > ($last[$n] ?? 0)) $last[$n] = (int) $ms;
+    $pk = []; $q = db_()->prepare('SELECT nik, tgl, menu, SUM(opens), SUM(sec), SUM(aksi) FROM dsm_pakai WHERE tgl >= ? GROUP BY nik, tgl, menu'); $q->execute([$from]);
+    foreach ($q->fetchAll(PDO::FETCH_NUM) as [$n, $d, $m, $o, $sc, $a]) { $pk[$n]['d'][$d] = ($pk[$n]['d'][$d] ?? 0) + (int) $sc; $pk[$n]['m'][$d][$m] = [(int) $o, (int) $sc]; $pk[$n]['a'][$d] = ($pk[$n]['a'][$d] ?? 0) + (int) $a; }
+    $ps = db_()->query('SELECT MIN(tgl) FROM dsm_pakai')->fetchColumn();
     $people = $db['meta']['people'] ?? []; $by = []; foreach ($people as $p) $by[(string) $p['nik']] = $p;
     $up = function (string $nik, string $role) use ($by) { $seen = []; $p = $by[$nik] ?? null; while ($p && !isset($seen[$p['nik']])) { $seen[$p['nik']] = 1; if (js_upper((string) ($p['role'] ?? '')) === $role) return $p; $p = $by[(string) ($p['atasan'] ?? '')] ?? null; } return null; };
     $off = acctInactive_(); $hide = ['ADMIN' => 1, 'SUPER ADMIN' => 1]; $rows = [];
     foreach ($people as $p) { $nik = (string) $p['nik']; $role = js_upper((string) ($p['role'] ?? '')); if (isset($hide[$role]) || $nik === '' || stripos($nik, 'VACANT') !== false) continue;
+        if ($ok !== null && !isset($ok[$nik])) continue;
         $asm = $up($nik, 'ASM'); $rgm = $up($nik, 'RGM');
         $rows[] = ['nik' => $nik, 'nama' => (string) ($p['nama'] ?? $nik), 'role' => $role, 'region' => (string) ($p['wilayah'] ?? ''), 'sub' => (string) js_or($p['portfolio'] ?? null, js_or($p['region'] ?? null, '')),
             'asm' => $asm ? (string) $asm['nama'] : '', 'atasan' => (string) (($by[(string) ($p['atasan'] ?? '')]['nama'] ?? '') ?: ''), 'rgm' => $rgm ? (string) $rgm['nama'] : '', 'off' => isset($off[$nik]),
-            'd' => array_map(fn($d) => isset($acc[$nik][$d]) ? 1 : 0, $list), 'last' => $last[$nik] ?? null]; }
-    return ['days' => $list, 'start' => AKSES_START, 'rows' => $rows];
+            'd' => array_map(fn($d) => isset($acc[$nik][$d]) ? 1 : 0, $list), 'last' => $last[$nik] ?? null,
+            'sec' => array_map(fn($d) => (int) ($pk[$nik]['d'][$d] ?? 0), $list), 'menu' => js_obj($pk[$nik]['m'] ?? []), 'aksi' => js_obj($pk[$nik]['a'] ?? [])]; }
+    return ['days' => $list, 'start' => AKSES_START, 'pakaiStart' => $ps ?: $today, 'menus' => PAKAI_MENU, 'scope' => $ok === null ? 'ALL' : 'TEAM', 'me' => (string) $u['nama'], 'rows' => $rows];
 }
