@@ -1829,3 +1829,6 @@ Validation:
 
 ## 2026-12-22 · Fix KPI › Rincian KPI Tim: filter Big Region
 - assets/dsm.js: filter Big Region dulu hanya menyaring akar pohon (RGM/ASM teratas) berdasarkan region si akar, sehingga ASM/Sales di region lain di bawah RGM yang sama hilang atau malah ikut tampil. Sekarang disaring per orang (ASM & Sales sesuai region masing-masing); daftar Big Region diambil dari semua orang di pohon.
+
+## 2026-12-22 · Papan Peringkat: sembunyikan Sales nonaktif & VACANT
+- lib/api_main.php apiRank: Sales berakun NONAKTIF (isInactiveSales_) dan VACANT dilewati (dulu VACANT tampil di bawah tanpa peringkat, nonaktif tetap tampil).

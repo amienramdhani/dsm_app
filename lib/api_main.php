@@ -275,6 +275,8 @@ function apiRank($token, $period, $national, $level = null) {
     $rows = [];
     foreach ($db['meta']['people'] as $p) {
         if ($p['role'] !== $level || $p['nik'] === '-' || !($national || isset($set[(string) $p['nik']]))) continue;
+        // 22 Des 2026: Sales berakun NONAKTIF dan VACANT tidak tampil di Papan Peringkat (sama seperti daftar sales lain).
+        if (isInactiveSales_($p) || preg_match('/^VAC/i', js_str($p['nik'])) || preg_match('/^VACANT\b/i', js_str($p['nama'] ?? ''))) continue;
         $team = $level === 'ASM' ? PortalCore::scope($people, $p['nik']) : [$p['nik']];
         $k = PortalCore::kpi($db, $period, $team, $p['wilayah'] ?? null, $p);
         $ownCut = js_or($source['parts']['ST'][$period][$p['wilayah'] ?? '']['cutoff'] ?? null, null);

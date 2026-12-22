@@ -942,3 +942,5 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - Patokan kirim Amien terbaru: **Update 22 Des 08.40** (s.d. commit 2620b43). Tidak ada perubahan tertunda.
 - 22 Des 09.30: Atur KPI label ikut metrik + peringatan (dsm.js). Belum dikirim Amien.
 - 22 Des 09.35: fix filter Big Region Rincian KPI Tim (dsm.js). Belum dikirim Amien.
+- Patokan kirim Amien terbaru: **Update 22 Des 09.25** (s.d. commit b1aa65b). Tidak ada perubahan tertunda.
+- 22 Des 10.45: Papan Peringkat sembunyikan nonaktif & VACANT (lib/api_main.php). Belum dikirim Amien.
