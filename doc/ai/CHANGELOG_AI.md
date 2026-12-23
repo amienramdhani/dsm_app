@@ -6,6 +6,12 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-23 · Atur KPI: aturan MOD satu baris, dropdown standar (mockup dsm-atur-kpi-mod-v3, "gas")
+- `assets/dsm.js` (`v6KDaRule`, `v6KModPop`, `v6KTy`), `assets/kpi_tabel.css`: MOD BIASA / TYPE WAJIB / PER PROMOTOR beserta type dan jumlah unitnya diatur dari satu tombol; semua baris indikator sama tinggi. Nama brand tidak diulang di nama type (hanya tampilan, data tetap nama lengkap). PER PROMOTOR dikunci kalau brand masih ALL.
+- BRAND, METRIK, FILTER TYPE, ATURAN MOD, REGION memakai gaya dropdown standar DSM (kotak panah abu di kanan).
+- Uji lab: ganti ketiga aturan, simpan, muat ulang; desktop 1616/1366, HP 390.
+- Diketahui, belum diubah (perilaku lama): indikator yang pernah TYPE WAJIB / PER PROMOTOR / FILTER TYPE dan sudah disimpan tetap memakai INDIKATOR_ID sendiri setelah dikembalikan ke MOD BIASA, jadi targetnya tetap di kolom terpisah.
+
 ## 2026-12-23 · Atur KPI dirapikan (mockup dsm-atur-kpi-rgm-v1, user "setuju")
 - `assets/dsm.js`, gaya `kpx*` di `assets/kpi_tabel.css`: KELOMPOK, BRAND, REGION di judul brand (`v6KBlocks`, berlaku untuk semua indikator di bawahnya); satu indikator satu baris, muat di 1366 tanpa geser; KEMBALIKAN KE OTOMATIS jadi tombol ↺ di kotak TARGET; TOTAL BOBOT menempel; kotak pratinjau dihapus. Berlaku untuk RGM, REGION, SUB REGION (Sales dan ASM).
 - Daftar kiri dibagi REGION / RGM / ASM + kolom cari. Pindah tab saat ada isian belum disimpan hanya mengganti daftarnya.
