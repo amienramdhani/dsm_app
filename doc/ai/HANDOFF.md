@@ -1006,3 +1006,8 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - 23 Des 16.00: user bilang baris MOD TYPE WAJIB (dua kotak bertumpuk) di Atur KPI bikin bingung. Mockup: doc/mockup/2026-12-23/dsm-atur-kpi-mod-v2.html (satu tombol ATURAN MOD, semua baris sama tinggi). BELUM dikodekan, tunggu "gas". Hitung kiriman dari 47da342.
 - 23 Des 16.03: user minta dropdown di Atur KPI ikut gaya standar DSM (kotak panah abu di kanan). Mockup terakhir = acuan: doc/mockup/2026-12-23/dsm-atur-kpi-mod-v3.html (menggantikan v2). BELUM dikodekan, tunggu "gas".
 - 23 Des sore: Atur KPI v3 (aturan MOD satu baris, dropdown standar) SELESAI dikodekan. Belum dikirim ke Amien: assets/dsm.js, assets/kpi_tabel.css (hitung dari 47da342).
+- PATOKAN: Update 23 Des 16.30 sudah dikirim ke Amien (2 file, s.d. commit 92bd78e). Kiriman berikutnya dihitung dari 92bd78e.
+- 23 Des 16.44: RINGKASAN SKOR KPI (freeze + VACANT) selesai, belum dikirim ke Amien: assets/dsm.js, assets/kpi_tabel.css (hitung dari 92bd78e).
+- 23 Des 16.47: user minta aktual Program Dealer dipecah per bulan bila periode lintas bulan, buka-tutup. Mockup: doc/mockup/2026-12-23/dsm-program-per-bulan-v1.html (+ PER BULAN dan + PER BRAND, HP di rincian dealer, Excel ikut). BELUM dikodekan, tunggu "gas". Kode: prgActual_/prgCalc1_/prgExportBook_ di lib/api_program.php, hTable/rowSheet di assets/program.js.
+- 23 Des 16.52: user tanya brand per bulan juga. Mockup terakhir = acuan: doc/mockup/2026-12-23/dsm-program-per-bulan-v2.html (menggantikan v1): tiap bulan punya tombol + untuk membuka brand bulan itu. BELUM dikodekan, tunggu "gas".
+- 23 Des sore: Program per bulan v2 SELESAI dikodekan, belum dikirim ke Amien. Kiriman berikutnya dihitung dari 92bd78e (gabung dengan RINGKASAN SKOR KPI).

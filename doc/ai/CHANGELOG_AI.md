@@ -6,6 +6,16 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-23 · Program Dealer: aktual per bulan dan brand per bulan (mockup dsm-program-per-bulan-v2, "gas")
+- `lib/api_program.php`: `prgActual_` ikut mengumpulkan aktual per bulan (dan brand di bulan itu), `months` dikirim hanya bila datanya sudah lebih dari satu bulan (`prgMoList_`); dealer di luar cakupan tidak dikirimi angka. Excel menambah kolom per bulan dan brand per bulan.
+- `assets/program.js`: + PER BULAN, tombol + di tiap bulan, + LIHAT DETAIL AKTUAL jadi + PER BRAND (pilihan diingat per perangkat); keterangan "s.d." bila bulan tidak penuh; HP di rincian dealer. Baris judul kedua menempel tepat di bawah baris pertama (dulu bertumpuk 5px).
+- Uji lab: 40 dealer x 3 target (OMZET, ST, SO): jumlah bulan = aktual, brand = bulan, dan tiap bulan = program yang periodenya bulan itu saja, 0 selisih. Program 3 bulan, tengah bulan, beberapa periode, Excel, RGM/ASM, HP. Belum dengan data asli.
+
+## 2026-12-23 · RINGKASAN SKOR KPI: RATA-RATA TIM menempel, VACANT tanpa jualan disembunyikan
+- `assets/kpi_tabel.css`: baris RATA-RATA TIM dan judul menempel (dulu hanya tabel rincian), nama dan SUB REGION tidak dipotong.
+- `assets/dsm.js` `kpiShow()`: sembunyikan VACANT tanpa jualan dan orang tanpa target & aktual, di ringkasan, tabel rincian per brand, dan daftar HP. Rata-rata/TOTAL tetap dihitung dari semua orang; jumlahnya ditulis "x dari y orang".
+- Uji lab dengan orang buatan: desktop 1440/1366, daftar HP lewat fungsi render, RGM/TM/SALES tanpa error. Belum dengan data asli.
+
 ## 2026-12-23 · Atur KPI: aturan MOD satu baris, dropdown standar (mockup dsm-atur-kpi-mod-v3, "gas")
 - `assets/dsm.js` (`v6KDaRule`, `v6KModPop`, `v6KTy`), `assets/kpi_tabel.css`: MOD BIASA / TYPE WAJIB / PER PROMOTOR beserta type dan jumlah unitnya diatur dari satu tombol; semua baris indikator sama tinggi. Nama brand tidak diulang di nama type (hanya tampilan, data tetap nama lengkap). PER PROMOTOR dikunci kalau brand masih ALL.
 - BRAND, METRIK, FILTER TYPE, ATURAN MOD, REGION memakai gaya dropdown standar DSM (kotak panah abu di kanan).

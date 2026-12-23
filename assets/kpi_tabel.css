@@ -289,3 +289,8 @@ html body .kpxMp .kpxOk{display:block;width:100%;height:32px;border:0;border-rad
 html body #app#app#app#app #v6kBox .kpxSc .kpxBr .kpxSel :is(.ss-in,select.fi:not(.ss-native)){font-weight:700!important}
 @media(min-width:761px){html body #app#app#app#app #v6kBox .kpxSc td.kpxF :is(.ss-in,select.fi:not(.ss-native)){font-size:11px!important;padding-right:25px!important}}
 @media(max-width:760px){html body #app#app .kpxBr{gap:6px}html body #app#app#app#app #v6kBox .kpxSc .kpxAd{padding:0 6px!important}html body #app#app .kpxBw{font-size:10.5px}}
+/* 23 Des 2026: RINGKASAN SKOR KPI: judul dan RATA-RATA TIM menempel, nama tidak dipotong */
+html body #app#app#app#app#app#app table.kcA.kcaSum thead th{position:sticky!important;top:0;z-index:6!important}
+html body #app#app#app#app#app#app table.kcA.kcaSum tbody tr.tot td{position:sticky!important;bottom:0!important;z-index:5;box-shadow:0 -6px 8px -6px #0003}
+html body #app#app#app#app#app#app table.kcA.kcaSum :is(th,td):nth-child(-n+2){max-width:none!important}
+html body #app#app#app#app#app#app table.kcA.kcaSum thead th:nth-child(-n+2){z-index:8!important}html body #app#app#app#app#app#app table.kcA.kcaSum tbody tr.tot td:nth-child(-n+2){z-index:7}
