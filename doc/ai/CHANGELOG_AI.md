@@ -6,6 +6,10 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-23 · Baris KPI SALES sejajar kolom (mockup dsm-asm-kpi-sales-v5)
+- Perbandingan KPI ASM: hanya ASM yang indikatornya berbeda dari tabel yang turun ke bagian kuning, dengan baris judul INDIKATOR KPI SALES per susunan (`kpiSpBlock`); angka lurus dengan TARGET/AKTUAL/% CAPAI/POIN. KPI SALES dengan indikator sama tetap di urutan biasa dengan tanda. Ringkasan dan HP memakai aturan warna yang sama (`kpiSpDiff`). Hitungan tidak berubah.
+- `assets/dsm.js`, `assets/kpi_tabel.css`, `panduan-content.js`. Uji lab desktop & HP.
+
 ## 2026-12-23 · Panel SUMMARY KPI PER BRAND PER REGION (mockup dsm-summary-kpi-brand-region-v2)
 - Baru: `lib/api_kpi_summary.php` (RPC `apiKpiBrandRegion`, ikut cache hasil), `assets/kpi_summary.js`; gaya di `assets/kpi_tabel.css`. Hanya HOS/COO/CCO/BOD/ADMIN/SUPER ADMIN (dicek di server), Admin sesuai region aksesnya, ikut pilihan cakupan.
 - Angka dari `PortalCore::kpi` dengan `$as` = `SET_SALES` / `SET_ASM` (set apa adanya, tanpa KPI Khusus per orang). Indikator Sales dan ASM digabung bila aturannya sama. TOTAL = jumlah region yang punya target; bobot = yang paling banyak dipakai region.

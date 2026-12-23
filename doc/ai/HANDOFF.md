@@ -990,3 +990,7 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - 23 Des 10.07: user minta panel baru SUMMARY KPI PER BRAND PER REGION untuk jabatan di atas RGM (HOS, COO, CCO, BOD, ADMIN, SUPER ADMIN). Mockup: doc/mockup/2026-12-23/dsm-summary-kpi-brand-region-v1.html. BELUM disetujui, BELUM dikodekan, tunggu 'gas'.
 - 23 Des 10.09: user bilang mockup summary KPI 'cocok banget' dan minta indikator Sales DAN ASM masuk. Mockup v2: doc/mockup/2026-12-23/dsm-summary-kpi-brand-region-v2.html (semua indikator Atur KPI, SKOR KPI SALES dan SKOR KPI ASM dipisah). BELUM dikodekan, tunggu 'gas'.
 - 23 Des 10.10: 'gas' untuk summary KPI v2 → SELESAI dikodekan. Belum dikirim ke Amien (hitung dari d396883, gabung dengan cara penilaian ASM dan Riwayat Akses).
+- PATOKAN: Update 23 Des 10.15 sudah dikirim ke Amien (16 file, s.d. commit 69903a9). Kiriman berikutnya dihitung dari 69903a9.
+- 23 Des 10.28: user bilang baris KPI SALES di Perbandingan KPI ASM kurang rapi (angka MOD/RECOVERY tidak sejajar). Mockup: doc/mockup/2026-12-23/dsm-asm-kpi-sales-v4.html (baris judul kecil INDIKATOR KPI SALES, angka lurus dengan kolom). BELUM dikodekan, tunggu 'gas'.
+- 23 Des 10.30: user tidak suka judul kecil di antara RIVENJER dan ARHMAN. Mockup v5: doc/mockup/2026-12-23/dsm-asm-kpi-sales-v5.html (KPI SALES dengan indikator sama = urutan biasa + tanda; kuning di bawah hanya yang indikatornya berbeda). BELUM dikodekan, tunggu 'gas'.
+- 23 Des 10.31: 'gas' untuk mockup v5 → SELESAI dikodekan. Belum dikirim ke Amien (hitung dari 69903a9).
