@@ -9,13 +9,14 @@ let t=0,Q=new Set();const run=()=>{clearTimeout(t);t=setTimeout(()=>{const roots
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)Q.add(n);if(Q.size)run();}).observe(document.documentElement,{childList:true,subtree:true});
 const all=()=>{Q.add(document.documentElement);run();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',all);else all();
 })();
-/* 2026-11-30: desktop: SEMUA dropdown (>= 2 pilihan); HP: daftar panjang (>= 7 pilihan, supaya keyboard tidak muncul untuk pilihan pendek) otomatis bisa diketik untuk mencari (dsmSearchable).
+/* 2026-11-30: desktop: SEMUA dropdown (>= 2 pilihan); HP: semua dropdown (sejak 23 Des 2026), otomatis bisa diketik untuk mencari (dsmSearchable).
    Nilai tetap harus dari daftar. Dropdown pendek (Jenis order, Nominal/%) tetap biasa. Tambah kelas .dsmNoSearch untuk mengecualikan. */
 (function(){
 'use strict';
-function auto(root){root=root||document;if(typeof window.dsmSearchable!=='function')return;root.querySelectorAll('.ss>select.ss-native').forEach(s=>{const i=s.parentNode.querySelector('.ss-in');if(i&&document.activeElement!==i){const l=s.options[s.selectedIndex]?.text||'';if(i.value!==l)i.value=l;}});const sels=root===document?document.querySelectorAll('#app select,#mask select'):[...(root.matches&&root.matches('select')?[root]:[]),...root.querySelectorAll('select')].filter(x=>x.closest('#app,#mask'));sels.forEach(s=>{if(s.dataset.ss||s.multiple||s.size>1||s.disabled||s.classList.contains('dsmNoSearch')||s.closest('.dsmNoSearch')||s.options.length<(window.innerWidth>760?2:7)||s.hasAttribute('data-nodd'))return;if([...s.classList].some(c=>/native/i.test(c))||s.dataset.pp||getComputedStyle(s).opacity==='0')return;const r=s.getBoundingClientRect();if(r.width<40||r.height<14)return;try{window.dsmSearchable(s,'Ketik untuk mencari…');}catch(e){}});}
+function auto(root){root=root||document;if(typeof window.dsmSearchable!=='function')return;root.querySelectorAll('.ss>select.ss-native').forEach(s=>{const i=s.parentNode.querySelector('.ss-in');if(i&&document.activeElement!==i){const l=s.options[s.selectedIndex]?.text||'';if(i.value!==l)i.value=l;}});const sels=root===document?document.querySelectorAll('#app select,#mask select,#v6SheetC select'):[...(root.matches&&root.matches('select')?[root]:[]),...root.querySelectorAll('select')].filter(x=>x.closest('#app,#mask,#v6SheetC'));sels.forEach(s=>{if(s.dataset.ss||s.multiple||s.size>1||s.disabled||s.classList.contains('dsmNoSearch')||s.closest('.dsmNoSearch')||s.options.length<2||s.hasAttribute('data-nodd'))return;if([...s.classList].some(c=>/native/i.test(c))||s.dataset.pp||getComputedStyle(s).opacity==='0')return;const r=s.getBoundingClientRect();if(r.width<40||r.height<14)return;try{window.dsmSearchable(s,'Ketik untuk mencari…');if(window.innerWidth<=760&&s.options.length<7){const i=s.parentNode.querySelector('.ss-in');if(i)i.setAttribute('inputmode','none');}/* 23 Des 2026: HP semua dropdown gaya DSM; pilihan pendek tidak memunculkan keyboard */}catch(e){}});}
 let t=0,Q=new Set();new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&!(n.classList&&(n.classList.contains('ss-list')||n.classList.contains('ss'))))Q.add(n);if(!Q.size)return;clearTimeout(t);t=setTimeout(()=>{const r=[...Q];Q.clear();r.forEach(x=>{if(x.isConnected&&x.querySelectorAll)auto(x);});},120);}).observe(document.documentElement,{childList:true,subtree:true});
 setTimeout(()=>auto(document),300);
+document.addEventListener('click',()=>{if(window.innerWidth<=760)setTimeout(()=>auto(document),120);},true);/* panel FILTER HP yang baru dibuka */
 })();
 /* 2026-11-30: baris TOTAL yang selnya kurang dari jumlah kolom dilengkapi sel kosong,
    supaya saat menempel di bawah tidak ada isi baris lain yang "tembus" di kolom kanan (overlap). */
@@ -65,4 +66,19 @@ setTimeout(()=>pad(document),300);
   addEventListener('scroll',()=>{if(document.querySelector(SEL+',.prg .tpp'))fixAll();},true);addEventListener('resize',fixAll);
   // tutup ceklis yang terbuka bila klik di luar
   document.addEventListener('click',e=>{document.querySelectorAll('details[open]').forEach(d=>{if(d.querySelector(':scope>.historyBrandChoices')&&!d.contains(e.target))d.open=false;});},true);
+})();
+
+/* 23 Des 2026 (mockup dsm-audit-perbaikan-v1 nomor 11): filter wilayah/orang yang pilihannya cuma satu disembunyikan, muncul lagi kalau pilihannya lebih dari satu.
+   Hanya filter halaman (bukan Admin, form isian, atau popup). Selama filter wilayah lain sedang dipakai, keadaannya tidak diubah supaya bar filter tidak loncat. */
+(function(){
+'use strict';
+const RE=/^(big region|region|sub region|rgm|asm|sales|tingkat)$/i,ALLV=/^(all|semua.*|memuat.*|)$/i;
+const name=l=>{for(const n of l.childNodes)if(n.nodeType===3&&n.data.trim())return n.data.trim();const s=l.querySelector(':scope>span:not(.ss)');return s?s.textContent.trim():'';};
+const isAll=o=>!o||o.value===''||ALLV.test(o.value)||/^semua\b/i.test(o.text.trim());
+function run(){let pg='';try{pg=PAGE}catch(e){}if(['admin','transfer','koreksi','tmorder'].includes(pg))return;
+ const L=[];document.querySelectorAll('#view label,#v6SheetC label').forEach(l=>{const s=l.querySelector('select');if(!s||s.multiple||!RE.test(name(l)))return;const f=l.closest('form');if(f&&f.id!=='historyFilters')return;L.push([l,s,l.parentElement]);});
+ L.forEach(([l,s,p])=>{const real=[...s.options].filter(o=>!isAll(o)),used=L.some(x=>x[1]!==s&&x[2]===p&&!/^tingkat$/i.test(name(x[0]))&&!isAll(x[1].options[x[1].selectedIndex]));
+  if(used&&l.dataset.uiOne)return;if([...s.options].some(o=>/^memuat/i.test(o.text)))return;const one=real.length<=1;l.dataset.uiOne=one?'1':'0';l.classList.toggle('uiOneHide',one);if(one)l.style.setProperty('display','none','important');else l.style.removeProperty('display');});}
+let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(run,60);}).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('DOMContentLoaded',run);
 })();

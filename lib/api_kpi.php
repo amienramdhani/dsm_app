@@ -283,6 +283,14 @@ function targetAsmPolicyFor_(array $db, string $period, array $p): array {
     $own = js_filter($all, fn($c) => js_upper(text_($c['region'])) === $sub);
     return $own ?: js_filter($all, fn($c) => $c['region'] === ($p['wilayah'] ?? null));
 }
+/** 23 Des 2026: set KPI ASM hanya mewajibkan target sales yang ASM-nya memang dinilai dengan KPI ASM (aturan sama dengan PortalCore::kpiPolicy).
+ *  ASM dengan pilihan KPI SALES, ASM tanpa tim yang belum diatur, dan sales tanpa ASM: tidak ditagih. */
+function targetUsesAsmSet_(array $db, string $period, ?array $asm): bool {
+    static $memo = []; if (!$asm) return false;
+    $k = $period . '|' . $asm['nik']; if (isset($memo[$k])) return $memo[$k];
+    $pick = PortalCore::asmPick($db['meta'], $period, $asm['nik']);
+    return $memo[$k] = $pick !== null ? $pick === 'ASM' : count(PortalCore::scope($db['meta']['people'], $asm['nik'])) > 1;
+}
 function targetKey_($metric, $brand, $ind): string { return $metric . '|' . $brand . '|' . js_str(js_or($ind, '')); }
 function targetScope_(array $db, array $u, $big, $sub): array {
     $big = js_upper(text_($big)); $sub = js_upper(text_($sub));
@@ -301,11 +309,11 @@ function apiTargetGet($token, $period = null, $big = null, $sub = null) {
     foreach ($ppl as $p) {
         // 9 Des 2026: sales berakun NONAKTIF tidak tampil di Edit Target, kecuali periode ini sudah ada isi targetnya (supaya total ASM tidak berubah diam-diam).
         if (function_exists('isInactiveSales_') && isInactiveSales_($p) && !array_filter($tv[(string) $p['nik']] ?? [], fn($v) => (float) $v != 0.0)) continue; // target 0 = tidak dianggap isi
-        $need = [];
-        foreach (array_merge(targetPolicyFor_($db, $period, $p), targetAsmPolicyFor_($db, $period, $p)) as $c) {
+        $need = []; $a = targetAsm_($db['meta']['people'], $p); $own = targetPolicyFor_($db, $period, $p); $nOwn = count($own); $useAsm = targetUsesAsmSet_($db, $period, $a);
+        foreach (array_values(array_merge($own, targetAsmPolicyFor_($db, $period, $p))) as $i => $c) {
             $k = targetKey_($c['metric'], $c['brand'], $c['indicator'] ?? '');
             if (!isset($cols[$k])) $cols[$k] = ['key' => $k, 'metric' => $c['metric'], 'brand' => $c['brand'], 'indicator' => js_or($c['indicator'] ?? '', ''), 'label' => truthy($c['indicator'] ?? '') ? js_or($c['label'] ?? '', $c['indicator']) : (KPI_METRIC_COL[$c['metric']] . ' ' . $c['brand']), 'types' => js_or($c['types'] ?? null, [])];
-            $need[] = $k;
+            if ($i < $nOwn || $useAsm) $need[] = $k;
         }
         // KPI Khusus: ST dan DA (termasuk DA aturan khusus → kolom KHUSUS otomatis) memakai target reguler di grid ini.
         if (function_exists('kkTargetNeeds_')) foreach (kkTargetNeeds_($period, (string) $p['nik']) as $n) {
@@ -316,7 +324,6 @@ function apiTargetGet($token, $period = null, $big = null, $sub = null) {
         foreach (array_keys($tv[(string) $p['nik']] ?? []) as $k) {
             if (!isset($cols[$k])) { $s = explode('|', $k); $cols[$k] = ['key' => $k, 'metric' => $s[0], 'brand' => $s[1], 'indicator' => $s[2] ?? null, 'label' => js_or($s[2] ?? '', KPI_METRIC_COL[$s[0]] . ' ' . $s[1]), 'extra' => true]; }
         }
-        $a = targetAsm_($db['meta']['people'], $p);
         $rows[] = ['nik' => $p['nik'], 'nama' => $p['nama'], 'vac' => (bool) (preg_match('/^VAC/i', (string) $p['nik']) || preg_match('/^VACANT\b/i', (string) $p['nama'])), 'big' => $p['wilayah'] ?? null, 'sub' => text_(js_or($p['portfolio'] ?? '', $p['region'] ?? '')), 'asm' => $a ? $a['nik'] : '', 'asmNama' => $a ? $a['nama'] : '(tanpa ASM)', 'need' => $need, 'vals' => js_obj($tv[(string) $p['nik']] ?? [])];
     }
     // Target per brand berdiri sendiri: semua brand × metrik bisa diisi walau KPI bulan ini belum diatur.

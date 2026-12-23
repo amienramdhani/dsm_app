@@ -60,6 +60,7 @@ function apiInsentifGet($token, $period = null) {
     $db = snapshot_(); $u = adminGuard_($token, $db); $period = text_($period);
     if (!preg_match('/^\d{4}-\d{2}$/', $period)) $period = jkt_date('Y-m');
     $groups = array_values(array_unique(array_map('js_upper', function_exists('kpiExportGroups_') ? kpiExportGroups_($db, $period) : []))); // nama kelompok disimpan KAPITAL; samakan supaya nominal tersimpan tampil lagi
+    foreach ($db['meta']['asmPolicies'] ?? [] as $x) if (($x['period'] ?? null) === $period) { $g = js_upper(text_($x['group'] ?? null)); if ($g !== '' && !in_array($g, $groups, true)) $groups[] = $g; } // 23 Des 2026: kelompok yang hanya ada di set KPI ASM ikut bisa diisi nominalnya
     $nom = insNominal_($period); foreach ($nom as $j => $byR) foreach ($byR as $r => $byG) foreach ($byG as $g => $_) if (!in_array($g, $groups, true)) $groups[] = $g; // kelompok lama yang sudah ada nominal tetap tampil
     $prev = null; foreach (insPeriods_($db, '') as $p) if (strcmp($p, $period) < 0 && (insNominal_($p) || insSkema_($p))) { $prev = $p; break; }
     return ['period' => $period, 'periods' => insPeriods_($db, $period), 'groups' => array_values($groups), 'regions' => RegionCore::regions($db['meta']), 'editable' => insRegionsFor_($db, $u),

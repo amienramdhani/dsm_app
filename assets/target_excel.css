@@ -48,3 +48,9 @@ html body #app #view #v6tBox .v6tTable .v6tIn{border:1px solid #DDE5EF!important
 html body #app #view #v6tBox .v6tTable .v6tIn:hover,html body #app #view #v6tBox .v6tTable .v6tIn:focus{border-color:#0B5CAD!important;background:#fff!important}
 html body #app #view #v6tBox .v6tTable .v6tIn::placeholder{color:#B8C4D3;opacity:1}
 html body #app #view #v6tBox .v6tTable thead th.v6tName{font-size:9.5px!important;font-weight:800!important;min-width:170px}
+/* 23 Des 2026 (mockup dsm-audit-perbaikan-v1 nomor 2): TOTAL ikut menempel di kiri, geseran berhenti di batas kolom */
+html body #app #view #v6tBox .v6tTable tr.totalRow>td.v6tNo,html body #app #view #v6tBox .v6tTable tr.totalRow>td.v6tName{position:sticky!important;z-index:9!important;bottom:0}
+html body #app #view #v6tBox .v6tTable tr.totalRow>td.v6tNo{left:0!important}
+html body #app #view #v6tBox .v6tTable tr.totalRow>td.v6tName{left:30px!important}
+html body #app #view #v6tBox .v6tScroll{scroll-snap-type:x proximity}
+html body #app #view #v6tBox .v6tTable thead th.n{scroll-snap-align:start}

@@ -6,6 +6,30 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-23 · Atur KPI dirapikan (mockup dsm-atur-kpi-rgm-v1, user "setuju")
+- `assets/dsm.js`, gaya `kpx*` di `assets/kpi_tabel.css`: KELOMPOK, BRAND, REGION di judul brand (`v6KBlocks`, berlaku untuk semua indikator di bawahnya); satu indikator satu baris, muat di 1366 tanpa geser; KEMBALIKAN KE OTOMATIS jadi tombol ↺ di kotak TARGET; TOTAL BOBOT menempel; kotak pratinjau dihapus. Berlaku untuk RGM, REGION, SUB REGION (Sales dan ASM).
+- Daftar kiri dibagi REGION / RGM / ASM + kolom cari. Pindah tab saat ada isian belum disimpan hanya mengganti daftarnya.
+- Urutan indikator dan format simpan tidak berubah (`_bk` hanya penanda layar). Isi target / min unit tidak menggambar ulang tabel. Istilah DA → MOD di aturan MOD.
+- Uji lab: ketik + Tab, tombol ↺, tiga aturan MOD, tambah brand/indikator, pilih region, label salah, simpan RGM dan REGION, desktop 1616/1366 dan HP 390. Belum dengan data asli.
+
+## 2026-12-23 · Audit isi layar ganda nomor 2, 7, 8, 10-15, 17 (mockup dsm-audit-perbaikan-v1, "gas")
+- 2 Edit Target: sel yang tidak wajib memakai class `v6tNo`, sama dengan kolom nomor yang menempel, sehingga selnya menimpa NAMA. Diganti `v6tOff`. Label TOTAL menempel, geser berhenti pas di tepi kolom NAMA.
+- Filter dengan satu pilihan disembunyikan otomatis (`assets/ui_rules.js`, kecuali Admin/Transfer/Koreksi/Form Order). DOS desktop langsung menyaring tanpa TERAPKAN, dropdown KONDISI dihapus (pakai chip). Dropdown HP seragam gaya DSM, termasuk lembar FILTER DOS; daftar pendek tidak memunculkan keyboard.
+- Angka ganda di Beranda/Dealer Sales dirapikan, istilah (MOD, REGION, SUB REGION, Unit) dan format bulan diseragamkan, tabel follow up Telemarketing satu baris per tombol.
+- Cek Kesehatan hanya Super Admin. Wilayah Tambahan tetap Super Admin.
+- Excel Export KPI: ASM dihitung dengan cara yang sama dengan halaman KPI (`PortalCore::kpi(...,'ASM')`). Bila indikatornya beda dari Sales, ASM pindah ke sheet "ASM <REGION>"; skor total kosong bila susunan KPI campur. `lib/api_insentif.php`: kelompok yang hanya ada di KPI ASM ikut bisa diisi nominal.
+- Uji lab (data buatan): 6 ASM skor Excel = halaman KPI; Edit Target ketik/Tab/tempel/batal/simpan; Sales, RGM, TM, Admin, Super Admin desktop, dan HP 390. Belum diuji: data asli, rupiah insentif ASM (nominal di lab kosong).
+
+## 2026-12-23 · Audit isi layar ganda nomor 1, 3, 4, 5, 6 ("Gas")
+- 1 Edit Target: isi satu sel tidak menggambar ulang tabel; hanya sel, baris ASM, TOTAL, jumlah perubahan yang diperbarui (`assets/dsm.js`). Tempel dan Batalkan juga tanpa gambar ulang.
+- 3 Edit Target: target set KPI ASM hanya wajib bila ASM-nya dinilai KPI ASM (`targetUsesAsmSet_` di `lib/api_kpi.php`, aturan sama dengan `PortalCore::kpiPolicy`). Nomor urut tidak menghitung VACANT. Template Excel ikut aturan ini.
+- 4 TIM TINGKAT: `<option>` diberi `value` (`assets/tim_v2.js`, `assets/dsm.js`).
+- 5 ADMIN: Kelengkapan Data (PER BRAND, PETA), Beda Region, Perlu perhatian dibuka, dibatasi `adminRegions`. Koreksi tetap Super Admin. Brand & Klasifikasi, Aturan Status Dealer, Wilayah Tambahan disembunyikan dari ADMIN.
+- 6 Telemarketing: tab MINGGUAN dan menu Telegram disembunyikan.
+
+## 2026-12-23 · TIM: filter Sub Region kembar dihapus
+- `assets/tim_v2.js`: `teamSub` di FILTER LAIN (desktop) dan lembar FILTER (HP) berisi sama dengan `teamRegion`. Dihapus; tombol RESET pindah ke bar filter. Diuji SALES & RGM desktop, SA HP.
+
 ## 2026-12-23 · Summary KPI: indikator kembar "MOD ASM"
 - `lib/api_kpi_summary.php`: indikator khusus (INDIKATOR_ID / filter TYPE) dinamai dari labelnya, dan indikator ASM yang aturannya sama dengan Sales memakai kolom yang sama. Sebelumnya MOD-Q MEGAPAD di set ASM terbaca MOD, bentrok dengan MOD biasa, lalu muncul sebagai MOD ASM. Hitungan tidak berubah. Diuji dengan 4 susunan buatan dan lab.
 

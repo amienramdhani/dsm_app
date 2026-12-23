@@ -178,7 +178,7 @@ html body #app#app#app .v7dos .v7bs{height:30px}html body #app#app#app .v7dos .v
 html body #app#app#app .v7kd .kc button{border:1px solid color-mix(in srgb,var(--c) 35%,#fff);background:color-mix(in srgb,var(--c) 10%,#fff);color:color-mix(in srgb,var(--c) 85%,#000);border-radius:6px;padding:3px 9px;font-size:10.5px;font-weight:700;cursor:pointer;min-height:0;width:auto;box-shadow:none;white-space:nowrap}
 html body #app#app#app .v7kd .kc button.on{background:var(--c);color:#fff}.v7kd .kc button b{margin-left:4px}
 .v7ex{float:right;border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:3px 10px;font-weight:700;font-size:10px;color:#0B5CAD;cursor:pointer;margin-top:-3px}
-html body #app .v7d2{display:grid;grid-template-columns:1.3fr 1fr;gap:10px;margin-bottom:10px}html body #app .v7d2.one{grid-template-columns:1fr}html body #app .v7d2>.panel{margin:0!important;min-width:0}
+html body #app .v7d2{display:grid;grid-template-columns:7fr 4.4fr;gap:10px;margin-bottom:10px}html body #app .v7d2 table.v7gtT :is(th,td){padding-left:7px!important;padding-right:7px!important}html body #app .v7d2.one{grid-template-columns:1fr}html body #app .v7d2>.panel{margin:0!important;min-width:0}
 @media(max-width:1100px){html body #app .v7d2{grid-template-columns:1fr}}
 html body #app#app#app .v7dos .v7tw td small{display:block;font-size:10px;color:#475569;font-weight:500}
 html body #app#app#app .v7dos .v7tw tr.s td:first-child{box-shadow:inset 4px 0 0 var(--c)}

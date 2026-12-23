@@ -105,10 +105,10 @@ function apiRegionMapSave($token, $input, $reason = null) {
 
 /* Banner admin: ringkasan cepat tanpa menjalankan cek penuh. */
 function apiAdminBanner($token) {
-    $db = snapshot_(); $u = guard_($token, true, false, $db); $out = ['items' => []];
+    $db = snapshot_(); $u = adminGuard_($token, $db); $out = ['items' => []];
     $sup = $u['role'] === 'SUPER ADMIN'; $now = jkt_date('Y-m');
     $add = function ($lv, $text, $go = '') use (&$out) { $out['items'][] = ['lv' => $lv, 'text' => $text, 'go' => $go]; };
-    try {
+    if ($sup) try { // Cek Kesehatan hanya bisa dijalankan Super Admin
         $raw = prop_get_('V6_HEALTH_SUM'); $h = $raw ? json_decode($raw, true) : null;
         if ($h && (($h['at'] ?? 0) + 21600000) > (int) (microtime(true) * 1000) && (!empty($h['red']) || !empty($h['orange']))) {
             $add(!empty($h['red']) ? 'r' : 'o', 'Cek Kesehatan Master terakhir: ' . (!empty($h['red']) ? $h['red'] . ' merah' : '') . ((!empty($h['red']) && !empty($h['orange'])) ? ' · ' : '') . (!empty($h['orange']) ? $h['orange'] . ' oranye' : ''), 'kesehatan');

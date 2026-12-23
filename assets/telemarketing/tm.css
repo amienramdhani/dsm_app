@@ -254,3 +254,5 @@ html body #app#app#app .adm-search .adm-bar #admRole{flex:0 0 auto!important;wid
 .kpiLdSlow{color:#9A6400}.kpiLdSk i{display:block;height:11px;border-radius:4px;background:#E6EBF1;margin:8px 0;animation:kpiLdP 1.2s infinite}.kpiLdSk i:nth-child(2){width:80%}.kpiLdSk i:nth-child(3){width:60%}
 @keyframes kpiLdP{50%{opacity:.45}}
 .kpiLd button{justify-self:start;border-radius:6px;text-transform:uppercase}.kpiLdBtn{display:flex;gap:6px}.kpiLd button:disabled{opacity:.45}
+/* 23 Des 2026 (mockup dsm-audit-perbaikan-v1 nomor 17): status & tombol satu baris */
+@media(min-width:761px){html body #app #view .tm-area[data-area="q"] table td{padding-left:7px!important;padding-right:7px!important}html body #app #view .tm-area[data-area="q"] table td:is(:nth-child(n+5)),html body #app #view .tm-area .tm-tag{white-space:nowrap!important}html body #app#app #view .tm-area[data-area="q"].table-scroll table :is(th,td):first-child{min-width:78px!important;width:78px}html body #app#app #view .tm-area[data-area="q"] table td:nth-child(2){white-space:normal!important;max-width:210px}}

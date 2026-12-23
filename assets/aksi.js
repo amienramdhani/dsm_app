@@ -226,6 +226,7 @@ html body #app #view .aksiSub th{color:#6b7a99;font-size:9.5px!important;font-we
     const df = m.a - m.lm, gr = m.lm ? df / m.lm * 100 : null, up = df >= 0;
     const rows = [
       ['LMTD', rp(m.lm) + (gr == null ? '' : ' <small style="display:inline">|</small> <span style="display:inline;white-space:nowrap" class="' + (up ? 'aksiUp' : 'aksiRed') + '">' + (up ? '▲ +' : '▼ ') + (typeof decimal === 'function' ? decimal(Math.abs(gr)) : Math.abs(gr).toFixed(1)) + '%</span>') + ' <small style="display:inline">|</small> ' + (up ? '+' : '−') + rp(Math.abs(df))],
+      ...(d.level === 'SALES' && !d.closed && d.run ? [['Proyeksi', rp(m.a / d.run * d.days)]] : []), /* 23 Des 2026: pindah dari kartu lingkaran Beranda Sales */
       ['Run rate / hari kerja', rp(d.run ? m.a / d.run : 0)],
       ['Hari ini', rp(m.td)]
     ];

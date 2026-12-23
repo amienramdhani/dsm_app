@@ -40,7 +40,7 @@ function shell(){
   <form id="dtgForm" style="display:contents"><input type="hidden" name="token"><input class="fi grow" type="file" name="file" accept=".xlsx,.csv" required><button class="dtgBtn">Periksa file</button></form></div>
   <div id="dtgStage"></div></div>`:''}
  <div class="dtgCard"><h4>Target tersimpan</h4>
-  <div class="dtgTools"><select id="dtgPeriod" aria-label="Periode">${d.periods.map(p=>`<option value="${E(p)}"${p===S.period?' selected':''}>${E(p)}</option>`).join('')}</select>
+  <div class="dtgTools"><select id="dtgPeriod" aria-label="Periode">${d.periods.map(p=>`<option value="${E(p)}"${p===S.period?' selected':''}>${E((window.dsmMonLabel||(x=>x))(p))}</option>`).join('')}</select>
   <select id="dtgBrand" aria-label="Brand"><option value="">Semua brand</option>${d.brands.map(b=>`<option value="${E(b)}"${b===S.brand?' selected':''}>${E(b)}</option>`).join('')}</select>
  <select id="dtgRegion" aria-label="Region"><option value="">Semua region</option>${(d.regions||[]).map(x=>`<option value="${E(x)}"${x===S.region?' selected':''}>${E(x)}</option>`).join('')}</select>
   <input id="dtgQ" class="grow" placeholder="Cari dealer / Sales…" value="${E(S.q)}"></div>

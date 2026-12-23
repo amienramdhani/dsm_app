@@ -113,7 +113,7 @@ function tmValidationTable(rows,kind,i,rule){
   body=rows.map(r=>{const mt=r.mustTypes||{},ks=Object.keys(mt),ok=ks.filter(k=>mt[k]>0).length;return [dl(r),esc(r.sales||'—'),num(r.qty),`<details class="tmTy"><summary>${ok} dari ${ks.length} type ${ok===ks.length?'✓':''}</summary><div class="tmTyD">${ks.map(k=>`<span class="tmTyC ${mt[k]>0?'k':''}">${esc(k)} ${mt[k]>0?'✓':'✕'}</span>`).join('')}</div></details>`,'≥ '+num(r.min||rule.min||0)+' ST + semua Type Wajib',status];});
   total=['Total · '+num(rows.length)+' dealer','',num(sum(r=>r.qty)),'','',''];
  }else{
-  const showOther=rows.some(r=>otherSum(r)>0),lab=brand==='KPI'?'Unit KPI':m+' '+brand+' (unit)';
+  const showOther=rows.some(r=>otherSum(r)>0),lab=brand==='KPI'?'Unit KPI':(({QTY:'SELL THRU',DA:'MOD'})[m]||m)+' '+brand+' (unit)';
   head=['Dealer','Sales',lab,'Nilai '+(brand==='KPI'?'KPI':brand)].concat(showOther?['Brand Lain (unit)']:[],['Type order']);
   widths=showOther?[25,18,9,14,13,21]:[30,19,10,17,24];numc=[2,3];
   body=rows.map(r=>[dl(r),esc(r.sales||'—'),num(r.qty),rupiah(r.value)].concat(showOther?[other(r)]:[],[tmValTypes(r,i)]));

@@ -20,7 +20,7 @@ function rdSource_(array $db, string $cust, string $date): string {
 }
 
 function apiRegionDiffList($token, $period = null) {
-    $db = snapshot_(); $u = guard_($token, true, false, $db); $meta = $db['meta'];
+    $db = snapshot_(); $u = adminGuard_($token, $db); $meta = $db['meta']; $mine = $u['role'] === 'ADMIN' ? ($u['adminRegions'] ?? []) : null; // 23 Des 2026: Admin boleh melihat, hanya yang menyangkut region tugasnya
     $period = PortalCore::month($period ?: jkt_date('Y-m'));
     if (!isset($db['cubes'][$period])) return ['period' => $period, 'rows' => [], 'regions' => js_sort_default($meta['regionList'] ?? []), 'canFix' => $u['role'] === 'SUPER ADMIN'];
     @ini_set('memory_limit', '1536M');
@@ -34,6 +34,7 @@ function apiRegionDiffList($token, $period = null) {
         $mk = $r['customer'] . '|' . $d . '|' . $nik;
         if (!isset($memo[$mk])) { try { $v = js_str(RegionCore::route($db, ['customer' => (string) $r['customer'], 'date' => $d, 'nik' => $nik], 'ST')); } catch (Throwable $e) { $v = ''; } $memo[$mk] = ($v === 'null' || $v === 'undefined') ? '' : $v; }
         $db0 = $memo[$mk]; if ($db0 === '' || js_upper($db0) === js_upper($sb)) continue;
+        if ($mine !== null && !in_array($db0, $mine, true) && !in_array($sb, $mine, true)) continue;
         $k = $r['customer'] . '|' . $nik . '|' . $db0;
         if (!isset($acc[$k])) $acc[$k] = ['c' => (string) $r['customer'], 'nik' => $nik, 'rd' => $db0, 'rs' => $sb, 'q' => 0, 'a' => 0, 'last' => $d];
         $acc[$k]['q'] += (int) $r['q']; $acc[$k]['a'] += (float) js_or($r['a'] ?? null, 0); if (strcmp($d, $acc[$k]['last']) > 0) $acc[$k]['last'] = $d;
@@ -197,7 +198,7 @@ function rdStuck_(array $db): array {
     return $out;
 }
 function apiRegionPending($token) {
-    $db = snapshot_(); $u = guard_($token, true, false, $db);
+    $db = snapshot_(); $u = adminGuard_($token, $db);
     $job = json_decode((string) (prop_get_('REGION_FIX_JOB') ?? ''), true); $job = is_array($job) ? $job : null;
     if ($job && ($job['state'] ?? '') === 'RUN' && time() - (int) ($job['at'] ?? 0) > 1800) $job['state'] = 'STALE';
     $run = $job && ($job['state'] ?? '') === 'RUN';

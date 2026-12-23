@@ -1858,7 +1858,7 @@ tr.v6vac td{color:#64748b!important;background:#f8fafc!important;font-style:ital
 .v6tTable thead .v6tName{background:inherit;z-index:3}
 .v6tIn{width:82px;border:1px solid transparent;background:transparent;text-align:right;padding:4px 6px;border-radius:6px;font:inherit}
 .v6tIn:hover{border-color:#cbd5e1}.v6tIn:focus{border-color:#1d4ed8;background:#fff;outline:none}
-.v6tMiss .v6tIn{background:#fef3c7}.v6tCh .v6tIn{background:#dbeafe;font-weight:700}.v6tNo .v6tIn{color:#94a3b8}
+.v6tMiss .v6tIn{background:#fef3c7}.v6tCh .v6tIn{background:#dbeafe;font-weight:700}.v6tOff .v6tIn{color:#94a3b8}
 .v6tAsm td{background:#DCE6F2;font-weight:700;border-top:2px solid #15303F}.v6tAsm .v6tName,.v6tAsm td:first-child{position:-webkit-sticky;position:sticky;left:0;background:#DCE6F2}.v6tAsmBd{display:inline-block;font-size:9px;font-weight:700;border-radius:5px;padding:1px 6px;margin-left:4px;background:#fff;color:#1F5FA8;vertical-align:middle}.v6tTable tbody tr:not(.v6tAsm) td:first-child{padding-left:26px}
 .v6tMissN{color:#b45309;font-weight:700;margin-left:3px}
 @media(max-width:900px){.v6tFilter{grid-template-columns:1fr 1fr}}

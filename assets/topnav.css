@@ -131,3 +131,5 @@ html.tnOn:not(.tnSubOpen) #tnBar{box-shadow:0 8px 16px -6px rgba(10,46,87,.24),0
  #tnBar .tnVs{display:none}
  #tnBar .tnScope{font-size:10px}
 }
+/* 23 Des 2026: di dalam popup, bar tombol order menempel di atas popup (bukan 74px di bawah menu) */
+@media(min-width:1px){html.tnOn .modal .tm-sticky-actions,html.tnOn.tnSubOpen .modal .tm-sticky-actions{top:0!important}}

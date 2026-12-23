@@ -481,6 +481,23 @@ function kpiExportGroupDefs_($k): array {
         }, $g['indicators'] ?? [])];
     }, $k['groups'] ?? []);
 }
+/* 23 Des 2026: baris ASM di sheet region dihitung sama dengan halaman KPI (set KPI ASM / KPI SALES per orang, KPI Khusus ikut), termasuk insentifnya. */
+function kpiExportIndKey_(array $i): string { return js_upper(implode('|', [js_str($i['metric'] ?? ''), js_str($i['brand'] ?? ''), js_str($i['indicator'] ?? ''), js_str($i['label'] ?? '')])); }
+/** Gabungan kelompok & indikator dari beberapa orang. Bobot yang berbeda antar orang dikosongkan di judul (bobot per orang tetap dipakai di hitungan). */
+function kpiExportUnionDefs_(array $kpis): array {
+    $g = [];
+    foreach ($kpis as $k) foreach (kpiExportGroupDefs_($k) as $d) {
+        $n = js_str($d['name'] ?? ''); if (!isset($g[$n])) $g[$n] = ['name' => $d['name'], 'indicators' => []];
+        foreach ($d['indicators'] as $i) { $x = kpiExportIndKey_($i); if (!isset($g[$n]['indicators'][$x])) $g[$n]['indicators'][$x] = $i; elseif ($g[$n]['indicators'][$x]['weight'] !== null && (float) $g[$n]['indicators'][$x]['weight'] !== (float) $i['weight']) $g[$n]['indicators'][$x]['weight'] = null; }
+    }
+    return array_map(fn($x) => ['name' => $x['name'], 'indicators' => array_values($x['indicators'])], array_values($g));
+}
+/** Urutkan indikator mengikuti $defs supaya kolomnya sejajar; yang tidak dimiliki orang itu = null. */
+function kpiExportAlign_(array $slim, array $defs): array {
+    $by = []; foreach ($slim['groups'] as $g) $by[js_str($g['name'] ?? '')] = $g; $out = [];
+    foreach ($defs as $d) { $g = $by[js_str($d['name'] ?? '')] ?? null; if (!$g) continue; $ix = []; foreach ($g['indicators'] as $i) $ix[kpiExportIndKey_($i)] = $i; $g['indicators'] = array_map(fn($i) => $ix[kpiExportIndKey_($i)] ?? null, $d['indicators']); $out[] = $g; }
+    $slim['groups'] = $out; return $slim;
+}
 function kpiExportRegionSheet_(array $source, array $u, string $period, $big, ?array $ins = null) {
     $people = $source['meta']['people']; $base = js_set(kpiExportBaseIds_($source, $u));
     $allSales = array_values(js_filter($people, fn($p) => truthy($p['sales'] ?? null) && ($p['wilayah'] ?? null) === $big && isset($base[(string) $p['nik']])));
@@ -492,15 +509,29 @@ function kpiExportRegionSheet_(array $source, array $u, string $period, $big, ?a
         return ['nik' => $p['nik'], 'nama' => $p['nama'] ?? null, 'atasan' => js_or($asm['nama'] ?? null, kpiExportBossName_($people, $p)), 'subRegion' => kpiExportSub_($p), 'acting' => $p['role'] !== 'SALES', 'kpi' => kpiExportSlimKpi_(PortalCore::kpi($db, $period, [$p['nik']], $big))];
     }, array_values(array_filter($allSales, fn($p) => !(function_exists('isInactiveSales_') && isInactiveSales_($p))))); /* 16 Des 2026: sales nonaktif tidak tampil di export KPI; jualannya tetap masuk tim ASM */
     $salesRows = js_sort($salesRows, fn($a, $b) => lcn_($a['subRegion'], $b['subRegion']) ?: lcn_($a['atasan'], $b['atasan']) ?: lcn_($a['nama'], $b['nama']));
-    $asmRows = array_map(function ($p) use ($people, $db, $period, $big, $ids) {
-        $team = array_values(array_filter(PortalCore::scope($people, $p['nik']), fn($id) => in_array($id, $ids, true)));
-        return ['nik' => $p['nik'], 'nama' => $p['nama'] ?? null, 'atasan' => kpiExportBossName_($people, $p), 'subRegion' => kpiExportSub_($p), 'kpi' => kpiExportSlimKpi_(PortalCore::kpi($db, $period, $team, $big))];
+    $asmK = []; $asmSet = [];
+    $asmRows = array_map(function ($p) use ($people, $db, $period, $big, &$asmK, &$asmSet) {
+        $team = PortalCore::scope($people, $p['nik']); $k = PortalCore::kpi($db, $period, $team, $p['wilayah'] ?? null, $p, 'ASM'); $asmK[] = $k;
+        $asmSet[PortalCore::kpiPolicy($db, $period, $team, $p['wilayah'] ?? null, $p, 'ASM')['set'] ?? 'SALES'] = 1;
+        return ['nik' => $p['nik'], 'nama' => $p['nama'] ?? null, 'atasan' => kpiExportBossName_($people, $p), 'subRegion' => kpiExportSub_($p), 'kpi' => kpiExportSlimKpi_($k)];
     }, $allAsm);
     $asmRows = js_sort($asmRows, fn($a, $b) => lcn_($a['subRegion'], $b['subRegion']) ?: lcn_($a['nama'], $b['nama']));
     $kt = PortalCore::kpi($db, $period, $ids, $big); $total = kpiExportSlimKpi_($kt); $defs = kpiExportGroupDefs_($kt);
+    // Kolom ASM: sama dengan Sales bila indikatornya sama; kalau beda, ASM punya susunan kolom (dan sheet) sendiri.
+    $sig = fn($d) => json_encode(array_map(fn($g) => [$g['name'], array_map('kpiExportIndKey_', $g['indicators'])], $d));
+    $asmDefs = $defs; $asmTotal = $total;
+    if ($asmRows) {
+        $un = kpiExportUnionDefs_($asmK); $ka = isset($asmSet['ASM']) ? PortalCore::kpi($db, $period, $ids, $big, null, 'SET_ASM') : null;
+        if ($sig($un) !== $sig($defs)) {
+            $asmDefs = $un; $src = array_values(array_filter([$ka, isset($asmSet['SALES']) ? $kt : null]));
+            $asmTotal = count($src) === 1 ? kpiExportSlimKpi_($src[0]) : ['score' => null, 'status' => '', 'count' => 0, 'groups' => []];
+            if (count($src) > 1) foreach ($un as $d) { $ix = []; foreach (array_reverse($src) as $k) foreach (kpiExportSlimKpi_($k)['groups'] as $g) if ($g['name'] === $d['name']) foreach ($g['indicators'] as $i) $ix[kpiExportIndKey_($i)] = $i; $asmTotal['groups'][] = ['name' => $d['name'], 'score' => null, 'pending' => false, 'na' => false, 'indicators' => array_values($ix)]; } // set campuran: skor total tidak ditampilkan
+        }
+        $asmTotal = kpiExportAlign_($asmTotal, $asmDefs); foreach ($asmRows as $x => $r) $asmRows[$x]['kpi'] = kpiExportAlign_($r['kpi'], $asmDefs);
+    }
     $scopeLabel = $u['role'] === 'ASM' ? js_str($u['nama'] ?? null) . ' · ' . js_or(kpiExportSub_($u), $big) : $big;
-    $out = ['region' => $big, 'scopeLabel' => $scopeLabel, 'cutoff' => $cutoff, 'groups' => $defs, 'salesRows' => $salesRows, 'salesTotal' => $total, 'asmRows' => $asmRows, 'asmTotal' => $asmRows ? $total : null];
-    if ($ins !== null) $out['insentif'] = kpiExportInsentif_($db, $people, $period, (string) $big, $cutoff, $defs, $salesRows, $asmRows, $ins);
+    $out = ['region' => $big, 'scopeLabel' => $scopeLabel, 'cutoff' => $cutoff, 'groups' => $defs, 'salesRows' => $salesRows, 'salesTotal' => $total, 'asmRows' => $asmRows, 'asmTotal' => $asmRows ? $asmTotal : null, 'asmGroups' => $asmRows && $asmDefs !== $defs ? $asmDefs : null];
+    if ($ins !== null) $out['insentif'] = kpiExportInsentif_($db, $people, $period, (string) $big, $cutoff, $defs, $salesRows, $asmRows, $ins, $asmDefs);
     return $out;
 }
 /* 19 Des 2026 (mockup dsm-insentif-v2): insentif per kelompok KPI + omzet ST per brand kelompok, untuk sheet detail region (Admin/Super Admin). */
@@ -509,10 +540,11 @@ function kpiExportGroupBrand_(array $g): string {
     if ($c) { arsort($c); return (string) array_key_first($c); }
     return trim(preg_replace('/^KPI\s*(\d+\s*-\s*)?/i', '', js_upper(js_str($g['name'] ?? ''))));
 }
-function kpiExportInsentif_(array $db, array $people, string $period, string $big, $cutoff, array $defs, array $salesRows, array $asmRows, array $ins): array {
-    $cut = (string) ($cutoff ?: PortalCore::end($period)); $brands = array_map('kpiExportGroupBrand_', $defs); $names = array_map(fn($g) => js_upper(js_str($g['name'] ?? '')), $defs);
+function kpiExportInsentif_(array $db, array $people, string $period, string $big, $cutoff, array $defs, array $salesRows, array $asmRows, array $ins, ?array $asmDefs = null): array {
+    $cut = (string) ($cutoff ?: PortalCore::end($period)); $brands = array_map('kpiExportGroupBrand_', $defs); $asmDefs = $asmDefs ?? $defs;
     $om = []; foreach ($db['cubes'][$period] ?? [] as $r) if (($r['date'] ?? '') <= $cut) { $om[(string) $r['nik']][js_upper((string) $r['brand'])] = ($om[(string) $r['nik']][js_upper((string) $r['brand'])] ?? 0) + (float) ($r['a'] ?? 0); }
-    $calc = function (array $rows, string $jab, bool $team) use ($ins, $big, $names, $brands, $om, $people) {
+    $calc = function (array $rows, string $jab, bool $team, array $defs) use ($ins, $big, $om, $people) {
+        $brands = array_map('kpiExportGroupBrand_', $defs); $names = array_map(fn($g) => js_upper(js_str($g['name'] ?? '')), $defs);
         $nom = $ins['nominal'][$jab][js_upper($big)] ?? []; $sk = $ins['skema'][$jab] ?? []; $res = [];
         foreach ($rows as $row) {
             $byName = []; foreach ($row['kpi']['groups'] ?? [] as $g) $byName[js_upper(js_str($g['name'] ?? ''))] = $g;
@@ -527,7 +559,7 @@ function kpiExportInsentif_(array $db, array $people, string $period, string $bi
         }
         return ['nominal' => array_map(fn($gn) => ($nom[$gn] ?? 0) > 0 ? (float) $nom[$gn] : null, $names), 'rows' => $res];
     };
-    return ['brands' => $brands, 'sales' => $calc($salesRows, 'SALES', false), 'asm' => $asmRows ? $calc($asmRows, 'ASM', true) : null, 'hasSkema' => ['SALES' => !empty($ins['skema']['SALES']), 'ASM' => !empty($ins['skema']['ASM'])]];
+    return ['brands' => $brands, 'asmBrands' => array_map('kpiExportGroupBrand_', $asmDefs), 'sales' => $calc($salesRows, 'SALES', false, $defs), 'asm' => $asmRows ? $calc($asmRows, 'ASM', true, $asmDefs) : null, 'hasSkema' => ['SALES' => !empty($ins['skema']['SALES']), 'ASM' => !empty($ins['skema']['ASM'])]];
 }
 function kpiExportNationalRows_(array $source, string $period, string $level, string $rankGroup, array $groupNames): array {
     $people = $source['meta']['people']; $allIds = array_map(fn($p) => $p['nik'], $people); $db = coverageView_($source, $period, $allIds, 'ST');
@@ -648,12 +680,12 @@ function apiDOS($token, $period = null, $selection = null, $filter = null, $page
 
 /** Peta kelengkapan data (region × bulan), murni informasi untuk Admin. Opsional per brand: ada/tidaknya transaksi brand itu. */
 function apiCoverageMatrix($token, $brand = null) {
-    $db = snapshot_(); guard_($token, true, false, $db);
+    $db = snapshot_(); $u = adminGuard_($token, $db); $mine = $u['role'] === 'ADMIN' ? array_map('strval', $u['adminRegions'] ?? []) : null; // 23 Des 2026: Admin boleh, hanya region tugasnya
     $brand = truthy($brand) ? js_str($brand) : '';
     $parts = $db['parts'] ?? []; $regs = []; $per = [];
     foreach (['ST', 'SO'] as $k) foreach ($parts[$k] ?? [] as $p => $byReg) { $per[$p] = 1; foreach (array_keys($byReg) as $r) $regs[$r] = 1; }
     foreach ($db['meta']['regionList'] ?? [] as $r) $regs[(string) $r] = 1;
-    $regs = array_keys($regs); sort($regs, SORT_STRING);
+    $regs = array_map('strval', array_keys($regs)); if ($mine !== null) $regs = array_values(array_intersect($regs, $mine)); sort($regs, SORT_STRING);
     $last = $per ? max(array_keys($per)) : substr(StockCore::BASE, 0, 7);
     $months = monthSequence_(substr(StockCore::BASE, 0, 7), $last);
     $brands = [];
@@ -685,7 +717,7 @@ function apiCoverageMatrix($token, $brand = null) {
 
 /** 21 Des 2026 (mockup dsm-kelengkapan-per-brand): tanggal transaksi terakhir per brand × region induk, ST & SO, bulan pilihan. Murni informasi Admin. */
 function apiCoverageBrand($token, $period = null) {
-    $db = snapshot_(); guard_($token, true, false, $db);
+    $db = snapshot_(); $u = adminGuard_($token, $db); $mine = $u['role'] === 'ADMIN' ? array_map('strval', $u['adminRegions'] ?? []) : null; // 23 Des 2026: Admin boleh, hanya region tugasnya
     $parts = $db['parts'] ?? []; $per = [];
     foreach (['ST', 'SO'] as $k) foreach (array_keys($parts[$k] ?? []) as $p) $per[$p] = 1;
     $p = truthy($period) ? js_str($period) : ($per ? max(array_keys($per)) : '');
@@ -702,7 +734,9 @@ function apiCoverageBrand($token, $period = null) {
     elseif ($snap === null) { foreach ($db['stock']['moves'] ?? [] as $t) { $d = (string) ($t['date'] ?? ''); if (($t['outQty'] ?? 0) <= 0 || strcmp($d, $from) < 0 || strcmp($d, $to) > 0) continue; $add($prod[$t['sku']]['brand'] ?? '', $t['region'] ?? '', $d); } }
     else { store_schema_(); $q = db_()->prepare('SELECT region, kode_produk, MAX(tanggal) FROM dsm_move WHERE snap = ? AND out_qty > 0 AND tanggal BETWEEN ? AND ? GROUP BY region, kode_produk'); $q->execute([$snap, $from, $to]);
         foreach ($q->fetchAll(PDO::FETCH_NUM) as [$r, $sku, $d]) $add($prod[$sku]['brand'] ?? '', $r, $d); }
-    $regs = array_values(array_filter(array_keys($regs), fn($r) => $r !== '')); sort($regs, SORT_STRING);
+    $regs = array_values(array_filter(array_map('strval', array_keys($regs)), fn($r) => $r !== '' && ($mine === null || in_array($r, $mine, true))));
+    if ($mine !== null) foreach ([&$st, &$so] as &$m) { foreach ($m as $bn => $x) { $m[$bn] = array_intersect_key($x, array_flip($regs)); if (!$m[$bn]) unset($m[$bn]); } } unset($m);
+    sort($regs, SORT_STRING);
     $b = array_keys($brands); sort($b, SORT_STRING);
     $cut = []; foreach ($regs as $r) $cut[$r] = ['st' => $parts['ST'][$p][$r]['cutoff'] ?? null, 'so' => $parts['SO'][$p][$r]['cutoff'] ?? null];
     $rows = []; foreach ($b as $x) { if (!isset($st[$x]) && !isset($so[$x])) continue; $rows[] = ['brand' => $x, 'st' => js_obj($st[$x] ?? []), 'so' => js_obj($so[$x] ?? [])]; }
