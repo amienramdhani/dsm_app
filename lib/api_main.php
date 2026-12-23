@@ -216,7 +216,8 @@ function apiKpiTree($token, $period, $selection) {
         return null;
     };
     foreach ($managers as $p) { $n = $byId[(string) $p['nik']]; $boss = $top ? null : $parent($p); if ($boss !== null) $childrenOf[$boss][] = $n; else $roots[] = $n; }
-    if (!$top) foreach ($people as $p) {
+    /* 23 Des 2026: HOS/COO/CCO/BOD juga menerima KPI Sales (dulu hanya ASM) */
+    foreach ($people as $p) {
         if (!isset($set[(string) $p['nik']]) || !truthy($p['sales'] ?? false) || isInactiveSales_($p)) continue;
         $n = $add($node($p, true)); $boss = $byId[(string) $p['nik']] ?? $parent($p);
         if ($boss !== null) $childrenOf[$boss][] = $n; else $roots[] = $n;
