@@ -6,6 +6,24 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-23 · Panel SUMMARY KPI PER BRAND PER REGION (mockup dsm-summary-kpi-brand-region-v2)
+- Baru: `lib/api_kpi_summary.php` (RPC `apiKpiBrandRegion`, ikut cache hasil), `assets/kpi_summary.js`; gaya di `assets/kpi_tabel.css`. Hanya HOS/COO/CCO/BOD/ADMIN/SUPER ADMIN (dicek di server), Admin sesuai region aksesnya, ikut pilihan cakupan.
+- Angka dari `PortalCore::kpi` dengan `$as` = `SET_SALES` / `SET_ASM` (set apa adanya, tanpa KPI Khusus per orang). Indikator Sales dan ASM digabung bila aturannya sama. TOTAL = jumlah region yang punya target; bobot = yang paling banyak dipakai region.
+- `index.php`, `dsm.js`: tabel `.ksm` dikecualikan dari penata dan pengurut tabel otomatis.
+- Uji lab (data buatan): skor dan indikator = halaman KPI, sub region berjumlah sama dengan region, desktop 1366 dan HP 390, akses per jabatan. Belum dengan data asli.
+
+## 2026-12-23 · Cara penilaian ASM per orang (mockup dsm-asm-kpi-sales-v3) + Riwayat Akses
+- Sheet baru `KPI_ASM_Set` (MULAI, NIK, NAMA, DINILAI_PAKAI; dibuat otomatis saat simpan pertama, ikut checkpoint dan gabung akun) → `meta.asmSets`. `PortalCore::asmPick`, `kpiPolicy`; `kpi()` punya parameter `$as` supaya baris ASM tanpa tim dibedakan dari baris sales miliknya. RPC `apiKpiSaveAsmSet`; `apiKpiGet` mengirim `asms`.
+- Tanpa pilihan, hitungan sama seperti sebelumnya (ASM tanpa tim atau region tanpa set ASM = KPI SALES).
+- Perbandingan KPI ASM: satu tabel, KPI SALES baris kuning paling bawah, indikator berbeda di baris orangnya, jumlah orang di TOTAL. Urut kolom: KPI SALES dan TOTAL tetap di bawah. Skor judul HP = desktop (`v6KpiRegionScore`).
+- Riwayat Akses: VACANT (NIK atau nama), akun nonaktif, dan Sales tanpa dealer (master maupun dealer-brand aktif) disembunyikan (`aksesTampil_`, dipakai juga di Beranda Admin). Filter STATUS AKUN dihapus.
+- Uji: `kpi_level_test.php` 8/8; lab desktop & HP (SA, RGM, ASM, SALES), regresi t1. Belum dengan data asli.
+- Temuan, belum diubah: Excel Export KPI per region menghitung baris ASM (dan insentif ASM) dengan set SALES, karena `kpiExportRegionSheet_` memanggil `kpi()` tanpa owner.
+
+## 2026-12-23 · KPI Sales tampil untuk HOS/COO/CCO/BOD
+- `apiKpiTree` (`lib/api_main.php`) dulu hanya mengirim ASM untuk jabatan puncak; sekarang juga Sales (nonaktif tetap disembunyikan). `assets/dsm.js`: judul panel RINCIAN KPI TIM · ASM / SALES. Diminta user 23 Des.
+- Diuji di lab lewat Mode Demo HEAD OF SALES, desktop & HP, termasuk filter Region.
+
 ## 2026-12-23 · Jawaban AI baru (mockup dsm-ai-jawaban-v2)
 - Alur `apiAIChat`: pertanyaan contoh dijawab langsung (tanpa model, tidak memotong jatah) → arahan Super Admin → pola yang dikenal (data dulu, `pending`) → AI penuh. `apiAIConclude` = kesimpulan AI satu panggilan; bila data tidak cocok dengan pertanyaan, diganti jawaban AI penuh. Angka di kesimpulan AI dicocokkan dengan data (`aiNumsOk_`); tidak cocok atau gagal → kesimpulan hitungan DSM.
 - `lib/api_ai_view.php` (baru): blok `k3`/`tb`, KONDISI / PENGARUH TERBESAR / LANGKAH, pertanyaan contoh per jabatan (`AI_ROLE_Q`), fungsi baru `target_gap`, `brand_gap`.

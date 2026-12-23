@@ -173,7 +173,7 @@ function apiPersonKpi($token, $period, $nik) {
     $source = snapshot_(); $u = guard_($token, false, false, $source); $period = js_str($period); $nik = js_str($nik);
     $ids = allowed_($source, $u, $nik); $db = coverageView_($source, $period, $ids, 'ST', $u); $p = person_($db, $nik);
     audit_($u['nik'], 'DETAIL_KPI', $nik);
-    return PortalCore::kpi($db, $period, $p['role'] === 'SALES' ? [$nik] : $ids, $p['wilayah'] ?? null, $p);
+    return PortalCore::kpi($db, $period, $p['role'] === 'SALES' ? [$nik] : $ids, $p['wilayah'] ?? null, $p, $p['role']);
 }
 
 function apiTeamKpi($token, $period, $selection) {
@@ -186,7 +186,7 @@ function apiTeamKpi($token, $period, $selection) {
         if (!isset($set[(string) $p['nik']]) || !($level === 'ASM' ? $p['role'] === 'ASM' : truthy($p['sales'] ?? false)) || ($level === 'SALES' && isInactiveSales_($p))) continue;
         $team = $level === 'ASM' ? js_filter(PortalCore::scope($source['meta']['people'], $p['nik']), fn($id) => isset($set[(string) $id])) : [$p['nik']];
         $db = coverageView_($source, $period, $team, 'ST', $u);
-        $out[] = ['nik' => $p['nik'], 'nama' => $p['nama'], 'region' => js_or($p['wilayah'] ?? null, 'Belum dipetakan'), 'area' => js_or($p['portfolio'] ?? null, js_or($p['region'] ?? null, '')), 'acting' => $level === 'SALES' && $p['role'] !== 'SALES', 'kpi' => PortalCore::kpi($db, $period, $team, $p['wilayah'] ?? null, $p), 'cutoff' => $db['coverage'][$period]['cutoff'] ?? null, 'partial' => !empty($db['partial']), 'noData' => !empty($db['noData'])];
+        $out[] = ['nik' => $p['nik'], 'nama' => $p['nama'], 'region' => js_or($p['wilayah'] ?? null, 'Belum dipetakan'), 'area' => js_or($p['portfolio'] ?? null, js_or($p['region'] ?? null, '')), 'acting' => $level === 'SALES' && $p['role'] !== 'SALES', 'kpi' => PortalCore::kpi($db, $period, $team, $p['wilayah'] ?? null, $p, $level), 'cutoff' => $db['coverage'][$period]['cutoff'] ?? null, 'partial' => !empty($db['partial']), 'noData' => !empty($db['noData'])];
     }
     return js_sort($out, fn($a, $b) => lc($a['region'], $b['region']) ?: lc($a['nama'], $b['nama']));
 }
@@ -199,11 +199,11 @@ function apiKpiTree($token, $period, $selection) {
     $node = function (array $p, bool $own) use ($people, $set, $source, $period, $u) {
         $team = $own ? [$p['nik']] : js_filter(PortalCore::scope($people, $p['nik']), fn($id) => isset($set[(string) $id]));
         $db = coverageView_($source, $period, $team, 'ST', $u);
-        return ['nik' => $p['nik'], 'nama' => $p['nama'], 'role' => $own ? 'SALES' : $p['role'], 'acting' => $own && $p['role'] !== 'SALES', 'region' => js_or($p['wilayah'] ?? null, 'Belum dipetakan'), 'area' => $own ? js_or($p['portfolio'] ?? null, $p['region'] ?? null) : ($p['region'] ?? null), 'kpi' => PortalCore::kpi($db, $period, $team, $p['wilayah'] ?? null, $p), 'cutoff' => $db['coverage'][$period]['cutoff'] ?? null, 'noData' => !empty($db['noData']), 'partial' => !empty($db['partial']), 'children' => []];
+        return ['nik' => $p['nik'], 'nama' => $p['nama'], 'role' => $own ? 'SALES' : $p['role'], 'acting' => $own && $p['role'] !== 'SALES', 'region' => js_or($p['wilayah'] ?? null, 'Belum dipetakan'), 'area' => $own ? js_or($p['portfolio'] ?? null, $p['region'] ?? null) : ($p['region'] ?? null), 'kpi' => PortalCore::kpi($db, $period, $team, $p['wilayah'] ?? null, $p, $own ? null : $p['role']), 'cutoff' => $db['coverage'][$period]['cutoff'] ?? null, 'noData' => !empty($db['noData']), 'partial' => !empty($db['partial']), 'children' => []];
     };
     $peerNode = function (array $p) use ($people, $source, $period) {
         $team = PortalCore::scope($people, $p['nik']); $db = coverageView_($source, $period, $team, 'ST');
-        return ['nik' => $p['nik'], 'nama' => $p['nama'], 'role' => $p['role'], 'acting' => false, 'region' => js_or($p['wilayah'] ?? null, 'Belum dipetakan'), 'area' => $p['region'] ?? null, 'kpi' => PortalCore::kpi($db, $period, $team, $p['wilayah'] ?? null, $p), 'cutoff' => $db['coverage'][$period]['cutoff'] ?? null, 'noData' => !empty($db['noData']), 'partial' => !empty($db['partial']), 'children' => []];
+        return ['nik' => $p['nik'], 'nama' => $p['nama'], 'role' => $p['role'], 'acting' => false, 'region' => js_or($p['wilayah'] ?? null, 'Belum dipetakan'), 'area' => $p['region'] ?? null, 'kpi' => PortalCore::kpi($db, $period, $team, $p['wilayah'] ?? null, $p, $p['role']), 'cutoff' => $db['coverage'][$period]['cutoff'] ?? null, 'noData' => !empty($db['noData']), 'partial' => !empty($db['partial']), 'children' => []];
     };
     // Simpul disimpan di tabel datar; anak disusun belakangan (PHP tidak punya referensi objek seperti JS).
     $store = []; $childrenOf = []; $roots = []; $byId = [];
@@ -279,7 +279,7 @@ function apiRank($token, $period, $national, $level = null) {
         // 22 Des 2026: Sales berakun NONAKTIF dan VACANT tidak tampil di Papan Peringkat (sama seperti daftar sales lain).
         if (isInactiveSales_($p) || preg_match('/^VAC/i', js_str($p['nik'])) || preg_match('/^VACANT\b/i', js_str($p['nama'] ?? ''))) continue;
         $team = $level === 'ASM' ? PortalCore::scope($people, $p['nik']) : [$p['nik']];
-        $k = PortalCore::kpi($db, $period, $team, $p['wilayah'] ?? null, $p);
+        $k = PortalCore::kpi($db, $period, $team, $p['wilayah'] ?? null, $p, $level);
         $ownCut = js_or($source['parts']['ST'][$period][$p['wilayah'] ?? '']['cutoff'] ?? null, null);
         $pending = isset($source['parts']) ? !truthy($ownCut) : !empty($db['missingST']);
         $can = rankDetailAllowed_($source, $u, $p);
@@ -322,7 +322,7 @@ function apiRankDetail($token, $period, $nik) {
     if (!rankDetailAllowed_($source, $u, $p)) fail_('Rincian KPI di luar izin peringkat.');
     $ids = in_array($p['role'], ['ASM', 'RGM'], true) ? PortalCore::scope($source['meta']['people'], $nik) : [$nik];
     $db = coverageView_($source, $period, $ids, 'ST', $u); audit_($u['nik'], 'RANK_KPI', $nik);
-    return ['nama' => $p['nama'], 'role' => $p['role'], 'region' => $p['wilayah'] ?? null, 'kpi' => PortalCore::kpi($db, $period, $ids, $p['wilayah'] ?? null, $p)];
+    return ['nama' => $p['nama'], 'role' => $p['role'], 'region' => $p['wilayah'] ?? null, 'kpi' => PortalCore::kpi($db, $period, $ids, $p['wilayah'] ?? null, $p, $p['role'])];
 }
 
 /* v7 Transaksi (mockup 2026-11-24 dsm-transaksi-kalender-opsi B2): data harian untuk filter Big Region / Region di atas kalender.

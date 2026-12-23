@@ -482,7 +482,7 @@ function apiKpiValidation($token,$period,$groupIndex,$indicatorIndex,$asmFilter=
 }
 function kpiValidationCompute_($source,$u,$actor,$period,$groupIndex,$indicatorIndex,$asmFilter,$salesFilter,$ctx) {
     $ids=$ctx['ids']??PortalCore::scope($source['meta']['people'],$u['nik']);$db=$ctx['db']??coverageView_($source,$period,$ids,'ST',$actor);
-    $k=$ctx['k']??PortalCore::kpi($db,$period,$ids,$u['wilayah']??null,$u);
+    $k=$ctx['k']??PortalCore::kpi($db,$period,$ids,$u['wilayah']??null,$u,$u['role']);
     $group=$k['groups'][(int)$groupIndex]??null;$i=$group['indicators'][(int)$indicatorIndex]??null;if(!$i)fail_('Indikator KPI tidak ditemukan.');
     $rgmPolicy=$u['role']==='RGM'?array_values(array_filter($db['meta']['rgmPolicies']??[],fn($r)=>$r['period']===$period&&$r['nik']===$u['nik'])):[];
     $policy=$rgmPolicy?:array_values(array_filter($db['meta']['policies']??[],fn($r)=>$r['period']===$period&&$r['region']===(($k['sub']??'')?:($u['wilayah']??''))));
@@ -552,7 +552,7 @@ function apiKpiSearch($token,$period,$q=null,$role=null) {
         $score=null;$status='';
         try{
             if($p['role']==='TELEMARKETING'){$k=tmKpiCompute_($source,$p['nik'],$period);$score=$k['score'];$status=$k['status'];}
-            else{$team=in_array($p['role'],['ASM','RGM'],true)?PortalCore::scope($people,$p['nik']):[$p['nik']];$k=PortalCore::kpi($db,$period,$team,$p['wilayah']??null,$p);$score=$k['score'];$status=$k['status'];}
+            else{$team=in_array($p['role'],['ASM','RGM'],true)?PortalCore::scope($people,$p['nik']):[$p['nik']];$k=PortalCore::kpi($db,$period,$team,$p['wilayah']??null,$p,$p['role']);$score=$k['score'];$status=$k['status'];}
         }catch(\Throwable $e){}
         $out[]=['nik'=>$p['nik'],'nama'=>$p['nama'],'role'=>$p['role'],'wilayah'=>$p['wilayah']??'','score'=>$score,'status'=>$status];
         if(count($out)>=40)break;
@@ -599,8 +599,8 @@ function apiKpiExport($token,$period) {
                 }
             }
         }
-        if($role==='ASM'){$team=PortalCore::scope($people,$p['nik']);$k=PortalCore::kpi($db,$period,$team,$p['wilayah']??null,$p);$asms[]=$base+['kpi'=>$kpiLite($k),'brands'=>$brandData($team)];}
-        if($role==='RGM'){$team=PortalCore::scope($people,$p['nik']);$k=PortalCore::kpi($db,$period,$team,$p['wilayah']??null,$p);$own=array_filter($db['meta']['rgmPolicies']??[],fn($c)=>$c['period']===$period&&$c['nik']===$p['nik']);$rgms[]=$base+['kpi'=>$kpiLite($k),'ownPolicy'=>count($own)>0];}
+        if($role==='ASM'){$team=PortalCore::scope($people,$p['nik']);$k=PortalCore::kpi($db,$period,$team,$p['wilayah']??null,$p,$p['role']);$asms[]=$base+['kpi'=>$kpiLite($k),'brands'=>$brandData($team)];}
+        if($role==='RGM'){$team=PortalCore::scope($people,$p['nik']);$k=PortalCore::kpi($db,$period,$team,$p['wilayah']??null,$p,$p['role']);$own=array_filter($db['meta']['rgmPolicies']??[],fn($c)=>$c['period']===$period&&$c['nik']===$p['nik']);$rgms[]=$base+['kpi'=>$kpiLite($k),'ownPolicy'=>count($own)>0];}
         if($role==='TELEMARKETING'){$a=account_($p['nik']);if($a&&!PortalCore::active($a['AKTIF']))continue;$k=tmKpiCompute_($source,$p['nik'],$period);$boss=$byNik[(string)($p['atasan']??'')]??null;
             $tele[]=['nik'=>$p['nik'],'nama'=>$p['nama'],'atasan'=>$boss['nama']??'Belum ada atasan','region'=>$boss?js_or($boss['wilayah']??null,''):'','area'=>$boss?js_or($boss['portfolio']??null,js_or($boss['region']??null,'')):'','rgm'=>$boss?$climb($boss,'RGM'):'','kpi'=>$kpiLite($k)];}
     }

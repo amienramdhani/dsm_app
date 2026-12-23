@@ -314,12 +314,13 @@ final class PortalCore {
         return ['region' => $region, 'rgm' => true, 'groups' => $groups, 'score' => $pending || !$scored ? null : $sum / count($scored), 'status' => $pending ? 'BELUM FINAL' : (!$scored ? 'TIDAK DIWAJIBKAN' : 'FINAL'), 'count' => count($scored)];
     }
 
-    public static function kpi(array $db, string $period, array $ids, $region, ?array $owner = null): array {
-        // 10 Des 2026: RGM yang merangkap sales dinilai sebagai SALES di baris sales-nya (ids = dirinya saja), sama seperti ASM.
-        if ($owner && ($owner['role'] ?? '') === 'RGM' && !(count($ids) === 1 && (string) reset($ids) === (string) ($owner['nik'] ?? ''))) {
-            $rc = js_filter($db['meta']['rgmPolicies'] ?? [], fn($c) => $c['period'] === $period && $c['nik'] === $owner['nik']);
-            if ($rc) return self::kpiRgm($db, $period, $ids, $region, $rc);
-        }
+    /** 23 Des 2026: cara penilaian ASM per orang (sheet KPI_ASM_Set): 'SALES', 'ASM', atau null = belum diatur. Berlaku mulai bulan itu sampai ada pilihan baru. */
+    public static function asmPick(array $meta, string $period, $nik): ?string {
+        $best = null; foreach ($meta['asmSets'] ?? [] as $r) if ((string) $r['nik'] === (string) $nik && strcmp($r['from'], $period) <= 0 && ($best === null || strcmp($r['from'], $best['from']) > 0)) $best = $r;
+        return $best['set'] ?? null;
+    }
+    /** Susunan indikator yang berlaku (Sales atau ASM) untuk satu cakupan. */
+    public static function kpiPolicy(array $db, string $period, array $ids, $region, ?array $owner = null, ?string $as = null): array {
         $reg = $region; $sub = '';
         $subs = [];
         foreach ($ids as $id) { $p = self::person($db['meta']['people'], $id); if ($p && truthy($p['sales'] ?? false)) $subs[] = js_upper(text_(js_or($p['portfolio'] ?? '', $p['region'] ?? ''))); }
@@ -330,7 +331,27 @@ final class PortalCore {
         }
         $cfg = js_filter($db['meta']['policies'], fn($c) => $c['period'] === $period && $c['region'] === $reg);
         // Level ASM: kalau region ini punya set indikator ASM sendiri, ASM dinilai dari set itu (kalau kosong ikut set Sales).
-        if ($owner && ($owner['role'] ?? '') === 'ASM' && !(count($ids) === 1 && (string) reset($ids) === (string) ($owner['nik'] ?? ''))) { $ac = js_filter($db['meta']['asmPolicies'] ?? [], fn($c) => $c['period'] === $period && $c['region'] === $reg); if ($ac) $cfg = $ac; }
+        // ASM tanpa tim (cakupan hanya dirinya) ikut set Sales, kecuali Super Admin memilih KPI ASM. ASM yang dipilih KPI SALES selalu memakai set Sales.
+        $kpiSet = null; $asmPick = null;
+        if ($owner && ($owner['role'] ?? '') === 'ASM') {
+            $alone = count($ids) === 1 && (string) reset($ids) === (string) ($owner['nik'] ?? '');
+            if (!$alone || $as === 'ASM') {
+                $kpiSet = 'SALES'; $asmPick = self::asmPick($db['meta'], $period, $owner['nik'] ?? '');
+                if ($asmPick === 'ASM' || ($asmPick === null && !$alone)) { $ac = js_filter($db['meta']['asmPolicies'] ?? [], fn($c) => $c['period'] === $period && $c['region'] === $reg); if ($ac) { $cfg = $ac; $kpiSet = 'ASM'; } }
+            }
+        }
+        // Panel summary per region: minta set SALES atau ASM apa adanya, tanpa orang tertentu.
+        if ($as === 'SET_ASM') $cfg = js_filter($db['meta']['asmPolicies'] ?? [], fn($c) => $c['period'] === $period && $c['region'] === $reg);
+        return ['cfg' => $cfg, 'sub' => $sub, 'set' => $kpiSet, 'pick' => $asmPick];
+    }
+    /** $as = level baris yang sedang dihitung ('ASM' untuk baris ASM). Perlu untuk ASM tanpa tim, yang cakupannya sama dengan baris sales miliknya sendiri. */
+    public static function kpi(array $db, string $period, array $ids, $region, ?array $owner = null, ?string $as = null): array {
+        // 10 Des 2026: RGM yang merangkap sales dinilai sebagai SALES di baris sales-nya (ids = dirinya saja), sama seperti ASM.
+        if ($owner && ($owner['role'] ?? '') === 'RGM' && !(count($ids) === 1 && (string) reset($ids) === (string) ($owner['nik'] ?? ''))) {
+            $rc = js_filter($db['meta']['rgmPolicies'] ?? [], fn($c) => $c['period'] === $period && $c['nik'] === $owner['nik']);
+            if ($rc) return self::kpiRgm($db, $period, $ids, $region, $rc);
+        }
+        ['cfg' => $cfg, 'sub' => $sub, 'set' => $kpiSet, 'pick' => $asmPick] = self::kpiPolicy($db, $period, $ids, $region, $owner, $as);
         $rows = self::slice($db, $period, $ids); $groups = []; $tentative = false;
         foreach (uniq(array_map(fn($c) => $c['group'], $cfg)) as $group) {
             $weighted = 0; $weights = 0; $pending = false; $indicators = [];
@@ -353,12 +374,12 @@ final class PortalCore {
             }
             $groups[] = ['name' => $group, 'score' => !$weights ? null : $weighted / $weights, 'pending' => $pending && !$weights, 'partial' => $pending && (bool) $weights, 'na' => !$pending && !$weights, 'indicators' => $indicators];
         }
-        if (function_exists('kkApply_')) $groups = kkApply_($db, $period, $ids, $owner, $groups, $tentative);
+        if (function_exists('kkApply_') && $as !== 'SET_ASM' && $as !== 'SET_SALES') $groups = kkApply_($db, $period, $ids, $owner, $groups, $tentative);
         $scored = js_filter($groups, fn($g) => !$g['na'] && $g['score'] !== null);
         $pending = !$groups || js_some($groups, fn($g) => $g['pending'] || $g['partial']) || $tentative;
         $sum = 0; foreach ($scored as $g) $sum += $g['score'];
         $status = !$groups ? 'KEBIJAKAN BELUM DIISI' : (!$scored ? (js_some($groups, fn($g) => $g['pending']) ? 'BELUM FINAL' : 'TIDAK DIWAJIBKAN') : ($pending ? 'SEMENTARA' : 'FINAL'));
-        return ['region' => $region, 'sub' => $sub, 'groups' => $groups, 'tentative' => $tentative, 'score' => !$scored ? null : $sum / count($scored), 'status' => $status, 'count' => count($scored)];
+        return ['region' => $region, 'sub' => $sub, 'groups' => $groups, 'tentative' => $tentative, 'score' => !$scored ? null : $sum / count($scored), 'status' => $status, 'count' => count($scored)] + ($kpiSet ? ['kpiSet' => $kpiSet, 'asmPick' => $asmPick] : []);
     }
 
     // --------------------------------------------------------------

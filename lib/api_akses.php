@@ -65,15 +65,26 @@ function apiAksesRincian($token, $nik = null) {
     $q = db_()->prepare('SELECT tgl, last_ms, ua, pk_ms, pk_err FROM dsm_akses WHERE nik=? ORDER BY tgl DESC LIMIT 1'); $q->execute([$nik]); $dg = $q->fetch(PDO::FETCH_ASSOC) ?: null;
     return ['from' => $from, 'today' => $today, 'days' => js_obj($days), 'log' => $log, 'diag' => $dg ? ['tgl' => $dg['tgl'], 'last' => (int) $dg['last_ms'], 'ua' => (string) ($dg['ua'] ?? ''), 'pk' => $dg['pk_ms'] !== null ? (int) $dg['pk_ms'] : null, 'err' => (string) ($dg['pk_err'] ?? '')] : null];
 }
+/** 23 Des 2026 (Bro Ary): Riwayat Akses hanya menampilkan pengguna yang masih bekerja. Disembunyikan: Admin, VACANT, akun nonaktif, dan Sales yang tidak memegang dealer lagi. */
+function aksesTampil_(array $db): callable {
+    $off = acctInactive_(); $today = jkt_date('Y-m-d'); $held = [];
+    foreach ($db['meta']['customers'] ?? [] as $c) $held[(string) ($c['nik'] ?? '')] = 1;
+    $idx = dbaIndex_(); foreach ($idx as $dealer => $byBrand) foreach ($byBrand as $brand => $_) { $a = dbaAt_($idx, (string) $dealer, (string) $brand, $today); if ($a) $held[(string) $a['nik']] = 1; }
+    return function (array $p) use ($off, $held): bool {
+        $nik = (string) $p['nik']; $role = js_upper((string) ($p['role'] ?? ''));
+        if ($nik === '' || in_array($role, ['ADMIN', 'SUPER ADMIN'], true) || isset($off[$nik])) return false;
+        if (preg_match('/^VAC/i', $nik) || preg_match('/^VACANT\b/i', trim((string) ($p['nama'] ?? '')))) return false;
+        return $role !== 'SALES' || isset($held[$nik]);
+    };
+}
 /** Jumlah pengguna aktif yang tidak membuka DSM >= $n hari (untuk Beranda Admin). null = pencatatan belum sepanjang itu. */
 function aksesDiam_(int $n): ?array {
     $today = jkt_date('Y-m-d'); $from = date('Y-m-d', strtotime($today . ' -' . ($n - 1) . ' day'));
     if (strcmp(AKSES_START, $from) > 0) return null;
     aksesSchema_(); $q = db_()->prepare('SELECT DISTINCT nik FROM dsm_akses WHERE tgl >= ?'); $q->execute([$from]); $on = array_flip(array_map('strval', $q->fetchAll(PDO::FETCH_COLUMN)));
-    $off = acctInactive_(); $c = 0; $db = snapshot_();
+    $c = 0; $db = snapshot_(); $show = aksesTampil_($db);
     foreach ($db['meta']['people'] ?? [] as $p) {
-        $nik = (string) $p['nik']; $role = js_upper((string) ($p['role'] ?? ''));
-        if ($nik === '' || in_array($role, ['ADMIN', 'SUPER ADMIN'], true) || preg_match('/^VAC/i', $nik) || isset($off[$nik]) || isset($on[$nik])) continue; $c++;
+        if (isset($on[(string) $p['nik']]) || !$show($p)) continue; $c++;
     }
     return ['n' => $c, 'hari' => $n];
 }
@@ -91,12 +102,12 @@ function apiAksesRiwayat($token, $days = 14) {
     $ps = db_()->query('SELECT MIN(tgl) FROM dsm_pakai')->fetchColumn();
     $people = $db['meta']['people'] ?? []; $by = []; foreach ($people as $p) $by[(string) $p['nik']] = $p;
     $up = function (string $nik, string $role) use ($by) { $seen = []; $p = $by[$nik] ?? null; while ($p && !isset($seen[$p['nik']])) { $seen[$p['nik']] = 1; if (js_upper((string) ($p['role'] ?? '')) === $role) return $p; $p = $by[(string) ($p['atasan'] ?? '')] ?? null; } return null; };
-    $off = acctInactive_(); $hide = ['ADMIN' => 1, 'SUPER ADMIN' => 1]; $rows = [];
-    foreach ($people as $p) { $nik = (string) $p['nik']; $role = js_upper((string) ($p['role'] ?? '')); if (isset($hide[$role]) || $nik === '' || stripos($nik, 'VACANT') !== false) continue;
+    $show = aksesTampil_($db); $rows = [];
+    foreach ($people as $p) { $nik = (string) $p['nik']; $role = js_upper((string) ($p['role'] ?? '')); if (!$show($p)) continue;
         if ($ok !== null && !isset($ok[$nik])) continue;
         $asm = $up($nik, 'ASM'); $rgm = $up($nik, 'RGM');
         $rows[] = ['nik' => $nik, 'nama' => (string) ($p['nama'] ?? $nik), 'role' => $role, 'region' => (string) ($p['wilayah'] ?? ''), 'sub' => (string) js_or($p['portfolio'] ?? null, js_or($p['region'] ?? null, '')),
-            'asm' => $asm ? (string) $asm['nama'] : '', 'atasan' => (string) (($by[(string) ($p['atasan'] ?? '')]['nama'] ?? '') ?: ''), 'rgm' => $rgm ? (string) $rgm['nama'] : '', 'off' => isset($off[$nik]),
+            'asm' => $asm ? (string) $asm['nama'] : '', 'atasan' => (string) (($by[(string) ($p['atasan'] ?? '')]['nama'] ?? '') ?: ''), 'rgm' => $rgm ? (string) $rgm['nama'] : '',
             'd' => array_map(fn($d) => isset($acc[$nik][$d]) ? 1 : 0, $list), 'last' => $last[$nik] ?? null,
             'sec' => array_map(fn($d) => (int) ($pk[$nik]['d'][$d] ?? 0), $list), 'menu' => js_obj($pk[$nik]['m'] ?? []), 'aksi' => js_obj($pk[$nik]['a'] ?? [])]; }
     return ['days' => $list, 'start' => AKSES_START, 'pakaiStart' => $ps ?: null, 'menus' => PAKAI_MENU, 'scope' => $ok === null ? 'ALL' : 'TEAM', 'me' => (string) $u['nama'], 'rows' => $rows];

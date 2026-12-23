@@ -90,7 +90,7 @@ function apiKpiGet($token, $period = null) {
         if ($br === 'ALL') continue;
         foreach (['QTY', 'DA'] as $mt) { $v = rbBigTarget_($db['meta'], $period, $bg, $br, $mt) ?? rbSalesTarget_($db['meta'], $period, $bg, $br, $mt); if ($v > 0) $auto[js_upper($bg) . '|' . $br . '|' . $mt] = $v; }
     }
-    return ['period' => $period, 'periods' => $periods, 'tree' => kpiTree_($db), 'cfg' => js_obj($cfg), 'asmCfg' => js_obj($asmCfg), 'rgms' => $rgms, 'brands' => kpiBrandsShown_($pr['brands'], [$cfg, $asmCfg]), 'types' => js_obj($pr['types']), 'allBigs' => $allBigs, 'autoMap' => js_obj($auto)];
+    return ['period' => $period, 'periods' => $periods, 'tree' => kpiTree_($db), 'cfg' => js_obj($cfg), 'asmCfg' => js_obj($asmCfg), 'rgms' => $rgms, 'asms' => kpiAsmPeople_($db, (string) $period), 'brands' => kpiBrandsShown_($pr['brands'], [$cfg, $asmCfg]), 'types' => js_obj($pr['types']), 'allBigs' => $allBigs, 'autoMap' => js_obj($auto)];
 }
 function kpiCleanRows_($rows, bool $zeroOk = false): array {
     if (!is_array($rows)) fail_('Data KPI tidak valid.');
@@ -189,6 +189,57 @@ function apiKpiSaveRgm($token, $period, $nik, $rows, $reason = null) {
             kpiPut_('KPI_RGM', $g);
         });
         return ['ok' => true, 'count' => count($clean), 'ms' => $GLOBALS['kpiTiming'] ?? null];
+    });
+}
+/* 23 Des 2026 (mockup dsm-asm-kpi-sales-v3): cara penilaian ASM per orang, KPI ASM atau KPI SALES. */
+function kpiAsmPeople_(array $db, string $period): array {
+    $people = $db['meta']['people']; $off = acctInactive_(); $out = [];
+    $vac = fn($p) => preg_match('/^VAC/i', (string) $p['nik']) || preg_match('/^VACANT\b/i', trim((string) $p['nama']));
+    foreach ($people as $p) {
+        if ($p['role'] !== 'ASM' || $p['nik'] === '-' || $vac($p) || isset($off[(string) $p['nik']])) continue;
+        $ids = PortalCore::scope($people, $p['nik']); $sales = 0;
+        foreach ($ids as $id) { $q = PortalCore::person($people, $id); if ($q && $q['role'] === 'SALES' && !$vac($q) && !isInactiveSales_($q)) $sales++; }
+        $pick = PortalCore::asmPick($db['meta'], $period, $p['nik']); $from = null;
+        foreach ($db['meta']['asmSets'] ?? [] as $r) if ($r['nik'] === (string) $p['nik'] && strcmp($r['from'], $period) <= 0 && ($from === null || strcmp($r['from'], $from) > 0)) $from = $r['from'];
+        // Hasil tiap pilihan dihitung dengan aturan yang sama dengan halaman KPI, supaya keterangan target tidak berbeda.
+        $sets = [];
+        foreach (['ASM', 'SALES'] as $s) {
+            $try = $db; $try['meta']['asmSets'] = [['from' => $period, 'nik' => (string) $p['nik'], 'set' => $s]];
+            $cfg = kpiAsmCfg_($try, $period, $ids, $p); $miss = [];
+            foreach ($cfg['rows'] as $c) if (!(PortalCore::target($db['meta'], $period, $ids, $c['brand'], $c['metric'], js_or($c['indicator'] ?? null, ''))['value'] > 0)) $miss[] = js_or($c['label'] ?? null, KPI_METRIC_COL[$c['metric']] . ' ' . $c['brand']);
+            $sets[$s] = ['used' => $cfg['set'], 'count' => count($cfg['rows']), 'miss' => $miss];
+        }
+        $eff = $pick ?? (count($ids) === 1 ? 'SALES' : $sets['ASM']['used']);
+        $out[] = ['nik' => (string) $p['nik'], 'nama' => $p['nama'], 'region' => js_or($p['wilayah'] ?? null, 'Belum dipetakan'), 'sub' => text_(js_or($p['portfolio'] ?? '', $p['region'] ?? '')), 'sales' => $sales, 'pick' => $pick, 'from' => $from, 'set' => $eff, 'sets' => $sets];
+    }
+    return js_sort($out, fn($a, $b) => lc($a['region'], $b['region']) ?: lc($a['sub'], $b['sub']) ?: lc($a['nama'], $b['nama']));
+}
+/** Set KPI yang benar-benar dipakai satu ASM (region/sub region sama dengan PortalCore::kpi). */
+function kpiAsmCfg_(array $db, string $period, array $ids, array $p): array {
+    $k = PortalCore::kpiPolicy($db, $period, $ids, $p['wilayah'] ?? null, $p, 'ASM');
+    return ['set' => $k['set'] ?? 'SALES', 'rows' => $k['cfg']];
+}
+function apiKpiSaveAsmSet($token, $period, $changes, $reason = null) {
+    $reason = text_($reason); if (mb_strlen($reason) < 5) fail_('Isi alasan minimal 5 karakter.');
+    return with_lock_(function () use ($token, $period, $changes, $reason) {
+        $c = kpiSuper_($token); $db = $c['db']; $period = kpiMonth_($period);
+        if (!preg_match('/^\d{4}-\d{2}$/D', $period)) fail_('Periode harus YYYY-MM.');
+        assertPeriodOpen_($period);
+        if (!is_array($changes) || !$changes) fail_('Tidak ada perubahan.');
+        $list = []; $names = [];
+        foreach ($changes as $x) {
+            $nik = text_(is_array($x) ? ($x['nik'] ?? null) : null); $set = js_upper(text_(is_array($x) ? ($x['set'] ?? null) : null)); $p = PortalCore::person($db['meta']['people'], $nik);
+            if (!$p || $p['role'] !== 'ASM') fail_('NIK ' . $nik . ' bukan ASM.');
+            if (!in_array($set, ['SALES', 'ASM'], true)) fail_('Pilih KPI ASM atau KPI SALES.');
+            $list[$nik] = ['MULAI' => $period, 'NIK' => $nik, 'NAMA' => $p['nama'], 'DINILAI_PAKAI' => $set]; $names[$nik] = $p['nama'] . ' = KPI ' . $set;
+        }
+        kpiCommit_($c['u'], $db, ['KPI_ASM_Set'], 'Cara penilaian ASM mulai ' . $period . ': ' . implode(', ', $names), $reason, function () use ($list, $period) {
+            $g = kpiGrid_('KPI_ASM_Set', KPI_ASM_HEADS);
+            $g['rows'] = array_values(js_filter($g['rows'], fn($r) => !(kpiMonth_($r['MULAI'] ?? null) === $period && isset($list[text_($r['NIK'] ?? null)]))));
+            foreach ($list as $r) $g['rows'][] = $r;
+            kpiPut_('KPI_ASM_Set', $g);
+        });
+        return ['ok' => true, 'count' => count($list), 'ms' => $GLOBALS['kpiTiming'] ?? null];
     });
 }
 function apiKpiCopy($token, $from, $to, $reason = null) {

@@ -363,7 +363,7 @@ function kpiExportTeam_(array $source, array $u): array {
 }
 function kpiExportPersonCtx_(array $source, array $p, array $actor, string $period): array {
     $ids = PortalCore::scope($source['meta']['people'], $p['nik']); $db = coverageView_($source, $period, $ids, 'ST', $actor);
-    return ['ids' => $ids, 'db' => $db, 'k' => PortalCore::kpi($db, $period, $ids, $p['wilayah'] ?? null, $p)];
+    return ['ids' => $ids, 'db' => $db, 'k' => PortalCore::kpi($db, $period, $ids, $p['wilayah'] ?? null, $p, $p['role'])];
 }
 function kpiExportMineSheet_(array $source, array $p, array $ctx, string $period): array {
     $k = kpiExportSlimKpi_($ctx['k']); $sub = kpiExportSub_($p);
@@ -534,7 +534,7 @@ function kpiExportNationalRows_(array $source, string $period, string $level, st
     $rows = [];
     foreach ($people as $p) {
         if ($p['role'] !== $level || $p['nik'] === '-' || (function_exists('isInactiveSales_') && isInactiveSales_($p))) continue;
-        $team = $level === 'ASM' ? PortalCore::scope($people, $p['nik']) : [$p['nik']]; $k = PortalCore::kpi($db, $period, $team, $p['wilayah'] ?? null, $level === 'ASM' ? $p : null);
+        $team = $level === 'ASM' ? PortalCore::scope($people, $p['nik']) : [$p['nik']]; $k = PortalCore::kpi($db, $period, $team, $p['wilayah'] ?? null, $level === 'ASM' ? $p : null, $level);
         $scores = []; $states = [];
         foreach ($k['groups'] ?? [] as $g) { $scores['k' . $g['name']] = $g['score'] ?? null; $states['k' . $g['name']] = ['na' => truthy($g['na'] ?? null), 'pending' => truthy($g['pending'] ?? null)]; }
         $gs = $states['k' . $rankGroup] ?? null; $hasSel = $rankGroup === 'FINAL' || ($gs && !$gs['na']);

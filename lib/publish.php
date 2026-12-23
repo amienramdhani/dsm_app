@@ -11,7 +11,7 @@ require_once __DIR__ . '/common.php';
 require_once __DIR__ . '/api_exec.php';
 
 const SP_VERSION = '4.0.0';
-const CHECKPOINT_SHEETS = ['Master_Sales', 'Master_Customer', 'Master_Product', 'Master_Target', 'Target_Periode', 'Target_Input', 'KPI_Config', 'KPI_RGM', 'Region_Map', 'Product_Rules', 'DOS_Config', 'Admin_Access', 'Export_Access', 'Dealer_Region', 'Dealer_Assignment_History', 'Dealer_Brand_Assignment', 'Master_Promotor', 'Master_Grade', 'Period_Locks', 'Informasi', 'Region_Brand', 'Target_Big', '_Auth'];
+const CHECKPOINT_SHEETS = ['Master_Sales', 'Master_Customer', 'Master_Product', 'Master_Target', 'Target_Periode', 'Target_Input', 'KPI_Config', 'KPI_RGM', 'KPI_ASM_Set', 'Region_Map', 'Product_Rules', 'DOS_Config', 'Admin_Access', 'Export_Access', 'Dealer_Region', 'Dealer_Assignment_History', 'Dealer_Brand_Assignment', 'Master_Promotor', 'Master_Grade', 'Period_Locks', 'Informasi', 'Region_Brand', 'Target_Big', '_Auth'];
 
 // ------------------------------------------------------------------
 // Bantuan JS: Number(string), keluaran JSON berurutan JS
@@ -109,7 +109,7 @@ function meta_(): array {
         return uniq($l);
     };
     $meta['regionList'] = $regionList();
-    $meta['rgmPolicies'] = rgmPolicies_($meta);
+    $meta['rgmPolicies'] = rgmPolicies_($meta); $meta['asmSets'] = asmSets_();
     [$meta['regionBrand'], $meta['targetBig']] = rbLoad_();
     $meta['indukLog'] = indukLogRead_();
     $meta['nikMerge'] = nikMergeRead_();
@@ -151,7 +151,7 @@ function publishPrior_(): ?array { return prop_get_('ACTIVE') ? snapshot_() : nu
 function publishLight_(callable $f) { $o = $GLOBALS['DSM_PUBLISH_LIGHT'] ?? false; $GLOBALS['DSM_PUBLISH_LIGHT'] = true; try { return $f(); } finally { $GLOBALS['DSM_PUBLISH_LIGHT'] = $o; } }
 /** Tanda atribusi: isi master yang ikut membentuk angka transaksi/stok. KPI, target, akses admin, dan kontak dealer tidak ikut. */
 function publishAttrSig_(array $meta): string {
-    $m = $meta; foreach (['policies', 'asmPolicies', 'targets', 'rgmPolicies', 'targetBig', 'warnings'] as $k) unset($m[$k]);
+    $m = $meta; foreach (['policies', 'asmPolicies', 'asmSets', 'targets', 'rgmPolicies', 'targetBig', 'warnings'] as $k) unset($m[$k]);
     if (isset($m['customers']) && is_array($m['customers'])) foreach ($m['customers'] as $k => $c) if (is_array($c)) { unset($c['alamat'], $c['hp'], $c['pic'], $c['kota']); $m['customers'][$k] = $c; }
     if (isset($m['people']) && is_array($m['people'])) foreach ($m['people'] as $k => $p) if (is_array($p)) { unset($p['adminRegions']); $m['people'][$k] = $p; }
     return hash('sha256', json_encode(PortalCore::jsOrdered($m), JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR));
@@ -388,6 +388,7 @@ function rgmRuleCheck_(array $oldMeta, array $meta): void {
 
 const KPI_CFG_HEADS = ['PERIODE', 'WILAYAH_KPI', 'KELOMPOK_KPI', 'METRIK', 'BRAND', 'BOBOT', 'BATAS_SKOR', 'INDIKATOR_ID', 'LABEL', 'TYPE_FILTER', 'MIN_QTY_DA', 'AKTIF', 'TYPE_WAJIB', 'MIN_QTY_PER_PROMOTOR', 'LEVEL', 'BATAS_MIN'];
 const KPI_RGM_HEADS = ['PERIODE', 'NIK', 'NAMA', 'KELOMPOK_KPI', 'INDIKATOR_ID', 'LABEL', 'METRIK', 'BRAND', 'TYPE_FILTER', 'BIG_REGIONS', 'BOBOT', 'BATAS_SKOR', 'TARGET', 'MIN_QTY_DA', 'BATAS_MIN'];
+const KPI_ASM_HEADS = ['MULAI', 'NIK', 'NAMA', 'DINILAI_PAKAI'];
 const KPI_METRIC_COL = ['QTY' => 'ST', 'DA' => 'DA', 'MOD' => 'MOD', 'NOO' => 'NOO', 'IDDLE' => 'IDDLE', 'OMZET' => 'OMZET', 'RECOVERY' => 'RECOVERY', 'REACTIVATION' => 'REACTIVATION', 'ACTIVATION' => 'ACTIVATION', 'RETENTION' => 'RETENTION'];
 
 function kpiMonth_($v): string {
@@ -412,6 +413,15 @@ function kpiGrid_(string $sheet, array $heads): array {
 }
 function kpiPut_(string $sheet, array $g): void { putTable_($sheet, $g['heads'], array_map(fn($r) => array_map(fn($h) => $r[$h] ?? '', $g['heads']), $g['rows'])); }
 
+/** Dipanggil meta_(): baca KPI_ASM_Set → meta.asmSets. Baris tidak lengkap dilewati. */
+function asmSets_(): array {
+    $out = [];
+    foreach (kpiGrid_('KPI_ASM_Set', KPI_ASM_HEADS)['rows'] as $r) {
+        $x = ['from' => kpiMonth_($r['MULAI'] ?? null), 'nik' => text_($r['NIK'] ?? null), 'set' => js_upper(text_($r['DINILAI_PAKAI'] ?? null))];
+        if (preg_match('/^\d{4}-\d{2}$/D', $x['from']) && $x['nik'] !== '' && in_array($x['set'], ['SALES', 'ASM'], true)) $out[] = $x;
+    }
+    return $out;
+}
 /** Dipanggil meta_(): baca KPI_RGM → meta.rgmPolicies */
 function rgmPolicies_(array $meta): array {
     $g = readGrid_('KPI_RGM'); if (!$g || count($g) < 2) return [];

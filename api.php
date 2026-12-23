@@ -63,6 +63,7 @@ require_once __DIR__ . '/lib/api_notif.php';
 require_once __DIR__ . '/lib/api_ai.php';
 require_once __DIR__ . '/lib/api_ai_teach.php';
 require_once __DIR__ . '/lib/api_ai_view.php';
+require_once __DIR__ . '/lib/api_kpi_summary.php';
 require_once __DIR__ . '/lib/agent.php';
 require_once __DIR__ . '/lib/publish_queue.php';
 require_once __DIR__ . '/lib/warm.php';
@@ -74,7 +75,7 @@ const DSM_ALLOWED = ['apiDealerCocok','apiAksesRiwayat','apiAksesRincian','apiPa
     'apiSubRegionList', 'apiSubRegionPreview', 'apiSubRegionSave', 'apiSubRegionCancel',
     'apiAccountMergePreview', 'apiAccountMergeCommit', 'apiAccountDeleteCheck', 'apiAccountDelete',
     'apiHariLiburAdmin', 'apiHariLiburSave', 'apiHariLiburHapus', 'apiRegionMapGet', 'apiRegionMapSave',
-    'apiRegionBrandGet', 'apiKpiRgmPanel', 'apiRegionBrandSave', 'apiKpiGet', 'apiKpiSaveRegion', 'apiKpiSaveRgm', 'apiKpiCopy', 'apiTargetGet', 'apiTargetSave', 'apiCoverageMatrix',
+    'apiRegionBrandGet', 'apiKpiRgmPanel', 'apiRegionBrandSave', 'apiKpiGet', 'apiKpiSaveRegion', 'apiKpiSaveRgm', 'apiKpiSaveAsmSet', 'apiKpiCopy', 'apiTargetGet', 'apiTargetSave', 'apiCoverageMatrix',
     'apiActivity', 'apiCheckpoints', 'apiCheckpointRestore',
     'apiSyncStatus',
     'apiTargetExport', 'apiTargetImportCheck', 'apiUserTemplate', 'apiStageUsers', 'apiCommitUsers', 'apiUsersRejected', 'apiStatusBulkStage', 'apiStatusBulkCommit', 'apiStatusBulkRejected',
@@ -86,7 +87,7 @@ const DSM_ALLOWED = ['apiDealerCocok','apiAksesRiwayat','apiAksesRincian','apiPa
     // Kerangka & Beranda
     'apiBootstrap', 'apiDashboard', 'apiExec', 'apiV6Boot',
     // KPI & Peringkat
-    'apiKpiTree', 'apiPersonKpi', 'apiTeamKpi', 'apiRank', 'apiMyRank', 'apiRankDetail',
+    'apiKpiTree', 'apiKpiBrandRegion', 'apiPersonKpi', 'apiTeamKpi', 'apiRank', 'apiMyRank', 'apiRankDetail',
     // Analisa
     'apiAnalisa', 'apiEarlyWarning', 'apiPotensi', 'apiWeeklyAnalysis', 'apiTeamComparison', 'apiDealerTutupList',
     // Admin & upload (Paket 3)
@@ -98,7 +99,7 @@ const DSM_ALLOWED = ['apiDealerCocok','apiAksesRiwayat','apiAksesRincian','apiPa
 
 /** Fungsi yang mengubah data (diblok saat Mode Demo). */
 const DSM_WRITE_FNS = ['apiAIFeedback','apiSalesNameFix','apiInsentifSave','apiLoginVideoSave','apiProgramSave','apiProgramDelete','apiDealerSplitSave','apiDefaultFixApply','apiOwnerRestoreApply','apiTransferUndoSelective','apiDosAdminSave','apiGenSave','apiNoSaleFreeSave','apiNoSaleFreeDelete','apiRegionStuckDrop','apiRegionDiffStage','apiRegionDiffCommit','apiDealerRegionFixSave','apiExtraRegionSave','apiExtraRegionEnd','apiBrandHomeSet','apiUiPrefSave','apiDealerStatusSave','apiTgCode','apiTgUnlink','apiTgAdminUnlink','apiTgAdminUnlinkAll','apiAgentKeyCreate','apiAgentKeyRevoke','apiCommitComment','apiCommitSave','apiCommitStatus','apiCommitDelete','apiKeepSellerSave','apiKeepSellerRevoke','apiDealerTargetStage','apiDealerTargetCommit','apiDealerTransferDirectStage','apiPortfolioTransferCommit','apiPortfolioEnsureVacant','apiTransferUndo','apiTxCorrSave','apiTxCorrBulk','apiTxCorrRevoke','apiNotifSend','apiNotifPopupRead','apiNotifPopupStop','apiNotifTest','apiNotifCancel','apiNotifRuleSave','apiKpiKhususSave','apiKpiKhususDelete','apiKpiKhususCopy','apiKpiKhususCopyTo','apiKpiKhususRuleSave','apiKpiKhususRuleCopy','apiKpiKhususTargetSave','apiKpiKhususTargetCopy','apiTMKpiCopy','apiBrandThresholdSave','apiTMProfileSave','apiTMAssignmentSave','apiTMKpiSave','apiTMBusinessSave','apiTMFollowUpSave','apiTMOrderSave','apiBrandSave','apiBrandSetActive','apiBrandClassificationSave','apiSubmitDealerContact','apiReviewDealerContacts','apiSaveDealerContact','apiStageContactBulk','apiCommitContactBulk','apiDealerTutupAjukan','apiDealerTutupProses','apiDealerTutupProsesMany','apiDealerTutupUpload','apiStartBackup','apiBackupSettings','apiUploadInfo','apiSetInfoActive',
-    'apiAccountMergeCommit','apiSubRegionSave','apiSubRegionCancel','apiAccountDelete','apiHariLiburSave','apiHariLiburHapus','apiRegionMapSave','apiRegionBrandSave','apiKpiSaveRegion','apiKpiSaveRgm','apiKpiCopy','apiTargetSave','apiCheckpointRestore',
+    'apiAccountMergeCommit','apiSubRegionSave','apiSubRegionCancel','apiAccountDelete','apiHariLiburSave','apiHariLiburHapus','apiRegionMapSave','apiRegionBrandSave','apiKpiSaveRegion','apiKpiSaveRgm','apiKpiSaveAsmSet','apiKpiCopy','apiTargetSave','apiCheckpointRestore',
     'apiProductMasterSave','apiDealerBrandSetCutover','apiDealerBrandSet','apiStageUsers','apiCommitUsers','apiStatusBulkStage','apiStatusBulkCommit','apiDealerSave','apiDealerDelete','apiIndukBulkStage','apiIndukBulkCommit','apiUserPinExport','apiDealerRegionSave','apiDealerUploadStage','apiDealerUploadCommit',
     'apiStageDealers','apiCommitDealers','apiAddDealer','apiStageCustomerBulk','apiCommitCustomerBulk','apiStageDealerTransfer','apiCommitDealerTransfer','apiStageMasterBulk','apiCommitMasterBulk',
     'apiResetTfa','apiUnlockAccount','apiAdminRemoveDevice','apiSaveUser','apiPeriodLock','apiResetPin','apiSetActive','apiSaveExportAccess','apiStageRestore','apiCommitRestore','apiStageImport','apiPublishImport','apiStageSO','apiPublishSO','apiPublishConfig'];

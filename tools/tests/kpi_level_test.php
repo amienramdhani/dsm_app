@@ -41,4 +41,19 @@ t('RGM merangkap sales: baris sales (hanya dirinya) memakai set Sales, bukan KPI
     $k = PortalCore::kpi($db, $P, ['R1'], 'JAWA BARAT', $r); eq($labels($k), ['QTY:50', 'MOD:25', 'RECOVERY:25']);
     $k2 = PortalCore::kpi($db, $P, ['R1', 'S1'], 'JAWA BARAT', $r); eq(empty($k2['rgm']), false, 'tim RGM tetap KPI RGM');
 });
+t('Cara penilaian ASM: KPI SALES mengalahkan set ASM, mulai bulan itu dan terbawa, bulan sebelumnya tetap', function () use ($mk, $asmSet, $P, $people, $labels) {
+    $S = ['QTY:50', 'MOD:25', 'RECOVERY:25']; $A = ['QTY:50', 'ACTIVATION:30', 'REACTIVATION:20'];
+    $go = function (array $sets) use ($mk, $asmSet, $P, $people) { $db = $mk($asmSet); $db['meta']['asmSets'] = $sets; return PortalCore::kpi($db, $P, ['A1', 'S1'], 'JAWA BARAT', $people[1], 'ASM'); };
+    $r = fn($f, $s) => ['from' => $f, 'nik' => 'A1', 'set' => $s];
+    $k = $go([$r('2026-12', 'SALES')]); eq($labels($k), $S); eq($k['kpiSet'], 'SALES');
+    eq($labels($go([$r('2026-10', 'SALES')])), $S, 'terbawa'); eq($labels($go([$r('2027-01', 'SALES')])), $A, 'bulan sebelum mulai');
+    eq($labels($go([$r('2026-12', 'ASM'), $r('2026-10', 'SALES')])), $A, 'pilihan terbaru menang');
+});
+t('ASM tanpa tim: bawaan set Sales, KPI ASM bila dipilih; baris sales miliknya tetap set Sales', function () use ($mk, $asmSet, $P, $people, $labels) {
+    $db = $mk($asmSet); $S = ['QTY:50', 'MOD:25', 'RECOVERY:25'];
+    eq($labels(PortalCore::kpi($db, $P, ['A1'], 'JAWA BARAT', $people[1], 'ASM')), $S);
+    $db['meta']['asmSets'] = [['from' => $P, 'nik' => 'A1', 'set' => 'ASM']];
+    eq($labels(PortalCore::kpi($db, $P, ['A1'], 'JAWA BARAT', $people[1], 'ASM')), ['QTY:50', 'ACTIVATION:30', 'REACTIVATION:20']);
+    eq($labels(PortalCore::kpi($db, $P, ['A1'], 'JAWA BARAT', $people[1])), $S, 'baris sales');
+});
 echo "\n$pass lulus, $fail gagal\n"; exit($fail ? 1 : 0);

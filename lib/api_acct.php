@@ -7,6 +7,7 @@ const ACCT_SHEETS = [
     ['sheet' => 'Master_Customer', 'col' => 'NIK SALES', 'what' => 'baris dealer'],
     ['sheet' => 'Target_Input', 'col' => 'NIK SALES', 'what' => 'baris target'],
     ['sheet' => 'Target_Periode', 'col' => 'NIK', 'what' => 'target khusus KPI'],
+    ['sheet' => 'KPI_ASM_Set', 'col' => 'NIK', 'what' => 'cara penilaian ASM'],
     ['sheet' => 'Admin_Access', 'col' => 'NIK', 'what' => 'akses admin'],
     ['sheet' => 'Export_Access', 'col' => 'NIK', 'what' => 'hak export'],
     ['sheet' => 'Dealer_Brand_Assignment', 'col' => 'NIK SALES', 'what' => 'assignment PIC dealer-brand'],
@@ -79,12 +80,13 @@ function apiAccountMergeCommit($token, $keep, $drop, $reason = null) {
         $c = acctSuper_($token); $db = $c['db']; $before = [];
         checkpoint_($c['u']['nik'], 'Gabung akun ' . $drop . ' → ' . $keep . ' · ' . $reason);
         try {
-            foreach (['Master_Sales', 'Master_Customer', 'Target_Input', 'Target_Periode', 'Admin_Access', 'Export_Access', 'Dealer_Brand_Assignment', '_Auth', NIK_MERGE_LOG] as $s) $before[$s] = readGrid_($s);
+            foreach (['Master_Sales', 'Master_Customer', 'Target_Input', 'Target_Periode', 'KPI_ASM_Set', 'Admin_Access', 'Export_Access', 'Dealer_Brand_Assignment', '_Auth', NIK_MERGE_LOG] as $s) $before[$s] = readGrid_($s);
             $drp = $pv['drop']; $kp = $pv['keep'];
             acctRewrite_('Master_Sales', function ($h, &$r) use ($drp, $kp) { $ni = array_search('NIK KARYAWAN', $h, true); $ai = array_search('NIK ATASAN', $h, true); if (text_($r[$ni] ?? null) === $drp) return false; if (text_($r[$ai] ?? null) === $drp) $r[$ai] = $kp; });
             acctRewrite_('Master_Customer', function ($h, &$r) use ($drp, $kp) { $i = array_search('NIK SALES', $h, true); if ($i !== false && text_($r[$i] ?? null) === $drp) $r[$i] = $kp; });
             acctRewrite_('Target_Input', function ($h, &$r) use ($drp, $kp, $pv) { $i = array_search('NIK SALES', $h, true); if ($i !== false && text_($r[$i] ?? null) === $drp) { $r[$i] = $kp; $n = array_search('NAMA SALES', $h, true); if ($n !== false) $r[$n] = $pv['keepName']; } });
             acctRewrite_('Target_Periode', function ($h, &$r) use ($drp, $kp) { $i = array_search('NIK', $h, true); if ($i !== false && text_($r[$i] ?? null) === $drp) $r[$i] = $kp; });
+            acctRewrite_('KPI_ASM_Set', function ($h, &$r) use ($drp, $kp) { $i = array_search('NIK', $h, true); if ($i !== false && text_($r[$i] ?? null) === $drp) $r[$i] = $kp; });
             $seenAcc = [];
             acctRewrite_('Admin_Access', function ($h, &$r) use ($drp, $kp, &$seenAcc) { $i = array_search('NIK', $h, true); $w = array_search('WILAYAH', $h, true); if (text_($r[$i] ?? null) === $drp) $r[$i] = $kp; $k = text_($r[$i] ?? null) . '|' . text_($r[$w] ?? null); if (isset($seenAcc[$k])) return false; $seenAcc[$k] = 1; });
             acctRewrite_('Export_Access', function ($h, &$r) use ($drp) { $i = array_search('NIK', $h, true); if ($i !== false && text_($r[$i] ?? null) === $drp) return false; });
