@@ -12,7 +12,10 @@
 #tmOrderForm input.fi,#tmOrderForm select.fi,#tmOrderForm textarea.fi{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:8px 10px;min-height:36px;height:auto;border:1px solid #cfdce9!important;border-radius:5px!important;background:#fff!important;color:#233e59;font:12px/1.4 "Segoe UI",Arial,sans-serif!important;box-shadow:none!important;letter-spacing:0;text-transform:none}
 #tmOrderForm input.fi:read-only{background:#f2f5f9!important;color:#6d7e91}
 #tmOrderForm input.fi:focus,#tmOrderForm select.fi:focus,#tmOrderForm textarea.fi:focus{outline:2px solid #3e94e799;outline-offset:1px;border-color:#3e94e7!important}
-#tmOrderForm .tmx-field-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;min-width:0}
+#tmOrderForm .tmx-field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:0}
+/* Tanggal & Sub Region satu baris masing-masing: nama sub region tidak terpotong */
+#tmOrderForm .tmx-field-row:has([data-tm-field="date"]){grid-template-columns:minmax(0,1fr);gap:11px}
+#tmOrderForm .tmx-field-row .dmp{min-width:0!important;width:100%}
 #tmOrderForm .tmx-field small{font-size:10px;font-weight:400;color:#8794a4}
 #tmOrderForm .tmx-company{display:flex;align-items:center;gap:9px}
 #tmOrderForm .tmx-company-mark{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;background:#145c9e;color:#fff;border-radius:5px;font-size:14px;font-weight:750}

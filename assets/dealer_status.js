@@ -1,7 +1,7 @@
 /* ATURAN STATUS DEALER (Paket 2, 2026-11-17)
  * - Ringkasan atas halaman Dealer: kunci status + MTD, SUDAH ORDER = DA KPI, 6 kartu status, Bangkit bulan ini.
  * - Penanda bulan berjalan OPSI B di kotak brand: ✓ NOV · 4u / ½ NOV · 1u / BELUM NOV.
- * - Layar Admin › Brand › Aturan Status Dealer (Super Admin): pola, coba pola, dampak sebelum simpan.
+ * - Layar Admin › Brand & Produk › Aturan Status Dealer (Super Admin): pola, coba pola, dampak sebelum simpan.
  * Status dihitung server (lib/dealer_status.php). File ini hanya tampilan. Tidak menyentuh KPI. */
 (function () {
   const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
@@ -17,7 +17,7 @@
     'PROSPECT': 'Belum pernah order di 2026 (per brand: belum pernah ambil brand ini).', 'AKTIF': 'Order (minimal unit) di bulan terakhir pola.', 'DI BAWAH MIN': 'Bulan terakhir order, tapi di bawah minimal unit.', 'BANGKIT': 'Sempat berhenti beberapa bulan, lalu order lagi di bulan terakhir pola.',
     'TURUN': 'Dua bulan order berturut-turut, lalu berhenti dua bulan.', 'PASIF': 'Dua bulan terakhir tanpa order.', 'NONAKTIF': 'Enam bulan tanpa order.',
     'LAINNYA': 'Pola tidak cocok dengan aturan mana pun.', 'BELUM ORDER': 'Belum pernah order sampai bulan lalu.', 'NOO': 'Order pertama brand ini terjadi bulan ini.' };
-  window.dsDesc = s => DESC[s] || 'Status buatan Super Admin. Lihat Admin › Brand › Aturan Status Dealer.';
+  window.dsDesc = s => DESC[s] || 'Status buatan Super Admin. Lihat Admin › Brand & Produk › Aturan Status Dealer.';
   const pill = (s, txt) => { const c = dsCol(s); return `<span class="dsPill" style="background:${c[0]};color:${c[1]}">${esc(txt || s)}</span>`; };
   window.dsPill = pill;
   // ---------- mode ringkasan: TOTAL atau per brand ----------
@@ -40,8 +40,8 @@
     const lockTxt = info.locked ? `<span class="dsChip lock"><em>🔒 STATUS</em>dikunci 1 ${M.charAt(0) + M.slice(1).toLowerCase()}</span>` : `<span class="dsChip temp"><em>⏳ STATUS</em>sementara · ${m1} belum ditutup</span>`;
     const seg = `<div class="dsSeg" role="tablist"><span class="${b === 'TOTAL' ? 'on' : ''}" data-dsb="TOTAL">TOTAL</span>${(REPORT.brands || []).map(x => `<span class="${b === x.brand ? 'on' : ''}" data-dsb="${esc(x.brand)}">${esc(x.brand)}</span>`).join('')}</div>`;
     const big = b === 'TOTAL'
-      ? `<div class="dsK big"><div class="ic">✓</div><div><span>SUDAH ORDER ${M}</span><div class="n">${num(nOrder)}</div><small>dealer · DA KPI (semua brand): <b>${num(nPair)}</b> pasangan dealer-brand</small><b class="dsKpi" data-dsi="total">≠ DA KPI ⓘ</b></div></div>`
-      : `<div class="dsK big"><div class="ic">✓</div><div><span>SUDAH ORDER ${M} · ${esc(b)}</span><div class="n">${num(nDA)}</div><small>memenuhi minimal DA · ${num(nOrder - nDA)} lagi order di bawah minimal</small><b class="dsKpi" data-dsi="brand">= DA KPI ⓘ</b></div></div>`;
+      ? `<div class="dsK big"><div class="ic">✓</div><div><span>SUDAH ORDER ${M}</span><div class="n">${num(nOrder)}</div><small>MOD <b>${num(nPair)}</b> (dealer per brand)</small><b class="dsKpi" data-dsi="total">≠ MOD KPI ⓘ</b></div></div>`
+      : `<div class="dsK big"><div class="ic">✓</div><div><span>SUDAH ORDER ${M} · ${esc(b)}</span><div class="n">${num(nDA)}</div><small>memenuhi minimal MOD · ${num(nOrder - nDA)} lagi order di bawah minimal</small><b class="dsKpi" data-dsi="brand">= MOD KPI ⓘ</b></div></div>`;
     const base = ORDER.slice();
     const more = Object.keys(by).filter(s => !base.includes(s) && by[s] > 0);
     const card = s => { const c = dsCol(s); return `<div class="dsK" data-dss="${esc(s)}"><div class="ic" style="background:${c[0]};color:${c[1]}">${c[2]}</div><div><span>${esc(s)}</span><div class="n">${num(by[s] || 0)}</div><small>✓ ${num(ord[s] || 0)} sudah order ${M}</small></div></div>`; };
@@ -62,15 +62,15 @@
       <div class="dsMc"><div class="dsMh"><b>ORDER BULAN INI${b === 'TOTAL' ? '' : ' · ' + esc(b)}</b><small>${num(nAll)} dealer</small></div>
         <div class="dsMo"><div><span>DEALER BERTRANSAKSI ${M} · unik</span><div class="n">${num(nd)}</div></div><div class="r">belum order<br><b>${num(Math.max(0, nAll - nOrder))}</b></div></div>
         <div class="dsMp"><i style="width:${nAll ? Math.round(nd / nAll * 1000) / 10 : 0}%"></i></div>
-        <div class="dsMt">${b === 'TOTAL' ? `<span data-dsi="total">MOD KPI semua brand: ${num(nPair)} ⓘ</span>` : `<span data-dsi="brand">= DA KPI ${esc(b)} · ${num(nOrder - nDA)} order di bawah minimal ⓘ</span>`}${nNoo ? `<span class="noo">NOO ${M}: ${num(nNoo)} dealer unik</span>` : ''}</div></div>
+        <div class="dsMt">${b === 'TOTAL' ? `<span data-dsi="total">MOD KPI semua brand: ${num(nPair)} ⓘ</span>` : `<span data-dsi="brand">= MOD KPI ${esc(b)} · ${num(nOrder - nDA)} order di bawah minimal ⓘ</span>`}${nNoo ? `<span class="noo">NOO ${M}: ${num(nNoo)} dealer unik</span>` : ''}</div></div>
       <div class="dsMc"><div class="dsMh"><b>STATUS POLA ${rule().win} BULAN · ${m0}–${m1} <span class="dsI" data-dsi="status">i</span></b><small>ketuk untuk saring</small></div>
         <div class="dsMbar">${bar}</div><div class="dsMl${one ? ' dim' : ''}">${rows}</div>
         <p class="dsMn">Basis ST qty 2026 · untuk analisa, tidak mempengaruhi KPI</p></div></div>`;
   }
   const INFO = {
-    total: 'Angka DA di KPI dihitung per pasangan dealer-brand (1 dealer yang order 2 brand = 2 DA). Di mode TOTAL, kartu ini menghitung DEALER, jadi angkanya berbeda. Pilih brand di atas untuk melihat angka yang sama persis dengan DA KPI brand itu.',
-    brand: 'Sama persis dengan angka DA di KPI brand ini: minimal unit, tipe wajib, dan aturan promotor mengikuti editor KPI periode ini.',
-    get status() { const r = rule(); return `Status dihitung dari jumlah bulan order dalam ${r.win} bulan closing terakhir (data ST qty, basis 2026) dan dikunci tiap tanggal 1. ACTIVE = order min ${r.act} dari ${r.win} bulan · PASSIVE = order 1 bulan · IDLE = tidak order ${r.win}–${r.inact - 1} bulan berturut-turut · INACTIVE = tidak order ≥ ${r.inact} bulan · PROSPECT = belum pernah order di 2026 (per brand: belum pernah ambil brand itu). Bulan berjalan hanya untuk monitoring progres. Hanya untuk analisa, tidak mempengaruhi KPI. Aturan diatur Super Admin di Admin › Brand › Aturan Status Dealer.`; },
+    total: 'Angka MOD di KPI dihitung per pasangan dealer-brand (1 dealer yang order 2 brand = 2 MOD). Di mode TOTAL, kartu ini menghitung DEALER, jadi angkanya berbeda. Pilih brand di atas untuk melihat angka yang sama persis dengan MOD KPI brand itu.',
+    brand: 'Sama persis dengan angka MOD di KPI brand ini: minimal unit, tipe wajib, dan aturan promotor mengikuti editor KPI periode ini.',
+    get status() { const r = rule(); return `Status dihitung dari jumlah bulan order dalam ${r.win} bulan closing terakhir (data ST qty, basis 2026) dan dikunci tiap tanggal 1. ACTIVE = order min ${r.act} dari ${r.win} bulan · PASSIVE = order 1 bulan · IDLE = tidak order ${r.win}–${r.inact - 1} bulan berturut-turut · INACTIVE = tidak order ≥ ${r.inact} bulan · PROSPECT = belum pernah order di 2026 (per brand: belum pernah ambil brand itu). Bulan berjalan hanya untuk monitoring progres. Hanya untuk analisa, tidak mempengaruhi KPI. Aturan diatur Super Admin di Admin › Brand & Produk › Aturan Status Dealer.`; },
     bangkit: 'Dealer yang status kuncinya Idle / Inactive tapi sudah order bulan ini. Ketuk salah satu kotak untuk memfilter daftar dealer.' };
   document.addEventListener('click', e => {
     const s = e.target.closest('[data-dsb]'); if (s) { DSV.brand = s.dataset.dsb; render(); return; }
@@ -98,7 +98,7 @@
     const head = `<div class="dsDetHead"><span></span><span></span><div class="dsPola">${(ds.months || []).map(m => `<small>${dsMon(m)}</small>`).join('')}</div><small>KETERANGAN</small></div>`;
     const leg = `<div class="dsLeg"><span><i class="dsc y"></i>Order (qty &gt; 0)</span><span><i class="dsc n"></i>Tidak order</span><span><i class="dsc a"></i>Sebelum basis</span></div>`;
     return `<section class="dsDet${ds.p12 ? ' has12' : ''}"><h4>Status dealer ${ds.locked ? '· 🔒 dikunci 1 ' + M.charAt(0) + M.slice(1).toLowerCase() : '· ⏳ sementara'}</h4>${head}<div class="dsDetRow dsTot"><b>TOTAL</b>${pill(ds.status)}${dsPola(ds.pola, ds.months)}<small>${esc(dsDesc(ds.status))}${ds.noo ? ' · NOO bulan ini' : ''}${ds.order?.q > 0 ? ` · order ${M}: ${num(ds.order.q)} unit` : ` · belum order ${M}`}</small></div>
-      ${bs.map(b => { const x = ds.bc[b] || {}; return `<div class="dsDetRow"><b>${esc(b)}</b>${pill(ds.bs[b])}${dsPola(x.pola, ds.months)}<small>${x.q > 0 ? `${M}: ${num(x.q)} unit${x.da ? ' · memenuhi DA' : ' · di bawah minimal DA'}${x.last ? ' · terakhir ' + esc(tgl(x.last)) : ''}` : 'Belum order ' + M}</small></div>`; }).join('')}${leg}${ds.p12 ? dsP12Html(ds, M) : ''}</section>`;
+      ${bs.map(b => { const x = ds.bc[b] || {}; return `<div class="dsDetRow"><b>${esc(b)}</b>${pill(ds.bs[b])}${dsPola(x.pola, ds.months)}<small>${x.q > 0 ? `${M}: ${num(x.q)} unit${x.da ? ' · memenuhi MOD' : ' · di bawah minimal MOD'}${x.last ? ' · terakhir ' + esc(tgl(x.last)) : ''}` : 'Belum order ' + M}</small></div>`; }).join('')}${leg}${ds.p12 ? dsP12Html(ds, M) : ''}</section>`;
   };
   // ---------- HP: kartu baris 12 bulan (mockup 2026-11-19) ----------
   const d12 = p => `<div class="ds12">${String(p || '').padEnd(12, 'n').split('').map((c, i) => `<i class="${c === 'b' ? 'b' : c === 'y' ? 'y' : ''}${i >= 9 ? ' w' : ''}"></i>`).join('')}</div>`;
@@ -111,7 +111,7 @@
     const hd = `<div class="ds12h"><span>BRAND · STATUS</span><div>${yr}${mn}</div><span>UNIT ${M}</span><span>KETERANGAN</span></div>`;
     return `<div class="ds12x">12 bulan terakhir · <b>garis bawah = jendela status</b> · kotak putus-putus = sebelum basis</div>` + hd +
       card('TOTAL', ds.status, ds.order?.q, P.total, esc(dsDesc(ds.status)) + (ds.noo ? ' · NOO bulan ini' : ''), 1) +
-      bs.map(b => { const x = ds.bc[b] || {}; return card(b, ds.bs[b], x.q, P.brand?.[b] || String(P.total || '').replace(/y/g, 'n'), x.q > 0 ? (x.da ? 'memenuhi DA' : 'di bawah minimal DA') + (x.last ? ' · terakhir ' + esc(tgl(x.last)) : '') : (x.last ? 'terakhir ' + esc(tgl(x.last)) : 'belum order ' + M)); }).join('') +
+      bs.map(b => { const x = ds.bc[b] || {}; return card(b, ds.bs[b], x.q, P.brand?.[b] || String(P.total || '').replace(/y/g, 'n'), x.q > 0 ? (x.da ? 'memenuhi MOD' : 'di bawah minimal MOD') + (x.last ? ' · terakhir ' + esc(tgl(x.last)) : '') : (x.last ? 'terakhir ' + esc(tgl(x.last)) : 'belum order ' + M)); }).join('') +
       `<div class="ds12l"><span><i class="y"></i>order</span><span><i></i>tidak order</span><span><i class="b"></i>sebelum basis</span></div>`;
   };
   // ---------- ganti tampilan status lama ----------
@@ -162,7 +162,7 @@
   }
   window.dsStatusList = () => ORDER.concat(['TUTUP']);
 
-  /* ---------- Admin › Brand › Aturan Status Dealer (Super Admin) ----------
+  /* ---------- Admin › Brand & Produk › Aturan Status Dealer (Super Admin) ----------
    * Mockup dsm-admin-aturan-status-hp.html: 3 tab RUMUS STATUS / BRAND / CEK DAMPAK. */
   let ST = null; // {data, cfg, tab, dirty, imp}
   const isSA = () => (BOOT?.user?.role || '') === 'SUPER ADMIN';

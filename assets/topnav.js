@@ -5,8 +5,10 @@
      #navigation (sudah disaring hak akses role oleh dsm.js). Klik di bar
      ini hanya memanggil .click() pada tombol asli, jadi navigateTo, kunci
      navigasi, dan aturan role tetap satu sumber.
-   - Bar: logo, Beranda, Semua Menu (panel 3 kolom), AI Assistant,
-     Informasi, DSM Klaim, Admin, cari menu (Ctrl K), akun.
+   - 22 Des 2026 (mockup dsm-menu-desktop-A-v5): menu yang sering dipakai tampil langsung
+     di bar (ikon di atas, tulisan di bawah), sisanya di LAINNYA. Kalau layar sempit, menu
+     turun ke LAINNYA satu per satu (urutan DROP) supaya bar tidak pernah melebar.
+     PERINGKAT & PROGRAM hanya naik ke bar bila layarnya lega. Cari menu: ikon atau Ctrl K.
    ===================================================================== */
 (function () {
   'use strict';
@@ -47,6 +49,7 @@
     demo: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 9l4 2.5-4 2.5zM8 21h8"/>',
     cari: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
     caret: '<path d="M7 10l5 5 5-5"/>',
+    lain: '<path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'
   };
   var DESC = {
@@ -57,12 +60,22 @@
     klaim: 'Ajukan & approval', admin: 'Pengaturan sistem', beranda: 'Ringkasan'
   };
   var LABEL = { tmactivity: 'Telemarketing', tmorder: 'Form Order' };
+  /* isi LAINNYA; menu yang sedang tampil di bar disembunyikan dari sini */
   var GROUPS = [
-    ['PANTAU', ['customer', 'brand', 'tim', 'dos', 'program', 'transaksi', 'tmactivity', 'tmorder']],
-    ['ANALISA', ['analisa', 'kpi', 'peringkat', 'presentasi']],
-    ['KERJA', ['transfer', 'koreksi', 'targetso', 'export']]
+    ['PANTAU', ['customer', 'brand', 'tim', 'kpi', 'analisa', 'transaksi', 'dos', 'program', 'peringkat', 'presentasi', 'tmactivity', 'tmorder']],
+    ['KERJA', ['transfer', 'koreksi', 'targetso', 'export']],
+    ['LAIN', ['ai', 'informasi', 'klaim']]
   ];
-  var TOP = ['ai', 'informasi', 'klaim', 'admin'];
+  var MAIN = {
+    SALES: ['beranda', 'customer', 'brand', 'kpi', 'analisa', 'transaksi', 'dos', 'tmorder', 'peringkat'],
+    TELEMARKETING: ['beranda', 'customer', 'tmactivity', 'tmorder', 'brand', 'kpi', 'analisa', 'transaksi', 'dos', 'peringkat'],
+    '': ['beranda', 'customer', 'brand', 'tim', 'kpi', 'analisa', 'transaksi', 'dos', 'peringkat', 'program', 'admin']
+  };
+  var DROP = {
+    TELEMARKETING: ['peringkat', 'dos', 'transaksi', 'brand', 'kpi', 'analisa', 'tmorder', 'tmactivity'],
+    '': ['program', 'peringkat', 'dos', 'transaksi', 'tmorder', 'tim', 'brand', 'kpi', 'analisa']
+  };
+  function role() { try { return BOOT.user.role || ''; } catch (e) { return ''; } }
   var ACCT = ['perangkat', 'telegram', 'panduan'];
 
   var klaimN = 0;
@@ -86,15 +99,17 @@
       cols.push([g[0], items]);
     });
     var rest = pages.filter(function (p) {
-      return !placed[p] && p !== 'beranda' && p !== 'tmfu' && TOP.indexOf(p) < 0 && ACCT.indexOf(p) < 0;
+      return !placed[p] && p !== 'beranda' && p !== 'admin' && p !== 'tmfu' && ACCT.indexOf(p) < 0;
     });
     if (rest.length) cols[2][1] = cols[2][1].concat(rest);
     return cols.filter(function (c) { return c[1].length; });
   }
 
-  function badgeHtml(p) {
-    var n = p === 'klaim' ? klaimN : p === 'admin' ? (+window.dsmApprovalPending || 0) : 0;
-    return n > 0 ? '<em class="tnBd" data-bd="' + p + '">' + (n > 99 ? '99+' : n) + '</em>' : '';
+  function badgeN(p) { return p === 'klaim' ? klaimN : p === 'admin' ? (+window.dsmApprovalPending || 0) : 0; }
+  function setBadge(b, n) {
+    if (!b) return; var e = $q('.tnBd', b);
+    if (n > 0) { if (!e) { e = document.createElement('em'); e.className = 'tnBd'; b.appendChild(e); } var t = n > 99 ? '99+' : String(n); if (e.textContent !== t) e.textContent = t; }
+    else if (e) e.remove();
   }
 
   var built = '';
@@ -104,73 +119,82 @@
     var app = $q('#app'); if (!app || app.hidden) return;
     var src = $$('#navigation button[data-page]'); if (!src.length) return;
     var pages = src.map(function (b) { return b.dataset.page; });
-    var sig = pages.join(',');
+    var sig = role() + '|' + pages.join(',');
     if (bar && built === sig) { sync(); return; }
     built = sig;
     var cols = groupsFor(pages);
     var has = function (p) { return pages.indexOf(p) > -1; };
     var h = '<a class="tnLogo" href="#" data-go="beranda" aria-label="Beranda"><img src="assets/dsm-logo-crop.jpg" alt="DSM"></a>';
-    if (has('beranda')) h += '<button type="button" class="tnTab" data-go="beranda">' + SV(IC.beranda) + '<span>Beranda</span></button>';
+    main = (MAIN[role()] || MAIN['']).filter(has);
+    main.forEach(function (p) { h += '<button type="button" class="tnTab" data-m="' + p + '" data-go="' + p + '">' + SV(IC[p]) + '<span>' + esc(label(p)) + '</span></button>'; });
     if (cols.length) {
-      h += '<div class="tnDd"><button type="button" class="tnTab" id="tnMenuBtn" aria-haspopup="true" aria-expanded="false"><span>Semua Menu</span>' + SV(IC.caret).replace('<svg', '<svg class="tnCar"') + '</button>';
-      h += '<div class="tnMega" id="tnMega" role="menu" hidden style="--tnc:' + cols.length + '">';
+      h += '<i class="tnVs"></i><div class="tnDd tnMore"><button type="button" class="tnTab" id="tnMenuBtn" aria-haspopup="true" aria-expanded="false"><i class="tnMb"></i>' + SV(IC.caret).replace('<svg', '<svg class="tnCar"') + '</button>';
+      h += '<div class="tnMega" id="tnMega" role="menu" hidden>';
       cols.forEach(function (c) {
         h += '<div class="tnCol"><div class="tnGl">' + c[0] + '</div>';
         c[1].forEach(function (p) {
-          h += '<button type="button" role="menuitem" class="tnMi" data-go="' + p + '">' + ico(p, 'tnMic') + '<span><b>' + esc(label(p)) + '</b><small>' + esc(DESC[p] || '') + '</small></span></button>';
+          h += '<button type="button" role="menuitem" class="tnMi" title="' + esc(DESC[p] || '') + '" data-go="' + p + '">' + SV(IC[p] || IC.user) + '<b>' + esc(label(p)) + '</b></button>';
         });
         h += '</div>';
       });
       h += '</div></div>';
     }
-    var tops = TOP.filter(has);
-    if (tops.length) {
-      h += '<i class="tnVs"></i>';
-      tops.forEach(function (p) {
-        h += '<button type="button" class="tnTab tnTop" data-go="' + p + '" title="' + esc(label(p)) + '">' + SV(IC[p]) + '<span>' + esc(label(p)) + '</span>' + badgeHtml(p) + '</button>';
-      });
-    }
     h += '<div class="tnSp"></div>';
     h += '<div class="tnWarnWrap" id="tnWarnWrap" hidden><button type="button" class="tnWarn" id="tnWarn" aria-expanded="false"></button><div class="tnWarnPop" id="tnWarnPop" hidden></div></div>';
-    h += '<button type="button" class="tnScope' + (subOpen() ? ' on' : '') + '" id="tnScope" aria-expanded="' + subOpen() + '" aria-label="Cakupan dan periode"><span class="tnScT">' + esc(scopeText()) + '</span><b aria-hidden="true">▾</b></button>';
-    h += '<div class="tnFind"><label class="tnFi">' + SV(IC.cari) + '<input id="tnSearch" type="search" autocomplete="off" placeholder="Cari menu…" aria-label="Cari menu"><kbd>Ctrl K</kbd></label><div class="tnRes" id="tnRes" hidden role="listbox"></div></div>';
+    h += '<button type="button" class="tnScope' + (subOpen() ? ' on' : '') + '" id="tnScope" aria-expanded="' + subOpen() + '" aria-label="Cakupan dan periode"><span class="tnScT">' + esc(scopeText()) + '</span><span class="tnScS">' + esc(scopeText(1)) + '</span><b aria-hidden="true">▾</b></button>';
+    h += '<div class="tnFind"><button type="button" class="tnFb" id="tnFindBtn" title="Cari menu (Ctrl K)" aria-label="Cari menu" aria-expanded="false">' + SV(IC.cari) + '</button><div class="tnFp" id="tnFp" hidden><label class="tnFi">' + SV(IC.cari) + '<input id="tnSearch" type="search" autocomplete="off" placeholder="Cari menu…" aria-label="Cari menu"><kbd>Ctrl K</kbd></label><div class="tnRes" id="tnRes" role="listbox"></div></div></div>';
     h += '<div class="tnDd tnAcc"><button type="button" class="tnAv" id="tnAcc" aria-haspopup="true" aria-expanded="false" aria-label="Menu akun"></button><div class="tnPop" id="tnPop" role="menu" hidden></div></div>';
     if (!bar) { bar = document.createElement('header'); bar.id = 'tnBar'; app.insertBefore(bar, app.firstChild); bar.addEventListener('click', onClick); }
     bar.dataset.sig = sig; bar.innerHTML = h;
     root.classList.add('tnOn');
     wireSearch();
-    sync();
+    fitKey = ''; sync();
     if (has('klaim')) loadKlaim();
+  }
+
+  /* Tampilkan menu di bar sebanyak yang muat; sisanya pindah ke LAINNYA. cut = berapa menu dari DROP yang diturunkan. */
+  var main = [], fitKey = '';
+  function place(bar, cut) {
+    var off = {}, c = cur(), inBar = {};
+    (DROP[role()] || DROP['']).filter(function (p) { return main.indexOf(p) > -1; }).slice(0, cut).forEach(function (p) { off[p] = 1; });
+    $$('[data-m]', bar).forEach(function (b) { b.hidden = !!off[b.dataset.m]; if (!b.hidden) inBar[b.dataset.m] = 1; });
+    $$('.tnMi', bar).forEach(function (b) { b.hidden = !!inBar[b.dataset.go]; });
+    $$('.tnCol', bar).forEach(function (d) { d.hidden = !$q('.tnMi:not([hidden])', d); });
+    var mb = $q('#tnMenuBtn', bar), more = $q('.tnMore', bar), any = $q('.tnMi:not([hidden])', bar); if (!mb) return;
+    more.hidden = !any; var vs = $q('.tnVs', bar); if (vs) vs.hidden = !any;
+    var here = $q('.tnMi:not([hidden])[data-go="' + c + '"]', bar), t = here ? c : '', m = $q('.tnMb', mb);
+    mb.classList.toggle('on', !!here);
+    if (m.dataset.p !== t || !m.firstChild) { m.dataset.p = t; m.innerHTML = SV(t ? IC[t] || IC.user : IC.lain) + '<span>' + (t ? esc(label(t)) : 'Lainnya') + '</span>'; }
+    var kl = $q('.tnMi:not([hidden])[data-go="klaim"]', bar); setBadge(mb, kl ? klaimN : 0);
+  }
+  function fit(force) {
+    var bar = $q('#tnBar'); if (!bar || !main.length) return;
+    var w = $q('#tnWarnWrap'), key = [bar.clientWidth, cur(), w && !w.hidden ? w.dataset.k : '', scopeText(), klaimN, badgeN('admin'), bar.dataset.sig].join('|');
+    if (force !== true && key === fitKey) return; fitKey = key;
+    for (var c = 0; c < 12; c++) { place(bar, c); if (bar.scrollWidth <= bar.clientWidth + 1) break; }
   }
 
   function sync() {
     var bar = $q('#tnBar'); if (!bar) return;
-    var c = cur(), inMega = false;
+    var c = cur();
     $$('[data-go]', bar).forEach(function (b) {
-      var on = b.dataset.go === c;
-      if (b.classList.contains('tnTab') || b.classList.contains('tnMi')) b.classList.toggle('on', on);
-      if (on && b.classList.contains('tnMi')) inMega = true;
+      if (b.classList.contains('tnTab') || b.classList.contains('tnMi')) b.classList.toggle('on', b.dataset.go === c);
     });
-    var mb = $q('#tnMenuBtn'); if (mb) mb.classList.toggle('on', inMega);
     var av = $q('#tnAcc');
     if (av) {
       var nm = ($q('#namaTop') && $q('#namaTop').textContent || '').trim();
       var t = ($q('#avatarTop') && $q('#avatarTop').textContent || '').trim() || (nm ? nm.slice(0, 1) : '?');
       if (av.textContent !== t) av.textContent = t;
     }
+    ['klaim', 'admin'].forEach(function (p) { $$('.tnTab[data-go="' + p + '"],.tnMi[data-go="' + p + '"]', bar).forEach(function (b) { setBadge(b, badgeN(p)); }); });
+    fit();
     laterCrumb();
-    ['klaim', 'admin'].forEach(function (p) {
-      var b = $q('.tnTop[data-go="' + p + '"]', bar); if (!b) return;
-      var n = p === 'klaim' ? klaimN : (+window.dsmApprovalPending || 0);
-      var e = $q('.tnBd', b);
-      if (n > 0) { if (!e) { e = document.createElement('em'); e.className = 'tnBd'; b.appendChild(e); } e.textContent = n > 99 ? '99+' : String(n); }
-      else if (e) e.remove();
-    });
   }
 
   function closeAll() {
-    var m = $q('#tnMega'), p = $q('#tnPop'), r = $q('#tnRes');
+    var m = $q('#tnMega'), p = $q('#tnPop'), r = $q('#tnFp');
     if (m) m.hidden = true; if (p) p.hidden = true; if (r) r.hidden = true;
+    var fb = $q('#tnFindBtn'); if (fb) fb.setAttribute('aria-expanded', 'false');
     var mb = $q('#tnMenuBtn'); if (mb) { mb.setAttribute('aria-expanded', 'false'); mb.classList.remove('open'); }
     var a = $q('#tnAcc'); if (a) a.setAttribute('aria-expanded', 'false');
     var wp = $q('#tnWarnPop'); if (wp) wp.hidden = true; var wb = $q('#tnWarn'); if (wb) wb.setAttribute('aria-expanded', 'false');
@@ -198,6 +222,15 @@
     pop.hidden = false; $q('#tnAcc').setAttribute('aria-expanded', 'true');
   }
 
+  /* panel LAINNYA selalu di dalam layar */
+  function dock(m) {
+    m.style.left = '0px'; var r = m.getBoundingClientRect(), W = document.documentElement.clientWidth, x = Math.min(0, W - 8 - r.right);
+    m.style.left = Math.max(x, 8 - r.left) + 'px';
+  }
+  function openFind() {
+    var fp = $q('#tnFp'), i = $q('#tnSearch'); if (!fp || !i) return; closeAll(); fp.hidden = false; $q('#tnFindBtn').setAttribute('aria-expanded', 'true'); i.focus(); i.select();
+  }
+
   function onClick(e) {
     var t = e.target;
     var go_ = t.closest('[data-go]');
@@ -206,10 +239,11 @@
     if (out) { var pop = $q('#tnPop'); var b = pop && pop._outs && pop._outs[+out.dataset.out]; closeAll(); if (b) b.click(); return; }
     if (t.closest('#tnMenuBtn')) {
       var m = $q('#tnMega'), was = m.hidden; closeAll();
-      if (was) { m.hidden = false; $q('#tnMenuBtn').setAttribute('aria-expanded', 'true'); $q('#tnMenuBtn').classList.add('open'); }
+      if (was) { m.hidden = false; $q('#tnMenuBtn').setAttribute('aria-expanded', 'true'); $q('#tnMenuBtn').classList.add('open'); dock(m); }
       return;
     }
     if (t.closest('#tnWarn')) { var wp = $q('#tnWarnPop'), ww = wp.hidden; closeAll(); if (ww) { wp.hidden = false; $q('#tnWarn').setAttribute('aria-expanded', 'true'); } return; }
+    if (t.closest('#tnFindBtn')) { if ($q('#tnFp').hidden) openFind(); else closeAll(); return; }
     if (t.closest('#tnScope')) { closeAll(); setSub(!subOpen()); return; }
     if (t.closest('#tnAcc')) { var p = $q('#tnPop'), w = p.hidden; closeAll(); if (w) openAcct(); return; }
   }
@@ -230,13 +264,13 @@
     var key = d.cut + '|' + d.n + '|' + d.rs.length; if (w.dataset.k === key) { w.hidden = false; return; }
     w.dataset.k = key; w.hidden = false;
     var T = function (x) { try { return typeof tgl === 'function' ? tgl(x) : (x || '—'); } catch (e) { return x || '—'; } };
-    b.innerHTML = '<span aria-hidden="true">⚠︎</span><span class="tnWt">ST BELUM LENGKAP · </span><span>' + d.n + ' REGION</span><b aria-hidden="true">▾</b>';
+    b.innerHTML = '<span aria-hidden="true">⚠︎</span><span>ST<span class="tnWt"> BELUM LENGKAP</span> · ' + d.n + ' REGION</span><b aria-hidden="true">▾</b>';
     pop.innerHTML = '<div class="tnWh">ST belum lengkap s.d. ' + esc(T(d.cut)) + '</div><table><thead><tr><th>Region induk</th><th>ST sampai</th><th>SO sampai</th></tr></thead><tbody>' +
       d.rs.map(function (r) { var lag = !r.st || r.st < d.cut; return '<tr' + (lag ? ' class="lag"' : '') + '><td>' + esc(r.region) + '</td><td>' + esc(T(r.st)) + '</td><td>' + esc(T(r.so)) + '</td></tr>'; }).join('') +
       '</tbody></table><p>Region yang belum lengkap ditandai, bukan dianggap nol. Perbandingan mingguan ST–SO dan DOS memakai tanggal yang sejajar.</p>';
   }
   var cq = 0;
-  function laterCrumb() { if (cq) return; cq = requestAnimationFrame(function () { cq = 0; try { updWarn(); } catch (e) { } }); }
+  function laterCrumb() { if (cq) return; cq = requestAnimationFrame(function () { cq = 0; try { updWarn(); fit(); } catch (e) { } }); }
   document.addEventListener('dsm-pageheader', laterCrumb);
 
   /* ---------- bar Cakupan & Periode: bisa dibuka/tutup (bawaan tertutup) ---------- */
@@ -246,11 +280,12 @@
     try { localStorage.setItem('dsm_tn_sub', on ? '1' : '0'); } catch (e) { }
     var b = $q('#tnScope'); if (b) { b.classList.toggle('on', !!on); b.setAttribute('aria-expanded', String(!!on)); }
   }
-  function scopeText() {
+  function scopeText(short) {
     var sel = document.getElementById('periodSelect'), o = sel && sel.options[sel.selectedIndex];
-    return o && o.textContent.trim() ? o.textContent.trim() : 'Periode';
+    var t = o && o.textContent.trim() ? o.textContent.trim() : 'Periode';
+    return short ? t.replace(/^([A-Za-z]{3})[a-z]*(\s+\d{4})$/, '$1$2') : t;
   }
-  function updScope() { var t = $q('#tnScope .tnScT'); if (t) t.textContent = scopeText(); }
+  function updScope() { var t = $q('#tnScope .tnScT'); if (t) { t.textContent = scopeText(); $q('#tnScope .tnScS').textContent = scopeText(1); fit(); } }
   try { if (localStorage.getItem('dsm_tn_sub') === '1') document.documentElement.classList.add('tnSubOpen'); } catch (e) { }
 
   /* ---------- cari menu ---------- */
@@ -267,32 +302,31 @@
     function render() {
       var list = items(); idx = list.length ? 0 : -1;
       box.innerHTML = list.length ? list.map(function (x, i) { return '<button type="button" role="option" class="tnRi' + (i === 0 ? ' on' : '') + '" data-go="' + x.p + '">' + ico(x.p, 'tnPic') + '<span><b>' + esc(x.l) + '</b><small>' + esc(x.d) + '</small></span></button>'; }).join('') : '<div class="tnNo">Menu tidak ditemukan</div>';
-      box.hidden = false;
     }
-    inp.addEventListener('focus', function () { var m = $q('#tnMega'), p = $q('#tnPop'); if (m) m.hidden = true; if (p) p.hidden = true; render(); });
+    inp.addEventListener('focus', render);
     inp.addEventListener('input', render);
     inp.addEventListener('keydown', function (e) {
       var rows = $$('.tnRi', box);
-      if (e.key === 'Escape') { inp.value = ''; box.hidden = true; inp.blur(); }
+      if (e.key === 'Escape') { inp.value = ''; closeAll(); $q('#tnFindBtn').focus(); }
       else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault(); if (!rows.length) return;
         idx = (idx + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
         rows.forEach(function (r, i) { r.classList.toggle('on', i === idx); });
       } else if (e.key === 'Enter') {
         e.preventDefault(); var r = rows[idx] || rows[0];
-        if (r) { var p = r.dataset.go; inp.value = ''; box.hidden = true; inp.blur(); go(p); }
+        if (r) { var p = r.dataset.go; inp.value = ''; closeAll(); inp.blur(); go(p); }
       }
     });
   }
 
   document.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K') && $q('#tnSearch')) {
-      e.preventDefault(); var i = $q('#tnSearch'); i.focus(); i.select();
+      e.preventDefault(); openFind();
     } else if (e.key === 'Escape') closeAll();
   });
   document.addEventListener('mousedown', function (e) {
     if (!e.target.closest('#tnBar')) closeAll();
-    else if (!e.target.closest('.tnFind')) { var r = $q('#tnRes'); if (r) r.hidden = true; }
+    else if (!e.target.closest('.tnFind')) { var r = $q('#tnFp'); if (r) r.hidden = true; }
   }, true);
 
   /* ---------- badge Klaim (sama dengan badge HP: klaim/api.php todo_count) ---------- */
@@ -306,7 +340,7 @@
         .catch(function () { });
     } catch (e) { }
   }
-  setInterval(function () { if (document.visibilityState === 'visible' && $q('.tnTop[data-go="klaim"]')) loadKlaim(); }, 300000);
+  setInterval(function () { if (document.visibilityState === 'visible' && srcBtn('klaim')) loadKlaim(); }, 300000);
   window.addEventListener('dsm-approval-badge', sync);
 
   /* ---------- pantau perubahan ---------- */
@@ -321,6 +355,8 @@
     var ps = $q('#periodSelect'); if (ps) { ps.addEventListener('change', updScope); new MutationObserver(updScope).observe(ps, { childList: true, attributes: true, subtree: true }); }
     var who = $q('#namaTop'); if (who) new MutationObserver(later).observe(who, { childList: true, characterData: true, subtree: true });
     var role = $q('#roleChip'); if (role) new MutationObserver(later).observe(role, { childList: true, characterData: true, subtree: true });
+    var rt = 0; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { fit(true); }, 120); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(true); });
     if (mq.addEventListener) mq.addEventListener('change', later); else if (mq.addListener) mq.addListener(later);
     later();
   }

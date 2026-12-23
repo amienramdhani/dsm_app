@@ -1417,7 +1417,7 @@ function strictSolusi_($msg): string {
     if (preg_match('/Tanda qty/i', $msg)) return 'QTY dan AMOUNT harus sama-sama positif (jual) atau sama-sama negatif (retur).';
     if (preg_match('/duplikat/i', $msg)) return 'Hapus baris kembar, atau isi kolom ID_BARIS unik kalau memang transaksi terpisah.';
     if (preg_match('/di luar pilihan/i', $msg)) return 'Dealer/brand baris ini bukan bagian dari region/brand yang dipilih di layar upload. Pilih region/brand yang sesuai, atau pisahkan baris ini ke file lain.';
-    if (preg_match('/terpetakan/i', $msg)) return 'Dealer belum punya Big Region. Pastikan dealer ada di Master_Customer dengan NIK Sales yang benar, atau atur di Admin › Big Region per dealer.';
+    if (preg_match('/terpetakan/i', $msg)) return 'Dealer belum punya Big Region. Pastikan dealer ada di Master_Customer dengan NIK Sales yang benar, atau atur di Admin › Dealer › Region Dealer.';
     return 'Periksa isi baris ini sesuai template.';
 }
 /** Bersihkan pesan "baris N" (replace pertama saja, seperti JS tanpa flag g). */

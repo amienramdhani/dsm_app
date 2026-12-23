@@ -29,7 +29,7 @@ html body #app #main #view .dosA table.dT th,html body #app #main #view .dosA ta
 @media(max-width:720px){.dosA .dCards{grid-template-columns:repeat(2,1fr)!important}.dosA .dAddr{grid-template-columns:1fr}.dosA .dIn,.dosA .dIn.pin{min-width:0;max-width:none;flex:1 1 100%}}`;
 function mount(v){
  if(!document.getElementById('dosACss')){const s=document.createElement('style');s.id='dosACss';s.textContent=css;document.head.appendChild(s);}
- v.insertAdjacentHTML('beforeend',`<section class="panel"><div class="ph" style="display:block!important"><h3>DOS Internal</h3><span class="hint" style="display:block!important;margin:2px 0 0!important;text-align:left!important">PIN tim SCM (halaman update) dan PIN lihat (divisi lain). Data DOS disimpan sebagai file di server, bukan di database.</span></div><div class="dosA" id="dosAdm"><p class="dHint">Memuat…</p></div></section>`);
+ v.insertAdjacentHTML('beforeend',`<section class="panel"><div class="ph"><h3>DOS Internal</h3><span class="hint">PIN tim SCM (halaman update) dan PIN lihat (divisi lain). Data DOS disimpan sebagai file di server, bukan di database.</span></div><div class="dosA" id="dosAdm"><p class="dHint">Memuat…</p></div></section>`);
  const root=v.querySelector('#dosAdm');let S=null,msg='';
  const base0=location.origin+location.pathname.replace(/[^\/]*$/,'');
  const tbl=(h,rows,empty,nums,sm)=>`<div class="dWrap${sm?' sm':''}"><table class="dT"><thead><tr>${h.map((x,i)=>`<th${nums&&nums.includes(i)?' class="n"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${h.length}" style="color:#6B7C8D">${empty}</td></tr>`}</tbody></table></div>`;

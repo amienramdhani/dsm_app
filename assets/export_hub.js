@@ -21,6 +21,7 @@
  ];
  /* Kartu KHUSUS ADMIN: Raw Transaksi langsung dari sini; sisanya membuka menu Admin di panel yang dimaksud. */
  var ADM=[
+  {id:'kpiall',t:'KPI LENGKAP',d:'KPI semua orang di semua wilayah untuk periode yang dipilih: Sales, ASM, Telemarketing, RGM, Target, MOD, NOO, dan validasi dealer.',btn:'DOWNLOAD EXCEL'},
   {id:'raw',t:'RAW TRANSAKSI',d:'Transaksi mentah per tanggal, brand, dan Big Region.',btn:'PILIH & DOWNLOAD'},
   {id:'master',t:'DATA MASTER & TARGET',d:'Master product, target bulanan, target khusus KPI, promotor, grade, dan KPI config.',go:'Download data master',btn:'BUKA DI ADMIN'},
   {id:'users',t:'DAFTAR USER & PIN',d:'Semua user yang Anda kelola beserta status PIN.',go:'Pengguna',btn:'BUKA DI ADMIN'},
@@ -79,6 +80,7 @@
   dealer:function(){return openDealerExport();},
   perform:function(){return openHistoryExport();},
   status:async function(){await ensureAnalisa();v6StatusDlOpen();},
+  kpiall:function(say){return kpiExportAll(say);},
   raw:function(){return v6RawTransactionExport();}
  };
 
@@ -88,7 +90,7 @@
   if(!biz.length&&!adm.length){view.innerHTML='<div class="info">Anda belum punya hak export. Hubungi Admin untuk meminta akses.</div>';return;}
   var h='<div class="xhub">';
   if(biz.length)h+='<div class="xh-hd">DATA BISNIS<small>Sesuai hak export Anda · periode dan cakupan mengikuti pilihan di atas</small></div><div class="xh-g">'+biz.map(function(c){return card(c);}).join('')+'</div>';
-  if(adm.length)h+='<div class="xh-hd">KHUSUS ADMIN<small>Raw Transaksi bisa diunduh langsung; yang lain dibuka di menu Admin pada panelnya</small></div><div class="xh-g">'+adm.map(function(c){return card(c,true);}).join('')+'</div>';
+  if(adm.length)h+='<div class="xh-hd">KHUSUS ADMIN<small>KPI Lengkap dan Raw Transaksi bisa diunduh langsung; yang lain dibuka di menu Admin pada panelnya</small></div><div class="xh-g">'+adm.map(function(c){return card(c,true);}).join('')+'</div>';
   h+='</div>';
   view.innerHTML=h;
   var root=view.querySelector('.xhub');
@@ -98,7 +100,7 @@
    if(c&&c.go){navigateTo('admin');scrollToAdminPanel(c.go);return;}
    var run=ACT[id];if(!run)return;
    root.classList.add('busy');cardEl.classList.add('on');b.disabled=true;m.className='xh-m';m.textContent='Menyiapkan…';
-   try{await run();m.textContent='';}
+   try{await run(function(t){m.textContent=t;});m.textContent='';}
    catch(err){m.className='xh-m err';m.textContent=(err&&err.message)||'Gagal. Coba lagi.';}
    finally{b.disabled=false;root.classList.remove('busy');setTimeout(function(){cardEl.classList.remove('on');},400);}
   });

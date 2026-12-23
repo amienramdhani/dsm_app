@@ -6,6 +6,40 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-23 · Jawaban AI baru (mockup dsm-ai-jawaban-v2)
+- Alur `apiAIChat`: pertanyaan contoh dijawab langsung (tanpa model, tidak memotong jatah) → arahan Super Admin → pola yang dikenal (data dulu, `pending`) → AI penuh. `apiAIConclude` = kesimpulan AI satu panggilan; bila data tidak cocok dengan pertanyaan, diganti jawaban AI penuh. Angka di kesimpulan AI dicocokkan dengan data (`aiNumsOk_`); tidak cocok atau gagal → kesimpulan hitungan DSM.
+- `lib/api_ai_view.php` (baru): blok `k3`/`tb`, KONDISI / PENGARUH TERBESAR / LANGKAH, pertanyaan contoh per jabatan (`AI_ROLE_Q`), fungsi baru `target_gap`, `brand_gap`.
+- `assets/ai_view.js`, `assets/ai_view.css` (baru): tampilan jawaban, baris dealer membuka detail, JAWABAN SALAH (`apiAIFeedback`, tabel `dsm_ai_bad` dibuat otomatis, tampil di Ajari AI), Data s.d., sisa jatah. Fungsi lamanya dipindah dari `dsm.js`.
+- Salah tangkap: "hilang" ≠ sales GILANG, "DOS … 7 hari" ≠ penjualan harian, "bulan lalu order, bulan ini belum" tidak pindah periode. Kalimat jawaban memakai bahasa baku.
+- Diuji di lab (data buatan) dengan server AI tiruan: cocok, tidak cocok, angka ngawur, gagal, jatah habis. BELUM dengan Gemini/OpenAI asli.
+
+## 2026-12-23 · Jawaban AI: DA jadi MOD
+- `lib/api_ai.php`, `lib/api_ai_teach.php`: judul tabel, kartu, ringkasan, keterangan fungsi, dan nama tujuan di Ajari AI memakai MOD. Perintah ke model: wajib tulis MOD. Kunci data & status "BELUM MINIMUM DA" tidak berubah; pertanyaan yang memakai kata "DA" tetap dikenali.
+- Diuji di lab: 44 pertanyaan (mode dasar, tanpa kunci AI), tidak ada "DA" di jawaban.
+
+## 2026-12-22 malam · Perapihan tampilan (mockup dsm-perapihan-audit-v2) + menu desktop v5
+- Menu desktop (`topnav.js/css`): ikon di atas teks, ANALISA di bilah, PERINGKAT & PROGRAM naik bila layar cukup, sisanya LAINNYA (PANTAU/KERJA/LAIN), cari menu ikon / Ctrl+K.
+- Nomor 8 tab Transfer Dealer jadi garis bawah (isi halaman tidak diubah) · 10 pita judul Beranda · 11 kartu menu Dealer · 14 dropdown berpanah · 15/17 tombol kotak 6px & biru seragam. CSS baru `assets/konsisten.css` (dimuat `searchable.js`).
+- HP: 19 tombol atas jadi PERIODE & CAKUPAN · 20 filter Akses Tim di lembar bawah · 21 tabel KPI RGM cukup nama indikator (kartu KPI RGM tetap) · 22 kartu Peringkat & Koreksi.
+- Teks 24–28: SELL THRU, % CAPAI, MOD, DEALER UNIK, CAKUPAN ANDA, Region/Sub Region, tanggal "21 Des 2026", bahasa formal. Tampilan saja: kunci data, status, dan judul file Excel tidak berubah.
+- Diuji di MySQL lokal data buatan (6 akun, desktop & HP), belum di data asli.
+
+## 2026-12-22 malam · Audit tampilan: bug 1–7 + nomor 16
+- Bug 1 Form Order dealer terdaftar tersimpan lagi (`apiTMOrderSave` closure membawa `$token`). Bug 2 DOS KONDISI tampilan lebar (kunci `statusCount` dobel di `api_export2.php`; perbaikan cc93765 sebelumnya tidak jalan). Bug 3 KPI Sales tanpa panel Rincian KPI tim. Bug 4 filter Region No Sale & Akses Tim (`data-nolabel`). Bug 5 filter Program di HP. Bug 6 Form Order: Tanggal & Sub Region satu baris masing-masing. Bug 7 `topnav.js` fit(): menu dirapatkan bertahap bila kelebihan lebar (sementara sampai menu desktop v5).
+- Nomor 16: tombol export di halaman KPI dihapus. Export KPI semua orang (dulu tombol Admin di KPI) pindah ke EXPORT DATA › KHUSUS ADMIN › KPI LENGKAP. Panduan diperbarui.
+- `page_header.js`: pita judul tidak terlewat saat pindah dari Beranda.
+- Diuji di MySQL lokal dengan data buatan (desktop 1366 & HP 390), belum di data asli.
+
+## 2026-12-22 malam · Perapihan menu Admin (hasil Audit-Menu-Admin-DSM.pdf, "gas semua")
+- Bug SIMPAN Edit user: `form_kit.js` membandingkan elemen form (bukan id), galat & kolom kosong tampil di kaki popup, tombol MENYIMPAN…, `userEditor` mengunci tombol yang benar + anti kirim ganda, region yang dihapus dari Region Map harus dipilih ulang, panel & scroll kembali setelah simpan (`dsmAdminKeep`).
+- Menu 47 → 42 panel, 9 kelompok (`admin_revision.js` GROUPS/MERGES): Kepemilikan Dealer, Region Dealer, Atur KPI, Cek Kesehatan jadi tab; kelompok HATI-HATI; checkpoint panel sendiri; sematan nama lama dialihkan (ALIAS). `v6RegionValidPanel` disembunyikan (window.DSM_SHOW_REGION_VALID).
+- `dsmConfirm` opsi `ketik` & `alasan` (Pemulihan, Checkpoint, Kunci periode, Ganti induk, Hapus dealer).
+- CEK KESESUAIAN: `apiDealerCocok` (`owner_snapshot.php`, sumber `dsm_attr`), UI di `owner_history.js`. Baca-saja.
+- Beranda Admin: `apiAdminHome` + health, publish, akses (`aksesDiam_`). Chip masalah per kelompok.
+- Ikon garis, satu judul per panel, kontrol tidak menimpa, tabel Akun muat di 1440 + kartu HP diperbaiki.
+- Panduan: 5 topik yang tidak termuat sejak 19 Des hidup lagi, 7 topik baru, jalur menu diperbarui (juga di pesan lib).
+- Koreksi audit: T2 (Dealer Tutup) ternyata sudah benar sejak sebelumnya; temuan itu muncul karena server tiruan.
+
 ## Format
 
 ### YYYY-MM-DD - Short title
@@ -1845,3 +1879,22 @@ Validation:
 ## 2026-12-22 · Riwayat Akses: kolom ANALISA, PERINGKAT, LAINNYA
 - lib/api_akses.php PAKAI_MENU + ANALISA, PERINGKAT; assets/dsm.js: menu lain (Panduan, AI, Export, dst.) digabung kolom LAINNYA di tabel/gambar/Excel (rincian per orang tetap nama aslinya); nama halaman lain dipetakan; kolom STATUS di gambar dilebarkan (chip DURASI BELUM TERCATAT tidak keluar kolom). Data ANALISA yang sudah tercatat langsung tampil.
 - 22 Des: PROGRAM & PERINGKAT dikeluarkan dari kolom (masuk LAINNYA).
+
+## 2026-12-22 · Riwayat Akses: diagnosis perangkat
+- lib/api_akses.php: dsm_akses + kolom ua (user agent terakhir), pk_ms (kapan data menu terakhir diterima), pk_err (galat pencatat dari browser); apiPakaiLog menerima {err}; apiAksesRincian kirim diag.
+- assets/dsm.js: pencatat lapor galat sekali bila error; rincian orang menampilkan Perangkat terakhir (browser · OS) dan kapan data menu terakhir diterima / belum pernah + galat.
+- Pencatat dites terpisah di Chromium desktop: data terkirim normal (1 menit, 11 aksi).
+
+## 2026-12-23 · Aplikasi baru kpidata/ (KPI Monitoring, pindahan dari Google Apps Script)
+- Folder baru `kpidata/`: PHP + SQLite, terpisah dari DSM (tidak memakai lib, sesi, atau database DSM). Rincian: `kpidata/README.md`.
+- Masuk: Admin/Atasan/Management lewat link khusus (maks. 2 perangkat), Tim/Divisi lain lewat satu link + PIN 4 angka, kunci cadangan Admin sekali pakai.
+- KPI per bulan: indikator bebas maks. 5, kunci tanggal 5, aturan potongan, catat pelanggaran, project per bulan, tutup bulan walau belum selesai.
+- Impor .xlsx Google Sheets dan zip lampiran Drive (`kpidata/impor.php`), aman diulang.
+- `sw.js`: v15, `/kpidata/` tidak lagi disimpan di cache HP. `.gitignore`: `kpidata/data/`.
+- Tes `tools/kpidata_test/`: penerimaan 48/48, aturan baru 18/18 (termasuk 400 keadaan acak rumus PHP = JS), masuk 19/19, impor 7/7, tampilan 5 peran 390 & 1440 bersih, alur layar 10/10. Belum dites: data asli, Laragon, server produksi, HP sungguhan.
+
+## 2026-12-23 · kpidata: Admin masuk pakai PIN
+- Admin pindah dari link khusus ke nama + PIN 4 angka (permintaan Bro Ary). Link khusus tinggal untuk Atasan dan Management. Kunci cadangan tetap ada.
+- `cli/admin-baru.php` dan pemulihan mencetak PIN awal, wajib diganti saat masuk. Link Admin lama tidak berlaku; jalankan ulang perintah itu sekali.
+- PIN Admin salah 10 kali: terkunci, buka dengan kunci cadangan. Perangkat Admin yang sudah masuk tetap jalan dan bisa RESET PIN sendiri.
+- Tes: 48/48, 18/18, masuk 20/20, impor 7/7, tampilan bersih, alur 10/10.

@@ -1,0 +1,69 @@
+/* DSM - Gaya jawaban AI (2026-12-23), dipakai assets/ai_view.js. Awalan aq supaya tidak bentrok. */
+html body #view .aqOpen{padding-top:4px}
+html body #view .aqHi{font-size:16px;font-weight:700;color:#10394E;margin:4px 0 2px}
+html body #view .aqHs{font-size:12px;color:#5B6B7A;margin-bottom:12px}
+html body #view .aqOq{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+html body #app #main #view button.aqQ.aqQ{height:auto!important;min-height:32px!important;padding:6px 11px!important;border:1px solid #C5D8EE!important;border-radius:6px!important;background:#fff!important;color:#0B5CAD!important;font:700 11.5px/1.35 Inter,system-ui,"Segoe UI",Arial,sans-serif!important;text-align:left!important;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important;cursor:pointer;white-space:normal!important}
+html body #app #main #view button.aqQ.aqQ:hover{background:#F1F7FE!important}
+html body #app #main #view .aqOq button.aqQ.aqQ{display:flex;align-items:center;gap:8px;min-height:42px!important;padding:8px 12px!important;border-color:#D3DEEA!important;border-left:4px solid #0B5CAD!important;border-radius:8px!important;color:#152238!important;font-weight:500!important;font-size:12.5px!important}
+html body #app #main #view .aqOq button.aqQ.aqQ:after{content:"›";margin-left:auto;color:#0B5CAD;font-size:17px}
+html body #view .aqG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+html body #view .aqG h6{margin:0 0 6px;font-size:10px;font-weight:700;color:#5B6B7A;text-transform:uppercase}
+html body #app #main #view .aqG button.aqQ.aqQ{display:block;width:100%;margin-bottom:5px;font-weight:500!important;color:#152238!important;border-color:#DDE5EE!important}
+html body #view button.aqMore.aqMore{width:100%;border:0!important;border-top:1px solid #DDE5EE!important;border-radius:0!important;background:#F7FAFD!important;color:#0B5CAD!important;font:700 10.5px Inter,system-ui,"Segoe UI",Arial,sans-serif!important;height:32px!important;min-height:32px!important;box-shadow:none!important;cursor:pointer}
+html body #view button.aqLn.aqLn{margin-top:9px;border:1px solid #D3DEEA!important;border-radius:6px!important;background:#fff!important}
+html body #view .aqU{display:flex;justify-content:flex-end;margin-bottom:10px}
+html body #view .aqU>div{background:#0B5CAD;color:#fff;border-radius:12px 12px 4px 12px;padding:9px 13px;max-width:84%;line-height:1.4;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+html body #view .aqA{background:#fff;border:1px solid #E3E9F2;border-radius:4px 12px 12px 12px;padding:13px 15px;margin-bottom:10px;color:#152238;font-size:13px}
+html body #view .aqH{font-weight:700;color:#10394E;line-height:1.4;font-size:13px;white-space:pre-line}
+html body #view .aqH+*{margin-top:9px}
+html body #view .aqW{display:flex;align-items:center;gap:8px;color:#5B6B7A;font-size:12.5px}
+html body #view .aqSp{width:14px;height:14px;border:2px solid #CFE0F3;border-top-color:#0B5CAD;border-radius:50%;animation:aqr .8s linear infinite;flex:none}@keyframes aqr{to{transform:rotate(1turn)}}
+html body #view .aqK{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:9px}
+html body #view .aqKc{background:#E8F7F0;border:1px solid #CDEBDD;border-radius:8px;padding:7px 5px;text-align:center;min-width:0}
+html body #view .aqKc small{display:block;font-size:9px;font-weight:700;color:#3E6B5E;text-transform:uppercase;line-height:1.25}
+html body #view .aqKc b{display:block;font-size:15px;font-weight:700;color:#0B4F3F;margin:2px 0 1px;font-variant-numeric:tabular-nums;line-height:1.25}
+html body #view .aqKc em{display:block;font-style:normal;font-size:9.5px;color:#4F6E64;line-height:1.25;overflow-wrap:anywhere}
+html body #view .aqTw{border:1px solid #DDE5EE;border-radius:8px;overflow:hidden;margin-bottom:9px;background:#fff}
+html body #view .aqTt,html body #view .aqFold>summary{font-size:10px;font-weight:700;color:#41525F;padding:7px 9px 6px;border-bottom:1px solid #DDE5EE;text-transform:uppercase;line-height:1.35}
+html body #view .aqFold>summary{cursor:pointer;color:#0B5CAD}
+html body #view .aqSc{overflow:auto;max-height:420px}
+html body #app #main #view table.aqT.aqT{border-collapse:separate;border-spacing:0;width:100%;min-width:0!important;margin:0!important;font-size:11px;font-variant-numeric:tabular-nums;background:#fff;box-shadow:none;border:0}
+html body #app #main #view table.aqT.aqT thead tr th{position:sticky;top:0;z-index:1;background:#E6EBF1!important;color:#152238!important;font-size:10px!important;font-weight:700!important;text-align:left!important;padding:6px 7px!important;white-space:nowrap;letter-spacing:0!important;border:0!important;height:auto!important;min-width:0!important;max-width:none!important;width:auto!important;line-height:1.25!important;text-transform:none}
+html body #app #main #view table.aqT.aqT tbody tr td{padding:5px 7px!important;border:0!important;border-top:1px solid #EAEFF5!important;vertical-align:top!important;font-size:11px!important;font-weight:400!important;color:#152238!important;background:#fff!important;height:auto!important;line-height:1.35!important;text-align:left!important;position:static!important;box-shadow:none!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;min-width:0!important;max-width:none!important;width:auto!important}
+html body #app #main #view table.aqT.aqT thead tr th.n.n,html body #app #main #view table.aqT.aqT tbody tr td.n.n{text-align:right!important;white-space:nowrap!important}
+html body #app #main #view table.aqT.aqT tbody tr td.kd.kd{white-space:nowrap!important;overflow-wrap:normal!important}
+html body #app #main #view table.aqT.aqT tbody tr td small{display:block;font-size:9px!important;line-height:1.3!important;color:#5B6B7A;margin-top:1px}
+html body #app #main #view table.aqT.aqT tbody tr.hl td{background:#FFF6E3!important}
+html body #app #main #view table.aqT.aqT tbody tr.tot td{position:sticky!important;bottom:0;background:#E6EBF1!important;font-weight:700!important;border-top:2px solid #15303F!important}
+html body #view .aqT .r{color:#C5362F}html body #view .aqT .y{color:#A86E00}html body #view .aqT .g{color:#0E7C6B}
+html body #view .aqT tr.dk{cursor:pointer}html body #app #main #view table.aqT.aqT tbody tr.dk:is(:hover,:focus-visible) td{background:#F1F7FE!important}html body #view .aqT .nd{color:#0B5CAD}
+html body #view .aqBr{padding:5px 9px 7px}html body #view .aqBr>div{display:grid;grid-template-columns:minmax(80px,1.4fr) 2fr 52px;gap:8px;align-items:center;padding:4px 0;font-size:11px}
+html body #view .aqBr i{height:8px;border-radius:4px;background:#EEF2F6;overflow:hidden}html body #view .aqBr s{display:block;height:100%;background:#1E5FB8}html body #view .aqBr b{text-align:right;font-weight:400;font-variant-numeric:tabular-nums}
+html body #view .aqNote{border:1px solid #DDE5EE;border-left:4px solid #0B5CAD;border-radius:8px;padding:8px 10px;margin-bottom:9px;font-size:12px;line-height:1.5;white-space:pre-line}
+html body #view .aqC{border:1px solid #CFE0F3;border-left:4px solid #0B5CAD;border-radius:8px;background:#F6FAFF;padding:3px 10px;margin-bottom:9px}
+html body #view .aqC>div:not(.aqW){display:grid;grid-template-columns:130px 1fr;gap:9px;padding:7px 0;line-height:1.42;font-size:12px}html body #view .aqC>div+div{border-top:1px solid #DEE9F6}
+html body #view .aqC>div>b{font-size:9.5px;font-weight:700;color:#0B5CAD;padding-top:2px}
+html body #view .aqCw{padding:9px 10px}html body #view .aqCw .aqW{font-size:11.5px;margin-bottom:3px}
+html body #view .aqCw>i{display:block;height:9px;border-radius:4px;margin:6px 0;background:linear-gradient(90deg,#E1EBF6,#F3F8FD,#E1EBF6);background-size:200% 100%;animation:aqs 1.1s linear infinite}@keyframes aqs{to{background-position:-200% 0}}
+html body #view .aqI{font-size:10.5px;color:#5B6B7A;margin:0 0 8px;overflow-wrap:anywhere}
+html body #view .aqF{display:flex;gap:6px;flex-wrap:wrap}
+html body #view button.aqB.aqB{border:1px solid #D3DDE8!important;background:#fff!important;border-radius:6px!important;height:30px!important;min-height:30px!important;padding:0 10px!important;font:700 10.5px Inter,system-ui,"Segoe UI",Arial,sans-serif!important;color:#475569!important;box-shadow:none!important;cursor:pointer;width:auto}
+html body #view button.aqB.aqB:is(.on,.pr){background:#0B5CAD!important;border-color:#0B5CAD!important;color:#fff!important}html body #view button.aqB.aqB:disabled{opacity:.45;cursor:default}
+html body #view .aqS{border:1px solid #F0D3A6;background:#FFFAF0;border-radius:8px;padding:10px;margin-top:9px}html body #view .aqS>b{font-size:11.5px;display:block;margin-bottom:7px}
+html body #view .aqS textarea{display:block;width:100%;height:52px;min-height:52px;border:1px solid #D3DDE8;border-radius:6px;padding:7px;font:12px Inter,system-ui,"Segoe UI",Arial,sans-serif;margin:8px 0;resize:none;background:#fff}
+html body #view .aqE{color:#C5362F;font-size:11.5px;margin:7px 0 0}
+html body #view .aqOk{border:1px solid #BFE3D2;background:#EEF9F4;color:#0B5F49;border-radius:8px;padding:9px 11px;margin-top:9px;font-size:12px}
+html body #view .aqNx{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+html body #app #main #view .aqM.aqM{display:none}
+html body #view .aiV7jt{max-width:880px;margin:6px auto 0;font-size:10.5px;color:#5B6B7A;text-align:center}
+@media(max-width:820px){
+ html body #view .aqD.aqD{display:none!important}html body #app #main #view .aqM.aqM{display:block}
+ html body #app #main #view table.aqT.aqT tbody tr td,html body #app #main #view table.aqT.aqT thead tr th{padding-left:5px!important;padding-right:5px!important}
+ html body #view .aqOq,html body #view .aqG{grid-template-columns:minmax(0,1fr)}
+ html body #view .aqA{padding:11px 11px 10px}html body #view .aqC>div:not(.aqW){grid-template-columns:86px 1fr}
+ html body #view .aqSc{max-height:none}html body #app #main #view table.aqT.aqT :is(thead th,tbody tr.tot td){position:static!important}
+ html body #view .aiV7jt{margin:5px 6px 0;text-align:left}
+ html body #view .aiV7quick{display:none!important}
+}
+html body #app #main #view table.aqT.aqT thead tr th::after{content:none!important;display:none!important}html body #app #main #view table.aqT.aqT thead tr th{cursor:default!important}

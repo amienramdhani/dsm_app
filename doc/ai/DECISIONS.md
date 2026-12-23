@@ -239,3 +239,10 @@ Rincian lengkap: `doc/ai/BRIEF_2026-11-16_PAKET_REVISI.md`. Mockup: `doc/mockup/
 
 ## 2026-12-03 · Dealer Recovery termasuk NOO
 - Disetujui Bro Ary: PROSPECT (termasuk dealer baru terdaftar bulan berjalan) + INACTIVE yang order bulan ini = RECOVERY. NOO juga terhitung di indikator NOO (dobel disengaja).
+
+## 2026-12-23 · KPI Monitoring (kpidata)
+- (Perubahan 23 Des, 08.28) Admin masuk pakai nama + PIN 4 angka, bukan link khusus. Atasan dan Management tetap link khusus.
+- Aplikasi terpisah di `kpidata/`, SQLite, tidak menyentuh database atau login DSM.
+- Error Reporting memotong 10 poin KPI dari porsinya, lebih dari 3 error = 0. ADJUST atasan menang atas potongan skor; potongan total KPI tetap jalan.
+- Project per bulan: bulan selalu bisa ditutup, skor sesuai progres, bulan baru mulai dari nol.
+- Tidak ada batas waktu login; keluar hanya lewat LOGOUT atau dicabut Admin.

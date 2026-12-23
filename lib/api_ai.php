@@ -31,7 +31,7 @@ function aiBrandIn_(string $q, array $brands): ?string {
 }
 
 const AI_GROUPS = [
-    ['cat' => 'Capaian & proyeksi', 'items' => ['Ringkasan bulan ini', 'Run rate dan target harian berapa?', 'Proyeksi akhir bulan tembus target nggak?', 'Fokus minggu ini apa?']],
+    ['cat' => 'Capaian & proyeksi', 'items' => ['Ringkasan bulan ini', 'Run rate dan target harian berapa?', 'Apakah proyeksi akhir bulan tembus target?', 'Fokus minggu ini apa?']],
     ['cat' => 'Penjualan harian', 'items' => ['Penjualan 7 hari terakhir', 'Penjualan kemarin berapa?', 'Hari apa penjualan paling tinggi?']],
     ['cat' => 'Brand & type', 'items' => ['Brand mana yang paling ketinggalan dari target?', 'Kontribusi tiap brand berapa?', 'NOO per brand', 'TYPE apa yang paling laku bulan ini?']],
     ['cat' => 'Tim, KPI & ranking', 'items' => ['Siapa yang proyeksinya bahaya?', 'Rincian KPI saya per indikator', 'KPI tim siapa yang terendah?', 'Ranking sales', 'Region mana yang paling bagus?']],
@@ -57,8 +57,8 @@ const AI_FOLLOW = [
     'dos_risk' => ['10 dealer prioritas kunjungan minggu ini', 'TYPE apa yang paling laku bulan ini?'],
     'kpi_detail' => ['Siapa yang proyeksinya bahaya?', 'Brand mana yang paling ketinggalan dari target?'],
     'top_type' => ['Dealer mana yang stoknya menipis?', 'Tren penjualan per minggu'],
-    'weekly_trend' => ['Proyeksi akhir bulan tembus target nggak?', 'TYPE apa yang paling laku bulan ini?'],
-    'glossary' => ['Proyeksi akhir bulan tembus target nggak?', 'Dealer mana yang stoknya menipis?'],
+    'weekly_trend' => ['Apakah proyeksi akhir bulan tembus target?', 'TYPE apa yang paling laku bulan ini?'],
+    'glossary' => ['Apakah proyeksi akhir bulan tembus target?', 'Dealer mana yang stoknya menipis?'],
 ];
 
 /* ---------- konteks & data (di-memo per request) ---------- */
@@ -79,7 +79,7 @@ function aiTools_(): array {
     $person = ['type' => 'string', 'description' => 'Nama Sales, ASM atau RGM (mis. ARIFIN SORMANDANI). Isi jika user menyebut orang/tim tertentu: data dihitung untuk seluruh tim orang itu. Kosongkan bila tidak.'];
     $limit = ['type' => 'integer', 'description' => 'Jumlah baris yang diminta user (mis. 30). Default 10, maksimal 100. Isi 100 jika user minta semua.'];
     return [
-        ['name' => 'brand_type', 'description' => 'Per brand dan per type: kontribusi %, capaian & proyeksi per brand, DA/NOO/Sell Out per brand, brand terbaik/terlemah, jumlah brand on track, type teratas & paling sedikit per brand, Sell Out dan rasio SO/ST per type (type yang numpuk di dealer). Isi brand untuk detail satu brand: KPI ST/DA/NOO vs target dan daftar dealer NOO (dealer baru) brand itu. Pakai juga untuk pertanyaan NOO per brand.', 'parameters' => ['brand' => ['type' => 'string', 'description' => 'Nama brand (opsional)'], 'person' => $person, 'region' => $region]],
+        ['name' => 'brand_type', 'description' => 'Per brand dan per type: kontribusi %, capaian & proyeksi per brand, MOD/NOO/Sell Out per brand, brand terbaik/terlemah, jumlah brand on track, type teratas & paling sedikit per brand, Sell Out dan rasio SO/ST per type (type yang numpuk di dealer). Isi brand untuk detail satu brand: KPI ST/MOD/NOO vs target dan daftar dealer NOO (dealer baru) brand itu. Pakai juga untuk pertanyaan NOO per brand.', 'parameters' => ['brand' => ['type' => 'string', 'description' => 'Nama brand (opsional)'], 'person' => $person, 'region' => $region]],
         ['name' => 'perf_summary', 'description' => 'Ringkasan lengkap periode ini: Sell Thru (aktual, target, %capai, gap, proyeksi, run rate per hari, butuh per hari untuk tembus, LMTD/growth, penjualan hari terakhir), Sell Out (aktual, growth, rasio SO/ST), MOD (aktual, target, kurang, coverage, dealer belum order, rata-rata qty per dealer), NOO (aktual, target, kurang, proyeksi), omzet, hari kerja berjalan/total/sisa. Opsional per wilayah.', 'parameters' => ['person' => $person, 'region' => $region]],
         ['name' => 'brand_achievement', 'description' => 'Capaian Sell Thru per brand terhadap target, proyeksi dan pertumbuhan. Untuk pertanyaan brand mana yang tertinggal. Opsional per wilayah.', 'parameters' => ['person' => $person, 'region' => $region]],
         ['name' => 'early_warning', 'description' => 'Daftar orang/tim yang proyeksinya paling jauh dari target (Early Warning). level: SALES, ASM atau RGM.', 'parameters' => ['level' => ['type' => 'string', 'description' => 'SALES, ASM atau RGM. Kosongkan bila tidak disebut.'], 'brand' => $brand, 'person' => $person, 'region' => $region, 'limit' => $limit]],
@@ -89,17 +89,18 @@ function aiTools_(): array {
         ['name' => 'dos_risk', 'description' => 'Stok dealer: DOS menipis, habis, atau stok tinggi, beserta TYPE yang perlu restock.', 'parameters' => ['brand' => $brand, 'person' => $person, 'region' => $region, 'limit' => $limit, 'status' => ['type' => 'string', 'description' => 'MENIPIS, HABIS atau STOK TINGGI. Default MENIPIS.']]],
         ['name' => 'kpi_detail', 'description' => 'Rincian KPI satu orang per indikator: bobot, target, aktual, % capai, skor tertimbang, kurang, proyeksi, butuh per hari, indikator terlemah. Isi person untuk KPI sales/ASM/RGM lain dalam cakupan; kosong = KPI user sendiri.', 'parameters' => ['person' => $person]],
         ['name' => 'dealer_insight', 'description' => 'Analisis dealer. mode: lost (order bulan lalu tapi belum bulan ini), top (dealer terbesar), drop (paling turun vs LMTD), cross (dealer aktif yang belum order semua brand, isi brand untuk yang sudah order brand itu), concentration (porsi top 5/10/20 dealer), detail (satu dealer: isi dealer dengan nama/kode).', 'parameters' => ['mode' => ['type' => 'string', 'description' => 'lost|top|drop|cross|concentration|detail'], 'dealer' => ['type' => 'string', 'description' => 'Nama/kode dealer untuk mode detail'], 'brand' => $brand, 'person' => $person, 'region' => $region]],
-        ['name' => 'ranking', 'description' => 'Ranking & perbandingan. mode: sales (ranking sales: target, aktual, proyeksi, DA, NOO), region (ranking region), compare (bandingin dua orang: isi person dan person2).', 'parameters' => ['mode' => ['type' => 'string', 'description' => 'sales|region|compare'], 'person' => $person, 'person2' => ['type' => 'string', 'description' => 'Nama orang kedua untuk compare'], 'region' => $region]],
+        ['name' => 'ranking', 'description' => 'Ranking & perbandingan. mode: sales (ranking sales: target, aktual, proyeksi, MOD, NOO), region (ranking region), compare (bandingin dua orang: isi person dan person2).', 'parameters' => ['mode' => ['type' => 'string', 'description' => 'sales|region|compare'], 'person' => $person, 'person2' => ['type' => 'string', 'description' => 'Nama orang kedua untuk compare'], 'region' => $region]],
         ['name' => 'day_pattern', 'description' => 'Pola penjualan per hari dalam seminggu (hari tertinggi/terendah) dan minggu ini vs minggu lalu.', 'parameters' => null],
-        ['name' => 'focus_plan', 'description' => 'Saran fokus untuk tembus target: gabungan butuh per hari, DA/NOO yang kurang, brand tertinggal, KPI terlemah, dealer hilang. Opsional per wilayah/orang.', 'parameters' => ['person' => $person, 'region' => $region]],
+        ['name' => 'focus_plan', 'description' => 'Saran fokus untuk tembus target: gabungan butuh per hari, MOD/NOO yang kurang, brand tertinggal, KPI terlemah, dealer hilang. Opsional per wilayah/orang.', 'parameters' => ['person' => $person, 'region' => $region]],
         ['name' => 'daily_sales', 'description' => 'Penjualan per hari: N hari terakhir (default 7) atau satu tanggal (YYYY-MM-DD): Sell Thru, Sell Out, omzet, dealer order, NOO per hari. Isi person untuk per sales/tim, atau region untuk per wilayah.', 'parameters' => ['days' => ['type' => 'integer', 'description' => 'Jumlah hari terakhir, default 7'], 'date' => ['type' => 'string', 'description' => 'Tanggal YYYY-MM-DD (opsional)'], 'person' => $person, 'region' => $region]],
         ['name' => 'dos_detail', 'description' => 'DOS format lebar (sama dengan tabel RINCIAN DEALER x BRAND / x TYPE di halaman DOS): ST & SO kumulatif sejak 1 Des 2025, Est. Stock = ST - SO, SO basis (N hari / bulan berjalan), DOS dalam hari, STOK HABIS, jumlah dealer aktif. mode: ringkas (total per brand, atau per TYPE bila brand diisi), dealer (rincian per brand/TYPE satu dealer), urut (daftar dealer diurutkan DOS terendah/tertinggi atau stok habis). Pakai ini untuk pertanyaan DOS per brand/type/dealer, stok habis, sisa stok, basis 7/14/30/60 hari.', 'parameters' => ['mode' => ['type' => 'string', 'description' => 'ringkas|dealer|urut. Default ringkas.'], 'brand' => $brand, 'person' => $person, 'region' => $region, 'limit' => $limit, 'dealer' => ['type' => 'string', 'description' => 'Nama atau kode dealer untuk mode dealer.'], 'basis' => ['type' => 'string', 'description' => 'Basis SO: angka hari (7, 14, 30, 60) atau mtd (bulan berjalan). Default 30.'], 'sort' => ['type' => 'string', 'description' => 'Untuk mode urut: rendah (DOS terendah), tinggi (DOS tertinggi), habis (stok habis), stok (stok terbesar). Default rendah.']]],
         ['name' => 'stock_insight', 'description' => 'Stok lanjutan. mode: type_habis (TYPE yang habis di banyak dealer), numpuk (stok tinggi / belum bergerak, terutama yang tidak ada penjualan 30 hari). Opsional brand, region.', 'parameters' => ['mode' => ['type' => 'string', 'description' => 'type_habis|numpuk'], 'brand' => $brand, 'person' => $person, 'region' => $region]],
-        ['name' => 'da_noo_cumulative', 'description' => 'Perkembangan MOD dan NOO kumulatif per tanggal (N tanggal terakhir): berapa DA/NOO sampai tanggal tertentu dan tambahan per hari. Opsional brand, person, region.', 'parameters' => ['days' => ['type' => 'integer', 'description' => 'Jumlah tanggal terakhir, default 10'], 'brand' => $brand, 'person' => $person, 'region' => $region]],
+        ['name' => 'da_noo_cumulative', 'description' => 'Perkembangan MOD dan NOO kumulatif per tanggal (N tanggal terakhir): berapa MOD/NOO sampai tanggal tertentu dan tambahan per hari. Opsional brand, person, region.', 'parameters' => ['days' => ['type' => 'integer', 'description' => 'Jumlah tanggal terakhir, default 10'], 'brand' => $brand, 'person' => $person, 'region' => $region]],
         ['name' => 'transactions', 'description' => 'Rincian transaksi pada satu tanggal dari data mentah: dealer, brand, TYPE, qty, omzet, nomor SJ (surat jalan). date=ALL untuk seluruh periode. Isi date (YYYY-MM-DD); kosong = tanggal terakhir yang ada data. Opsional dealer (nama/kode), brand, person, region. Untuk rentang waktu isi days (N hari terakhir yang ada transaksi, mis. 7): hasilnya grafik per hari + rincian; cocok untuk "transaksi 7 hari terakhir brand X wilayah Y".', 'parameters' => ['days' => ['type' => 'integer', 'description' => 'N hari terakhir (opsional, maks 31)'], 'date' => ['type' => 'string', 'description' => 'Tanggal YYYY-MM-DD (opsional)'], 'dealer' => ['type' => 'string', 'description' => 'Nama/kode dealer (opsional)'], 'by' => ['type' => 'string', 'description' => 'sales atau region: pecah hasil per semua sales / per semua region'], 'brand' => $brand, 'person' => $person, 'region' => $region]],
         ['name' => 'kpi_team', 'description' => 'KPI semua orang dalam cakupan (tim): skor per orang dan per grup, rata-rata, yang di bawah 70%, diurutkan terendah. Opsional per wilayah. Untuk ASM/RGM/Admin.', 'parameters' => ['region' => $region]],
         ['name' => 'top_type', 'description' => 'TYPE (produk) paling laku periode ini, opsional per brand dan per orang/tim.', 'parameters' => ['brand' => $brand, 'person' => $person]],
         ['name' => 'weekly_trend', 'description' => 'Tren penjualan per minggu pada periode ini. Opsional per orang/tim.', 'parameters' => ['person' => $person]],
+        ['name' => 'brand_gap', 'description' => 'Kurang berapa dari target untuk satu brand, plus dealer yang belum order brand itu (mulai dari dealer mana). Tanpa brand: kurang berapa per brand.', 'parameters' => ['brand' => $brand, 'person' => $person, 'region' => $region, 'limit' => $limit]],
         ['name' => 'glossary', 'description' => 'Menjelaskan istilah DSM: DOS, LMTD, MTD, Sell Thru, Sell Out, proyeksi, MOD (Monthly Ordering Dealer, dulu Dealer Aktif), NOO.', 'parameters' => ['term' => ['type' => 'string', 'description' => 'Istilah yang ditanyakan.']]],
     ];
 }
@@ -117,7 +118,7 @@ function aiPersonFind_(string $q, string $token, bool $loose = false): ?array {
 }
 /* Nama tidak lengkap (2026-11-25): cari semua orang di cakupan yang namanya memuat kata di pertanyaan. */
 function aiPersonCands_(string $q, string $token, array $skip = []): array {
-    $Q = mb_strtoupper($q); $stop = array_flip(array_merge(['YANG', 'BERAPA', 'BULAN', 'INI', 'TYPE', 'TIPE', 'BRAND', 'DEALER', 'AKTIF', 'TARGET', 'RINGKASAN', 'SALES', 'PUNYA', 'DONG', 'BRO', 'MANA', 'LAKU', 'HARI', 'RATE', 'PROYEKSI', 'CAPAIAN', 'TIM', 'ASM', 'RGM', 'SELL', 'THRU', 'OUT', 'NOO', 'OMZET', 'OMSET'], array_map('mb_strtoupper', $skip)));
+    $Q = mb_strtoupper($q); $stop = array_flip(array_merge(['YANG', 'BERAPA', 'BULAN', 'INI', 'TYPE', 'TIPE', 'BRAND', 'DEALER', 'AKTIF', 'TARGET', 'RINGKASAN', 'SALES', 'PUNYA', 'DONG', 'BRO', 'MANA', 'LAKU', 'HARI', 'RATE', 'PROYEKSI', 'CAPAIAN', 'TIM', 'ASM', 'RGM', 'SELL', 'THRU', 'OUT', 'NOO', 'OMZET', 'OMSET'], aiStopWords_(), array_map('mb_strtoupper', $skip)));
     $qt = array_filter(preg_split('/[^A-Z0-9]+/u', $Q), fn($t) => mb_strlen($t) >= 3 && !isset($stop[$t]));
     if (!$qt) return []; $out = []; $max = 0;
     foreach (aiPeople_($token) as $p) {
@@ -131,7 +132,7 @@ function aiPersonCands_(string $q, string $token, array $skip = []): array {
 function aiPersonPick_(array $cands, string $q): array {
     $kata = $cands[0]['_kata']; $chips = [];
     foreach (array_slice($cands, 0, 8) as $c) { $qq = $q; foreach ($kata as $k) $qq = preg_replace('/(?<![\p{L}0-9])' . preg_quote($k, '/') . '(?![\p{L}0-9])/iu', '§', $qq, 1); $chips[] = trim(preg_replace('/§(\s*§)*/u', $c['nama'], $qq)); }
-    return ['data' => ['pilihan' => array_map(fn($c) => $c['nama'], $cands)], 'summary' => 'Ada ' . count($cands) . ' nama "' . implode(' ', $kata) . '" di cakupan lu. Maksudnya yang mana? Ketuk salah satu di bawah.',
+    return ['data' => ['pilihan' => array_map(fn($c) => $c['nama'], $cands)], 'summary' => 'Ada ' . count($cands) . ' nama "' . implode(' ', $kata) . '" di cakupan Anda. Maksudnya yang mana? Ketuk salah satu di bawah.',
         'blocks' => [['t' => 'table', 'title' => 'Nama yang cocok', 'cols' => ['Nama', 'Jabatan', 'Region'], 'rows' => array_map(fn($c) => [$c['nama'], $c['role'], $c['region'] ?? '—'], array_slice($cands, 0, 12))], ['t' => 'chips', 'items' => $chips]]];
 }
 function aiRun_(string $name, array $args, array &$x): array {
@@ -146,15 +147,17 @@ function aiRun_(string $name, array $args, array &$x): array {
         $cd = aiPersonCands_($pn, $x['token']); $ex = null; foreach ($cd as $c) if (mb_strtoupper($c['nama']) === mb_strtoupper($pn)) $ex = $c;
         if (!$ex && count($cd) > 1) { $r = aiPersonPick_($cd, (string) ($x['q'] ?? $pn)); $r['data']['need_choice'] = true; return $r; }
         $pp = $ex ?: ($cd[0] ?? null) ?: aiPersonFind_($pn, $x['token']);
-        if (!$pp) return ['data' => ['error' => 'Nama ' . $pn . ' tidak ditemukan di cakupan akun ini.'], 'blocks' => [], 'summary' => 'Nama "' . $pn . '" tidak ditemukan di cakupan akun lu. Coba tulis nama persis seperti di daftar cakupan.'];
-        if ($name === 'kpi_detail') { $r = aiKpi_($x, (string) $pp['nik']); $r['summary'] = '[' . $pp['role'] . ' ' . $pp['nama'] . '] ' . $r['summary']; return $r; }
+        if (!$pp) return ['data' => ['error' => 'Nama ' . $pn . ' tidak ditemukan di cakupan akun ini.'], 'blocks' => [], 'summary' => 'Nama "' . $pn . '" tidak ditemukan di cakupan akun Anda. Coba tulis nama persis seperti di daftar cakupan.'];
+        if ($name === 'kpi_detail') { $r = aiKpi_($x, (string) $pp['nik']); $r['summary'] = $pp['nama'] . ' · ' . $r['summary']; return $r; }
         $y = aiCtx_($x['token'], $x['period'], (string) $pp['nik']); $args['person'] = '';
         if ($name === 'early_warning') $args['region'] = (string) $pp['nama'];
         $r = aiRun_($name, $args, $y); $lbl = $pp['role'] . ' ' . $pp['nama'];
-        $r['summary'] = '[' . $lbl . '] ' . $r['summary']; if (isset($r['data']) && is_array($r['data'])) $r['data']['cakupan'] = $lbl;
+        $r['summary'] = $pp['nama'] . ' · ' . $r['summary']; if (isset($r['data']) && is_array($r['data'])) $r['data']['cakupan'] = $lbl;
         return $r;
     }
     switch ($name) {
+        case 'target_gap': return aiGap_($x, (string) ($args['region'] ?? ''), !empty($args['me']));
+        case 'brand_gap': return aiBrandGap_($x, (string) ($args['brand'] ?? ''), (string) ($args['region'] ?? ''), aiLim_($args['limit'] ?? 0, 5));
         case 'perf_summary': return aiPerf_($x, (string) ($args['region'] ?? ''));
         case 'brand_type': return aiBrandType_($x, (string) ($args['brand'] ?? ''), (string) ($args['region'] ?? ''));
         case 'brand_achievement': return aiBrands_($x, (string) ($args['region'] ?? ''));
@@ -234,27 +237,21 @@ function aiPerf_(array &$x, string $region = ''): array {
         'omzet' => ['aktual' => (float) ($t['omzet'] ?? 0), 'lmtd' => $p['omzet'] ?? null, 'growth_vs_lmtd_persen' => $p ? $gr((float) ($t['omzet'] ?? 0), (float) ($p['omzet'] ?? 0)) : null],
     ];
     $f1 = fn($v) => $v === null ? '—' : number_format((float) $v, 1, ',', '.');
-    $blocks = [['t' => 'kpi', 'items' => [
-        ['l' => 'Sell Thru', 'v' => aiNum_($qty), 's' => $tST ? aiPct_($pc($qty, $tST)) . ' dari ' . aiNum_($tST) : 'target belum lengkap', 'c' => '#1E5FB8'],
-        ['l' => 'Proyeksi', 'v' => $proj === null ? '—' : aiNum_($proj), 's' => $tST ? aiPct_($pc($proj ?? 0, $tST)) . ' dari target' : 'akhir bulan', 'c' => aiCol_($pc($proj ?? 0, $tST))],
-        ['l' => 'Run rate / hari', 'v' => $f1($rr), 's' => $need === null ? 'butuh/hari —' : 'butuh ' . $f1($need) . '/hari', 'c' => ($rr !== null && $need !== null && $rr < $need) ? '#E5354E' : '#0E9F6E'],
-        ['l' => 'MOD', 'v' => aiNum_($t['da']), 's' => $tDA ? aiPct_($pc((float) $t['da'], $tDA)) . ' · kurang ' . aiNum_(max(0, $tDA - $t['da'])) : 'target belum ada', 'c' => '#0E7C6B'],
-        ['l' => 'NOO', 'v' => aiNum_($t['noo']), 's' => $tNOO ? aiPct_($pc((float) $t['noo'], $tNOO)) . ' dari ' . aiNum_($tNOO) : 'proyeksi ' . ($nooProj === null ? '—' : aiNum_($nooProj)), 'c' => '#6D3FD8'],
-        ['l' => 'Sell Out', 'v' => aiNum_($so), 's' => 'SO/ST ' . aiPct_($pc($so, $qty)), 'c' => '#C25A12'],
-    ]]];
+    $bv = aiBrands_($x, $region); $blocks = [$tST ? aiTgtCards_($x, (float) $tST, $qty) : $bv['blocks'][0]];
     $rows = [['Sell Thru', $tST ? aiNum_($tST) : '—', aiNum_($qty), aiPct_($pc($qty, $tST)), $p ? aiPct_($gr($qty, (float) $p['qty'])) : '—'], ['Sell Out', '—', aiNum_($so), '—', $p && isset($p['sellout']) ? aiPct_($gr($so, (float) $p['sellout'])) : '—'],
         ['MOD', $tDA ? aiNum_($tDA) : '—', aiNum_($t['da']), aiPct_($pc((float) $t['da'], $tDA)), $p ? aiPct_($gr((float) $t['da'], (float) ($p['da'] ?? 0))) : '—'], ['NOO', $tNOO ? aiNum_($tNOO) : '—', aiNum_($t['noo']), aiPct_($pc((float) $t['noo'], $tNOO)), '—'],
         ['Omzet (Rp)', '—', aiNum_($t['omzet'] ?? 0), '—', $p ? aiPct_($gr((float) ($t['omzet'] ?? 0), (float) ($p['omzet'] ?? 0))) : '—']];
-    $blocks[] = ['t' => 'table', 'title' => 'Ringkasan indikator' . ($region ? ' · ' . $region : '') . ' · hari kerja ' . aiNum_($run) . '/' . aiNum_($days) . ' (sisa ' . aiNum_($sisa) . ')', 'cols' => ['Indikator', 'Target', 'Aktual', '% capai', 'Growth LMTD'], 'rows' => $rows];
-    $sum = 'Sell Thru ' . aiNum_($qty) . ($tST ? ' (' . aiPct_($pc($qty, $tST)) . ' dari target ' . aiNum_($tST) . '), proyeksi ' . aiNum_($proj ?? 0) . ' atau ' . aiPct_($pc($proj ?? 0, $tST)) . '.' : ', target belum lengkap.')
+    $blocks[] = aiTb_('RINGKASAN' . ($region ? ' · ' . $region : '') . ' · HARI KERJA ' . aiNum_($run) . ' DARI ' . aiNum_($days) . ', SISA ' . aiNum_($sisa), [['h' => 'INDIKATOR'], ['h' => 'TARGET', 'k' => 'n'], ['h' => 'AKTUAL', 'k' => 'n'], ['h' => '% CAPAI', 'k' => 'p'], ['h' => 'GROWTH', 'k' => 'g']], array_map(fn($r) => ['c' => $r], $rows));
+    $conc = $bv['conc'] ?? null; if ($conc && $tST && $proj !== null && $sisa > 0) $conc[0][1] = 'Dengan kecepatan sekarang, bulan ini selesai di ' . aiPct_($pc($proj, $tST)) . ' dari target.';
+    $sum = 'Sell Thru ' . aiNum_($qty) . ($tST ? ' (' . aiPct_($pc($qty, $tST)) . ' dari target ' . aiNum_($tST) . '), proyeksi ' . aiNum_($proj ?? 0) . ' atau ' . aiPct_($pc($proj ?? 0, $tST)) . '.' : ', ada brand yang belum punya target.')
         . ($rr !== null ? ' Run rate ' . $f1($rr) . '/hari' . ($need !== null ? ', butuh ' . $f1($need) . '/hari di sisa ' . aiNum_($sisa) . ' hari kerja.' : '.') : '')
-        . ' DA ' . aiNum_($t['da']) . ($tDA ? ' (' . aiPct_($pc((float) $t['da'], $tDA)) . ')' : '') . ', NOO ' . aiNum_($t['noo']) . ', Sell Out ' . aiNum_($so) . '.';
-    return ['data' => $data, 'blocks' => $blocks, 'summary' => $sum];
+        . ' MOD ' . aiNum_($t['da']) . ($tDA ? ' (' . aiPct_($pc((float) $t['da'], $tDA)) . ')' : '') . ', NOO ' . aiNum_($t['noo']) . ', Sell Out ' . aiNum_($so) . '.';
+    return ['data' => $data, 'blocks' => $blocks, 'conc' => $conc, 'summary' => $sum];
 }
 /* Brand & type (2026-11-24): kontribusi, capaian & proyeksi per brand, brand terbaik/terlemah, on track, type teratas/terlambat per brand, SO per type. */
 function aiBrandType_(array &$x, string $brand = '', string $region = ''): array {
     $d = aiDash_($x);
-    if ($region !== '') { /* per wilayah: aktual & LMTD dari dealer di wilayah itu, target ST/DA dari regionalBrands; target NOO & type tidak tersedia per wilayah */
+    if ($region !== '') { /* per wilayah: aktual & LMTD dari dealer di wilayah itu, target ST/MOD dari regionalBrands; target NOO & type tidak tersedia per wilayah */
         $cu = aiCust_($x, $region); $R = []; $mk = ['qty' => 0, 'da' => 0, 'noo' => 0, 'sellout' => 0, 'omzet' => 0];
         foreach ($cu as $c) { foreach ($c['brands'] ?? [] as $bb) { $k = $bb['brand']; $R[$k] ??= ['brand' => $k, 'current' => $mk, 'previous' => $mk, 'target' => null, 'targetDA' => null, 'targetNOO' => null]; foreach ($mk as $f => $_) $R[$k]['current'][$f] += (float) ($bb[$f] ?? 0); } }
         foreach (aiRegBrands_($x, $region) as $rb) { $k = $rb['brand']; if (isset($R[$k]) && !empty($rb['target']['exists'])) $R[$k]['target'] = $rb['target']; }
@@ -292,9 +289,9 @@ function aiBrandType_(array &$x, string $brand = '', string $region = ''): array
         $blocks[] = ['t' => 'kpi', 'items' => [['l' => 'Sell Thru', 'v' => aiNum_($q0), 's' => $onTrack . ' dari ' . count($ranked) . ' brand on track', 'c' => '#1E5FB8'], ['l' => 'MOD', 'v' => aiNum_($c0['da'] ?? array_sum(array_column($B, 'dealer_aktif'))), 's' => '', 'c' => '#0E7C6B'], ['l' => 'NOO', 'v' => aiNum_($c0['noo'] ?? array_sum(array_column($B, 'noo'))), 's' => '', 'c' => '#6D3FD8'],
             ['l' => 'Sell Out', 'v' => aiNum_($c0['sellout'] ?? array_sum(array_column($B, 'sell_out'))), 's' => '', 'c' => '#C25A12'], ['l' => 'Run rate/hari', 'v' => $run > 0 ? $f1($q0 / $run) : '—', 's' => $run > 0 ? 'qty ÷ ' . (int) $run . ' hari' : '', 'c' => '#1E5FB8'], ['l' => 'Omzet', 'v' => aiRp_($c0['omzet'] ?? array_sum(array_column($B, 'omzet'))), 's' => '', 'c' => '#9A6400']]]; }
     if (!$brand) {
-        $blocks[] = ['t' => 'table', 'title' => 'Sell Thru per brand' . ($region ? ' · ' . $region : '') . ' · ' . $onTrack . ' dari ' . count($ranked) . ' brand on track', 'cols' => ['Brand', 'Target', 'Aktual', '% capai', 'Proyeksi', 'Growth', 'Run rate/hr', 'Butuh/hr', 'Kontribusi'],
+        $blocks[] = ['t' => 'table', 'title' => 'Sell Thru per brand' . ($region ? ' · ' . $region : '') . ' · ' . $onTrack . ' dari ' . count($ranked) . ' brand on track', 'cols' => ['Brand', 'Target', 'Aktual', '% capai', 'Proyeksi', 'Growth', 'Run rate / hari', 'Butuh / hari', 'Kontribusi'],
             'rows' => array_map(fn($r) => [$r['brand'], $r['target'] === null ? '—' : aiNum_($r['target']), aiNum_($r['qty']), aiPct_($r['capai_persen']), aiPct_($r['proyeksi_persen']), aiPct_($r['growth_vs_lmtd_persen']), $f1($r['run_rate_per_hari']), $f1($r['butuh_per_hari']), aiPct_($r['kontribusi_persen'])], $B)];
-        $blocks[] = ['t' => 'table', 'title' => 'DA, NOO, Sell Out & omzet per brand' . ($region ? ' · ' . $region : ''), 'cols' => ['Brand', 'Target DA', 'DA', 'Target NOO', 'NOO', 'Sell Out', 'Omzet (Rp)', 'Growth omzet'],
+        $blocks[] = ['t' => 'table', 'title' => 'MOD, NOO, Sell Out & omzet per brand' . ($region ? ' · ' . $region : ''), 'cols' => ['Brand', 'Target MOD', 'MOD', 'Target NOO', 'NOO', 'Sell Out', 'Omzet (Rp)', 'Growth omzet'],
             'rows' => array_map(fn($r) => [$r['brand'], $r['target_da'] === null ? '—' : aiNum_($r['target_da']), aiNum_($r['dealer_aktif']), $r['target_noo'] === null ? '—' : aiNum_($r['target_noo']), aiNum_($r['noo']), aiNum_($r['sell_out']), aiNum_($r['omzet']), aiPct_($r['growth_omzet_persen'])], $B)];
     }
     foreach ($tData as $bn => $td) $blocks[] = ['t' => 'table', 'title' => 'Type ' . $bn . ' · ' . $td['jumlah_type_terjual'] . ' type terjual', 'cols' => ['Type', 'Qty', 'Kontribusi', 'Sell Out', 'SO/ST'],
@@ -316,7 +313,7 @@ function aiBrandType_(array &$x, string $brand = '', string $region = ''): array
     $blocks = array_slice($blocks, 0, 4);
     $sum = $brand ? ($one ? $brand . ': qty ' . aiNum_($one['qty']) . ' (kontribusi ' . aiPct_($one['kontribusi_persen']) . '), proyeksi ' . aiPct_($one['proyeksi_persen']) . ' dari target. NOO ' . aiNum_($one['noo']) . ($one['target_noo'] ? ' dari target ' . aiNum_($one['target_noo']) : '') . ' (' . count($nooList) . ' dealer baru).' . ' Type teratas: ' . implode(', ', array_map(fn($r) => $r['type'] . ' ' . aiNum_($r['qty']), array_slice($tData[$one['brand']]['teratas'] ?? [], 0, 3))) . '.' : 'Brand ' . $brand . ' tidak ada di cakupan ini.')
         : count($B) . ' brand. Terbaik ' . ($data['brand_terbaik'] ?? '—') . ', terlemah ' . ($data['brand_terlemah'] ?? '—') . '. ' . $onTrack . ' dari ' . count($ranked) . ' brand on track.';
-    return ['data' => $data, 'blocks' => $blocks, 'summary' => $sum];
+    return ['conc' => $brand ? null : (aiBrands_($x, $region)['conc'] ?? null), 'data' => $data, 'blocks' => $blocks, 'summary' => $sum];
 }
 function aiBrands_(array &$x, string $region = ''): array {
     $d = aiDash_($x); $ew = aiEw_($x); $rows = [];
@@ -327,15 +324,14 @@ function aiBrands_(array &$x, string $region = ''): array {
         $rows[] = ['brand' => $b['brand'], 'qty' => $q, 'target' => $tg, 'ac' => $ac, 'pr' => ($tg && $pr !== null) ? $pr / $tg * 100 : null, 'gr' => $gr, 'da' => (float) ($b['current']['da'] ?? 0), 'tda' => !empty($b['targetDA']['exists']) ? (float) $b['targetDA']['value'] : null, 'om' => (float) ($b['current']['omzet'] ?? 0), 'noo' => (float) ($b['current']['noo'] ?? 0), 'tnoo' => !empty($b['targetNOO']['exists']) ? (float) $b['targetNOO']['value'] : null, 'so' => (float) ($b['current']['sellout'] ?? 0)];
     }
     usort($rows, fn($a, $b) => ($a['ac'] ?? 999) <=> ($b['ac'] ?? 999));
-    $tb = array_map(fn($r) => [$r['brand'], $r['target'] ? aiNum_($r['target']) : '—', aiNum_($r['qty']), $r['ac'] === null ? '—' : aiPct_($r['ac']), $r['pr'] === null ? '—' : aiPct_($r['pr']), $r['tda'] ? aiNum_($r['da']) . '/' . aiNum_($r['tda']) : aiNum_($r['da']), $r['tnoo'] ? aiNum_($r['noo']) . '/' . aiNum_($r['tnoo']) : aiNum_($r['noo']), aiNum_($r['so']), aiRp_($r['om'])], $rows);
-    $kp = [];
-    if ($region === '') { $tt = $d['total'] ?? []; $c0 = $tt['current'] ?? $tt; $run = (float) ($ew['run'] ?? 0); $q0 = (float) ($c0['qty'] ?? array_sum(array_column($rows, 'qty')));
-        $kp = [['t' => 'kpi', 'items' => [['l' => 'Sell Thru', 'v' => aiNum_($q0), 's' => 'qty periode ini', 'c' => '#1E5FB8'], ['l' => 'MOD', 'v' => aiNum_($c0['da'] ?? array_sum(array_column($rows, 'da'))), 's' => '', 'c' => '#0E7C6B'], ['l' => 'NOO', 'v' => aiNum_($c0['noo'] ?? 0), 's' => '', 'c' => '#6D3FD8'],
-            ['l' => 'Sell Out', 'v' => aiNum_($c0['sellout'] ?? 0), 's' => '', 'c' => '#C25A12'], ['l' => 'Run rate/hari', 'v' => $run > 0 ? number_format($q0 / $run, 1, ',', '.') : '—', 's' => $run > 0 ? 'qty ÷ ' . (int) $run . ' hari' : '', 'c' => '#1E5FB8'], ['l' => 'Omzet', 'v' => aiRp_($c0['omzet'] ?? array_sum(array_column($rows, 'om'))), 's' => '', 'c' => '#9A6400']]]]; }
+    $sd = fn($k) => aiNum_(array_sum(array_column($rows, $k)));
+    $v = aiTargetView_($x, array_map(fn($r) => ['n' => $r['brand'], 't' => $r['target'], 'a' => $r['qty'], 'x' => [$r['tda'] ? aiNum_($r['tda']) . ' | ' . aiNum_($r['da']) : aiNum_($r['da']), $r['tnoo'] ? aiNum_($r['tnoo']) . ' | ' . aiNum_($r['noo']) : aiNum_($r['noo']), aiNum_($r['so']), aiRp_($r['om'])]], $rows),
+        ['label' => 'BRAND', 'noun' => 'brand', 'verb' => 'Dahulukan', 'title' => 'PER BRAND' . ($region ? ' · ' . $region : '') . ' · URUT % CAPAI TERENDAH', 'more' => 'MOD, NOO, SELL OUT, OMZET',
+            'extra' => [['h' => 'MOD', 'k' => 'n', 'v' => 'x'], ['h' => 'NOO', 'k' => 'n', 'v' => 'x'], ['h' => 'SELL OUT', 'k' => 'n', 'v' => 'x'], ['h' => 'OMZET (RP)', 'k' => 'n', 'v' => 'x']], 'xtot' => [$sd('da'), $sd('noo'), $sd('so'), aiRp_(array_sum(array_column($rows, 'om')))]]);
     $worst = $rows[0] ?? null;
-    return ['data' => ['brands' => array_map(fn($r) => ['brand' => $r['brand'], 'aktual' => $r['qty'], 'target' => $r['target'], 'capai_persen' => $r['ac'], 'proyeksi_persen' => $r['pr'], 'growth_persen' => $r['gr']], $rows)],
-        'blocks' => array_merge($kp, [['t' => 'table', 'title' => 'Per brand · ' . count($rows) . ' brand' . ($region ? ' · ' . $region : '') . ' · urut capaian terendah', 'cols' => ['Brand', 'Target', 'Sell Thru', 'Capaian', 'Proyeksi', 'MOD', 'NOO', 'Sell Out', 'Omzet'], 'rows' => $tb]]),
-        'summary' => !$worst ? 'Belum ada data brand.' : ($worst['ac'] === null ? 'Target brand untuk wilayah ini belum tersedia di data, jadi yang tampil hanya aktual per brand.' : $worst['brand'] . ' paling jauh dari target (' . aiPct_($worst['ac']) . ').')];
+    return ['conc' => $v['conc'], 'data' => ['kurang_ke_target' => $v['gap'], 'brands' => array_map(fn($r) => ['brand' => $r['brand'], 'aktual' => $r['qty'], 'target' => $r['target'], 'capai_persen' => $r['ac'], 'proyeksi_persen' => $r['pr'], 'growth_persen' => $r['gr']], $rows)],
+        'blocks' => [$v['cards'], $v['table']],
+        'summary' => !$worst ? 'Belum ada data brand.' : ($worst['ac'] === null ? 'Target brand untuk wilayah ini belum tersedia di data, jadi yang tampil hanya aktual per brand.' : $worst['brand'] . ' paling rendah, ' . aiPct_($worst['ac']) . ' dari target.')];
 }
 function aiEarly_(array &$x, string $level, string $region = '', int $lim = 8): array {
     $ew = aiEw_($x, in_array($level, ['SALES', 'ASM', 'RGM'], true) ? $level : null); $rows = [];
@@ -346,11 +342,12 @@ function aiEarly_(array &$x, string $level, string $region = '', int $lim = 8): 
         $rows[] = ['nama' => $r['nama'], 'role' => $r['role'], 'actual' => $r['actual'], 'target' => $r['target'], 'proj' => $pr, 'pc' => $pc];
     }
     usort($rows, fn($a, $b) => ($a['pc'] ?? 999) <=> ($b['pc'] ?? 999)); $top = array_slice($rows, 0, $lim);
-    $tb = array_map(fn($r) => [$r['nama'], aiNum_($r['actual']), aiNum_($r['proj'] ?? 0), '<span class="pc ' . aiPill_($r['pc']) . '">' . aiPct_($r['pc']) . '</span>'], $top);
+    $lv = (string) ($ew['level'] ?? $level); $v = aiTargetView_($x, array_map(fn($r) => ['n' => $r['nama'], 't' => $r['target'], 'a' => (float) $r['actual']], $rows), ['label' => $lv ?: 'NAMA', 'noun' => $lv === 'SALES' ? 'sales' : ($lv ?: 'orang'), 'verb' => 'Dampingi', 'title' => 'PER ' . ($lv ?: 'ORANG') . ($region ? ' · ' . $region : '') . ' · URUT % CAPAI TERENDAH']);
+    $v['table']['rows'] = array_slice($v['table']['rows'], 0, $lim); if (count($rows) > $lim) $v['table']['title'] .= ' · ' . $lim . ' DARI ' . count($rows);
     $bad = count(array_filter($rows, fn($r) => ($r['pc'] ?? 999) < 60));
     return ['data' => ['level' => $ew['level'] ?? $level, 'wilayah' => $region ?: 'semua', 'jumlah_dengan_target' => count($rows), 'jumlah_bahaya_kurang_60_persen' => $bad, 'terburuk' => array_map(fn($r) => ['nama' => $r['nama'], 'aktual' => $r['actual'], 'proyeksi' => $r['proj'], 'proyeksi_persen_target' => $r['pc']], $top)],
-        'blocks' => [['t' => 'table', 'title' => 'Early Warning · ' . ($ew['level'] ?? '') . ($region ? ' · ' . $region : ''), 'cols' => ['Nama', 'Aktual', 'Proyeksi', 'Proyeksi/target'], 'rows' => $tb, 'html' => [3]]],
-        'summary' => count($rows) ? $bad . ' dari ' . count($rows) . ' berstatus bahaya (proyeksi di bawah 60% target). Paling jauh: ' . $top[0]['nama'] . ' (' . aiPct_($top[0]['pc']) . ').' : 'Belum ada target yang lengkap untuk dihitung' . ($region ? ' di ' . $region : '') . '.'];
+        'blocks' => [$v['cards'], $v['table']], 'conc' => $v['conc'],
+        'summary' => count($rows) ? $top[0]['nama'] . ' paling jauh, ' . aiPct_($top[0]['target'] > 0 ? $top[0]['actual'] / $top[0]['target'] * 100 : null) . ' dari target.' : 'Belum ada target yang lengkap untuk dihitung' . ($region ? ' di ' . $region : '') . '.'];
 }
 function aiCust_(array &$x, string $region = ''): array {
     $all = aiDash_($x)['customers'] ?? []; if ($region === '') return $all;
@@ -367,6 +364,7 @@ function aiPeriodPhrase_(string $q): string {
     $l = mb_strtolower($q);
     if (preg_match('/dibanding|banding|\bvs\b|versus|lmtd|growth|pertumbuhan/u', $l)) return '';
     if (preg_match('/periode\s+(20\d\d-\d\d)/u', $l, $m)) return $m[0];
+    if (preg_match('/bulan (ini|berjalan)|sekarang|sudah tidak|hilang|berhenti|belum order lagi/u', $l) && preg_match('/bulan\s+(lalu|kemarin|sebelumnya)/u', $l)) return ''; /* "bulan lalu order, bulan ini belum" = perbandingan, bukan pindah periode */
     if (preg_match('/bulan\s+(lalu|kemarin|sebelumnya)/u', $l, $m)) return $m[0];
     foreach (array_keys(AI_MONTHS) as $mn) if (preg_match('/(?<![\p{L}0-9])(bulan\s+)?' . $mn . '(\s+20\d\d)?(?![\p{L}0-9])/u', $l, $m)) return $m[0];
     return '';
@@ -406,7 +404,7 @@ function aiFuzzyTok_(string $t, string $word): bool {
     if ($lt >= 5 && abs(strlen($word) - $lt) <= 2) { $d = levenshtein($t, $word); return $d <= ($lt >= 8 ? 2 : 1); }
     return false;
 }
-function aiStopWords_(): array { return ['YANG', 'BERAPA', 'BULAN', 'TYPE', 'TIPE', 'BRAND', 'DEALER', 'AKTIF', 'TARGET', 'RINGKASAN', 'SALES', 'PUNYA', 'DONG', 'MANA', 'LAKU', 'HARI', 'RATE', 'PROYEKSI', 'CAPAIAN', 'RANKING', 'PENJUALAN', 'TERAKHIR', 'REGION', 'WILAYAH', 'KPI', 'FOKUS', 'MINGGU', 'HILANG', 'TURUN', 'TERBESAR', 'HARIAN', 'KEMARIN', 'BANDINGIN', 'OMZET', 'OMSET', 'DENGAN', 'SELL', 'THRU', 'TIDAK', 'BELUM', 'ORDER', 'PALING', 'BAGUS', 'JELEK', 'SEMUA', 'TOTAL', 'BANYAK', 'GIMANA', 'KENAPA', 'APAKAH', 'DEALER', 'TEMBUS', 'SIAPA', 'APA', 'KAPAN', 'AJA', 'ITU', 'INI', 'SAYA', 'GUE', 'KITA', 'AKU', 'KAMI', 'PERIODE', 'TAHUN', 'LALU', 'DEPAN', 'TIM', 'ASM', 'RGM', 'NOO', 'DOS', 'STOK', 'KPI', 'BIAR', 'SUPAYA', 'BISA', 'MAU', 'TOLONG', 'LIHAT', 'TAMPILKAN', 'KASIH', 'DONG']; }
+function aiStopWords_(): array { return ['YANG', 'BERAPA', 'BULAN', 'TYPE', 'TIPE', 'BRAND', 'DEALER', 'AKTIF', 'TARGET', 'RINGKASAN', 'SALES', 'PUNYA', 'DONG', 'MANA', 'LAKU', 'HARI', 'RATE', 'PROYEKSI', 'CAPAIAN', 'RANKING', 'PENJUALAN', 'TERAKHIR', 'REGION', 'WILAYAH', 'KPI', 'FOKUS', 'MINGGU', 'HILANG', 'TURUN', 'TERBESAR', 'HARIAN', 'KEMARIN', 'BANDINGIN', 'OMZET', 'OMSET', 'DENGAN', 'SELL', 'THRU', 'TIDAK', 'BELUM', 'ORDER', 'PALING', 'BAGUS', 'JELEK', 'SEMUA', 'TOTAL', 'BANYAK', 'GIMANA', 'KENAPA', 'APAKAH', 'DEALER', 'TEMBUS', 'SIAPA', 'APA', 'KAPAN', 'AJA', 'ITU', 'INI', 'SAYA', 'GUE', 'KITA', 'AKU', 'KAMI', 'PERIODE', 'TAHUN', 'LALU', 'DEPAN', 'TIM', 'ASM', 'RGM', 'NOO', 'DOS', 'STOK', 'KPI', 'BIAR', 'SUPAYA', 'BISA', 'MAU', 'TOLONG', 'LIHAT', 'TAMPILKAN', 'KASIH', 'DONG', 'BERAPA', 'KURANG', 'MULAI', 'DARI', 'DEKAT', 'JAUH', 'TERTINGGAL', 'KETINGGALAN', 'MENIPIS', 'HABIS', 'STOKNYA', 'NUMPUK', 'PRIORITAS', 'KUNJUNGAN', 'KEJAR', 'DIKEJAR', 'HARUS', 'BASIS', 'BARU', 'LAMA', 'AKHIR', 'MASIH', 'JALAN', 'NAIK', 'BERHENTI', 'TREN', 'KONTRIBUSI', 'KONSENTRASI', 'KONDISI', 'PERFORMA', 'PENCAPAIAN', 'SUDAH', 'SEKARANG', 'UNTUK', 'BUTUH', 'TERENDAH', 'TERTINGGI', 'TERATAS', 'TERLARIS', 'MOD', 'BAHAYA', 'POTENSI', 'BERPOTENSI', 'MENAMBAH', 'RINCIAN', 'INDIKATOR', 'DETAIL', 'UNIT', 'TOKO', 'SEBERAPA', 'BAGAIMANA']; }
 function aiRegionCands_(string $q, array &$x, array $skip = []): array {
     $stop = aiStopWords_();
     $skip = array_map('mb_strtoupper', $skip); $names = aiRegionNames_($x); $res = []; $tok = '';
@@ -429,7 +427,7 @@ function aiAskBack_(string $tok, string $q, array &$x): array {
         $b = 0; foreach (preg_split('/\s+/', $n) as $w) { similar_text($T, $w, $pc); $b = max($b, $pc); } $sc[$p['nama']] = $b; }
     arsort($sc); $pn = array_slice(array_keys($sc), 0, 4); $pchips = array_map($rep, $pn);
     $rs = []; foreach (aiRegionList_($x) as $rn) { $b = 0; foreach (preg_split('/\s+/', mb_strtoupper($rn)) as $w) { similar_text($T, $w, $pc); $b = max($b, $pc); } $rs[$rn] = $b; } arsort($rs); $reg = array_slice(array_keys($rs), 0, 4); $chips = array_merge(array_map($rep, $reg), $pchips); $reg = array_merge($reg, $pn); 
-    return ['data' => ['tidak_dikenali' => $tok, 'saran' => $reg], 'summary' => 'Gue belum nemu wilayah atau nama sales "' . $tok . '" di cakupan lu, jadi gue gak mau nebak. Maksudnya yang mana? Pilih wilayah atau nama sales yang mirip di bawah, atau tulis ulang namanya.', 'blocks' => $chips ? [['t' => 'chips', 'items' => $chips]] : []];
+    return ['data' => ['tidak_dikenali' => $tok, 'saran' => $reg], 'summary' => 'Belum ditemukan wilayah atau nama sales "' . $tok . '" di cakupan Anda, jadi tidak ditebak. Maksudnya yang mana? Pilih wilayah atau nama sales yang mirip di bawah, atau tulis ulang namanya.', 'blocks' => $chips ? [['t' => 'chips', 'items' => $chips]] : []];
 }
 function aiUnknownTok_(string $q, array $brands): string {
     if (!preg_match_all('/(?<![\p{L}0-9])(?:wilayah|region|area|daerah|kota|punya|milik|sales|asm|rgm|di|untuk)\s+([\p{L}]{3,})/iu', $q, $mm)) return '';
@@ -450,11 +448,12 @@ function aiNotOrder_(array &$x, string $brand, string $region = '', int $lim = 1
     foreach (aiCust_($x, $region) as $c) {
         $q = $brand ? aiBq_($c, $brand) : (float) $c['current']['qty'];
         if ($q > 0) continue;
-        $rows[] = ['n' => $c['nama'], 'id' => $c['id'], 'sales' => $c['sales'] ?? '', 'jeda' => $c['jeda'] ?? null, 'prev' => (float) ($c['previous']['qty'] ?? 0)];
+        $rows[] = ['n' => $c['nama'], 'id' => $c['id'], 'sales' => $c['sales'] ?? '', 'jeda' => $c['jeda'] ?? null, 'prev' => (float) ($c['previous']['qty'] ?? 0), 'c' => $c];
     }
     usort($rows, fn($a, $b) => $b['prev'] <=> $a['prev']); $top = array_slice($rows, 0, $lim); $w = ($brand ? ' · ' . $brand : '') . ($region ? ' · ' . $region : '');
+    $v = aiDealerView_($x, array_column($top, 'c'), count($rows), 'BELUM ORDER' . mb_strtoupper($w));
     return ['data' => ['brand' => $brand ?: 'semua', 'wilayah' => $region ?: 'semua', 'jumlah_belum_order' => count($rows), 'ditampilkan' => count($top), 'daftar_terbesar_bulan_lalu' => array_map(fn($r) => ['dealer' => $r['n'], 'qty_bulan_lalu' => $r['prev'], 'hari_sejak_order' => $r['jeda']], $top)],
-        'blocks' => [['t' => 'table', 'title' => 'Dealer belum order' . $w . ' (' . count($top) . ' dari ' . aiNum_(count($rows)) . ', urut bulan lalu terbesar)', 'cols' => ['Dealer', 'Sales', 'Terakhir', 'Bln lalu'], 'rows' => array_map(fn($r) => [$r['n'], $r['sales'], $r['jeda'] === null ? '—' : $r['jeda'] . ' hari', aiNum_($r['prev'])], $top)]],
+        'blocks' => [aiK_([['BELUM ORDER', aiNum_(count($rows)) . ' dealer', $brand ?: 'semua brand'], ['BULAN LALU', aiNum_($v['sum']) . ' unit', $v['n'] . ' dealer ini'], ['JEDA TERLAMA', $v['max'] ? $v['max'][0] . ' hari' : '—', $v['max'][1] ?? '']]), $v['table']], 'conc' => $v['conc'],
         'summary' => aiNum_(count($rows)) . ' dealer belum order' . ($brand ? ' ' . $brand : '') . ($region ? ' di ' . $region : '') . ' bulan ini.'];
 }
 function aiPriority_(array &$x, string $region = '', int $lim = 10): array {
@@ -462,12 +461,13 @@ function aiPriority_(array &$x, string $region = '', int $lim = 10): array {
     foreach (aiCust_($x, $region) as $c) {
         $prev = (float) ($c['previous']['qty'] ?? 0); $cur = (float) $c['current']['qty']; $jeda = (int) ($c['jeda'] ?? 0);
         if ($prev <= 0 || ($cur > 0 && $jeda < 14)) continue;
-        $rows[] = ['n' => $c['nama'], 'sales' => $c['sales'] ?? '', 'jeda' => $jeda, 'prev' => $prev, 'cur' => $cur, 'skor' => $prev * (1 + min($jeda, 60) / 30)];
+        $rows[] = ['n' => $c['nama'], 'sales' => $c['sales'] ?? '', 'jeda' => $jeda, 'prev' => $prev, 'cur' => $cur, 'c' => $c, 'skor' => $prev * (1 + min($jeda, 60) / 30)];
     }
     usort($rows, fn($a, $b) => $b['skor'] <=> $a['skor']); $top = array_slice($rows, 0, $lim);
+    $v = aiDealerView_($x, array_column($top, 'c'), count($rows), 'PRIORITAS KUNJUNGAN' . ($region ? ' · ' . $region : ''));
     return ['data' => ['wilayah' => $region ?: 'semua', 'jumlah_kandidat' => count($rows), 'dealer_prioritas' => array_map(fn($r) => ['dealer' => $r['n'], 'sales' => $r['sales'], 'hari_sejak_order' => $r['jeda'], 'qty_bulan_lalu' => $r['prev'], 'qty_bulan_ini' => $r['cur']], $top)],
-        'blocks' => [['t' => 'table', 'title' => 'Dealer prioritas kunjungan' . ($region ? ' · ' . $region : '') . ' (' . count($top) . ' dari ' . aiNum_(count($rows)) . ')', 'cols' => ['Dealer', 'Sales', 'Terakhir', 'Bln lalu'], 'rows' => array_map(fn($r) => [$r['n'], $r['sales'], $r['jeda'] . ' hari', aiNum_($r['prev'])], $top)]],
-        'summary' => 'Dipilih dari dealer yang ordernya besar bulan lalu tapi sekarang diam atau lama tidak order.'];
+        'blocks' => [aiK_([['DEALER PRIORITAS', aiNum_(count($rows)), 'tampil ' . $v['n']], ['BULAN LALU', aiNum_($v['sum']) . ' unit', $v['n'] . ' dealer ini'], ['JEDA TERLAMA', $v['max'] ? $v['max'][0] . ' hari' : '—', $v['max'][1] ?? '']]), $v['table']], 'conc' => $v['conc'],
+        'summary' => $v['n'] ? $v['n'] . ' dealer ini mengambil ' . aiNum_($v['sum']) . ' unit bulan lalu.' : 'Tidak ada dealer yang perlu diprioritaskan saat ini.'];
 }
 function aiPotential_(array &$x, string $brand, string $region = '', int $lim = 10): array {
     $d = aiDash_($x); $names = array_map(fn($b) => $b['brand'], $d['brands']);
@@ -477,29 +477,37 @@ function aiPotential_(array &$x, string $brand, string $region = '', int $lim = 
     foreach ($scope as $c) {
         if (aiBq_($c, $brand) > 0) { $da++; continue; }
         if ((float) $c['current']['qty'] <= 0) continue;
-        $st = $c['bs'][$brand] ?? '—'; $rows[] = ['n' => $c['nama'], 'sales' => $c['sales'] ?? '', 'tot' => (float) $c['current']['qty'], 'st' => $st];
+        $st = $c['bs'][$brand] ?? '—'; $rows[] = ['id' => $c['id'], 'n' => $c['nama'], 'sales' => $c['sales'] ?? '', 'tot' => (float) $c['current']['qty'], 'st' => $st];
     }
     usort($rows, fn($a, $b) => $b['tot'] <=> $a['tot']); $top = array_slice($rows, 0, $lim);
     $tgDA = null;
     if ($region === '') { $tgDA = $cur['targetDA']['value'] ?? null; $da = $cur['current']['da'] ?? $da; }
     else { $s = 0; $f = false; foreach ($d['regionalBrands'] ?? [] as $rb) if ($rb['brand'] === $brand && stripos((string) $rb['region'], $region) !== false && isset($rb['targetDA']['value'])) { $s += (float) $rb['targetDA']['value']; $f = true; } if ($f) $tgDA = $s; }
     $gap = $tgDA !== null ? max(0, $tgDA - $da) : null; $w = $region ? ' di ' . $region : '';
-    $blocks = [['t' => 'kpi', 'items' => array_values(array_filter([['l' => 'MOD', 'v' => aiNum_($da), 's' => $brand . ($region ? ' · ' . $region : ''), 'c' => '#2B7BE0'], $tgDA !== null ? ['l' => 'Target', 'v' => aiNum_($tgDA), 's' => 'MOD', 'c' => '#F07A0C'] : null, $gap !== null ? ['l' => 'Kurang', 'v' => aiNum_($gap), 's' => 'dealer lagi', 'c' => $gap > 0 ? '#E5354E' : '#0E9F6E'] : null]))]];
-    $blocks[] = ['t' => 'table', 'title' => 'Dealer berpotensi · ' . $brand . ($region ? ' · ' . $region : '') . ' (' . count($top) . ' dari ' . aiNum_(count($rows)) . ')', 'cols' => ['Dealer', 'Sales', 'Qty brand lain', 'Status'], 'rows' => array_map(fn($r) => [$r['n'], $r['sales'], aiNum_($r['tot']), $r['st']], $top)];
+    $blocks = [aiK_($tgDA !== null ? [['TARGET | AKTUAL', aiNum_($tgDA) . ' | ' . aiNum_($da), 'MOD ' . $brand], ['KURANG', aiNum_($gap) . ' dealer', 'dari target MOD'], ['PELUANG', aiNum_(count($rows)) . ' dealer', 'aktif di brand lain']] : [['MOD', aiNum_($da), $brand], ['PELUANG', aiNum_(count($rows)) . ' dealer', 'aktif di brand lain'], ['TARGET', '—', 'belum ada']])];
+    $blocks[] = aiTb_('BERPOTENSI ORDER ' . $brand . ($region ? ' · ' . $region : '') . ' · ' . count($top) . ' DARI ' . aiNum_(count($rows)), [['h' => 'KODE'], ['h' => 'NAMA DEALER'], ['h' => 'SALES', 'v' => 's'], ['h' => 'BRAND LAIN', 'k' => 'n'], ['h' => 'STATUS']], array_map(fn($r) => ['c' => [(string) $r['id'], $r['n'], $r['sales'], aiNum_($r['tot']), $r['st']], 'd' => (string) $r['id']], $top));
+    $conc = $rows ? aiConc_($gap ? 'MOD ' . $brand . ' kurang ' . aiNum_($gap) . ' dealer dari target.' : 'MOD ' . $brand . ' sekarang ' . aiNum_($da) . ' dealer.', aiNum_(count($rows)) . ' dealer aktif di brand lain, tetapi belum order ' . $brand . '.', 'Tawarkan ' . $brand . ' ke ' . $top[0]['n'] . ', ' . aiNum_($top[0]['tot']) . ' unit dari brand lain bulan ini.') : null;
     return ['data' => ['brand' => $brand, 'wilayah' => $region ?: 'nasional', 'dealer_aktif' => $da, 'target_dealer_aktif' => $tgDA, 'kurang' => $gap, 'jumlah_kandidat' => count($rows), 'ditampilkan' => count($top), 'kandidat_teratas' => array_map(fn($r) => ['dealer' => $r['n'], 'qty_brand_lain' => $r['tot'], 'status_brand' => $r['st']], $top)],
-        'blocks' => $blocks, 'summary' => aiNum_(count($rows)) . ' dealer aktif di brand lain tapi belum order ' . $brand . $w . '.' . ($gap !== null ? ' Kurang ' . aiNum_($gap) . ' dealer aktif dari target.' : '')];
+        'blocks' => $blocks, 'conc' => $conc, 'summary' => aiNum_(count($rows)) . ' dealer aktif di brand lain tapi belum order ' . $brand . $w . '.' . ($gap !== null ? ' Kurang ' . aiNum_($gap) . ' dealer dari target MOD.' : '')];
 }
 function aiDos_(array &$x, string $brand, string $status, string $region = '', int $lim = 8): array {
     if (!in_array($status, ['MENIPIS', 'HABIS', 'STOK TINGGI'], true)) $status = 'MENIPIS';
     $r = apiDOS($x['token'], $x['period'], $x['sel'], ['view' => 'TYPE', 'brand' => $brand ?: 'ALL', 'status' => $status, 'region' => 'ALL', 'subRegion' => 'ALL', 'type' => 'ALL', 'query' => '', 'pageSize' => 200], 0);
     if (empty($r['ready'])) return ['data' => ['error' => $r['message'] ?? 'Data stok belum siap.'], 'blocks' => [], 'summary' => (string) ($r['message'] ?? 'Data stok belum siap.')];
     $rows = $r['rows'] ?? [];
-    if ($region !== '') { $nm = []; foreach (aiCust_($x, $region) as $c) $nm[$c['nama']] = 1; $rows = array_values(array_filter($rows, fn($q) => isset($nm[$q['nama']]))); }
+    if ($region !== '') { $rn = []; foreach (aiCust_($x, $region) as $c) $rn[$c['nama']] = 1; $rows = array_values(array_filter($rows, fn($q) => isset($rn[$q['nama']]))); }
     usort($rows, fn($a, $b) => ($b['sellout'] ?? 0) <=> ($a['sellout'] ?? 0)); $top = array_slice($rows, 0, $lim);
-    $t = $r['total'] ?? [];
+    $t = $r['total'] ?? []; $nm = []; foreach (aiDash_($x)['customers'] ?? [] as $c) $nm[$c['nama']][] = (string) $c['id'];
+    $cid = fn($q) => (string) ($q['customer'] ?? $q['id'] ?? '') ?: (count($nm[$q['nama']] ?? []) === 1 ? $nm[$q['nama']][0] : '');
+    $ds = fn($v) => $v === null ? '—' : ($v > 365 ? '>365' : number_format((float) $v, 1, ',', '.')); $nd = count(array_unique(array_map(fn($q) => $cid($q) ?: $q['nama'], $rows)));
+    $lb = ['MENIPIS' => 'stoknya menipis', 'HABIS' => 'stoknya habis', 'STOK TINGGI' => 'stoknya tinggi'][$status]; $f0 = $top[0] ?? null; $dv = array_values(array_filter(array_map(fn($q) => $q['dos'] ?? null, $rows), fn($v) => $v !== null));
+    $bl = [aiK_([['DEALER', aiNum_($nd), $lb], ['DOS TERENDAH', $dv ? $ds(min($dv)) . ' hari' : '—', ''], ['SO 30 HARI', aiNum_(array_sum(array_map(fn($q) => (float) $q['sellout'], $top))) . ' unit', 'baris yang tampil']]),
+        aiTb_('STOK ' . $status . ($brand ? ' · ' . $brand : '') . ($region ? ' · ' . $region : '') . (count($rows) > count($top) ? ' · ' . count($top) . ' DARI ' . aiNum_(count($rows)) : ''), [['h' => 'NAMA DEALER'], ['h' => 'TYPE'], ['h' => 'STOK', 'k' => 'n'], ['h' => 'SO 30 HARI', 'k' => 'n'], ['h' => 'DOS HARI', 'k' => 'n']], array_map(fn($q) => ['c' => [$q['nama'], $q['type'], aiNum_($q['stock']), aiNum_($q['sellout']), $ds($q['dos'] ?? null)], 'd' => $cid($q)], $top))];
+    $conc = $f0 ? aiConc_(aiNum_(count($rows)) . ' pasangan dealer dan type ' . $lb . '.', $f0['type'] . ' di ' . $f0['nama'] . ', terjual ' . aiNum_($f0['sellout']) . ' unit dalam 30 hari, sisa stok ' . aiNum_($f0['stock']) . ' unit.',
+        $status === 'STOK TINGGI' ? 'Bantu ' . $f0['nama'] . ' menjual ' . $f0['type'] . ' sebelum menawarkan stok baru.' : 'Tawarkan ' . $f0['type'] . ' ke ' . $f0['nama'] . ' lebih dulu.') : null;
     return ['data' => ['status' => $status, 'brand' => $brand ?: 'semua', 'dos_gabungan_hari' => $t['dos'] ?? null, 'jumlah_pasangan_dealer_type_menipis_atau_habis' => $t['low'] ?? null, 'teratas' => array_map(fn($q) => ['dealer' => $q['nama'], 'type' => $q['type'], 'stok' => $q['stock'], 'so30' => $q['sellout'], 'dos' => $q['dos'] ?? null], $top)],
-        'blocks' => [['t' => 'table', 'title' => 'Stok ' . strtolower($status) . ($brand ? ' · ' . $brand : '') . ($region ? ' · ' . $region : '') . ' (SO 30 hari terbesar)', 'cols' => ['Dealer', 'TYPE', 'Stok', 'SO 30h', 'DOS'], 'rows' => array_map(fn($q) => [$q['nama'], $q['type'], aiNum_($q['stock']), aiNum_($q['sellout']), isset($q['dos']) && $q['dos'] !== null ? ($q['dos'] > 365 ? '>365' : number_format($q['dos'], 1, ',', '.')) : '—'], $top)]],
-        'summary' => 'Ada ' . aiNum_(count($rows)) . ' pasangan dealer–TYPE berstatus ' . $status . '. Yang tampil diurutkan dari penjualan 30 hari terbesar.'];
+        'blocks' => $bl, 'conc' => $conc,
+        'summary' => $rows ? aiNum_($nd) . ' dealer ' . $lb . ($brand ? ' untuk ' . $brand : '') . '.' : 'Tidak ada dealer yang ' . $lb . '.'];
 }
 /* DOS lebar untuk AI (2026-12-01): pakai apiDOS view WIDE, sama dengan tabel RINCIAN DEALER x BRAND/TYPE. */
 function aiDosWide_(array &$x, string $mode, string $brand, string $region, string $dealer, string $basis, string $sort, int $lim): array {
@@ -511,7 +519,7 @@ function aiDosWide_(array &$x, string $mode, string $brand, string $region, stri
     $ks = $r['wideBrands'] ?? []; $T = (array) ($r['wideTotal'] ?? []); $W = $r['wide'] ?? []; $per = $brand !== '' ? 'TYPE' : 'BRAND';
     if ($region !== '') { $nm = []; foreach (aiCust_($x, $region) as $c) $nm[(string) $c['id']] = 1; $W = array_values(array_filter($W, fn($d) => isset($nm[(string) $d['customer']]))); }
     $dos = fn($v, $st) => $st <= 0 && $v !== null ? 'STOK HABIS' : ($v === null ? '—' : ($v > 365 ? '>365 hari' : number_format($v, 1, ',', '.') . ' hari'));
-    $sub = ' · sejak ' . date('j M Y', strtotime((string) ($r['base'] ?? '2025-12-01'))) . ' · ' . $bl;
+    $sub = ' · sejak ' . aiTgl_((string) ($r['base'] ?? '2025-12-01')) . ' · ' . $bl;
     if ($mode === 'dealer') {
         $q = mb_strtoupper(trim($dealer)); $hit = array_values(array_filter($W, fn($d) => $q !== '' && (mb_strtoupper((string) $d['customer']) === $q || str_contains(mb_strtoupper((string) $d['nama']), $q))));
         if (!$hit) return ['data' => ['error' => 'Dealer tidak ditemukan'], 'blocks' => [], 'summary' => 'Dealer "' . $dealer . '" tidak ditemukan di data DOS cakupan ini.'];
@@ -528,8 +536,9 @@ function aiDosWide_(array &$x, string $mode, string $brand, string $region, stri
         elseif ($sort === 'stok') usort($L, fn($p, $q) => $q['a']['stock'] <=> $p['a']['stock']);
         else { $L = array_values(array_filter($L, fn($y) => $y['a']['dos'] !== null)); usort($L, fn($p, $q) => $sort === 'tinggi' ? $q['a']['dos'] <=> $p['a']['dos'] : $p['a']['dos'] <=> $q['a']['dos']); }
         $n = count($L); $L = array_slice($L, 0, $lim); $ttl = ['habis' => 'Stok habis (SO tetap jalan)', 'stok' => 'Est. stock terbesar', 'tinggi' => 'DOS tertinggi'][$sort] ?? 'DOS terendah';
-        return ['data' => ['urutan' => $ttl, 'basis' => $bl, 'jumlah' => $n, 'teratas' => array_map(fn($y) => ['dealer' => $y['d']['nama'], 'sales' => $y['d']['sales'], $per => $y['k'], 'est_stock' => $y['a']['stock'], 'so_basis' => $y['a']['sellout'], 'dos' => $y['a']['dos']], $L)],
-            'blocks' => [['t' => 'table', 'title' => $ttl . ($brand ? ' · ' . $brand : '') . ($region ? ' · ' . $region : '') . $sub, 'cols' => ['KODE', 'DEALER', 'SALES', $per, 'EST. STOCK', strtoupper($bl), 'DOS'], 'rows' => array_map(fn($y) => [$y['d']['customer'], $y['d']['nama'], $y['d']['sales'], $y['k'], aiNum_($y['a']['stock']), aiNum_($y['a']['sellout']), $dos($y['a']['dos'], $y['a']['stock'])], $L)]],
+        $z = $L[0] ?? null; $conc = $z ? aiConc_(aiNum_($n) . ' pasangan dealer dan ' . strtolower($per) . ' masuk daftar ini.', $z['k'] . ' di ' . $z['d']['nama'] . ', stok ' . aiNum_($z['a']['stock']) . ' unit, terjual ' . aiNum_($z['a']['sellout']) . ' unit.', in_array($sort, ['stok', 'tinggi'], true) ? 'Bantu ' . $z['d']['nama'] . ' menjual ' . $z['k'] . ' sebelum menawarkan stok baru.' : 'Tawarkan ' . $z['k'] . ' ke ' . $z['d']['nama'] . ' lebih dulu.') : null;
+        return ['conc' => $conc, 'data' => ['urutan' => $ttl, 'basis' => $bl, 'jumlah' => $n, 'teratas' => array_map(fn($y) => ['dealer' => $y['d']['nama'], 'sales' => $y['d']['sales'], $per => $y['k'], 'est_stock' => $y['a']['stock'], 'so_basis' => $y['a']['sellout'], 'dos' => $y['a']['dos']], $L)],
+            'blocks' => [['t' => 'table', 'title' => $ttl . ($brand ? ' · ' . $brand : '') . ($region ? ' · ' . $region : '') . $sub, 'cols' => ['KODE', 'NAMA DEALER', 'SALES', $per, 'EST. STOCK', 'DOS', strtoupper($bl)], 'rows' => array_map(fn($y) => [$y['d']['customer'], $y['d']['nama'], $y['d']['sales'], $y['k'], aiNum_($y['a']['stock']), $dos($y['a']['dos'], $y['a']['stock']), aiNum_($y['a']['sellout'])], $L)]],
             'summary' => $ttl . ': ' . aiNum_($n) . ' pasangan dealer-' . $per . ', tampil ' . count($L) . '.'];
     }
     if ($region !== '') { $T = []; foreach ($W as $d) foreach ((array) ($d['b'] ?? []) as $k => $a) { $a = (array) $a; $t = $T[$k] ?? ['st' => 0, 'so' => 0, 'stock' => 0, 'sellout' => 0, 'nST' => 0, 'nSO' => 0, 'nStock' => 0, 'nSell' => 0, 'habis' => 0];
@@ -565,19 +574,26 @@ function aiKpi_(array &$x, string $nik = ''): array {
         $data['grup'][] = ['nama' => $g['name'], 'skor' => $g['score'] ?? null, 'indikator' => $gi];
     }
     $low = array_values(array_filter($all, fn($r) => $r['capai_persen'] !== null && $r['capai_persen'] < 100)); usort($low, fn($a, $b) => $a['capai_persen'] <=> $b['capai_persen']);
-    $data['indikator_terlemah'] = array_slice($low, 0, 3);
-    $sum = 'Skor KPI ' . aiPct_($k['score'] ?? null) . ' (' . ($k['status'] ?? '') . ').' . ($low ? ' Paling perlu dikejar: ' . implode(', ', array_map(fn($r) => $r['indikator'] . ' ' . aiPct_($r['capai_persen']) . ($r['kurang'] ? ' (kurang ' . aiNum_($r['kurang']) . ')' : ''), array_slice($low, 0, 3))) . '.' : ' Semua indikator sudah 100%.');
-    return ['data' => $data, 'blocks' => $blocks, 'summary' => $sum];
+    $data['indikator_terlemah'] = array_slice($low, 0, 3); $G = $data['grup']; usort($G, fn($a, $b) => ($a['skor'] ?? 999) <=> ($b['skor'] ?? 999)); $G = array_slice($G, 0, 3);
+    $it = count($G) >= 2 ? array_map(fn($g) => ['SKOR ' . mb_strtoupper((string) $g['nama']), aiPct_($g['skor']), count($g['indikator']) . ' indikator'], $G) : [['SKOR KPI', aiPct_($k['score'] ?? null), (string) ($k['status'] ?? '')], ['INDIKATOR', (string) count($all), 'dihitung'], ['BELUM TERCAPAI', (string) count($low), 'indikator']];
+    if (count($it) === 2) array_unshift($it, ['SKOR KPI', aiPct_($k['score'] ?? null), (string) ($k['status'] ?? '')]);
+    $blocks = [aiK_($it), aiTb_('INDIKATOR KPI', [['h' => 'INDIKATOR'], ['h' => 'BOBOT', 'k' => 'n', 'v' => 'd'], ['h' => 'TARGET', 'k' => 'n'], ['h' => 'AKTUAL', 'k' => 'n'], ['h' => 'KURANG', 'k' => 'n', 'v' => 'd'], ['h' => '% CAPAI', 'k' => 'p'], ['h' => '% PROYEKSI', 'k' => 'p', 'v' => 'd'], ['h' => 'BUTUH / HARI', 'k' => 'n']],
+        array_map(fn($r) => ['c' => [$r['indikator'], aiNum_($r['bobot']) . '%', aiNum_($r['target']), aiNum_($r['aktual']), $r['kurang'] === null ? '—' : aiNum_($r['kurang']), aiPct_($r['capai_persen']), aiPct_($r['proyeksi_persen']), $f1($r['butuh_per_hari'])]], $all))];
+    $lk = array_values(array_filter($low, fn($r) => ($r['kurang'] ?? 0) > 0)); $ok = count(array_filter($all, fn($r) => ($r['capai_persen'] ?? 0) >= 100)); $a0 = $lk[0] ?? null; $a1 = $lk[1] ?? null;
+    $conc = $all ? aiConc_($ok ? $ok . ' dari ' . count($all) . ' indikator sudah mencapai target.' : 'Belum ada indikator yang mencapai target.', $a0 ? $a0['indikator'] . ' baru ' . aiNum_($a0['aktual']) . ' dari ' . aiNum_($a0['target']) . '.' : 'Tidak ada indikator yang tertinggal.', $a0 ? 'Kejar ' . $a0['indikator'] . ' (kurang ' . aiNum_($a0['kurang']) . ')' . ($a1 ? ', lalu ' . $a1['indikator'] . ' (kurang ' . aiNum_($a1['kurang']) . ').' : '.') : 'Pertahankan pencapaian sekarang.') : null;
+    $sum = 'Skor KPI ' . aiPct_($k['score'] ?? null) . '.' . ($a0 ? ' ' . $a0['indikator'] . ($a1 ? ' dan ' . $a1['indikator'] : '') . ' paling tertinggal.' : ' Semua indikator sudah tercapai.');
+    return ['data' => $data, 'blocks' => $blocks, 'conc' => $conc, 'summary' => $sum];
 }
 function aiKpiTeam_(array &$x, string $region = ''): array {
-    try { $L = apiTeamKpi($x['token'], $x['period'], $x['sel']); } catch (Throwable $e) { return ['data' => ['error' => $e->getMessage()], 'blocks' => [], 'summary' => 'KPI tim tidak tersedia untuk jabatan lu (khusus ASM, RGM, Admin).']; }
+    try { $L = apiTeamKpi($x['token'], $x['period'], $x['sel']); } catch (Throwable $e) { return ['data' => ['error' => $e->getMessage()], 'blocks' => [], 'summary' => 'KPI tim tidak tersedia untuk jabatan Anda (khusus ASM, RGM, Admin).']; }
     if ($region !== '') $L = array_values(array_filter($L, fn($r) => stripos((string) $r['region'], $region) !== false || stripos((string) $r['area'], $region) !== false));
     usort($L, fn($a, $b) => ($a['kpi']['score'] ?? 999) <=> ($b['kpi']['score'] ?? 999));
     $rows = []; $d = [];
     foreach ($L as $r) { $kp = $r['kpi'] ?? []; $gs = []; foreach ($kp['groups'] ?? [] as $g) $gs[] = $g['name'] . ' ' . aiPct_($g['score'] ?? null);
         $rows[] = [$r['nama'], $r['region'], aiPct_($kp['score'] ?? null), (string) ($kp['status'] ?? ''), implode(' · ', $gs)]; $d[] = ['nama' => $r['nama'], 'region' => $r['region'], 'skor' => $kp['score'] ?? null, 'status' => $kp['status'] ?? null, 'grup' => $gs]; }
     $sc = array_values(array_filter(array_column($d, 'skor'), fn($v) => $v !== null)); $avg = $sc ? array_sum($sc) / count($sc) : null; $low = count(array_filter($sc, fn($v) => $v < 70));
-    return ['data' => ['wilayah' => $region ?: 'semua', 'jumlah' => count($d), 'rata2_skor' => $avg, 'skor_di_bawah_70' => $low, 'orang' => $d],
+    $d0 = array_values(array_filter($d, fn($r) => $r['skor'] !== null)); $conc = $d0 ? aiConc_($low . ' dari ' . count($d0) . ' orang skornya di bawah 70%.', $d0[0]['nama'] . ' paling rendah, skor ' . aiPct_($d0[0]['skor']) . '.', 'Dampingi ' . $d0[0]['nama'] . (isset($d0[1]) ? ' dan ' . $d0[1]['nama'] : '') . ' lebih dulu.') : null;
+    return ['conc' => $conc, 'data' => ['wilayah' => $region ?: 'semua', 'jumlah' => count($d), 'rata2_skor' => $avg, 'skor_di_bawah_70' => $low, 'orang' => $d],
         'blocks' => [['t' => 'kpi', 'items' => [['l' => 'Jumlah', 'v' => aiNum_(count($d)), 's' => 'orang di cakupan', 'c' => '#1E5FB8'], ['l' => 'Rata-rata skor', 'v' => aiPct_($avg), 's' => 'KPI tim', 'c' => aiCol_($avg)], ['l' => 'Skor < 70%', 'v' => aiNum_($low), 's' => 'perlu perhatian', 'c' => '#E5354E']]],
             ['t' => 'table', 'title' => 'KPI per orang' . ($region ? ' · ' . $region : '') . ' (terendah dulu)', 'cols' => ['Nama', 'Region', 'Skor', 'Status', 'Per grup'], 'rows' => array_slice($rows, 0, 40)]],
         'summary' => count($d) . ' orang, rata-rata skor KPI ' . aiPct_($avg) . ', ' . $low . ' orang di bawah 70%.' . ($d ? ' Terendah: ' . implode(', ', array_map(fn($r) => $r['nama'] . ' ' . aiPct_($r['skor']), array_slice($d, 0, 3))) . '.' : '')];
@@ -591,7 +607,7 @@ function aiDealer_(array &$x, string $mode, string $brand = '', string $region =
     if ($mode === 'detail') {
         $cd = aiDealerCands_($dealer, $x); $best = null;
         if (count($cd) === 1) $best = $cd[0]['c']; elseif (count($cd) > 1) { $r = aiDealerPick_($cd, $dealer); $r['data']['need_choice'] = true; return $r; }
-        if (!$best) return ['data' => ['error' => 'dealer tidak ditemukan'], 'blocks' => [], 'summary' => 'Gue belum nemu dealer "' . $dealer . '" di cakupan lu, jadi gue gak mau nebak. Tulis ulang nama atau kode dealernya ya.'];
+        if (!$best) return ['data' => ['error' => 'dealer tidak ditemukan'], 'blocks' => [], 'summary' => 'Belum ditemukan dealer "' . $dealer . '" di cakupan Anda, jadi tidak ditebak. Tulis ulang nama atau kode dealernya.'];
         $c = $best; $rows = []; foreach ($c['brands'] ?? [] as $bb) if ((float) $bb['qty'] > 0 || (float) ($bb['sellout'] ?? 0) > 0) $rows[] = [$bb['brand'], aiNum_($bb['qty']), aiNum_($bb['sellout'] ?? 0), aiNum_($bb['noo'] ?? 0) === '0' ? '—' : 'NOO'];
         $cur = $c['current']; $pv = $c['previous'];
         $data = ['dealer' => ['kode' => $c['id'], 'nama' => $c['nama'], 'region' => $c['region'] ?? '', 'kota' => $c['kota'] ?? '', 'sales' => aiDRow_($x, $c)[3], 'status' => $c['status'] ?? '', 'order_terakhir' => $c['last'] ?? null, 'jeda_hari' => $c['jeda'] ?? null],
@@ -605,13 +621,13 @@ function aiDealer_(array &$x, string $mode, string $brand = '', string $region =
         $act = count(array_filter($L, fn($c) => (float) $c['current']['qty'] > 0)); $s = [];
         foreach ([5, 10, 20] as $n) { $t = array_slice($L, 0, $n); $s[$n] = ['qty' => array_sum(array_map(fn($c) => (float) $c['current']['qty'], $t)) / $tq * 100, 'omzet' => array_sum(array_map(fn($c) => (float) ($c['current']['omzet'] ?? 0), $t)) / $to * 100]; }
         $rows = array_map(fn($c) => array_merge(aiDRow_($x, $c), [aiNum_($c['current']['qty']), aiPct_((float) $c['current']['qty'] / $tq * 100)]), array_slice($L, 0, 10));
-        return ['data' => ['dealer_aktif' => $act, 'porsi_top' => $s], 'blocks' => [['t' => 'kpi', 'items' => [['l' => 'Top 5', 'v' => aiPct_($s[5]['qty']), 's' => 'porsi qty · omzet ' . aiPct_($s[5]['omzet']), 'c' => '#1E5FB8'], ['l' => 'Top 10', 'v' => aiPct_($s[10]['qty']), 's' => 'porsi qty · omzet ' . aiPct_($s[10]['omzet']), 'c' => '#6D3FD8'], ['l' => 'Top 20', 'v' => aiPct_($s[20]['qty']), 's' => 'dari ' . aiNum_($act) . ' dealer aktif', 'c' => '#C25A12']]],
+        return ['data' => ['dealer_aktif' => $act, 'porsi_top' => $s], 'blocks' => [['t' => 'kpi', 'items' => [['l' => 'Top 5', 'v' => aiPct_($s[5]['qty']), 's' => 'porsi qty · omzet ' . aiPct_($s[5]['omzet']), 'c' => '#1E5FB8'], ['l' => 'Top 10', 'v' => aiPct_($s[10]['qty']), 's' => 'porsi qty · omzet ' . aiPct_($s[10]['omzet']), 'c' => '#6D3FD8'], ['l' => 'Top 20', 'v' => aiPct_($s[20]['qty']), 's' => 'dari ' . aiNum_($act) . ' dealer', 'c' => '#C25A12']]],
             ['t' => 'table', 'title' => '10 dealer terbesar' . $rg, 'cols' => array_merge($H, ['Qty', 'Porsi']), 'rows' => $rows]],
-            'summary' => '10 dealer teratas menyumbang ' . aiPct_($s[10]['qty']) . ' qty dan ' . aiPct_($s[10]['omzet']) . ' omzet dari ' . aiNum_($act) . ' dealer aktif.' . ($s[10]['qty'] > 50 ? ' Cukup tergantung ke dealer besar.' : '')];
+            'summary' => '10 dealer teratas menyumbang ' . aiPct_($s[10]['qty']) . ' qty dan ' . aiPct_($s[10]['omzet']) . ' omzet dari ' . aiNum_($act) . ' dealer yang order bulan ini.' . ($s[10]['qty'] > 50 ? ' Cukup tergantung ke dealer besar.' : '')];
     }
     $rows = []; $title = ''; $cols = $H;
     if ($mode === 'lost') {
-        foreach ($cu as $c) { $p = (float) $c['previous']['qty']; if ($p > 0 && (float) $c['current']['qty'] <= 0) $rows[] = [$p, array_merge(aiDRow_($x, $c), [aiNum_($p), $c['last'] ?? '—', $c['jeda'] === null ? '—' : (int) $c['jeda'] . ' hr'])]; }
+        foreach ($cu as $c) { $p = (float) $c['previous']['qty']; if ($p > 0 && (float) $c['current']['qty'] <= 0) $rows[] = [$p, 'c' => $c, 1 => array_merge(aiDRow_($x, $c), [aiNum_($p), $c['last'] ?? '—', $c['jeda'] === null ? '—' : (int) $c['jeda'] . ' hr'])]; }
         $title = 'Dealer bulan lalu order, bulan ini belum'; $cols = array_merge($H, ['Qty LMTD', 'Order terakhir', 'Jeda']);
     } elseif ($mode === 'top' || $mode === 'drop') {
         foreach ($cu as $c) { $q = (float) $c['current']['qty']; $p = (float) $c['previous']['qty']; if ($mode === 'top' && $q <= 0) continue; if ($mode === 'drop' && $p <= $q) continue;
@@ -624,9 +640,16 @@ function aiDealer_(array &$x, string $mode, string $brand = '', string $region =
             $rows[] = [(float) $c['current']['qty'] + 1000 * (count($all) - count($miss)), array_merge(aiDRow_($x, $c), [implode(', ', $has), implode(', ', $miss)])]; }
         $title = $brand ? 'Order ' . $brand . ', belum order brand lain' : 'Dealer aktif yang belum order semua brand'; $cols = array_merge($H, ['Sudah order', 'Belum order']);
     }
-    usort($rows, fn($a, $b) => $b[0] <=> $a[0]); $n = count($rows); $rows = array_map(fn($r) => $r[1], $rows);
-    $labels = ['lost' => 'dealer hilang', 'top' => 'dealer aktif', 'drop' => 'dealer turun', 'cross' => 'dealer peluang cross-sell'];
-    return ['data' => ['mode' => $mode, 'jumlah' => $n, 'dealer' => array_map(fn($r) => array_combine($cols, $r), array_slice($rows, 0, $lim))],
+    usort($rows, fn($a, $b) => $b[0] <=> $a[0]); $n = count($rows); $lost = $mode === 'lost' ? array_slice(array_column($rows, 'c'), 0, max($lim, 10)) : []; $rows = array_map(fn($r) => $r[1], $rows);
+    if ($mode === 'lost') {
+        $v = aiDealerView_($x, $lost, $n, 'BELUM ORDER' . mb_strtoupper($rg));
+        return ['data' => ['mode' => $mode, 'jumlah' => $n, 'dealer' => array_map(fn($r) => array_combine($cols, $r), array_slice($rows, 0, $lim))], 'conc' => $v['conc'],
+            'blocks' => [aiK_([['BELUM ORDER', aiNum_($n) . ' dealer', 'bulan lalu order'], ['BULAN LALU', aiNum_($v['sum']) . ' unit', $v['n'] . ' dealer ini'], ['JEDA TERLAMA', $v['max'] ? $v['max'][0] . ' hari' : '—', $v['max'][1] ?? '']]), $v['table']],
+            'summary' => $n ? aiNum_($n) . ' dealer order bulan lalu, tetapi belum order bulan ini' . ($region ? ' di ' . $region : '') . '.' : 'Semua dealer yang order bulan lalu sudah order lagi bulan ini.'];
+    }
+    $labels = ['lost' => 'dealer hilang', 'top' => 'dealer order bulan ini', 'drop' => 'dealer turun', 'cross' => 'dealer peluang cross-sell'];
+    $conc = null; if ($rows && in_array($mode, ['top', 'drop'], true)) { $z = $rows[0]; $z2 = isset($rows[1]) ? ' dan ' . $rows[1][1] : ''; $conc = $mode === 'drop' ? aiConc_(aiNum_($n) . ' dealer turun dibanding bulan lalu di tanggal yang sama.', $z[1] . ' turun dari ' . $z[4] . ' menjadi ' . $z[5] . ' unit.', 'Hubungi ' . $z[1] . $z2 . ' lebih dulu.') : aiConc_(aiNum_($n) . ' dealer sudah order bulan ini.', $z[1] . ' terbesar, ' . $z[5] . ' unit.', 'Jaga order ' . $z[1] . $z2 . '.'); }
+    return ['conc' => $conc, 'data' => ['mode' => $mode, 'jumlah' => $n, 'dealer' => array_map(fn($r) => array_combine($cols, $r), array_slice($rows, 0, $lim))],
         'blocks' => [['t' => 'table', 'title' => $title . $rg . ' · ' . $n . ' dealer', 'cols' => $cols, 'rows' => array_slice($rows, 0, max($lim, 10))]],
         'summary' => $n . ' ' . ($labels[$mode] ?? 'dealer') . $rg . '.' . ($rows ? ' Teratas: ' . implode(', ', array_map(fn($r) => $r[1], array_slice($rows, 0, 3))) . '.' : '')];
 }
@@ -634,10 +657,10 @@ function aiRank_(array &$x, string $mode, string $region = '', string $p1 = '', 
     $ew = aiEw_($x); $run = (float) ($ew['run'] ?? 0); $days = (float) ($ew['days'] ?? 0); $pc = fn($a, $b) => $b > 0 ? $a / $b * 100 : null;
     if ($mode === 'compare') {
         $A = []; foreach ([$p1, $p2] as $pn) { if ($pn === '') continue; $r = aiRun_('perf_summary', ['person' => $pn], $x); if (empty($r['data']['sell_thru'])) return $r; $A[] = [$r['data']['cakupan'] ?? $pn, $r['data']]; }
-        if (count($A) < 2) return ['data' => [], 'blocks' => [], 'summary' => 'Sebut dua nama yang mau dibandingin, misalnya "bandingin Ahmad Rizki sama Budi Santoso".'];
+        if (count($A) < 2) return ['data' => [], 'blocks' => [], 'summary' => 'Sebutkan dua nama yang ingin dibandingkan, misalnya "bandingkan Ahmad Rizki dengan Budi Santoso".'];
         $g = fn($d, $a, $b) => $d[$a][$b] ?? null; $f = fn($v, $p = false) => $v === null ? '—' : ($p ? aiPct_($v) : aiNum_($v));
         $rows = [['ST target', $f($g($A[0][1], 'sell_thru', 'target')), $f($g($A[1][1], 'sell_thru', 'target'))], ['ST aktual', $f($g($A[0][1], 'sell_thru', 'aktual')), $f($g($A[1][1], 'sell_thru', 'aktual'))], ['% capai', $f($g($A[0][1], 'sell_thru', 'capai_persen'), 1), $f($g($A[1][1], 'sell_thru', 'capai_persen'), 1)], ['Proyeksi % target', $f($g($A[0][1], 'sell_thru', 'proyeksi_persen_target'), 1), $f($g($A[1][1], 'sell_thru', 'proyeksi_persen_target'), 1)], ['Growth LMTD', $f($g($A[0][1], 'sell_thru', 'growth_vs_lmtd_persen'), 1), $f($g($A[1][1], 'sell_thru', 'growth_vs_lmtd_persen'), 1)],
-            ['DA target', $f($g($A[0][1], 'dealer_aktif', 'target')), $f($g($A[1][1], 'dealer_aktif', 'target'))], ['DA aktual', $f($g($A[0][1], 'dealer_aktif', 'aktual')), $f($g($A[1][1], 'dealer_aktif', 'aktual'))], ['NOO target', $f($g($A[0][1], 'noo', 'target')), $f($g($A[1][1], 'noo', 'target'))], ['NOO aktual', $f($g($A[0][1], 'noo', 'aktual')), $f($g($A[1][1], 'noo', 'aktual'))], ['Sell Out', $f($g($A[0][1], 'sell_out', 'aktual')), $f($g($A[1][1], 'sell_out', 'aktual'))]];
+            ['MOD target', $f($g($A[0][1], 'dealer_aktif', 'target')), $f($g($A[1][1], 'dealer_aktif', 'target'))], ['MOD aktual', $f($g($A[0][1], 'dealer_aktif', 'aktual')), $f($g($A[1][1], 'dealer_aktif', 'aktual'))], ['NOO target', $f($g($A[0][1], 'noo', 'target')), $f($g($A[1][1], 'noo', 'target'))], ['NOO aktual', $f($g($A[0][1], 'noo', 'aktual')), $f($g($A[1][1], 'noo', 'aktual'))], ['Sell Out', $f($g($A[0][1], 'sell_out', 'aktual')), $f($g($A[1][1], 'sell_out', 'aktual'))]];
         $w = ($g($A[0][1], 'sell_thru', 'proyeksi_persen_target') ?? 0) >= ($g($A[1][1], 'sell_thru', 'proyeksi_persen_target') ?? 0) ? 0 : 1;
         return ['data' => ['a' => $A[0], 'b' => $A[1]], 'blocks' => [['t' => 'table', 'title' => 'Perbandingan', 'cols' => ['Indikator', $A[0][0], $A[1][0]], 'rows' => $rows]], 'summary' => 'Proyeksi Sell Thru lebih bagus ' . $A[$w][0] . '.'];
     }
@@ -646,8 +669,9 @@ function aiRank_(array &$x, string $mode, string $region = '', string $p1 = '', 
             $R[$k]['q'] += (float) ($rb['total']['qty'] ?? 0); $R[$k]['da'] += (float) ($rb['total']['da'] ?? 0); if (!empty($rb['target']['exists'])) $R[$k]['t'] += (float) $rb['target']['value']; if (!empty($rb['targetDA']['exists'])) $R[$k]['tda'] += (float) $rb['targetDA']['value']; }
         $L = []; foreach ($R as $k => $r) { $pr = aiProj_($r['q'], $run, $days); $L[] = ['region' => $k, 'target' => $r['t'], 'aktual' => $r['q'], 'capai' => $pc($r['q'], $r['t']), 'proyeksi_persen' => $pc($pr ?? 0, $r['t']), 'da_target' => $r['tda'], 'da' => $r['da'], 'da_persen' => $pc($r['da'], $r['tda'])]; }
         usort($L, fn($a, $b) => ($b['proyeksi_persen'] ?? -1) <=> ($a['proyeksi_persen'] ?? -1));
-        return ['data' => ['region' => $L], 'blocks' => [['t' => 'table', 'title' => 'Ranking region (proyeksi tertinggi dulu)', 'cols' => ['Region', 'Target', 'Aktual', '% capai', 'Proyeksi', 'Target DA', 'DA', '% DA'], 'rows' => array_map(fn($r) => [$r['region'], aiNum_($r['target']), aiNum_($r['aktual']), aiPct_($r['capai']), aiPct_($r['proyeksi_persen']), aiNum_($r['da_target']), aiNum_($r['da']), aiPct_($r['da_persen'])], $L)]],
-            'summary' => $L ? 'Region terbaik ' . $L[0]['region'] . ' (proyeksi ' . aiPct_($L[0]['proyeksi_persen']) . '), terlemah ' . end($L)['region'] . ' (' . aiPct_(end($L)['proyeksi_persen']) . ').' : 'Data region belum ada.'];
+        $sm = fn($k) => aiNum_(array_sum(array_column($L, $k)));
+        $v = aiTargetView_($x, array_map(fn($r) => ['n' => $r['region'], 't' => $r['target'], 'a' => $r['aktual'], 'x' => [$r['da_target'] ? aiNum_($r['da_target']) . ' | ' . aiNum_($r['da']) : aiNum_($r['da'])]], $L), ['label' => 'SUB REGION', 'noun' => 'sub region', 'verb' => 'Bahas', 'title' => 'PER SUB REGION · URUT % CAPAI TERENDAH', 'extra' => [['h' => 'MOD', 'k' => 'n', 'v' => 'd']], 'xtot' => [$sm('da')]]);
+        return ['data' => ['region' => $L], 'blocks' => [$v['cards'], $v['table']], 'conc' => $v['conc'], 'summary' => $v['low'] ? $v['low']['n'] . ' paling rendah, ' . aiPct_($v['low']['ac']) . ' dari target.' : ($L ? 'Target sub region belum tersedia.' : 'Data sub region belum ada.')];
     }
     $e = aiEw_($x, 'SALES'); $cu = aiDash_($x)['customers'] ?? []; $nm = aiSalesNm_($x); $agg = [];
     foreach ($cu as $c) { $s = $nm[(string) ($c['nik'] ?? '')] ?? null; if (!$s) continue; $agg[$s] ??= ['da' => 0, 'noo' => 0]; $agg[$s]['da'] += (float) ($c['current']['da'] ?? ((float) $c['current']['qty'] > 0 ? 1 : 0)); $agg[$s]['noo'] += (float) ($c['current']['noo'] ?? 0); }
@@ -655,7 +679,9 @@ function aiRank_(array &$x, string $mode, string $region = '', string $p1 = '', 
     foreach ($e['rows'] ?? [] as $r) { if (preg_match('/^VACANT/i', (string) $r['nama'])) continue; if ($region !== '' && stripos((string) ($r['region'] ?? '') . ' ' . ($r['big'] ?? ''), $region) === false) continue;
         $pr = aiProj_($r['actual'], $run, $days); $L[] = ['nama' => $r['nama'], 'region' => $r['region'] ?? '', 'target' => (float) $r['target'], 'aktual' => (float) $r['actual'], 'capai' => $pc((float) $r['actual'], (float) $r['target']), 'proyeksi_persen' => $pc($pr ?? 0, (float) $r['target']), 'da' => $agg[$r['nama']]['da'] ?? null, 'noo' => $agg[$r['nama']]['noo'] ?? null]; }
     usort($L, fn($a, $b) => ($b['proyeksi_persen'] ?? -1) <=> ($a['proyeksi_persen'] ?? -1)); $i = 0;
-    return ['data' => ['sales' => $L], 'blocks' => [['t' => 'table', 'title' => 'Ranking sales' . ($region ? ' · ' . $region : '') . ' (proyeksi tertinggi dulu)', 'cols' => ['#', 'Nama', 'Region', 'Target', 'Aktual', '% capai', 'Proyeksi', 'DA', 'NOO'], 'rows' => array_map(function ($r) use (&$i) { $i++; return [$i, $r['nama'], $r['region'], aiNum_($r['target']), aiNum_($r['aktual']), aiPct_($r['capai']), aiPct_($r['proyeksi_persen']), $r['da'] === null ? '—' : aiNum_($r['da']), $r['noo'] === null ? '—' : aiNum_($r['noo'])]; }, array_slice($L, 0, 40))]],
+    $v = aiTargetView_($x, array_map(fn($r) => ['n' => $r['nama'], 't' => $r['target'], 'a' => $r['aktual'], 'x' => [$r['region'], $r['da'] === null ? '—' : aiNum_($r['da']), $r['noo'] === null ? '—' : aiNum_($r['noo'])]], array_slice($L, 0, 60)), ['label' => 'SALES', 'noun' => 'sales', 'verb' => 'Dampingi', 'title' => 'PER SALES' . ($region ? ' · ' . $region : '') . ' · URUT % PROYEKSI TERTINGGI', 'extra' => [['h' => 'SUB REGION', 'v' => 'd'], ['h' => 'MOD', 'k' => 'n', 'v' => 'd'], ['h' => 'NOO', 'k' => 'n', 'v' => 'd']]]);
+    $v['table']['rows'] = array_reverse($v['table']['rows']);
+    return ['data' => ['sales' => $L], 'blocks' => [$v['cards'], $v['table']], 'conc' => $v['conc'],
         'summary' => $L ? count($L) . ' sales. Teratas ' . $L[0]['nama'] . ' (proyeksi ' . aiPct_($L[0]['proyeksi_persen']) . '), terbawah ' . end($L)['nama'] . ' (' . aiPct_(end($L)['proyeksi_persen']) . ').' : 'Ranking sales tidak tersedia di cakupan ini.'];
 }
 function aiDayPattern_(array &$x): array {
@@ -663,7 +689,7 @@ function aiDayPattern_(array &$x): array {
     foreach ($d as $r) { $w = (int) date('w', strtotime($r['date'])); $S[$w] ??= ['q' => 0, 'n' => 0]; $S[$w]['q'] += (float) $r['qty']; $S[$w]['n']++; }
     ksort($S); $L = []; foreach ($S as $w => $s) $L[] = ['hari' => $nm[$w], 'rata2' => $s['q'] / max(1, $s['n']), 'jumlah_hari' => $s['n']];
     $mx = max(1, ...array_map(fn($r) => $r['rata2'], $L ?: [['rata2' => 1]])); $sorted = $L; usort($sorted, fn($a, $b) => $b['rata2'] <=> $a['rata2']);
-    $wk = aiDash_($x)['weekly'] ?? []; $n = count($wk); $cmp = $n >= 2 ? ['minggu_ini' => $wk[$n - 1], 'minggu_lalu' => $wk[$n - 2]] : null;
+    $wk = array_values(array_filter(aiDash_($x)['weekly'] ?? [], fn($w) => (float) $w['qty'] > 0)); $n = count($wk); $cmp = $n >= 2 ? ['minggu_ini' => $wk[$n - 1], 'minggu_lalu' => $wk[$n - 2]] : null;
     $bl = [['t' => 'cols', 'title' => 'Rata-rata Sell Thru per hari', 'rows' => array_map(fn($r) => ['l' => $r['hari'], 'v' => $r['rata2'] / $mx * 100, 'txt' => number_format($r['rata2'], 1, ',', '.'), 'c' => '#1E5FB8'], $L)]];
     if ($cmp) $bl[] = ['t' => 'kpi', 'items' => [['l' => 'Minggu ' . $cmp['minggu_lalu']['week'], 'v' => aiNum_($cmp['minggu_lalu']['qty']), 's' => 'minggu lalu', 'c' => '#64748B'], ['l' => 'Minggu ' . $cmp['minggu_ini']['week'], 'v' => aiNum_($cmp['minggu_ini']['qty']), 's' => 'minggu ini (bisa belum penuh)', 'c' => '#1E5FB8']]];
     return ['data' => ['per_hari' => $L, 'minggu' => $cmp, 'catatan' => 'Minggu berjalan bisa belum penuh.'], 'blocks' => $bl,
@@ -680,7 +706,7 @@ function aiFocus_(array &$x, string $region = ''): array {
     $lost = aiDealer_($x, 'lost', '', $region, '', 8); $pri = aiPriority_($x, $region, 8);
     $bl[] = ['t' => 'note', 'text' => implode("\n", array_map(fn($t, $i) => ($i + 1) . '. ' . $t, $tips, array_keys($tips)))];
     $bl[] = $lost['blocks'][0]; if (!empty($pri['blocks'])) $bl[] = end($pri['blocks']);
-    return ['data' => ['prioritas' => $tips, 'ringkasan' => $p, 'dealer_hilang' => $lost['data'], 'dealer_prioritas' => $pri['data'] ?? null], 'blocks' => $bl, 'summary' => 'Fokus minggu ini: ' . implode(' ', $tips)];
+    return ['conc' => aiBrands_($x, $region)['conc'] ?? null, 'data' => ['prioritas' => $tips, 'ringkasan' => $p, 'dealer_hilang' => $lost['data'], 'dealer_prioritas' => $pri['data'] ?? null], 'blocks' => $bl, 'summary' => 'Fokus minggu ini: ' . implode(' ', $tips)];
 }
 /* Penjualan harian (2026-11-25): N hari terakhir atau satu tanggal, dari dashboard daily[]. Per sales ikut cakupan lewat person; per region tidak ada data harian. */
 function aiDailyRegion_(array &$x, string $region): ?array {
@@ -693,7 +719,7 @@ function aiDailyRegion_(array &$x, string $region): ?array {
 }
 function aiRowsCtx_(array &$x, string $region = ''): array {
     $source = snapshot_(); $u = guard_($x['token'], false, false, $source); $ids = allowed_($source, $u, $x['sel'] ?: 'ALL');
-    if ($region !== '') { $keep = []; $set = js_set($ids); foreach ($source['meta']['people'] as $p) { if (!isset($set[(string) $p['nik']]) || !truthy($p['sales'] ?? false)) continue; foreach (['wilayah', 'region', 'portfolio'] as $k) if (stripos((string) ($p[$k] ?? ''), $region) !== false) { $keep[] = $p['nik']; break; } } $ids = $keep; if (!$ids) throw new RuntimeException('Wilayah "' . $region . '" tidak ketemu di cakupan lu.'); }
+    if ($region !== '') { $keep = []; $set = js_set($ids); foreach ($source['meta']['people'] as $p) { if (!isset($set[(string) $p['nik']]) || !truthy($p['sales'] ?? false)) continue; foreach (['wilayah', 'region', 'portfolio'] as $k) if (stripos((string) ($p[$k] ?? ''), $region) !== false) { $keep[] = $p['nik']; break; } } $ids = $keep; if (!$ids) throw new RuntimeException('Wilayah "' . $region . '" tidak ketemu di cakupan Anda.'); }
     $db = coverageView_($source, $x['period'], $ids, 'ST', $u); return [$db, $ids, PortalCore::slice($db, $x['period'], $ids)];
 }
 /* Perkembangan kumulatif per tanggal: MOD & NOO sampai tanggal itu (total, atau satu brand), per wilayah/sales. */
@@ -708,7 +734,7 @@ function aiCum_(array &$x, string $brand = '', string $region = '', int $n = 10)
     $last = end($out) ?: null;
     return ['data' => ['brand' => $brand ?: 'semua', 'wilayah' => $region ?: 'semua', 'per_tanggal' => $out, 'catatan' => 'MOD dan NOO dihitung kumulatif dari awal periode sampai tanggal itu, dengan aturan yang sama seperti Beranda.'],
         'blocks' => [['t' => 'kpi', 'items' => $last ? [['l' => 'MOD', 'v' => aiNum_($last['da_kumulatif']), 's' => 'sampai ' . $last['tanggal'], 'c' => '#0E7C6B'], ['l' => 'NOO', 'v' => aiNum_($last['noo_kumulatif']), 's' => 'kumulatif', 'c' => '#6D3FD8']] : []],
-            ['t' => 'table', 'title' => 'MOD & NOO kumulatif per tanggal' . ($brand ? ' · ' . $brand : '') . ($region ? ' · ' . $region : ''), 'cols' => ['Tanggal', 'Hari', 'MOD', 'Tambah DA', 'NOO', 'Tambah NOO', 'Dealer transaksi', 'Qty hari itu'], 'rows' => array_reverse($rows)]],
+            ['t' => 'table', 'title' => 'MOD & NOO kumulatif per tanggal' . ($brand ? ' · ' . $brand : '') . ($region ? ' · ' . $region : ''), 'cols' => ['Tanggal', 'Hari', 'MOD', 'Tambah MOD', 'NOO', 'Tambah NOO', 'Dealer transaksi', 'Qty hari itu'], 'rows' => array_reverse($rows)]],
         'summary' => $last ? 'Sampai ' . $last['tanggal'] . ($brand ? ' (' . $brand . ')' : '') . ': MOD ' . aiNum_($last['da_kumulatif']) . ', NOO ' . aiNum_($last['noo_kumulatif']) . '.' : 'Belum ada transaksi di periode ini.'];
 }
 /* Detail satu tanggal (2026-11-25): dari transaksi mentah. Dealer transaksi, NOO baru (pasangan dealer-brand pertama kali order di tanggal itu), DA kumulatif s/d tanggal itu, dan daftar dealer. */
@@ -732,8 +758,8 @@ function aiDateDetail_(array &$x, string $date, string $region = ''): array {
     $drows = []; foreach ($D as $id => $v) { $bs = []; foreach ($v['b'] as $b => $q) $bs[] = $b . ' ' . aiNum_($q); $drows[] = array_merge($info($id), [implode(', ', $bs), aiNum_($v['q'])]); }
     $nrows = []; foreach ($N as $id => $bs) $nrows[] = array_merge($info($id), [implode(', ', array_keys($bs))]);
     $rg = $region ? ' · ' . $region : '';
-    $blocks = [['t' => 'kpi', 'items' => [['l' => 'Sell Thru', 'v' => aiNum_($mt['qty']), 's' => $date, 'c' => '#1E5FB8'], ['l' => 'Dealer transaksi', 'v' => aiNum_($mt['outlets']), 's' => aiNum_($mt['nota']) . ' SJ', 'c' => '#0E7C6B'], ['l' => 'NOO hari itu', 'v' => aiNum_($mt['noo']), 's' => 'kumulatif ' . aiNum_($mc['noo']), 'c' => '#6D3FD8'], ['l' => 'DA s/d tanggal ini', 'v' => aiNum_($mc['da']), 's' => 'kumulatif bulan berjalan', 'c' => '#0E9F6E']]],
-        ['t' => 'table', 'title' => 'Per brand · ' . $date . $rg, 'cols' => ['Brand', 'Qty', 'Dealer transaksi', 'NOO hari itu', 'DA s/d tanggal', 'NOO kumulatif', 'Omzet (Rp)'], 'rows' => $rows]];
+    $blocks = [['t' => 'kpi', 'items' => [['l' => 'Sell Thru', 'v' => aiNum_($mt['qty']), 's' => $date, 'c' => '#1E5FB8'], ['l' => 'Dealer transaksi', 'v' => aiNum_($mt['outlets']), 's' => aiNum_($mt['nota']) . ' SJ', 'c' => '#0E7C6B'], ['l' => 'NOO hari itu', 'v' => aiNum_($mt['noo']), 's' => 'kumulatif ' . aiNum_($mc['noo']), 'c' => '#6D3FD8'], ['l' => 'MOD s/d tanggal ini', 'v' => aiNum_($mc['da']), 's' => 'kumulatif bulan berjalan', 'c' => '#0E9F6E']]],
+        ['t' => 'table', 'title' => 'Per brand · ' . $date . $rg, 'cols' => ['Brand', 'Qty', 'Dealer transaksi', 'NOO hari itu', 'MOD s/d tanggal', 'NOO kumulatif', 'Omzet (Rp)'], 'rows' => $rows]];
     if ($nrows) $blocks[] = ['t' => 'table', 'title' => 'Dealer NOO tanggal ' . $date . ' · ' . count($nrows) . ' dealer', 'cols' => ['Kode', 'Nama Dealer', 'Region', 'Sales', 'Brand baru'], 'rows' => array_slice($nrows, 0, 30)];
     $blocks[] = ['t' => 'table', 'title' => 'Dealer yang transaksi tanggal ' . $date . ' · ' . count($drows) . ' dealer', 'cols' => ['Kode', 'Nama Dealer', 'Region', 'Sales', 'Brand (qty)', 'Total'], 'rows' => array_slice($drows, 0, 30)];
     return ['data' => ['tanggal' => $date, 'wilayah' => $region ?: 'semua', 'sell_thru' => $mt['qty'], 'dealer_transaksi' => $mt['outlets'], 'nota' => $mt['nota'], 'noo_hari_itu' => $mt['noo'], 'da_kumulatif' => $mc['da'], 'noo_kumulatif' => $mc['noo'], 'per_brand' => $bd, 'dealer' => array_map(fn($r) => ['kode' => $r[0], 'nama' => $r[1], 'brand' => $r[4]], array_slice($drows, 0, 30)), 'dealer_noo' => array_map(fn($r) => ['kode' => $r[0], 'nama' => $r[1], 'brand' => $r[4]], $nrows)],
@@ -747,7 +773,7 @@ function aiTrans_(array &$x, string $date = '', string $region = '', string $bra
     $range = []; if ($days > 0 && $date === '' || $days > 0 && !empty($auto)) { $ds = array_values(array_unique(array_map(fn($r) => $r['date'], $all))); rsort($ds, SORT_STRING); $range = array_slice($ds, 0, min(31, $days)); $isAll = true; $date = ''; }
     $rows = array_values(array_filter($all, fn($r) => ($isAll || $r['date'] === $date) && (!$range || in_array($r['date'], $range, true)) && (float) $r['q'] !== 0.0 && ($brand === '' || strcasecmp($r['brand'], $brand) === 0)));
     $nm = []; foreach (aiDash_($x)['customers'] ?? [] as $c) $nm[(string) $c['id']] = $c; $sn = aiSalesNm_($x);
-    if ($dealer !== '') { $cd = aiDealerCands_($dealer, $x, array_map(fn($b) => $b['brand'], aiDash_($x)['brands'] ?? [])); if (count($cd) > 1) { $tl = $isAll ? 'sebulan' : ($date !== '' ? 'tanggal ' . (int) substr($date, 8, 2) : ''); $r = aiDealerPick_($cd, $dealer, 'Transaksi', $tl . ($brand ? ' ' . $brand : '')); $r['data']['need_choice'] = true; return $r; } if (count($cd) === 1) { $id = (string) $cd[0]['c']['id']; $rows = array_values(array_filter($rows, fn($r) => (string) $r['customer'] === $id)); } else return ['data' => [], 'blocks' => [], 'summary' => 'Gue belum nemu dealer "' . $dealer . '" di cakupan lu, jadi gue gak mau nebak. Tulis ulang nama atau kode dealernya ya.']; }
+    if ($dealer !== '') { $cd = aiDealerCands_($dealer, $x, array_map(fn($b) => $b['brand'], aiDash_($x)['brands'] ?? [])); if (count($cd) > 1) { $tl = $isAll ? 'sebulan' : ($date !== '' ? 'tanggal ' . (int) substr($date, 8, 2) : ''); $r = aiDealerPick_($cd, $dealer, 'Transaksi', $tl . ($brand ? ' ' . $brand : '')); $r['data']['need_choice'] = true; return $r; } if (count($cd) === 1) { $id = (string) $cd[0]['c']['id']; $rows = array_values(array_filter($rows, fn($r) => (string) $r['customer'] === $id)); } else return ['data' => [], 'blocks' => [], 'summary' => 'Belum ditemukan dealer "' . $dealer . '" di cakupan Anda, jadi tidak ditebak. Tulis ulang nama atau kode dealernya.']; }
     if (!$rows) return ['data' => [], 'blocks' => [], 'summary' => 'Tidak ada transaksi' . ($date ? ' tanggal ' . $date : '') . ' di cakupan ini (libur, belum ada data, atau di luar periode).'];
     usort($rows, fn($a, $b) => $isAll ? [$b['date'], (string) $a['customer']] <=> [$a['date'], (string) $b['customer']] : [(string) $a['customer'], $b['q']] <=> [(string) $b['customer'], $a['q']]);
     $docs = []; $dl = []; $q = 0; $om = 0; $out = []; $tb = [];
@@ -801,7 +827,7 @@ function aiDaily_(array &$x, int $n = 7, string $date = '', string $region = '')
         $blocks[] = ['t' => 'table', 'title' => 'Sell Thru per hari per brand' . ($region ? ' · ' . $region : ''), 'cols' => array_merge(['Tanggal', 'Hari'], array_values($use), ['Total']), 'rows' => $brow, 'fold' => true];
     }
     $blocks[] = ['t' => 'table', 'title' => 'Sell Out, omzet, dealer transaksi & NOO per hari', 'cols' => ['Tanggal', 'Hari', 'Sell Thru', 'Sell Out', 'Omzet (Rp)', 'Dealer transaksi', 'Jumlah SJ', 'NOO'], 'rows' => array_reverse($rows), 'fold' => true];
-    return ['data' => ['catatan' => 'Hari tanpa transaksi tidak muncul. Dealer transaksi = jumlah dealer berbeda yang bertransaksi di hari itu; dealer_aktif_hari_itu dihitung hanya dari transaksi hari itu (bukan DA kumulatif bulan berjalan); NOO per brand per tanggal belum tersedia.', 'harian' => $out, 'per_brand_harian' => $bd ?? [], 'total_st' => $sq, 'rata2_st' => $sq / $c],
+    return ['data' => ['catatan' => 'Hari tanpa transaksi tidak muncul. Dealer transaksi = jumlah dealer berbeda yang bertransaksi di hari itu; dealer_aktif_hari_itu dihitung hanya dari transaksi hari itu (bukan MOD kumulatif bulan berjalan); NOO per brand per tanggal belum tersedia.', 'harian' => $out, 'per_brand_harian' => $bd ?? [], 'total_st' => $sq, 'rata2_st' => $sq / $c],
         'blocks' => $blocks, 'summary' => ($date ?: $c . ' hari terakhir') . ': Sell Thru ' . aiNum_($sq) . ($c > 1 ? ', rata-rata ' . number_format($sq / $c, 1, ',', '.') . '/hari. Tertinggi ' . date('d/m', strtotime($best['date'])) . ' (' . aiNum_($best['qty']) . ').' : '.')];
 }
 /* Cari dealer dari kalimat (2026-11-25): skor = jumlah kata nama dealer yang disebut; typo ditoleransi. Kode dealer persis = langsung. */
@@ -835,7 +861,8 @@ function aiStock_(array &$x, string $mode, string $brand = '', string $region = 
     }
     $rows = []; foreach (['STOK TINGGI', 'BELUM BERGERAK'] as $st) { $r = $get($st); if (empty($r['ready'])) { if ($st === 'STOK TINGGI') return ['data' => ['error' => $r['message'] ?? ''], 'blocks' => [], 'summary' => (string) ($r['message'] ?? 'Data stok belum siap.')]; continue; } foreach ($filt($r['rows'] ?? []) as $q) $rows[$q['nama'] . '|' . $q['type']] = $q + ['_st' => $st]; }
     $L = array_values($rows); usort($L, fn($a, $b) => (float) $b['stock'] <=> (float) $a['stock']); $diam = count(array_filter($L, fn($q) => (float) ($q['sellout'] ?? 0) <= 0)); $top = array_slice($L, 0, max($lim, 10));
-    return ['data' => ['jumlah' => count($L), 'tanpa_penjualan_30h' => $diam, 'teratas' => array_map(fn($q) => ['dealer' => $q['nama'], 'type' => $q['type'], 'stok' => $q['stock'], 'so30' => $q['sellout']], $top)],
+    $z = $top[0] ?? null; $conc = $z ? aiConc_(aiNum_($diam) . ' dari ' . aiNum_(count($L)) . ' pasangan dealer dan type tidak terjual dalam 30 hari.', $z['type'] . ' di ' . $z['nama'] . ', stok ' . aiNum_($z['stock']) . ' unit.', 'Bantu ' . $z['nama'] . ' menjual ' . $z['type'] . ' sebelum menawarkan stok baru.') : null;
+    return ['conc' => $conc, 'data' => ['jumlah' => count($L), 'tanpa_penjualan_30h' => $diam, 'teratas' => array_map(fn($q) => ['dealer' => $q['nama'], 'type' => $q['type'], 'stok' => $q['stock'], 'so30' => $q['sellout']], $top)],
         'blocks' => [['t' => 'kpi', 'items' => [['l' => 'Stok numpuk', 'v' => aiNum_(count($L)), 's' => 'pasangan dealer-TYPE', 'c' => '#C25A12'], ['l' => 'Tanpa penjualan', 'v' => aiNum_($diam), 's' => 'SO 30 hari = 0', 'c' => '#E5354E']]], ['t' => 'table', 'title' => 'Stok numpuk' . $bt . $rg . ' (stok terbesar)', 'cols' => ['Dealer', 'TYPE', 'Stok', 'SO 30h', 'DOS'], 'rows' => array_map(fn($q) => [$q['nama'], $q['type'], aiNum_($q['stock']), aiNum_($q['sellout'] ?? 0), isset($q['dos']) && $q['dos'] !== null ? aiNum_($q['dos']) : '—'], $top)]],
         'summary' => count($L) . ' pasangan dealer-TYPE stoknya tinggi atau belum bergerak, ' . $diam . ' di antaranya tidak ada penjualan 30 hari.'];
 }
@@ -881,7 +908,7 @@ function aiRoute_(string $q, array $brands): array {
     if ($m('/arti|apa itu|apa bedanya|bedanya|jelaskan|istilah|cara hitung|dihitung dari mana|rumus/')) return ['glossary', ['term' => $q]];
     if ($m('/transaksi|nota|rincian order|order apa aja/') && !$m('/dealer transaksi|jumlah transaksi|berapa dealer|kumulatif|per tanggal|tiap hari/')) { $dd = ''; if (preg_match('/tanggal\\s*(\\d{1,2})|tgl\\s*(\\d{1,2})/', $q, $dm)) $dd = '@D' . ((int) ($dm[1] ?: $dm[2])); elseif ($m('/kemarin/')) $dd = date('Y-m-d', strtotime('-1 day')); elseif ($m('/hari ini/')) $dd = date('Y-m-d'); if (!$dd && $m('/seluruh|sebulan|bulan ini|satu bulan|semua tanggal|all/')) $dd = 'ALL'; return ['transactions', ['date' => $dd, 'brand' => $b, 'by' => $m('/per sales|tiap sales|semua sales|setiap sales|all sales/') ? 'sales' : ($m('/per region|per wilayah|tiap region|tiap wilayah|semua region|semua wilayah|all region/') ? 'region' : ''), 'limit' => $m('/semua|all|lengkap|seluruh/') ? 300 : 0]]; }
     if ($m('/(dealer aktif|\\bmod\\b|\\bda\\b|noo)/') && $m('/(per tanggal|tanggal(?!\\s*\\d)|tgl(?!\\s*\\d)|tiap hari|per hari|harian|kumulatif|perkembangan|progres|naik)/')) { $nn = preg_match('/(\\d+)\\s*(hari|tanggal)/', $q, $mm) ? (int) $mm[1] : 10; return ['da_noo_cumulative', ['brand' => $b, 'days' => $nn]]; }
-    if ($m('/(\\d+|seminggu|satu minggu|kemarin|hari ini|harian|per hari|tanggal|tgl)/') && $m('/penjualan|sell ?thru|\\bst\\b|order|omzet|omset|jual|noo|dealer transaksi|dealer aktif|brand/') && $m('/hari terakhir|\\d+ hari|seminggu|7 hari|kemarin|hari ini|harian|per hari|tanggal \\d|tgl \\d/') && !$m('/hari apa|target|run ?rate|butuh/')) { $dd = ''; $nn = 7; if (preg_match('/tanggal\\s*(\\d{1,2})|tgl\\s*(\\d{1,2})/', $q, $dm)) $dd = '@D' . ((int) ($dm[1] ?: $dm[2])); elseif ($m('/kemarin/')) $dd = date('Y-m-d', strtotime('-1 day')); elseif ($m('/hari ini/')) $dd = date('Y-m-d'); elseif (preg_match('/(\\d+)\\s*hari/', $q, $mm)) $nn = (int) $mm[1]; return ['daily_sales', $dd ? ['date' => $dd] : ['days' => $nn]]; }
+    if ($m('/(\\d+|seminggu|satu minggu|kemarin|hari ini|harian|per hari|tanggal|tgl)/') && $m('/penjualan|sell ?thru|\\bst\\b|order|omzet|omset|jual|noo|dealer transaksi|dealer aktif|brand/') && !$m('/\bdos\b|stok/') && $m('/hari terakhir|\\d+ hari|seminggu|7 hari|kemarin|hari ini|harian|per hari|tanggal \\d|tgl \\d/') && !$m('/hari apa|target|run ?rate|butuh/')) { $dd = ''; $nn = 7; if (preg_match('/tanggal\\s*(\\d{1,2})|tgl\\s*(\\d{1,2})/', $q, $dm)) $dd = '@D' . ((int) ($dm[1] ?: $dm[2])); elseif ($m('/kemarin/')) $dd = date('Y-m-d', strtotime('-1 day')); elseif ($m('/hari ini/')) $dd = date('Y-m-d'); elseif (preg_match('/(\\d+)\\s*hari/', $q, $mm)) $nn = (int) $mm[1]; return ['daily_sales', $dd ? ['date' => $dd] : ['days' => $nn]]; }
     $bsD = preg_match('/(\\d+)\\s*hari/', $l, $mm) ? $mm[1] : ($m('/bulan berjalan|mtd/') ? 'mtd' : '');
     if ($m('/berapa (dealer|toko)/') && $m('/stok/') && $m('/habis|ada stok|masih ada/')) return ['dos_detail', ['mode' => 'ringkas', 'brand' => $b, 'basis' => $bsD]];
     if ($m('/stok(nya)? habis/') && $m('/so|sell ?out|masih (jalan|laku|jual)/')) return ['dos_detail', ['mode' => 'urut', 'brand' => $b, 'basis' => $bsD, 'sort' => 'habis']];
@@ -891,11 +918,12 @@ function aiRoute_(string $q, array $brands): array {
     if ($m('/(type|tipe).*(habis|kosong)|(habis|kosong).*(type|tipe)|banyak dealer.*habis/')) return ['stock_insight', ['mode' => 'type_habis', 'brand' => $b]];
     if ($m('/numpuk|stok (tinggi|berlebih|banyak)|belum bergerak|stok.*(gak|ga|tidak) (jalan|laku|jual)/')) return ['stock_insight', ['mode' => 'numpuk', 'brand' => $b]];
     if ($m('/bandingin|banding|vs |versus|dibanding(kan)? dengan/') && !$m('/lmtd|bulan lalu/')) return ['ranking', ['mode' => 'compare']];
+    if ($m('/kurang berapa|berapa (lagi )?kurang|(kurang|butuh) berapa|mulai dari (dealer )?mana/') && !$m('/mod\b|noo|kpi|stok/')) return $b !== '' ? ['brand_gap', ['brand' => $b]] : ['target_gap', []];
     if ($m('/ranking|peringkat|urutan|terbaik|terbawah|paling bagus|paling jelek/') && !$m('/brand|type|tipe/')) return ['ranking', ['mode' => $m('/region|wilayah/') ? 'region' : 'sales']];
-    if ($m('/region.*(bagus|jelek|terbaik|terlemah)/')) return ['ranking', ['mode' => 'region']];
+    if ($m('/(region|wilayah).*(bagus|jelek|terbaik|terlemah|tertinggal|ketinggalan|terendah|jauh)/') && !$m('/dealer|brand|sales mana/')) return ['ranking', ['mode' => 'region']];
     if ($m('/fokus|prioritas minggu|harus ngapain|saran|gimana (biar|supaya)|biar tembus/')) return ['focus_plan', []];
     if ($m('/hari apa|per hari dalam|minggu ini.*minggu lalu|hari (tertinggi|terendah|ramai|sepi)/')) return ['day_pattern', []];
-    if ($m('/dealer.*(hilang|lost|berhenti)|(hilang|lost|berhenti).*dealer|(dulu|rutin).*order.*belum|bulan lalu order/')) return ['dealer_insight', ['mode' => 'lost']];
+    if ($m('/dealer.*(hilang|lost|berhenti)|(hilang|lost|berhenti).*dealer|bulan lalu order.*belum|order bulan lalu.*belum|(dulu|rutin).*order.*belum|bulan lalu order/')) return ['dealer_insight', ['mode' => 'lost']];
     if ($m('/dealer.*(turun|menurun|anjlok)|(turun|menurun|anjlok).*dealer|paling turun/')) return ['dealer_insight', ['mode' => 'drop']];
     if ($m('/top\\s*\\d*\\s*dealer|dealer\\s*top|dealer\\s*\\d*\\s*(terbesar|terbaik|teratas)|(terbesar|terbaik|teratas).*dealer|dealer.*paling (besar|banyak)/')) return ['dealer_insight', ['mode' => 'top']];
     if ($m('/konsentrasi|ketergantungan|porsi.*dealer|persen.*top/')) return ['dealer_insight', ['mode' => 'concentration']];
@@ -945,10 +973,10 @@ function aiGeminiOnce_(array $body, string $mdl): array {
     return $j;
 }
 function aiSysPrompt_(array $x, array $brands): string {
-    return "Kamu DSM AI, asisten data penjualan distribusi. Jawab dalam Bahasa Indonesia yang santai dan jelas, maksimal 2 kalimat pendek tanpa basa-basi (1 sorotan utama saja; angka detail sudah ada di grafik/tabel).\n"
-        . "ATURAN: semua angka HARUS berasal dari hasil fungsi. Jangan menghitung atau mengarang angka. Tabel dan grafik sudah ditampilkan otomatis oleh aplikasi dari hasil fungsi, jadi cukup beri kesimpulan dan sorotan, jangan mengulang semua angka.\n"
+    return "Kamu DSM AI, asisten data penjualan distribusi. Jawab dalam Bahasa Indonesia baku yang ramah dan jelas (sapaan Anda), maksimal 2 kalimat pendek tanpa basa-basi (1 sorotan utama saja; angka detail sudah ada di grafik/tabel).\n"
+        . "ATURAN: semua angka HARUS berasal dari hasil fungsi. Jangan menghitung atau mengarang angka. Istilah wajib: tulis MOD, jangan pernah menulis DA atau Dealer Aktif. Tabel dan grafik sudah ditampilkan otomatis oleh aplikasi dari hasil fungsi, jadi cukup beri kesimpulan dan sorotan, jangan mengulang semua angka.\n"
         . "Cakupan: kamu boleh menjawab pertanyaan apa pun selama menyangkut DSM dan data distribusi perusahaan (dealer, sales/ASM/RGM, brand, TYPE, stok/DOS, transaksi, KPI, target, NOO, insentif, istilah dan cara pakai DSM), termasuk pertanyaan bebas atau gabungan: pilih fungsi yang paling dekat, panggil lebih dari satu bila perlu, lalu simpulkan. Pertanyaan umum di luar DSM (resep, berita, coding, curhat, dsb) tolak sopan dalam satu kalimat dan arahkan ke topik DSM.
-Jika pertanyaan tentang DSM tapi tidak bisa dijawab oleh fungsi yang ada, katakan terus terang \"belum bisa gue jawab\" (akan dicatat untuk diajarkan Super Admin), lalu tawarkan data terdekat yang bisa. Jangan menebak penyebab; hanya tunjukkan pola dari data. Kalau brand tidak jelas untuk fungsi yang butuh brand, tanyakan balik.\n"
+Jika pertanyaan tentang DSM tapi tidak bisa dijawab oleh fungsi yang ada, katakan terus terang \"belum bisa dijawab\" (akan dicatat untuk diajarkan Super Admin), lalu tawarkan data terdekat yang bisa. Jangan menebak penyebab; hanya tunjukkan pola dari data. Kalau brand tidak jelas untuk fungsi yang butuh brand, tanyakan balik.\n"
         . "Jika user menyebut wilayah (mis. Jawa Timur, Jabar), isi parameter region dengan nama wilayah itu; jika user menyebut jumlah (mis. 30 dealer) isi limit dengan angka itu. Jika user menyebut nama Sales/ASM/RGM, isi person dengan nama itu (jangan isi region). Wilayah yang ada: " . implode(', ', array_slice(aiRegionList_($x), 0, 60)) . ".\n"
         . "Brand yang ada: " . implode(', ', $brands) . ". Periode " . $x['period'] . "."
         . ((function_exists('aiKnowText_') && ($kt = aiKnowText_()) !== '') ? "\nPENGETAHUAN PERUSAHAAN dari Super Admin (ikuti bila relevan; tetap jangan mengarang angka):\n" . $kt : '');
@@ -993,7 +1021,7 @@ function aiLlmOpenai_(string $q, array $context, array &$x, array $brands, array
         foreach ($calls as $c) {
             $name = (string) ($c['function']['name'] ?? ''); $args = json_decode((string) ($c['function']['arguments'] ?? '{}'), true); if (!is_array($args)) $args = [];
             try { $r = aiRun_($name, $args, $x); } catch (Throwable $e) { $r = ['data' => ['error' => $e->getMessage()], 'blocks' => [], 'summary' => '']; }
-            $intent = $intent ?: $name; foreach ($r['blocks'] as $b) $blocks[] = $b;
+            $GLOBALS['AI_CONC'][] = $r['conc'] ?? null; $intent = $intent ?: $name; foreach ($r['blocks'] as $b) $blocks[] = $b;
             $msgs[] = ['role' => 'tool', 'tool_call_id' => (string) ($c['id'] ?? ''), 'content' => mb_substr(json_encode(['hasil' => $r['data']], JSON_UNESCAPED_UNICODE), 0, 24000)];
         }
     }
@@ -1016,7 +1044,7 @@ function aiLlmGemini_(string $q, array $context, array &$x, array $brands, array
         foreach ($calls as $c) {
             $name = (string) $c['functionCall']['name']; $args = (array) ($c['functionCall']['args'] ?? []);
             try { $r = aiRun_($name, $args, $x); } catch (Throwable $e) { $r = ['data' => ['error' => $e->getMessage()], 'blocks' => [], 'summary' => '']; }
-            $intent = $intent ?: $name; foreach ($r['blocks'] as $b) $blocks[] = $b;
+            $GLOBALS['AI_CONC'][] = $r['conc'] ?? null; $intent = $intent ?: $name; foreach ($r['blocks'] as $b) $blocks[] = $b;
             $resp[] = ['functionResponse' => ['name' => $name, 'response' => ['hasil' => (is_array($r['data']) && !$r['data']) ? new stdClass() : $r['data']]]];
         }
         $contents[] = ['role' => 'user', 'parts' => $resp];
@@ -1025,56 +1053,112 @@ function aiLlmGemini_(string $q, array $context, array &$x, array $brands, array
 }
 
 /* ---------- API ---------- */
+/** Jatah harian: hanya pertanyaan yang memakai model AI yang dihitung. */
+function aiQuota_(array $u, int $add = 0): array {
+    $key = 'AI_RATE_' . $u['nik'] . '_' . gmdate('Ymd'); $used = (int) (prop_get_($key) ?? 0); $lim = defined('DSM_AI_DAILY') ? (int) DSM_AI_DAILY : 60;
+    if ($add) prop_set_($key, (string) ($used += $add));
+    return ['left' => max(0, $lim - $used), 'limit' => $lim];
+}
 function apiAIOptions($token = null) {
     $u = guard_($token);
-    return ['model' => aiKey_() !== '' ? aiShownModel_() : 'Mode dasar', 'role' => $u['role'], 'groups' => AI_GROUPS, 'geminiOn' => aiKey_() !== ''];
+    return ['model' => aiKey_() !== '' ? aiShownModel_() : 'Mode dasar', 'role' => $u['role'], 'groups' => AI_GROUPS, 'geminiOn' => aiKey_() !== '', 'main' => array_column(AI_ROLE_Q[aiRoleKey_((string) $u['role'])], 0), 'quota' => aiQuota_($u)];
 }
 function aiAudit_(array $u, string $q, string $intent, string $scope, int $rows, string $model, string $status, int $ms): void {
     try { db_()->prepare('INSERT INTO sh_ai_audit_log (TIMESTAMP,NIK,ROLE,QUESTION,INTENT,SCOPE,ROWS_RETURNED,MODEL,STATUS,DURATION_MS) VALUES (?,?,?,?,?,?,?,?,?,?)')
             ->execute([gmdate('c'), $u['nik'], $u['role'], mb_substr($q, 0, 500), $intent, $scope, (string) $rows, $model, $status, (string) $ms]); } catch (Throwable $e) {}
 }
-function apiAIChat($token = null, $period = null, $selection = null, $question = null, $context = null) {
-    $t0 = microtime(true); $u = guard_($token);
-    $q = trim((string) $question); if ($q === '') fail_('Tulis pertanyaannya dulu.'); if (mb_strlen($q) > 1000) fail_('Pertanyaan terlalu panjang.');
+/** Mode dasar: teks pertanyaan -> fungsi, argumen, atau pilihan yang harus diketuk. */
+function aiResolve_(string $q, array &$x, array $brands): array {
+    $pick = null;
+    [$fn, $args] = aiRoute_($q, $brands);
+    if (in_array($fn, ['', 'perf_summary', 'dealer_insight'], true) && $m_d = preg_match('/dealer|toko|outlet|customer|detail/i', $q)) { $dc = aiDealerCands_($q, $x, $brands); if ($dc && (!empty($dc[0]['exact']) || $dc[0]['score'] >= 2 || $fn === '' || preg_match('/(dealer|toko|outlet)\\s+\\S+/i', $q)) && !preg_match('/(yang|semua|top|paling|berapa dealer|dealer aktif|belum order|hilang|turun|konsentrasi|cross)/i', $q)) { $fn = 'dealer_insight'; $args = ['mode' => 'detail', 'dealer' => $q]; } }
+    if ($fn === 'transactions' && ($dc2 = aiDealerCands_($q, $x, $brands)) && !aiPersonFind_($q, $x['token'], true) && (aiRegionIn_($q, $x) === '' || $dc2[0]['score'] >= 2 || preg_match('/dealer|toko|outlet/i', $q))) $args['dealer'] = $q;
+    if ($fn === 'ranking' && ($args['mode'] ?? '') === 'compare') { $two = []; foreach (aiPeople_($x['token']) as $pp) { $n = mb_strtoupper((string) ($pp['nama'] ?? '')); if ($n !== '' && strpos($n, 'VACANT') !== 0 && preg_match('/(?<![A-Z0-9])' . preg_quote($n, '/') . '(?![A-Z0-9])/u', mb_strtoupper($q))) $two[] = $pp['nama']; } $args['person'] = $two[0] ?? ''; $args['person2'] = $two[1] ?? ''; }
+    if ($fn !== 'ranking' && in_array($fn, ['target_gap', 'brand_gap', 'top_type', 'weekly_trend', 'perf_summary', 'brand_type', 'kpi_detail', 'kpi_team', 'daily_sales', 'transactions', 'da_noo_cumulative', 'stock_insight', 'dealer_insight', 'focus_plan', 'ranking', 'day_pattern', 'brand_achievement', 'dealer_potential', 'dealer_not_order', 'dealer_priority', 'dos_risk', 'dos_detail', 'early_warning'], true)) { $pe = aiPersonFind_($q, $x['token'], true); if (!$pe) { $cd = aiPersonCands_($q, $x['token'], $brands); if (count($cd) === 1) $pe = $cd[0]; elseif (count($cd) > 1) $pick = aiPersonPick_($cd, $q); } if ($pe) $args['person'] = (string) $pe['nama']; elseif (empty($pick)) { $rg = aiRegionIn_($q, $x); if ($rg !== '') $args['region'] = $rg; else { $rc = aiRegionCands_($q, $x, $brands); if (count($rc['names']) === 1) $args['region'] = $rc['names'][0]; elseif (count($rc['names']) > 1) $pick = aiRegionPick_($rc['names'], $rc['tok'], $q); elseif (($ut = aiUnknownTok_($q, $brands)) !== '') $pick = aiAskBack_($ut, $q, $x); } } $lm = aiLimitIn_($q); if ($lm > 0) $args['limit'] = $lm; }
+    return [$fn, $args, $pick];
+}
+/** Konteks pertanyaan: periode, brand, pertanyaan lanjutan. */
+function aiPrep_($token, $period, $selection, string $q, $context): array {
     $period = (string) $period; $sel = (string) ($selection ?: 'ALL');
-    $key = 'AI_RATE_' . $u['nik'] . '_' . gmdate('Ymd'); $used = (int) (prop_get_($key) ?? 0); $lim = defined('DSM_AI_DAILY') ? (int) DSM_AI_DAILY : 60;
-    if ($used >= $lim) { aiAudit_($u, $q, '', $sel, 0, '', 'LIMIT', 0); fail_('Batas ' . $lim . ' pertanyaan per hari sudah tercapai. Coba lagi besok.'); }
-    prop_set_($key, (string) ($used + 1));
-    $qRaw = $q; $x = aiCtx_($token, $period, $sel); $brands = array_map(fn($b) => $b['brand'], aiDash_($x)['brands'] ?? []);
-    try { $q = aiFollowUp_($q, $context, $brands, $x); } catch (Throwable $e) { $q = $qRaw; }
-    $avail = []; try { $avail = apiBootstrap($token)['periods'] ?? []; } catch (Throwable $e) {}
-    $pi = aiPeriodIn_($q, $period, $avail); $periodNote = '';
-    if ($pi['missing'] !== '') { return ['intent' => 'PERIOD_MISSING', 'answer' => 'Data periode ' . $pi['missing'] . ' belum tersedia di DSM. Periode yang ada: ' . implode(', ', array_slice($avail, 0, 6)) . '.', 'blocks' => [], 'follow' => [], 'scope' => $sel, 'model' => 'Mode dasar', 'fallbackReason' => null]; }
-    if ($pi['p'] !== '') { $period = $pi['p']; $periodNote = '[Periode ' . $period . '] '; $q = trim(str_ireplace($pi['phrase'], '', $q)) ?: $q; $x = aiCtx_($token, $period, $sel); $brands = array_map(fn($b) => $b['brand'], aiDash_($x)['brands'] ?? []); }
+    $qRaw = $q; $x = aiCtx_($token, $period, $sel); $brands = array_map(fn($b) => $b['brand'], aiDash_($x)['brands'] ?? []); $note = '';
+    $sample = aiSample_($q, $brands);
+    if (!$sample) {
+        try { $q = aiFollowUp_($q, $context, $brands, $x); } catch (Throwable $e) { $q = $qRaw; }
+        $avail = []; try { $avail = apiBootstrap($token)['periods'] ?? []; } catch (Throwable $e) {}
+        $pi = aiPeriodIn_($q, $period, $avail);
+        if ($pi['missing'] !== '') return ['missing' => 'Data periode ' . $pi['missing'] . ' belum tersedia di DSM. Periode yang ada: ' . implode(', ', array_slice($avail, 0, 6)) . '.', 'sel' => $sel];
+        if ($pi['p'] !== '') { $period = $pi['p']; $note = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][(int) substr($period, 5, 2)] . ' ' . substr($period, 0, 4) . ' · '; $q = trim(str_ireplace($pi['phrase'], '', $q)) ?: $q; $x = aiCtx_($token, $period, $sel); $brands = array_map(fn($b) => $b['brand'], aiDash_($x)['brands'] ?? []); }
+    }
     $x['q'] = $q;
-    $blocks = []; $intent = null; $text = ''; $model = 'Mode dasar'; $fallback = null;
-    $rule = function_exists('aiRuleMatch_') ? aiRuleMatch_($q) : null; // arahan Super Admin (Ajari AI) didahulukan
-    if ($rule) {
-        try { $r = aiRun_($rule['target'], aiArgsFor_($rule['target'], $q, $x, $brands), $x); $text = $r['summary']; $blocks = $r['blocks']; $intent = $rule['target']; $model = 'Arahan Super Admin'; aiRuleUsed_((int) $rule['id']); }
-        catch (Throwable $e) { $rule = null; }
-    }
-    if ($rule) {}
-    elseif (aiKey_() !== '') {
+    return ['missing' => '', 'q' => $q, 'x' => $x, 'brands' => $brands, 'note' => $note, 'sample' => $sample, 'sel' => $sel];
+}
+/** Pertanyaan bebas yang polanya sudah dikenal: data tampil dulu, kesimpulan AI menyusul. */
+function aiKnown_(string $q, array &$x, array $brands): ?array {
+    if (count(preg_split('/\s+/', trim($q))) > 14 || preg_match('/kenapa|mengapa|alasan|penyebab|menurut|bandingin|bandingkan|dibanding|\bvs\b|simulasi|andai|jika|kalau/iu', $q)) return null;
+    [$fn, $args, $pick] = aiResolve_($q, $x, $brands);
+    if ($fn === '' || $pick || $fn === 'glossary' || ($fn === 'ranking' && ($args['mode'] ?? '') === 'compare')) return null;
+    if ($fn === 'perf_summary' && !preg_match('/ringkas|performa|capaian|target|proyeksi|run ?rate/iu', $q)) return null;
+    return [$fn, $args];
+}
+function aiOut_(array $u, array $P, string $text, array $blocks, ?array $conc, ?string $intent, string $model, ?string $fallback, array $more = []): array {
+    $src = in_array($model, ['DSM langsung', 'Arahan Super Admin', 'Mode dasar'], true) ? 'dsm' : 'ai';
+    return $more + ['intent' => $intent ?: 'PERFORMANCE_SUMMARY', 'answer' => $P['note'] . $text, 'blocks' => array_slice($blocks, 0, 4), 'conc' => $conc, 'follow' => array_values(array_unique(array_merge(array_column(AI_ROLE_Q[aiRoleKey_((string) $u['role'])], 0), AI_FOLLOW[$intent] ?? []))), 'scope' => $P['sel'], 'model' => $model, 'src' => $src, 'cutoff' => aiDash_($P['x'])['coverage']['cutoff'] ?? null, 'quota' => aiQuota_($u), 'fallbackReason' => $model === 'Mode dasar' ? $fallback : null];
+}
+/** Jalur AI penuh: model memilih fungsi lalu menulis jawaban; gagal -> mode dasar. */
+function aiFull_(array $u, array $P, $context, string $qRaw, float $t0): array {
+    $x = $P['x']; $q = $P['q']; $brands = $P['brands']; $sel = $P['sel']; $blocks = []; $conc = null; $intent = null; $text = ''; $model = 'Mode dasar'; $fallback = null;
+    if (aiKey_() === '') $fallback = 'Kunci AI belum dipasang';
+    elseif (aiQuota_($u)['left'] <= 0) $fallback = 'Jatah AI hari ini habis';
+    else {
+        aiQuota_($u, 1); $GLOBALS['AI_CONC'] = [];
         try { $text = aiLlm_($q, is_array($context) ? array_slice($context, -6) : [], $x, $brands, $blocks, $intent); $model = $GLOBALS['AI_MODEL_USED'] ?: aiShownModel_();
+            if (count($GLOBALS['AI_CONC']) === 1) $conc = $GLOBALS['AI_CONC'][0];
             if (function_exists('aiKnowHit_')) aiKnowHit_($q);
-            if (!$intent && preg_match('/belum bisa (gue |saya |aku )?(jawab|menjawab)|tidak bisa (menjawab|dijawab)|belum (tersedia|ada data)/iu', $text)) $intent = 'UNSUPPORTED'; }
+            if (!$intent && preg_match('/belum bisa (gue |saya |aku )?(jawab|dijawab|menjawab)|tidak bisa (menjawab|dijawab)|belum (tersedia|ada data)/iu', $text)) $intent = 'UNSUPPORTED'; }
         catch (Throwable $e) { $fallback = $e->getMessage(); $blocks = []; $intent = null; }
-    } else { $fallback = 'Kunci AI belum dipasang'; }
-    if ($model === 'Mode dasar') {
-        [$fn, $args] = aiRoute_($q, $brands);
-        if (in_array($fn, ['', 'perf_summary', 'dealer_insight'], true) && $m_d = preg_match('/dealer|toko|outlet|customer|detail/i', $q)) { $dc = aiDealerCands_($q, $x, $brands); if ($dc && (!empty($dc[0]['exact']) || $dc[0]['score'] >= 2 || $fn === '' || preg_match('/(dealer|toko|outlet)\\s+\\S+/i', $q)) && !preg_match('/(yang|semua|top|paling|berapa dealer|dealer aktif|belum order|hilang|turun|konsentrasi|cross)/i', $q)) { $fn = 'dealer_insight'; $args = ['mode' => 'detail', 'dealer' => $q]; } }
-        if ($fn === 'transactions' && ($dc2 = aiDealerCands_($q, $x, $brands)) && !aiPersonFind_($q, $x['token'], true) && (aiRegionIn_($q, $x) === '' || $dc2[0]['score'] >= 2 || preg_match('/dealer|toko|outlet/i', $q))) $args['dealer'] = $q;
-        if ($fn === 'ranking' && ($args['mode'] ?? '') === 'compare') { $two = []; foreach (aiPeople_($x['token']) as $pp) { $n = mb_strtoupper((string) ($pp['nama'] ?? '')); if ($n !== '' && strpos($n, 'VACANT') !== 0 && preg_match('/(?<![A-Z0-9])' . preg_quote($n, '/') . '(?![A-Z0-9])/u', mb_strtoupper($q))) $two[] = $pp['nama']; } $args['person'] = $two[0] ?? ''; $args['person2'] = $two[1] ?? ''; }
-        if ($fn !== 'ranking' && in_array($fn, ['top_type', 'weekly_trend', 'perf_summary', 'brand_type', 'kpi_detail', 'kpi_team', 'daily_sales', 'transactions', 'da_noo_cumulative', 'stock_insight', 'dealer_insight', 'focus_plan', 'ranking', 'day_pattern', 'brand_achievement', 'dealer_potential', 'dealer_not_order', 'dealer_priority', 'dos_risk', 'dos_detail', 'early_warning'], true)) { $pe = aiPersonFind_($q, $x['token'], true); if (!$pe) { $cd = aiPersonCands_($q, $x['token'], $brands); if (count($cd) === 1) $pe = $cd[0]; elseif (count($cd) > 1) $pick = aiPersonPick_($cd, $q); } if ($pe) $args['person'] = (string) $pe['nama']; elseif (empty($pick)) { $rg = aiRegionIn_($q, $x); if ($rg !== '') $args['region'] = $rg; else { $rc = aiRegionCands_($q, $x, $brands); if (count($rc['names']) === 1) $args['region'] = $rc['names'][0]; elseif (count($rc['names']) > 1) $pick = aiRegionPick_($rc['names'], $rc['tok'], $q); elseif (($ut = aiUnknownTok_($q, $brands)) !== '') $pick = aiAskBack_($ut, $q, $x); } } $lm = aiLimitIn_($q); if ($lm > 0) $args['limit'] = $lm; }
-        if ($fn === '' && $fallback && preg_match('/(429|500|502|503|504)|Kuota|menghubungi/', $fallback)) { $text = 'AI sedang sibuk (server AI lagi penuh). Coba kirim ulang sebentar lagi, atau pakai salah satu pertanyaan contoh yang tetap bisa dijawab.'; $intent = 'BUSY'; }
-        elseif ($fn === '' && function_exists('aiKnowHit_') && ($kh = aiKnowHit_($q))) { $text = $kh['title'] . ': ' . $kh['body']; $intent = 'KNOWLEDGE'; }
-        elseif ($fn === '') { $text = 'Maaf, pertanyaan itu belum bisa gue jawab. Sudah dicatat supaya bisa ditambahkan. Coba salah satu pertanyaan contoh.'; $intent = 'UNSUPPORTED'; }
-        elseif (!empty($pick)) { $text = $pick['summary']; $blocks = $pick['blocks']; $intent = 'PICK'; }
-        else { $r = aiRun_($fn, $args, $x); $text = $r['summary']; $blocks = $r['blocks']; $intent = $fn; }
     }
-    $blocks = array_slice($blocks, 0, 4); if ($periodNote !== '') $text = $periodNote . $text;
-    $ms = (int) round((microtime(true) - $t0) * 1000);
-    aiAudit_($u, $qRaw, (string) $intent, $sel, count($blocks), $model, $intent === 'UNSUPPORTED' ? 'UNSUPPORTED' : ($fallback ? 'FALLBACK' : 'OK'), $ms);
-    $follow = AI_FOLLOW[$intent] ?? [];
-    return ['intent' => $intent ?: 'PERFORMANCE_SUMMARY', 'answer' => $text, 'blocks' => $blocks, 'follow' => $follow, 'scope' => $sel, 'model' => $model, 'fallbackReason' => $model === 'Mode dasar' ? $fallback : null];
+    if ($model === 'Mode dasar') {
+        [$fn, $args, $pick] = aiResolve_($q, $x, $brands);
+        if ($fn === '' && $fallback === 'Jatah AI hari ini habis') { aiAudit_($u, $qRaw, '', $sel, 0, '', 'LIMIT', 0); fail_('Jatah ' . aiQuota_($u)['limit'] . ' pertanyaan AI hari ini sudah habis. Pertanyaan contoh tetap bisa dipakai.'); }
+        if ($fn === '' && $fallback && preg_match('/(429|500|502|503|504)|Kuota|menghubungi/', $fallback)) { $text = 'AI sedang sibuk. Coba kirim ulang sebentar lagi, atau pakai pertanyaan contoh yang tetap bisa dijawab.'; $intent = 'BUSY'; }
+        elseif ($fn === '' && function_exists('aiKnowHit_') && ($kh = aiKnowHit_($q))) { $text = $kh['title'] . ': ' . $kh['body']; $intent = 'KNOWLEDGE'; }
+        elseif ($fn === '') { $text = 'Maaf, pertanyaan itu belum bisa dijawab. Sudah dicatat supaya bisa ditambahkan. Coba salah satu pertanyaan contoh.'; $intent = 'UNSUPPORTED'; }
+        elseif (!empty($pick)) { $text = $pick['summary']; $blocks = $pick['blocks']; $intent = 'PICK'; }
+        else { $r = aiRun_($fn, $args, $x); $text = $r['summary']; $blocks = $r['blocks']; $conc = $r['conc'] ?? null; $intent = $fn; }
+    }
+    aiAudit_($u, $qRaw, (string) $intent, $sel, count($blocks), $model, $intent === 'UNSUPPORTED' ? 'UNSUPPORTED' : ($fallback ? 'FALLBACK' : 'OK'), (int) round((microtime(true) - $t0) * 1000));
+    return aiOut_($u, $P, $text, $blocks, $conc, $intent, $model, $fallback);
+}
+function aiAskCheck_($question): string { $q = trim((string) $question); if ($q === '') fail_('Tulis pertanyaannya dulu.'); if (mb_strlen($q) > 1000) fail_('Pertanyaan terlalu panjang.'); return $q; }
+/** Urutan: pertanyaan contoh (langsung) -> arahan Super Admin -> pola yang dikenal (data dulu, pending) -> AI penuh. */
+function apiAIChat($token = null, $period = null, $selection = null, $question = null, $context = null) {
+    $t0 = microtime(true); $u = guard_($token); $qRaw = aiAskCheck_($question);
+    $P = aiPrep_($token, $period, $selection, $qRaw, $context);
+    if ($P['missing'] !== '') return ['intent' => 'PERIOD_MISSING', 'answer' => $P['missing'], 'blocks' => [], 'conc' => null, 'follow' => [], 'scope' => $P['sel'], 'model' => 'DSM langsung', 'src' => 'dsm', 'cutoff' => null, 'quota' => aiQuota_($u), 'fallbackReason' => null];
+    $x = $P['x']; $hit = $P['sample']; $model = 'DSM langsung'; $pending = false;
+    $rule = aiRuleMatch_($P['q']); if ($hit && $rule && aiQKey_((string) $rule['example']) === aiQKey_($qRaw)) $hit = null; /* arahan untuk pertanyaan contoh yang sama persis menang */
+    if (!$hit && $rule) { $hit = [$rule['target'], aiArgsFor_($rule['target'], $P['q'], $x, $P['brands'])]; $model = 'Arahan Super Admin'; }
+    if (!$hit && aiKey_() !== '' && ($hit = aiKnown_($P['q'], $x, $P['brands']))) $pending = aiQuota_($u)['left'] > 0;
+    if ($hit) {
+        try {
+            $r = aiRun_($hit[0], $hit[1], $x);
+            if ($model === 'Arahan Super Admin') aiRuleUsed_((int) $rule['id']);
+            if ($pending && (!empty($r['data']['need_choice']) || isset($r['data']['error']) || !$r['blocks'])) return aiFull_($u, $P, $context, $qRaw, $t0);
+            if (!$pending) aiAudit_($u, $qRaw, $hit[0], $P['sel'], count($r['blocks']), $model, 'OK', (int) round((microtime(true) - $t0) * 1000));
+            return aiOut_($u, $P, $r['summary'], $r['blocks'], $r['conc'] ?? null, $hit[0], $model, null, ['pending' => $pending]);
+        } catch (Throwable $e) { if ($P['sample']) throw $e; }
+    }
+    return aiFull_($u, $P, $context, $qRaw, $t0);
+}
+/** Tahap kedua untuk jawaban pending: kesimpulan AI, atau jawaban pengganti bila datanya tidak menjawab pertanyaan. */
+function apiAIConclude($token = null, $period = null, $selection = null, $question = null, $context = null) {
+    $t0 = microtime(true); $u = guard_($token); $qRaw = aiAskCheck_($question); $P = aiPrep_($token, $period, $selection, $qRaw, $context);
+    if ($P['missing'] !== '' || $P['sample'] || aiKey_() === '') return ['conc' => null, 'src' => 'dsm', 'quota' => aiQuota_($u)];
+    $x = $P['x']; $hit = aiKnown_($P['q'], $x, $P['brands']); if (!$hit) return ['replace' => aiFull_($u, $P, $context, $qRaw, $t0)];
+    $r = aiRun_($hit[0], $hit[1], $x); $log = fn(string $m, string $st) => aiAudit_($u, $qRaw, $hit[0], $P['sel'], count($r['blocks']), $m, $st, (int) round((microtime(true) - $t0) * 1000));
+    if (aiQuota_($u)['left'] <= 0) { $log('DSM langsung', 'OK'); return ['conc' => $r['conc'] ?? null, 'src' => 'dsm', 'quota' => aiQuota_($u)]; }
+    try { $c = aiConcludeLlm_($P['q'], $r, $x); } catch (Throwable $e) { aiQuota_($u, 1); $log('Mode dasar', 'FALLBACK'); return ['conc' => $r['conc'] ?? null, 'src' => 'dsm', 'quota' => aiQuota_($u), 'fallbackReason' => $e->getMessage()]; }
+    if ($c === null) return ['replace' => aiFull_($u, $P, $context, $qRaw, $t0)];
+    aiQuota_($u, 1); $log($GLOBALS['AI_MODEL_USED'] ?: aiShownModel_(), 'OK');
+    return ['conc' => $c, 'src' => 'ai', 'model' => $GLOBALS['AI_MODEL_USED'] ?: aiShownModel_(), 'quota' => aiQuota_($u)];
 }

@@ -181,13 +181,13 @@ function syncMaster_(array $rd, $fileName, $dry = false): array {
         if ($cust) {
             $nik = text_($o['NIK SALES'] ?? null); $oldNik = js_or($kodeNik[$kode] ?? null, js_or($prevKode !== '' ? ($kodeNik[$prevKode] ?? null) : null, '')); $oldNik = js_str($oldNik);
             if (array_key_exists($kode, $fileNik) && $nik !== '' && $fileNik[$kode] !== $nik) { $rej($o, 'KODE CUSTOMER ' . $kode . ' punya NIK SALES berbeda di file (' . $fileNik[$kode] . ' vs ' . $nik . ').', 'Satu dealer = satu pemegang. Samakan NIK SALES semua baris dealer ini.'); continue; }
-            if ($oldNik !== '' && $nik !== '' && $nik !== $oldNik) { $rej($o, 'NIK SALES beda dari pemegang sekarang (' . $oldNik . ' → ' . $nik . ').', 'Pindah pemegang pakai Admin › Dealer › Transfer dealer. Di file ini kosongkan/samakan NIK SALES.'); continue; }
-            if ($oldNik === '' && ($nik === '' || !isset($people[$nik]) || !truthy($people[$nik]['sales'] ?? null))) { $rej($o, 'NIK SALES ' . ($nik !== '' ? $nik : '(kosong)') . ' belum terdaftar sebagai sales aktif.', 'Daftarkan NIK lewat Admin › User › Tambah user massal (POSISI SALES), lalu upload ulang.'); continue; }
+            if ($oldNik !== '' && $nik !== '' && $nik !== $oldNik) { $rej($o, 'NIK SALES beda dari pemegang sekarang (' . $oldNik . ' → ' . $nik . ').', 'Pindah pemegang pakai menu Transfer Dealer. Di file ini kosongkan/samakan NIK SALES.'); continue; }
+            if ($oldNik === '' && ($nik === '' || !isset($people[$nik]) || !truthy($people[$nik]['sales'] ?? null))) { $rej($o, 'NIK SALES ' . ($nik !== '' ? $nik : '(kosong)') . ' belum terdaftar sebagai sales aktif.', 'Daftarkan NIK lewat Admin › Pengguna & Akses › Akun pengguna › Tambah user massal (POSISI SALES), lalu upload ulang.'); continue; }
             if ($nik !== '') $fileNik[$kode] = $nik;
             if (!$has && $nik === '') $o['NIK SALES'] = $oldNik;
         } else {
             $b = js_upper(text_($o['BRAND'] ?? null));
-            if ($b !== '' && !isset($brands[$b])) { $rej($o, 'BRAND "' . js_str($o['BRAND'] ?? null) . '" belum ada di Product_Rules.', 'Tambah brand di Admin › Master › Product Rules, lalu upload ulang.'); continue; }
+            if ($b !== '' && !isset($brands[$b])) { $rej($o, 'BRAND "' . js_str($o['BRAND'] ?? null) . '" belum ada di Product_Rules.', 'Tambah brand di Admin › Brand & Produk › Brand & Klasifikasi, lalu upload ulang.'); continue; }
             if (!$has && $b === '') { $rej($o, 'Produk baru tanpa BRAND.', 'Isi kolom BRAND.'); continue; }
         }
         $changed = false; $chg = [];

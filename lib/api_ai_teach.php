@@ -5,8 +5,8 @@
    - Status pertanyaan belum terjawab (dsm_ai_unk): BARU / DIAJARI / DIABAIKAN / DEV. Sumber pertanyaan: sh_ai_audit_log.
    AI tidak belajar sendiri; semua berlaku setelah disimpan Super Admin. */
 
-const AI_TARGETS = ['perf_summary' => 'Ringkasan (ST, SO, DA, NOO, run rate)', 'brand_type' => 'Brand & type', 'brand_achievement' => 'Capaian per brand', 'early_warning' => 'Early warning tim', 'dealer_not_order' => 'Dealer belum order',
-    'dealer_priority' => 'Dealer prioritas kunjungan', 'dealer_potential' => 'Dealer potensi MOD', 'dos_risk' => 'Stok / DOS', 'dos_detail' => 'DOS per brand/type/dealer', 'kpi_detail' => 'Rincian KPI', 'kpi_team' => 'KPI tim', 'transactions' => 'Rincian transaksi per tanggal', 'da_noo_cumulative' => 'DA & NOO kumulatif per tanggal', 'stock_insight' => 'Stok lanjutan', 'daily_sales' => 'Penjualan harian', 'dealer_insight' => 'Analisis dealer', 'ranking' => 'Ranking & perbandingan', 'day_pattern' => 'Pola hari', 'focus_plan' => 'Saran fokus', 'top_type' => 'TYPE terlaris',
+const AI_TARGETS = ['target_gap' => 'Kurang berapa dari target', 'brand_gap' => 'Kurang berapa per brand + dealer belum order', 'perf_summary' => 'Ringkasan (ST, SO, MOD, NOO, run rate)', 'brand_type' => 'Brand & type', 'brand_achievement' => 'Capaian per brand', 'early_warning' => 'Early warning tim', 'dealer_not_order' => 'Dealer belum order',
+    'dealer_priority' => 'Dealer prioritas kunjungan', 'dealer_potential' => 'Dealer potensi MOD', 'dos_risk' => 'Stok / DOS', 'dos_detail' => 'DOS per brand/type/dealer', 'kpi_detail' => 'Rincian KPI', 'kpi_team' => 'KPI tim', 'transactions' => 'Rincian transaksi per tanggal', 'da_noo_cumulative' => 'MOD & NOO kumulatif per tanggal', 'stock_insight' => 'Stok lanjutan', 'daily_sales' => 'Penjualan harian', 'dealer_insight' => 'Analisis dealer', 'ranking' => 'Ranking & perbandingan', 'day_pattern' => 'Pola hari', 'focus_plan' => 'Saran fokus', 'top_type' => 'TYPE terlaris',
     'weekly_trend' => 'Tren mingguan', 'glossary' => 'Penjelasan istilah'];
 const AI_KNOW_MAX = 2000;
 
@@ -16,6 +16,7 @@ function aiTeachDb_(): PDO {
         $pdo->exec("CREATE TABLE IF NOT EXISTS dsm_ai_rule (id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, keywords VARCHAR(500) NOT NULL, example VARCHAR(500) NOT NULL DEFAULT '', target VARCHAR(40) NOT NULL, active TINYINT NOT NULL DEFAULT 1, used INT NOT NULL DEFAULT 0, created_by VARCHAR(100) NOT NULL DEFAULT '', created_at BIGINT NOT NULL DEFAULT 0) DEFAULT CHARSET=utf8mb4");
         $pdo->exec("CREATE TABLE IF NOT EXISTS dsm_ai_know (id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, kind VARCHAR(20) NOT NULL DEFAULT 'ISTILAH', title VARCHAR(120) NOT NULL, body VARCHAR(1000) NOT NULL, active TINYINT NOT NULL DEFAULT 1, used INT NOT NULL DEFAULT 0, created_by VARCHAR(100) NOT NULL DEFAULT '', created_at BIGINT NOT NULL DEFAULT 0) DEFAULT CHARSET=utf8mb4");
         $pdo->exec("CREATE TABLE IF NOT EXISTS dsm_ai_unk (qkey VARCHAR(190) NOT NULL PRIMARY KEY, status VARCHAR(10) NOT NULL DEFAULT 'BARU', note VARCHAR(300) NOT NULL DEFAULT '', by_nik VARCHAR(100) NOT NULL DEFAULT '', at_ms BIGINT NOT NULL DEFAULT 0) DEFAULT CHARSET=utf8mb4");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS dsm_ai_bad (id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, qkey VARCHAR(190) NOT NULL, question VARCHAR(500) NOT NULL, intent VARCHAR(40) NOT NULL DEFAULT '', answer VARCHAR(500) NOT NULL DEFAULT '', reason VARCHAR(40) NOT NULL, note VARCHAR(300) NOT NULL DEFAULT '', period VARCHAR(10) NOT NULL DEFAULT '', nik VARCHAR(100) NOT NULL DEFAULT '', at_ms BIGINT NOT NULL DEFAULT 0, KEY k1 (at_ms)) DEFAULT CHARSET=utf8mb4");
         $ok = true;
     }
     return $pdo;
@@ -50,6 +51,15 @@ function aiKnowHit_(string $q): ?array {
     return null;
 }
 
+/** Tombol JAWABAN SALAH (semua jabatan). */
+function apiAIFeedback($token = null, $question = null, $reason = null, $note = null, $intent = null, $answer = null, $period = null) {
+    $u = guard_($token); $q = trim((string) $question); if ($q === '') fail_('Pertanyaan kosong.');
+    if (!in_array($reason, ['ANGKANYA SALAH', 'TIDAK SESUAI PERTANYAAN', 'KURANG LENGKAP'], true)) fail_('Pilih alasannya dulu.');
+    $pdo = aiTeachDb_(); $now = (int) round(microtime(true) * 1000); $c = $pdo->prepare("SELECT COUNT(*) FROM dsm_ai_bad WHERE nik=? AND at_ms>=?"); $c->execute([$u['nik'], $now - 86400000]);
+    if ((int) $c->fetchColumn() >= 50) fail_('Laporan hari ini sudah mencapai batas. Coba lagi besok.');
+    $pdo->prepare("INSERT INTO dsm_ai_bad (qkey,question,intent,answer,reason,note,period,nik,at_ms) VALUES (?,?,?,?,?,?,?,?,?)")->execute([aiQKey_($q), mb_substr($q, 0, 500), mb_substr((string) $intent, 0, 40), mb_substr((string) $answer, 0, 500), $reason, mb_substr(trim((string) $note), 0, 300), mb_substr((string) $period, 0, 10), $u['nik'], $now]);
+    return ['ok' => true];
+}
 /* ---------- API (khusus Super Admin) ---------- */
 function apiAITeachHome($token = null, $days = 30) {
     $u = guard_($token, true); $pdo = aiTeachDb_(); $days = max(1, min(180, (int) $days));
@@ -67,6 +77,15 @@ function apiAITeachHome($token = null, $days = 30) {
         if (!isset($g[$k])) $g[$k] = ['qkey' => $k, 'q' => (string) $r['QUESTION'], 'n' => 0, 'last' => $r['TIMESTAMP'], 'who' => [], 'reason' => $busy ? 'AI SIBUK' : 'TIDAK DIKENALI', 'status' => $stat[$k]['status'] ?? 'BARU', 'note' => $stat[$k]['note'] ?? ''];
         $g[$k]['n']++; $nm = $names[$r['NIK']] ?? $r['NIK']; if (!in_array($nm, $g[$k]['who'], true)) $g[$k]['who'][] = $nm;
         if (!$busy) $g[$k]['reason'] = 'TIDAK DIKENALI';
+    }
+    /* JAWABAN SALAH dari pengguna (2026-12-23) ikut daftar ini */
+    $st = $pdo->prepare("SELECT * FROM dsm_ai_bad WHERE at_ms >= ? ORDER BY at_ms DESC LIMIT 1000"); $st->execute([(time() - $days * 86400) * 1000]);
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $k = $r['qkey']; $ts = gmdate('c', (int) ($r['at_ms'] / 1000)); $s0 = $stat[$k] ?? null; $new = !$s0 || (int) $s0['at_ms'] < (int) $r['at_ms'];
+        if (!isset($g[$k])) $g[$k] = ['qkey' => $k, 'q' => $r['question'], 'n' => 0, 'last' => $ts, 'who' => [], 'reason' => '', 'status' => $new ? 'BARU' : $s0['status'], 'note' => $s0['note'] ?? ''];
+        elseif ($new) $g[$k]['status'] = 'BARU';
+        $g[$k]['n']++; $g[$k]['reason'] = 'JAWABAN SALAH'; if ($ts > $g[$k]['last']) $g[$k]['last'] = $ts; $nm = $names[$r['nik']] ?? $r['nik']; if (!in_array($nm, $g[$k]['who'], true)) $g[$k]['who'][] = $nm;
+        $g[$k]['bad'][] = ['reason' => $r['reason'], 'note' => $r['note'], 'answer' => $r['answer'], 'who' => $nm, 'at' => (int) $r['at_ms'], 'period' => $r['period'], 'intent' => $r['intent']];
     }
     $unk = array_values($g); usort($unk, fn($a, $b) => [$b['n'], $b['last']] <=> [$a['n'], $a['last']]);
     $rules = $pdo->query("SELECT * FROM dsm_ai_rule ORDER BY active DESC, used DESC, id DESC")->fetchAll(PDO::FETCH_ASSOC);
@@ -117,9 +136,9 @@ function apiAITeachTest($token = null, $period = null, $selection = null, $targe
 /** Argumen fungsi dari teks pertanyaan (brand, orang/wilayah, jumlah), sama seperti mode dasar. */
 function aiArgsFor_(string $fn, string $q, array &$x, array $brands): array {
     $args = []; $b = aiBrandIn_($q, $brands) ?? '';
-    if (in_array($fn, ['dealer_not_order', 'dealer_potential', 'dos_risk', 'top_type', 'brand_type'], true)) $args['brand'] = $b;
+    if (in_array($fn, ['dealer_not_order', 'dealer_potential', 'dos_risk', 'top_type', 'brand_type', 'brand_gap'], true)) $args['brand'] = $b;
     if ($fn === 'glossary') $args['term'] = $q;
-    if (in_array($fn, ['top_type', 'weekly_trend', 'perf_summary', 'brand_achievement', 'dealer_potential', 'dealer_not_order', 'dealer_priority', 'dos_risk', 'early_warning'], true)) {
+    if (in_array($fn, ['top_type', 'weekly_trend', 'perf_summary', 'brand_achievement', 'target_gap', 'brand_gap', 'dealer_potential', 'dealer_not_order', 'dealer_priority', 'dos_risk', 'early_warning'], true)) {
         $pe = aiPersonFind_($q, $x['token'], true); if ($pe) $args['person'] = (string) $pe['nama']; else { $rg = aiRegionIn_($q, $x); if ($rg !== '') $args['region'] = $rg; }
         $lm = aiLimitIn_($q); if ($lm > 0) $args['limit'] = $lm;
     }

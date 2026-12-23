@@ -73,3 +73,38 @@ function mount(v){
 }
 window.dsmOwnerHistoryPanel=mount;
 })();
+/* ---------- CEK KESESUAIAN: dealer vs sales yang maintain (22 Des 2026, baca-saja) ----------
+   Memakai gaya tabel panel Cek Region Dealer (kelas rc*). Data baru diambil saat tab ini terlihat. */
+(function(){
+'use strict';
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K={BEDA:['SALES DI FAKTUR BEDA','Pemegang di DSM tidak sama dengan sales di file ST. Kalau sales di faktur yang benar: TRANSFER DEALER. Kalau pemegang di DSM yang benar: betulkan nama sales di file raw.'],NONAKTIF:['PEMEGANG NONAKTIF','Dealer masih order, tapi pemegangnya akun nonaktif atau tidak ada di master. Alihkan ke sales yang aktif.'],TRANSFER:['FAKTUR MASIH SALES LAMA','Dealer sudah ditransfer di DSM dan angkanya sudah masuk ke pemegang baru. Cukup minta admin faktur memakai nama sales baru.']};
+const mon=p=>window.dsmMonLabel?window.dsmMonLabel(p):p,day=d=>typeof tgl==='function'&&d?tgl(d):(d||'—');
+function openDealer(kode){const w=document.querySelector('.admWrap'),d=w&&w._dsmFind&&w._dsmFind('cari & edit dealer')[0];if(!d)return;w._dsmGoPanel(d);const q=document.getElementById('v6deQ');if(q){q.value=kode;document.getElementById('v6deGo')?.click()}}
+window.dsmCocokPanel=function(v){
+ v.insertAdjacentHTML('beforeend','<section class="panel"><div class="ph"><h3>Cek kesesuaian</h3><span class="hint">Dealer yang sales di fakturnya berbeda dari pemegang di DSM</span></div><div class="pb"><div id="ckApp"><p class="hint">Memuat…</p></div></div></section>');
+ const root=v.querySelector('#ckApp');let B=null,S={kind:'BEDA',q:'',reg:'',sub:''},started=false;
+ const load=async p=>{root.innerHTML='<p class="hint">⏳ Mencocokkan faktur dengan pemegang dealer…</p>';try{B=await rpc('apiDealerCocok',TOKEN,p||null);B.rows=B.rows||[];if(!B.rows.some(r=>r.kind===S.kind))S.kind=['BEDA','NONAKTIF','TRANSFER'].find(k=>B.rows.some(r=>r.kind===k))||'BEDA';frame()}catch(e){root.innerHTML=`<div class="banner bad">${E(e.message||e)}</div>`}};
+ const uniq=a=>[...new Set(a.filter(Boolean))].sort(),dealers=L=>new Set(L.map(r=>r.kode)).size;
+ const rows=()=>{const q=S.q.trim().toLowerCase();return B.rows.filter(r=>r.kind===S.kind&&(!S.reg||r.region===S.reg)&&(!S.sub||r.sub===S.sub)&&(!q||(r.kode+' '+r.nama+' '+r.owner+' '+r.raw+' '+r.brands.join(' ')).toLowerCase().includes(q)))};
+ function frame(){
+  const regs=uniq(B.rows.map(r=>r.region)),subs=uniq(B.rows.filter(r=>!S.reg||r.region===S.reg).map(r=>r.sub));if(S.sub&&!subs.includes(S.sub))S.sub='';
+  const sel=(id,all,L,cur,f)=>`<select class="fi" id="${id}">${all?`<option value="">${all}</option>`:''}${L.map(x=>`<option value="${E(x)}"${x===cur?' selected':''}>${E(f?f(x):x)}</option>`).join('')}</select>`;
+  root.innerHTML=`<div class="rcCards ckCards">${Object.keys(K).map(k=>`<button type="button" class="rcCard${S.kind===k?' on':''}" data-ck="${k}"><span>${K[k][0]}</span><b>${dealers(B.rows.filter(r=>r.kind===k))}</b><small>dealer</small></button>`).join('')}</div>
+  <div class="rcBar"><input class="fi rcQ" id="ckQ" placeholder="Cari kode / nama dealer / sales / brand" value="${E(S.q)}">${sel('ckP','',uniq([B.period,...(B.periods||[])]).reverse(),B.period,mon)}${sel('ckR','Semua Region',regs,S.reg)}${sel('ckS','Semua Sub Region',subs,S.sub)}<span style="flex:1"></span><button type="button" class="rcBtn" id="ckX">EXPORT</button></div>
+  <p class="hint ckHow">${E(K[S.kind][1])}</p><div id="ckList"></div>`;
+  if(window.dsmSearchable){window.dsmSearchable(root.querySelector('#ckP'),'Pilih bulan');window.dsmSearchable(root.querySelector('#ckR'),'Semua Region');window.dsmSearchable(root.querySelector('#ckS'),'Semua Sub Region')}
+  root.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{const y=scrollY;S.kind=b.dataset.ck;frame();scrollTo(scrollX,y)});
+  root.querySelector('#ckQ').oninput=e=>{S.q=e.target.value;list()};root.querySelector('#ckP').onchange=e=>load(e.target.value);
+  root.querySelector('#ckR').onchange=e=>{S.reg=e.target.value;frame()};root.querySelector('#ckS').onchange=e=>{S.sub=e.target.value;list()};
+  root.querySelector('#ckX').onclick=()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',L=[['MASALAH','KODE','NAMA DEALER','REGION','SUB REGION','BRAND','NIK PEMEGANG','PEMEGANG DI DSM','NIK DI FAKTUR','SALES DI FAKTUR','UNIT','TRANSAKSI TERAKHIR'].map(q).join(',')].concat(rows().map(r=>[q(K[r.kind][0]),'="'+r.kode+'"',q(r.nama),q(r.region),q(r.sub),q(r.brands.join(' + ')),'="'+r.ownerNik+'"',q(r.owner),'="'+r.rawNik+'"',q(r.raw),r.q,q(r.last)].join(',')));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='cek-kesesuaian-dealer-'+B.period+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+  list();
+ }
+ function list(){const L=rows(),box=root.querySelector('#ckList');if(!L.length){box.innerHTML=`<p class="rcMsg ok">✓ Tidak ada dealer untuk pilihan ini di ${E(mon(B.period))}.</p>`;return}
+  const show=L.slice(0,300),raw=S.kind!=='NONAKTIF',btn=r=>`<button type="button" class="rcBtn s" data-cko="${E(r.kode)}">BUKA DEALER</button>`;
+  box.innerHTML=`<div class="rcWrap"><table class="rcT ckT"><thead><tr><th>KODE</th><th>NAMA DEALER</th><th>REGION</th><th>SUB REGION</th><th>BRAND</th><th>PEMEGANG DI DSM</th>${raw?'<th>SALES DI FAKTUR</th>':''}<th class="n">UNIT</th><th>TRANSAKSI TERAKHIR</th><th></th></tr></thead><tbody>${show.map(r=>`<tr><td>${E(r.kode)}</td><td>${E(r.nama)}</td><td>${E(r.region||'—')}</td><td>${E(r.sub||'—')}</td><td>${E(r.brands.join(', '))}</td><td>${E(r.owner)}<small>${E(r.ownerNik)}</small></td>${raw?`<td>${E(r.raw)}<small>${E(r.rawNik)}${r.rawSub?' · '+E(r.rawSub):''}</small></td>`:''}<td class="n">${r.q}</td><td>${E(day(r.last))}</td><td>${btn(r)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="rcCardsM">${show.map(r=>`<div class="rcM"><b>${E(r.kode)} · ${E(r.nama)}</b><small>${E(r.region||'—')} · ${E(r.sub||'—')}</small><div class="rcKv"><span>Brand</span><div>${E(r.brands.join(', '))}</div><span>Pemegang</span><div>${E(r.owner)}</div>${raw?`<span>Faktur</span><div>${E(r.raw)}</div>`:''}<span>Unit</span><div>${r.q} · ${E(day(r.last))}</div></div>${btn(r)}</div>`).join('')}</div>${L.length>show.length?`<p class="hint">Menampilkan ${show.length} dari ${L.length}. Perjelas filter, atau EXPORT untuk semuanya.</p>`:''}`;
+  box.querySelectorAll('[data-cko]').forEach(b=>b.onclick=()=>openDealer(b.dataset.cko))}
+ const io=new IntersectionObserver(es=>{if(!started&&es.some(e=>e.isIntersecting)){started=true;io.disconnect();load()}});io.observe(root);
+};
+})();

@@ -9,12 +9,14 @@ function aksesSchema_(): void {
     db_()->exec("CREATE TABLE IF NOT EXISTS dsm_pakai (nik VARCHAR(100) NOT NULL, tgl DATE NOT NULL, menu VARCHAR(40) NOT NULL, tab VARCHAR(60) NOT NULL DEFAULT '', opens INT NOT NULL DEFAULT 0, sec INT NOT NULL DEFAULT 0, aksi INT NOT NULL DEFAULT 0, PRIMARY KEY (nik, tgl, menu, tab)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     db_()->exec("CREATE TABLE IF NOT EXISTS dsm_pakai_log (id BIGINT NOT NULL AUTO_INCREMENT, nik VARCHAR(100) NOT NULL, tgl DATE NOT NULL, ms BIGINT NOT NULL, menu VARCHAR(40) NOT NULL, tab VARCHAR(60) NOT NULL DEFAULT '', sec INT NOT NULL DEFAULT 0, aksi INT NOT NULL DEFAULT 0, PRIMARY KEY (id), KEY k_nt (nik, tgl)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     db_()->exec("CREATE TABLE IF NOT EXISTS dsm_akses (nik VARCHAR(100) NOT NULL, tgl DATE NOT NULL, first_ms BIGINT NOT NULL, last_ms BIGINT NOT NULL, hits INT NOT NULL DEFAULT 1, PRIMARY KEY (nik, tgl)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    // 22 Des 2026: diagnosis - perangkat terakhir & kapan data menu terakhir diterima
+    foreach (['ua VARCHAR(200) NULL', 'pk_ms BIGINT NULL', 'pk_err VARCHAR(200) NULL'] as $col) { try { db_()->exec('ALTER TABLE dsm_akses ADD COLUMN ' . $col); } catch (Throwable $e) {} }
 }
 /** Catat akses (dipanggil dari login & sesi berjalan). Tidak boleh menggagalkan request. */
 function aksesTouch_(string $nik): void {
     if ($nik === '') return;
     try { aksesSchema_(); $now = now_ms();
-        db_()->prepare('INSERT INTO dsm_akses (nik,tgl,first_ms,last_ms,hits) VALUES (?,?,?,?,1) ON DUPLICATE KEY UPDATE last_ms=GREATEST(last_ms,VALUES(last_ms)), hits=hits+1')->execute([$nik, jkt_date('Y-m-d'), $now, $now]);
+        $ua = mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 200); db_()->prepare('INSERT INTO dsm_akses (nik,tgl,first_ms,last_ms,hits,ua) VALUES (?,?,?,?,1,?) ON DUPLICATE KEY UPDATE last_ms=GREATEST(last_ms,VALUES(last_ms)), hits=hits+1, ua=VALUES(ua)')->execute([$nik, jkt_date('Y-m-d'), $now, $now, $ua]);
     } catch (Throwable $e) { error_log('[dsm] akses gagal: ' . $e->getMessage()); }
 }
 /** Untuk permintaan yang dilayani cache: tulis hanya bila akses terakhir hari ini > 10 menit lalu. */
@@ -31,6 +33,7 @@ function apiPakaiLog($token, $items = null) {
     $auth = authSession_($token); $s = $auth['s'];
     if (!empty($s['demoNik']) || !empty($s['warm']) || !empty($s['agent'])) return true;
     $nik = (string) $s['nik']; aksesSchema_(); $pdo = db_(); $today = jkt_date('Y-m-d'); $n = 0;
+    if (isset($items['err'])) { try { $pdo->prepare('UPDATE dsm_akses SET pk_err=? WHERE nik=? AND tgl=?')->execute([mb_substr((string) $items['err'], 0, 200), $nik, $today]); } catch (Throwable $e) {} return true; }
     $up = $pdo->prepare('INSERT INTO dsm_pakai (nik,tgl,menu,tab,opens,sec,aksi) VALUES (?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE opens=opens+VALUES(opens), sec=sec+VALUES(sec), aksi=aksi+VALUES(aksi)');
     $lg = $pdo->prepare('INSERT INTO dsm_pakai_log (nik,tgl,ms,menu,tab,sec,aksi) VALUES (?,?,?,?,?,?,?)');
     foreach (array_slice($items, 0, 60) as $it) { if (!is_array($it)) continue;
@@ -39,6 +42,7 @@ function apiPakaiLog($token, $items = null) {
         if (!$sec && !$op && !$ak) continue;
         $tg = gmdate('Y-m-d', intdiv($ms, 1000) + 25200); if ($tg > $today || $tg < date('Y-m-d', strtotime($today . ' -1 day'))) $tg = $today;
         $up->execute([$nik, $tg, $m, $t, $op, $sec, $ak]); if ($tg === $today) $lg->execute([$nik, $tg, $ms, $m, $t, $sec, $ak]); $n++; }
+    try { $now = now_ms(); $pdo->prepare('INSERT INTO dsm_akses (nik,tgl,first_ms,last_ms,hits,pk_ms) VALUES (?,?,?,?,1,?) ON DUPLICATE KEY UPDATE pk_ms=VALUES(pk_ms)')->execute([$nik, $today, $now, $now, $now]); } catch (Throwable $e) {}
     if ($n && random_int(1, 50) === 1) { $pdo->prepare('DELETE FROM dsm_pakai WHERE tgl < ?')->execute([date('Y-m-d', strtotime($today . ' -' . (PAKAI_KEEP_DAYS + 7) . ' day'))]); $pdo->prepare('DELETE FROM dsm_pakai_log WHERE tgl < ?')->execute([$today]); }
     return true;
 }
@@ -58,7 +62,20 @@ function apiAksesRincian($token, $nik = null) {
     $days = []; foreach ($q->fetchAll(PDO::FETCH_NUM) as [$d, $m, $t, $o, $sc, $a]) $days[$d][] = [$m, $t, (int) $o, (int) $sc, (int) $a];
     $q = db_()->prepare('SELECT ms, menu, tab, sec, aksi FROM dsm_pakai_log WHERE nik=? AND tgl=? ORDER BY ms'); $q->execute([$nik, $today]);
     $log = array_map(fn($r) => [(int) $r[0], $r[1], $r[2], (int) $r[3], (int) $r[4]], $q->fetchAll(PDO::FETCH_NUM));
-    return ['from' => $from, 'today' => $today, 'days' => js_obj($days), 'log' => $log];
+    $q = db_()->prepare('SELECT tgl, last_ms, ua, pk_ms, pk_err FROM dsm_akses WHERE nik=? ORDER BY tgl DESC LIMIT 1'); $q->execute([$nik]); $dg = $q->fetch(PDO::FETCH_ASSOC) ?: null;
+    return ['from' => $from, 'today' => $today, 'days' => js_obj($days), 'log' => $log, 'diag' => $dg ? ['tgl' => $dg['tgl'], 'last' => (int) $dg['last_ms'], 'ua' => (string) ($dg['ua'] ?? ''), 'pk' => $dg['pk_ms'] !== null ? (int) $dg['pk_ms'] : null, 'err' => (string) ($dg['pk_err'] ?? '')] : null];
+}
+/** Jumlah pengguna aktif yang tidak membuka DSM >= $n hari (untuk Beranda Admin). null = pencatatan belum sepanjang itu. */
+function aksesDiam_(int $n): ?array {
+    $today = jkt_date('Y-m-d'); $from = date('Y-m-d', strtotime($today . ' -' . ($n - 1) . ' day'));
+    if (strcmp(AKSES_START, $from) > 0) return null;
+    aksesSchema_(); $q = db_()->prepare('SELECT DISTINCT nik FROM dsm_akses WHERE tgl >= ?'); $q->execute([$from]); $on = array_flip(array_map('strval', $q->fetchAll(PDO::FETCH_COLUMN)));
+    $off = acctInactive_(); $c = 0; $db = snapshot_();
+    foreach ($db['meta']['people'] ?? [] as $p) {
+        $nik = (string) $p['nik']; $role = js_upper((string) ($p['role'] ?? ''));
+        if ($nik === '' || in_array($role, ['ADMIN', 'SUPER ADMIN'], true) || preg_match('/^VAC/i', $nik) || isset($off[$nik]) || isset($on[$nik])) continue; $c++;
+    }
+    return ['n' => $c, 'hari' => $n];
 }
 function apiAksesRiwayat($token, $days = 14) {
     $db = snapshot_(); [$u, $ok] = aksesScope_($db, $token); aksesSchema_();

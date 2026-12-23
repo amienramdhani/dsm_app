@@ -47,10 +47,18 @@ function apiUiPrefSave($token, $patch = null) {
     return $next;
 }
 
-/** Ringkasan kecil untuk halaman depan Admin (Bento): status backup. Approval & kelengkapan region sudah ada di browser. */
+/** Ringkasan halaman depan Admin: backup, kesehatan master, publikasi gagal, pengguna tidak akses. Approval & kelengkapan region sudah ada di browser.
+ *  Tiap bagian berdiri sendiri: bila satu gagal dibaca, yang lain tetap tampil. */
 function apiAdminHome($token) {
     $u = guard_($token);
     if (!in_array($u['role'], ['ADMIN', 'SUPER ADMIN'], true)) fail_('Khusus Admin.');
     $b = function_exists('backupStatus_') ? backupStatus_() : null;
-    return ['backup' => $b ? ['ok' => !$b['overdue'], 'time' => $b['last']['WAKTU'] ?? null] : null];
+    $out = ['backup' => $b ? ['ok' => !$b['overdue'], 'time' => $b['last']['WAKTU'] ?? null] : null, 'health' => null, 'publish' => null, 'akses' => null];
+    try { // hasil CEK KESEHATAN terakhir (dipakai bila umurnya <= 24 jam)
+        $h = json_decode(prop_get_('V6_HEALTH_SUM') ?? '', true);
+        if (is_array($h) && (int) ($h['at'] ?? 0) + 86400000 > now_ms()) $out['health'] = ['red' => (int) ($h['red'] ?? 0), 'orange' => (int) ($h['orange'] ?? 0)];
+    } catch (Throwable $e) {}
+    try { if (function_exists('pqState_')) { $s = pqState_(); if (($s['status'] ?? '') === 'err') $out['publish'] = ['err' => mb_substr((string) ($s['err'] ?? 'lihat Publikasi Data'), 0, 200)]; } } catch (Throwable $e) {}
+    try { if (function_exists('aksesDiam_')) $out['akses'] = aksesDiam_(3); } catch (Throwable $e) {}
+    return $out;
 }

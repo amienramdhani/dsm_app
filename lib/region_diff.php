@@ -172,7 +172,7 @@ function rdDoSaveMany_($token, array $items, string $reason) {
         catch (Throwable $e) {
             $same = null; try { if (function_exists('snapshot_forget_')) snapshot_forget_(); $cur = (string) (snapshot_()['id'] ?? ''); if ($cur !== '' && (string) ($db['id'] ?? '') !== '') $same = $cur === (string) $db['id']; } catch (Throwable $_) { $same = null; }
             if ($same === true && $before) { restoreGrid_('Dealer_Region', $before); throw $e; }
-            fail_('Publish koreksi gagal: ' . $e->getMessage() . ' — pulihkan lewat Admin › Titik pemulihan (checkpoint "' . $msg . '") bila data terlihat setengah jadi.');
+            fail_('Publish koreksi gagal: ' . $e->getMessage() . ' — pulihkan lewat Admin › Hati-hati › Kembalikan checkpoint (checkpoint "' . $msg . '") bila data terlihat setengah jadi.');
         }
         try { audit_($c['u']['nik'], 'DEALER_REGION_FIX_BULK', $msg . ' · ' . $reason); } catch (Throwable $e) { error_log('[dsm] audit region bulk gagal: ' . $e->getMessage()); }
         return ['ok' => true, 'msg' => $msg, 'queued' => is_array($res) && !empty($res['queued'])];

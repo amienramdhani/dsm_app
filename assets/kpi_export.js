@@ -188,11 +188,10 @@ window.kpiExportBuild=function(d){
  validasiSheet(V,d.validation);notesSheet(C,d);
  return {names:['Sales','ASM','Telemarketing','RGM','Target Sales','MOD','NOO','Validasi Dealer','Catatan'],sheets:[S,A,T,R,TS,DA,NO,V,C].map(s=>s.xml()),styles:st.xml()};
 };
-window.kpiExportButton=function(v){
- if(!['ADMIN','SUPER ADMIN'].includes(BOOT?.user?.role)||!v)return;
- v.insertAdjacentHTML('afterbegin','<div class="toolbar kpiExportBar"><button class="chip primary" id="kpiExportBtn">Export Excel</button><span class="hint" id="kpiExportMsg">Semua wilayah, semua orang yang punya KPI, periode yang sedang dipilih.</span></div>');
- $('kpiExportBtn').onclick=async()=>{const b=$('kpiExportBtn'),m=$('kpiExportMsg');b.disabled=true;m.textContent='Menyusun data KPI… ini bisa memakan waktu beberapa menit.';
-  try{const d=await rpc('apiKpiExport',TOKEN,REPORT.period);m.textContent='Membuat file Excel…';const x=kpiExportBuild(d);xlsxZipDownload_('Export-KPI-'+d.period+'.xlsx',x.names,x.sheets,x.styles);m.textContent='File Export-KPI-'+d.period+'.xlsx sudah diunduh.';}
-  catch(e){m.textContent=e.message||'Export gagal.';}finally{b.disabled=false;}};
+/* 22 Des 2026: dipanggil dari menu EXPORT DATA (kartu KPI LENGKAP); tombol di halaman KPI dihapus. say(teks) = kabar proses. */
+window.kpiExportAll=async function(say){
+ say('Menyusun data KPI… bisa beberapa menit.');
+ const d=await rpc('apiKpiExport',TOKEN,REPORT.period);say('Membuat file Excel…');
+ const x=kpiExportBuild(d);xlsxZipDownload_('Export-KPI-'+d.period+'.xlsx',x.names,x.sheets,x.styles);
 };
 })();

@@ -20,7 +20,7 @@ function css(){if(document.getElementById('prgCss'))return;const s=document.crea
 .prg .fi{height:32px!important;min-height:32px!important;border:1px solid #cfd8e3!important;border-radius:6px!important;padding:0 10px!important;font:inherit!important;font-size:12px!important;background:#fff!important;min-width:170px;box-sizing:border-box}
 .prg textarea.fi{height:110px!important;padding:8px 10px!important;width:100%}
 .prg .pbtn{height:32px;border:1px solid #cfd8e3;border-radius:6px;padding:0 14px;font-weight:800;font-size:11px;cursor:pointer;text-transform:uppercase;background:#fff;color:#334155;white-space:nowrap}
-.prg .pbtn.pri{background:#10394E;color:#fff;border-color:#10394E}.prg .pbtn.red{color:#D2453F;border-color:#f1b9b6}.prg .pbtn:disabled{opacity:.5;cursor:default}
+.prg .pbtn.pri{background:#0B5CAD;color:#fff;border-color:#0B5CAD}.prg .pbtn.red{color:#D2453F;border-color:#f1b9b6}.prg .pbtn:disabled{opacity:.5;cursor:default}
 .prg .g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .prg .pc{border:1px solid #e3e8ee;border-left:4px solid #1E5FB8;border-radius:8px;padding:10px 12px;cursor:pointer;background:#fff}.prg .pc:hover{border-color:#9fb6d6}.prg .pc.fin{border-left-color:#94a3b8}.prg .pc.soon{border-left-color:#E8A21A}
 .prg .t{display:flex;justify-content:space-between;gap:6px;font-weight:800;font-size:12px}
@@ -71,7 +71,7 @@ function css(){if(document.getElementById('prgCss'))return;const s=document.crea
 .prg .ptab{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.prg .ptb{height:30px;padding:0 12px;border:1px solid #cfd8e3;border-radius:6px;background:#fff;font-weight:800;font-size:10.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:#334155}.prg .ptb.on{background:#10394E;color:#fff;border-color:#10394E}
 .prg .lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:9.5px;font-weight:700;color:#64748b;text-transform:uppercase}.prg .lg span{display:inline-flex;align-items:center;gap:5px}.prg .lg i{width:12px;height:12px;border-radius:3px;background:#F1F6FD;border:1px solid #cfe0f5;display:inline-block}.prg .lg b{color:#1b2733}
 .prg .mOnly{display:none}@media(max-width:900px){.prg .mOnly{display:inline}.prg .dOnly,.prg .kbel{display:none}.prg .fl.df{display:grid;grid-template-columns:1fr 1fr}.prg .fl.df .fi:first-child{grid-column:1/-1}.prg tfoot td.nm{position:sticky;left:0;z-index:3}}
-@media(max-width:900px){.prg .g{grid-template-columns:1fr}.prg .kp{grid-template-columns:1fr 1fr;gap:6px}.prg .k b{font-size:15px}.prg .fl .fi{min-width:0;flex:1}.prg .pos{font-size:10px}.prg .pos b{width:100%}
+@media(max-width:900px){.prg .g{grid-template-columns:1fr}.prg .kp{grid-template-columns:1fr 1fr;gap:6px}.prg .k b{font-size:15px}.prg .fl:not(.df){display:grid;grid-template-columns:1fr 1fr}.prg .fl:not(.df)>#prgQ,.prg .fl:not(.df)>#prgNew{grid-column:1/-1}.prg .fl:not(.df)>span{display:none}.prg .fl .fi,.prg .fl .ss,.prg .fl select{min-width:0!important;width:100%!important;max-width:none!important}.prg .pos{font-size:10px}.prg .pos b{width:100%}
  .prg td,.prg th{padding:5px 7px}.prg td.nm{position:sticky;left:0;z-index:1}.prg th.nm{left:0;z-index:3}.prg td.nm b{display:block;font-size:10.5px}.prg td.nm small{color:#64748b;font-size:9px}.prg tr.me td.nm{background:#F1F6FD}.prg .frm{grid-template-columns:1fr 1fr}.prg .pk{grid-template-columns:1fr}}
 `.replace(/\.prgS\b/g,'html body .prgS').replace(/(^|[,{}\s])\.prg(?=[\s.{:,])/g,'$1html body #app #main .prg').replace(/([^{};\s][^{};]*?:[^{};]+?)(;|})/g,(m,d,e)=>/!important|^\s*@|\{/.test(d)?m:d+'!important'+e);document.head.appendChild(s);}
 const keepY=f=>{const y=scrollY,tw=root&&root.querySelector('.tw'),x=tw?tw.scrollLeft:0;f();const t2=root&&root.querySelector('.tw');if(t2)t2.scrollLeft=x;if(Math.abs(scrollY-y)>2)window.scrollTo(scrollX,y);};
@@ -301,7 +301,7 @@ function draw(){if(!root||!root.isConnected)return;css();
  root.innerHTML=`<div class="prg" data-nolabel>${S.view==='form'?formHtml():S.view==='det'?detHtml():listHtml()}</div>`;requestAnimationFrame(stickFix);
  const q=s=>root.querySelector(s);
  if(S.view==='list'){q('#prgQ').oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;draw();const n=q('#prgQ');n.focus();try{n.setSelectionRange(p,p);}catch(_){}};
-  q('#prgReg').onchange=e=>{S.reg=e.target.value;draw();};q('#prgSt').onchange=e=>{S.st=e.target.value;draw();};if(window.dsmSearchable)window.dsmSearchable(q('#prgReg'),'Ketik region…');
+  q('#prgReg').onchange=e=>{S.reg=e.target.value;draw();};q('#prgSt').onchange=e=>{S.st=e.target.value;draw();};if(window.dsmSearchable){window.dsmSearchable(q('#prgReg'),'Ketik region…');window.dsmSearchable(q('#prgSt'),'Ketik status…');}
   if(q('#prgNew'))q('#prgNew').onclick=()=>openForm(null);root.querySelectorAll('.pc').forEach(c=>c.onclick=()=>openDet(c.dataset.id));}
  else if(S.view==='det'&&S.det){q('#prgBack').onclick=e=>{e.preventDefault();S.view='list';draw();window.scrollTo(0,0);};if(q('#prgExp'))q('#prgExp').onclick=e=>exportXlsx(e.currentTarget);
   root.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{S.pv=+b.dataset.pv;S.dst='';keepY(draw);});
@@ -310,7 +310,7 @@ function draw(){if(!root||!root.isConnected)return;css();
   if(q('#prgEdit'))q('#prgEdit').onclick=()=>openForm(S.det.id);
   if(q('#prgDel'))q('#prgDel').onclick=async()=>{const ok=typeof window.dsmConfirm==='function'?await window.dsmConfirm('Hapus program "'+S.det.nama+'"? Program tidak tampil lagi untuk semua orang.'):confirm('Hapus program ini?');if(!ok)return;try{await rpc('apiProgramDelete',TOKEN,S.det.id,'hapus dari menu Program');S.view='list';await loadList();}catch(e){alert(e.message||e);}};
   const dq=q('#prgDq');dq.oninput=()=>{S.dq=dq.value;const p=dq.selectionStart;draw();const n=q('#prgDq');n.focus();try{n.setSelectionRange(p,p);}catch(_){}};
-  [['#prgDsub','dsub'],['#prgDreg','dreg'],['#prgDst','dst']].forEach(([id,k])=>{const s=q(id);if(!s)return;s.onchange=()=>{S[k]=s.value;draw();};if(window.dsmSearchable&&id!=='#prgDst')window.dsmSearchable(s,'Ketik untuk mencari…');});
+  [['#prgDsub','dsub'],['#prgDreg','dreg'],['#prgDst','dst']].forEach(([id,k])=>{const s=q(id);if(!s)return;s.onchange=()=>{S[k]=s.value;draw();};if(window.dsmSearchable)window.dsmSearchable(s,'Ketik untuk mencari…');});
   root.querySelectorAll('[data-row]').forEach(tr=>tr.onclick=()=>{const c=curCalc();const r=c&&c.rows.find(x=>x.id===tr.dataset.row);if(r)rowSheet(r);});}
  else if(S.view==='form')bindForm();}
 addEventListener('resize',()=>requestAnimationFrame(stickFix));

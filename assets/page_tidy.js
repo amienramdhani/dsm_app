@@ -32,7 +32,7 @@
     var M = ($q('span', big) || {}).textContent || 'SUDAH ORDER';
     var bkBoxes = $$('.dsBk [data-dsbk]', top);
     var bkTot = bkBoxes.reduce(function (a, b) { return a + n_(($q('b', b) || {}).textContent); }, 0);
-    var card1 = kpiCard('#0E7C6B', esc(M.replace(/\s+/g, ' ').trim()), ($q('.n', big) || {}).textContent || '0', ($q('small', big) || {}).innerHTML || '');
+    var card1 = kpiCard('#0E7C6B', esc(M.replace(/\s+/g, ' ').trim()), (($q('.n', big) || {}).textContent || '0') + ' dealer', ($q('small', big) || {}).innerHTML || '');
     var h = '<div class="ptK4" id="ptK4">' + card1;
     h += noo ? kpiCard('#6D3FD8', esc(($q('.klab', noo) || {}).textContent || 'NOO'), ($q('.kval', noo) || {}).innerHTML || '', esc(($q('.ksub', noo) || {}).textContent || '')) : '';
     var bk = bkBoxes.map(function (b) { var s = b.dataset.dsbk; return '<a href="#" class="ptBk' + (b.classList.contains('on') ? ' on' : '') + '" data-dsbk="' + esc(s) + '">' + esc(s) + ' <b>' + n_(($q('b', b) || {}).textContent) + '</b></a>'; }).join(' · ');
@@ -40,7 +40,7 @@
     h += '</div>';
     var holder = document.createElement('div'); holder.innerHTML = h; var row = holder.firstChild;
     /* ikon keterangan DA KPI asli dipindah ke kartu pertama supaya klik ⓘ tetap jalan */
-    var kb = $q('.dsKpi', big); if (kb) { kb.classList.add('ptKpiBtn'); $q('.ptK', row).appendChild(kb); }
+    var kb = $q('.dsKpi', big); if (kb) { kb.classList.add('ptKpiBtn'); kb.title = kb.textContent.replace(/\s*ⓘ/, '') + ' · klik untuk penjelasan'; kb.textContent = 'ⓘ'; ($q('.ptK .ptKs', row) || $q('.ptK', row)).appendChild(kb); }
     var seg = $q('.dsSeg', top); (seg ? seg.after(row) : top.prepend(row));
     $$('.dsSl', top).forEach(function (el) { if (/ORDER BULAN INI|BANGKIT/.test(el.textContent)) el.classList.add('ptHide'); });
     var kgs = $$('.dsKg', top); if (kgs[0]) kgs[0].classList.add('ptHide');

@@ -3,10 +3,11 @@
 (function () {
   'use strict';
   var mq = window.matchMedia('(min-width:821px)');
-  var SKIP = { beranda: 1, admin: 1, klaim: 1 };
+  var SKIP = { admin: 1, klaim: 1 };
   var SUB = {
+    beranda: 'Ringkasan pencapaian sesuai hak akses Anda',
     customer: 'Daftar dan status dealer sesuai cakupan Anda',
-    ai: 'AI read-only · jawaban mengikuti periode dan cakupan yang sedang dipilih',
+    ai: 'AI hanya membaca data · jawaban mengikuti periode dan cakupan yang sedang dipilih',
     brand: 'Pencapaian per brand dan perbandingan periode',
     tim: 'Pencapaian tim dan perbandingan periode · sesuai hak akses',
     kpi: 'KPI dan pencapaian sesuai hak akses Anda',
@@ -38,7 +39,7 @@
     if (!mq.matches) return;
     var main = document.getElementById('main'); if (!main) return;
     lockChip(main);
-    var pg = page(); if (!pg || SKIP[pg] || main.classList.contains('dsmHeroOn')) return;
+    var pg = page(); if (!pg || SKIP[pg]) return;
     var t = $q(':scope>.ptitle', main), s = $q(':scope>.psub', main);
     if (!t || !s || t.closest('.phBan')) return;
     var ban = document.createElement('div'); ban.className = 'phBan'; ban.dataset.phPage = pg;
@@ -57,6 +58,8 @@
   function init() {
     var main = document.getElementById('main'); if (!main) { setTimeout(init, 300); return; }
     new MutationObserver(later).observe(main, { childList: true, subtree: true });
+    /* pindah dari Beranda: kelas hero baru dilepas setelah halaman baru terpasang, jadi perubahan kelas juga dipantau */
+    new MutationObserver(later).observe(main, { attributes: true, attributeFilter: ['class'] });
     if (mq.addEventListener) mq.addEventListener('change', later);
     later();
   }

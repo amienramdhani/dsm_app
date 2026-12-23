@@ -123,3 +123,42 @@ function apiOwnerHistoryExport($token, $period = null) {
     audit_($u['nik'], 'OWNER_HISTORY_EXPORT', $period . ' ' . (count($lines) - 1) . ' baris');
     return ['name' => 'Riwayat-Pemilik-Dealer-' . $period . '.csv', 'mime' => 'text/csv', 'base64' => base64_encode("\xEF\xBB\xBF" . implode("\r\n", $lines) . "\r\n")];
 }
+
+/**
+ * CEK KESESUAIAN DEALER vs SALES (22 Des 2026, baca-saja).
+ * BEDA      = sales di file ST berbeda dari pemegang dealer-brand di DSM (dan belum pernah ada transfer).
+ * TRANSFER  = dealer sudah dialihkan, tetapi faktur masih memakai nama sales lama.
+ * NONAKTIF  = dealer bertransaksi, pemegangnya akun Sales nonaktif / tidak ada di master.
+ * Sumber BEDA/TRANSFER: dsm_attr (dibangun ulang tiap publikasi). Kredit tetap ke penjual & koreksi khusus tidak ikut.
+ */
+function apiDealerCocok($token, $period = null) {
+    $db = snapshot_(); $u = ohGuard_($token, $db); $meta = $db['meta']; $sc = txcScope_($db, $u); $ctx = ohCtx_($meta);
+    $months = array_values(array_filter(array_map('strval', array_keys($db['cubes'] ?? [])), fn($m) => preg_match('/^\d{4}-\d{2}$/', $m))); rsort($months, SORT_STRING);
+    $period = truthy($period) ? PortalCore::month($period) : ($months[0] ?? jkt_date('Y-m')); $acc = [];
+    $who = function (string $nik) use ($meta): array { $p = $nik !== '' ? PortalCore::person($meta['people'], $nik) : null;
+        return ['nik' => $nik, 'nama' => $p ? text_($p['nama'] ?? '') : '', 'role' => $p ? js_upper(text_($p['role'] ?? '')) : '', 'big' => $p ? text_($p['wilayah'] ?? '') : '', 'sub' => $p ? js_or(text_($p['portfolio'] ?? ''), text_($p['region'] ?? '')) : '']; };
+    $add = function (string $kind, string $dealer, string $brand, string $owner, string $raw, int $q, string $last) use (&$acc, $sc) {
+        if ($sc !== null && !isset($sc[$owner]) && !isset($sc[$raw])) return;
+        $k = $kind . '|' . $dealer . '|' . $owner . '|' . $raw; $x = &$acc[$k];
+        if ($x === null) $x = ['kind' => $kind, 'dealer' => $dealer, 'owner' => $owner, 'raw' => $raw, 'brands' => [], 'q' => 0, 'last' => ''];
+        $x['brands'][$brand] = 1; $x['q'] += $q; if (strcmp($last, $x['last']) > 0) $x['last'] = $last;
+    };
+    txAttrSchema_();
+    $s = db_()->prepare("SELECT induk, brand, raw_nik, marker, SUM(qty), MAX(tx_date) FROM dsm_attr WHERE period = ? AND marker IN ('ST_BERBEDA','TRANSFER') GROUP BY induk, brand, raw_nik, marker HAVING SUM(qty) <> 0"); $s->execute([$period]);
+    foreach ($s->fetchAll(PDO::FETCH_NUM) as [$d, $b, $raw, $mk, $q, $last]) {
+        [$own] = txOwnerInfo_($ctx, (string) $d, (string) $b, (string) $last); if ($own === '' || $own === (string) $raw) continue;
+        $add($mk === 'TRANSFER' ? 'TRANSFER' : 'BEDA', (string) $d, (string) $b, (string) $own, (string) $raw, (int) $q, (string) $last);
+    }
+    $off = acctInactive_(); $memo = [];
+    foreach ($db['cubes'][$period] ?? [] as $t) {
+        $q = (int) ($t['q'] ?? 0); $n = (string) ($t['nik'] ?? ''); $d = (string) ($t['customer'] ?? ''); if ($q <= 0 || $d === '') continue;
+        if (!isset($memo[$n])) { $w = $who($n); $memo[$n] = !preg_match('/^VAC/i', $n) && ($w['role'] === '' || ($w['role'] === 'SALES' && isset($off[$n]))); }
+        if ($memo[$n]) $add('NONAKTIF', $d, js_upper((string) ($t['brand'] ?? '')), $n, '', $q, (string) ($t['date'] ?? ''));
+    }
+    $rows = [];
+    foreach ($acc as $x) { $c = $meta['customers'][$x['dealer']] ?? []; $o = $who($x['owner']); $r = $x['raw'] !== '' ? $who($x['raw']) : null; ksort($x['brands'], SORT_STRING);
+        $rows[] = ['kind' => $x['kind'], 'kode' => $x['dealer'], 'nama' => text_($c['nama'] ?? ''), 'kota' => text_($c['kota'] ?? ''), 'region' => $o['big'], 'sub' => $o['sub'], 'brands' => array_map('strval', array_keys($x['brands'])),
+            'owner' => $o['nama'] ?: $x['owner'], 'ownerNik' => $x['owner'], 'raw' => $r ? ($r['nama'] ?: $x['raw']) : '', 'rawNik' => $x['raw'], 'rawSub' => $r ? $r['sub'] : '', 'q' => $x['q'], 'last' => $x['last']]; }
+    usort($rows, fn($a, $b) => ($b['q'] <=> $a['q']) ?: strnatcmp($a['kode'], $b['kode']));
+    return ['period' => $period, 'periods' => array_slice($months, 0, 12), 'rows' => $rows];
+}

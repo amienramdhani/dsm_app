@@ -1,0 +1,11 @@
+Options -Indexes
+<FilesMatch "\.(db|db-wal|db-shm|sqlite|md|example|log)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^config\.local.*\.php$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_php.c>
+  php_value upload_max_filesize 64M
+  php_value post_max_size 70M
+</IfModule>

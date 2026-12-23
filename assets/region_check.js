@@ -33,9 +33,9 @@ function openForm(uniq){
 
 function mount(v){
  if(!document.getElementById('rcCss')){const s=document.createElement('style');s.id='rcCss';s.textContent=css;document.head.appendChild(s);}
- v.insertAdjacentHTML('beforeend',`<section class="panel"><div class="ph" style="display:block!important"><h3>Cek Region Dealer</h3><span class="hint" style="display:block!important;margin:2px 0 0!important;text-align:left!important">Dealer yang region default, region master, atau region sales-nya tidak sejalan</span></div><div class="pb"><div id="rcApp">Memuat…</div></div></section>`);
+ v.insertAdjacentHTML('beforeend',`<section class="panel"><div class="ph"><h3>Cek Region Dealer</h3><span class="hint">Dealer yang region default, region master, atau region sales-nya tidak sejalan</span></div><div class="pb"><div id="rcApp">Memuat…</div></div></section>`);
  const root=v.querySelector('#rcApp');let B=null,msg=null,F={q:'',reg:'',sub:'',tag:''},showF=false;
- const reload=async()=>{try{B=await rpc('apiRegionCheckList',TOKEN);frame();}catch(e){root.innerHTML=`<div class="banner bad">${E(e.message||String(e))}</div>`;}};
+ const reload=async()=>{try{B=await rpc('apiRegionCheckList',TOKEN);window.dsmRegionCheckN=(B.rows||[]).filter(r=>r.red).length;window.dispatchEvent(new Event('dsm-admin-issue'));frame();}catch(e){root.innerHTML=`<div class="banner bad">${E(e.message||String(e))}</div>`;}};
  const rows=()=>{const q=F.q.trim().toLowerCase();return B.rows.filter(r=>(!q||(r.kode+' '+r.nama+' '+r.kota+' '+r.sales).toLowerCase().includes(q))&&(!F.reg||r.masterRegion===F.reg||r.default===F.reg)&&(!F.sub||r.masterSub===F.sub)&&(!F.tag||r.tags.includes(F.tag)));};
  const pills=r=>r.tags.map(t=>`<span class="rcPill ${TAG[t][1]}">${E(TAG[t][0])}</span>`).join('');
  const salesCell=r=>{const ok=r.salesRegions.some(x=>x.toUpperCase()===(r.default||'').toUpperCase());return `${E(r.sales||'—')}<small class="${!ok&&r.sales?'rcBad':''}">${E(r.salesRegions.join(' + ')||'tanpa wilayah')}</small>`;};

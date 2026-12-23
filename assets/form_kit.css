@@ -58,3 +58,19 @@
 .dcf.danger .dcfB .y{background:#B4332E}
 @media (max-width:820px){.dcfOv{align-items:flex-end;padding:0}.dcf{width:100%;border-radius:22px 22px 0 0;padding-bottom:22px}}
 .modal.mForm .mhead h3 .mfSub{display:block;font-size:11px;font-weight:600;color:#7b8a98;margin-top:2px;text-transform:none;letter-spacing:0}
+
+/* 22 Des 2026: kaki form → pesan galat merah + kolom yang belum diisi selalu terlihat di atas tombol */
+.modal.mForm .mfoot{flex-wrap:wrap;align-items:center}
+.modal.mForm .mfoot [role=alert]{flex:1 0 100%;margin:0!important}
+.modal.mForm .mfoot [role=alert]:empty,.modal.mForm .mfNeed:empty{display:none}
+.modal.mForm .mfoot [role=alert]:not(:empty){background:#FDECEA;border:1px solid #F1B8B2;color:#B3261E;border-radius:6px;padding:8px 10px;font:600 12px/1.4 Inter,system-ui,sans-serif}
+.modal.mForm .mfNeed{flex:1 1 0;min-width:0;color:#B45309;font:600 11px/1.35 Inter,system-ui,sans-serif}
+.modal.mForm .mfoot button{border-radius:6px!important}
+.modal.mForm .mfoot.busy .mfP{background:#10394E!important;color:#fff!important;opacity:.75;cursor:progress}
+@media(max-width:700px){.modal.mForm .mfNeed{flex:1 0 100%}}
+.dcfK{display:block;margin:10px 0 0;text-align:left;font:600 12px Inter,system-ui,sans-serif;color:#46586a}.dcfK u{text-decoration:none;font-weight:800;color:#B3261E}
+.dcfK input{display:block;width:100%;box-sizing:border-box;height:36px;margin-top:6px;border:1px solid #CBD5E0;border-radius:6px;padding:0 10px;font:700 13px Inter,system-ui,sans-serif;text-transform:uppercase}
+.dcf .y:disabled{opacity:.4;cursor:not-allowed}
+.dcfK input.dcfA{text-transform:none;font-weight:500}
+.modal.modal.mForm .ss>input.ss-in{padding-right:40px!important;text-overflow:ellipsis}
+.modal.mForm label.confirm:has(input[type=checkbox]){display:flex!important;flex-direction:row!important;align-items:center;gap:8px;text-align:left}.modal.mForm label.confirm input[type=checkbox]{margin:0!important;flex:none;width:16px;height:16px}

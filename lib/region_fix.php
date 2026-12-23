@@ -22,7 +22,7 @@ function rfLocked_(): array {
 /** Siapkan: validasi + daftar bulan & baris yang akan dipindah. */
 function rfPlan_(array $db, array $a): array {
     // 9 Des 2026: perubahan master (mis. pisah toko) yang belum terpublikasi membuat pengelompokan induk di snapshot masih lama → koreksi bisa ikut memindahkan toko lain.
-    if (function_exists('pqQueue_') && pqQueue_()) fail_('Masih ada publikasi dalam antrean. Tunggu sampai selesai (Admin › Publikasi data), lalu ulangi koreksi region.');
+    if (function_exists('pqQueue_') && pqQueue_()) fail_('Masih ada publikasi dalam antrean. Tunggu sampai selesai (Admin › Data Harian › Publikasi Data), lalu ulangi koreksi region.');
     $id = text_($a['dealer'] ?? null); $big = text_($a['big'] ?? null); $date = PortalCore::iso($a['date'] ?? null);
     if ($id === '' || !isset($db['meta']['customers'][$id])) fail_('Dealer ' . $id . ' tidak ditemukan.');
     $bigs = array_map('js_upper', $db['meta']['regionList'] ?? []);
@@ -140,7 +140,7 @@ function rfDoSave_($token, $a, $reason) {
             /* tiga keadaan: TERBUKTI belum berganti → balik penuh; berganti / tidak bisa dipastikan → jangan dibalik sepihak. */
             $same = null; try { if (function_exists('snapshot_forget_')) snapshot_forget_(); $cur = (string) (snapshot_()['id'] ?? ''); if ($cur !== '' && (string) ($db['id'] ?? '') !== '') $same = $cur === (string) $db['id']; } catch (Throwable $_) { $same = null; }
             if ($same === true && $before) { restoreGrid_('Dealer_Region', $before); throw $e; }
-            fail_('Publish koreksi gagal: ' . $e->getMessage() . ' — pulihkan lewat Admin › Titik pemulihan (checkpoint "' . $msg . '") bila data terlihat setengah jadi.'); }
+            fail_('Publish koreksi gagal: ' . $e->getMessage() . ' — pulihkan lewat Admin › Hati-hati › Kembalikan checkpoint (checkpoint "' . $msg . '") bila data terlihat setengah jadi.'); }
         try { audit_($c['u']['nik'], 'DEALER_REGION_FIX', $msg . ' · ' . $reason); } catch (Throwable $e) { error_log('[dsm] audit region fix gagal: ' . $e->getMessage()); } // publish sudah berhasil; jangan bikin UI kira gagal
         return ['ok' => true, 'msg' => $msg, 'queued' => is_array($res) && !empty($res['queued'])];
     });

@@ -1,0 +1,108 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup Jawaban AI DSM</title><style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#EEF3F9;color:#152238;font-size:13px}
+.pg{max-width:1180px;margin:0 auto;padding:16px 12px 40px}
+h1{font-size:18px;margin:0 0 2px;color:#10394E}.sub{color:#5B6B7A;margin:0 0 12px;font-size:12px;line-height:1.45}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.seg{display:inline-flex;background:#DCE5EF;border-radius:7px;padding:3px}
+.seg button{border:0;background:none;height:28px;padding:0 13px;border-radius:5px;font-size:11px;font-weight:700;color:#4A5B6C;cursor:pointer}
+.seg button.on{background:#0B5CAD;color:#fff}
+.lb{font-size:10px;font-weight:700;color:#5B6B7A;margin:4px 0 5px}
+.qs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.qb{min-height:32px;padding:6px 11px;border:1px solid #C9D4E0;border-radius:6px;background:#fff;color:#10394E;font-size:12px;text-align:left;cursor:pointer}
+.qb.on{border-color:#0B5CAD;background:#E8F1FB;font-weight:700;color:#0B5CAD}
+.stage{display:flex;gap:22px;justify-content:center;align-items:flex-start}
+.fr{background:#F4F6FA;border:1px solid #DCE4EE;border-radius:12px;overflow:hidden}
+.fr.hp{width:390px;max-width:100%}.fr.pc{width:1046px}
+.cap{font-size:11px;font-weight:700;text-align:center;margin:0 0 6px;color:#5B6B7A}.cap.new{color:#0E7C6B}
+.wh{display:flex;align-items:center;gap:10px;background:#0B5CAD;color:#fff;padding:10px 14px}.pc .wh{background:#fff;color:#152238;border-bottom:1px solid #E3E9F2}
+.wh i{font-style:normal;width:30px;height:30px;border-radius:8px;background:#fff;color:#0B5CAD;display:grid;place-items:center}.pc .wh i{background:#0B5CAD;color:#fff}
+.wh b{display:block;font-size:13px}.wh small{font-size:10.5px;opacity:.85}
+.cx{display:flex;gap:6px;padding:7px 10px;border-bottom:1px solid #E3E9F2;font-size:11px;background:#FAFCFE;flex-wrap:wrap}.cx span{border:1px solid #DCE4EE;border-radius:6px;padding:4px 8px;background:#fff}.cx b{color:#0B5CAD}
+.ch{padding:14px 10px 16px;min-height:480px}.pc .ch{padding:18px 90px;min-height:430px}
+.u{display:flex;justify-content:flex-end;margin-bottom:10px}.u div{background:#0B5CAD;color:#fff;border-radius:12px 12px 4px 12px;padding:9px 13px;max-width:84%;line-height:1.4}
+.a{background:#fff;border:1px solid #E3E9F2;border-radius:4px 12px 12px 12px;padding:11px 11px 10px}.pc .a{padding:13px 15px}
+.wt{display:flex;align-items:center;gap:8px;color:#5B6B7A}.sp{width:14px;height:14px;border:2px solid #CFE0F3;border-top-color:#0B5CAD;border-radius:50%;animation:r .8s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
+.hd{font-weight:700;color:#10394E;line-height:1.4;margin-bottom:9px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:9px}
+.kc{background:#E8F7F0;border:1px solid #CDEBDD;border-radius:8px;padding:7px 5px;text-align:center}
+.kc small{display:block;font-size:9px;font-weight:700;color:#3E6B5E}.kc b{display:block;font-size:15px;color:#0B4F3F;margin:2px 0 1px;font-variant-numeric:tabular-nums}.kc em{font-style:normal;font-size:9.5px;color:#5B7A70}
+.old .kc{text-align:left;border-top:3px solid #2BB38D}
+.tw{border:1px solid #DDE5EE;border-radius:8px;overflow:auto;margin-bottom:9px}
+.tt{font-size:10px;font-weight:700;color:#41525F;padding:7px 9px 6px;border-bottom:1px solid #DDE5EE;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:11px;font-variant-numeric:tabular-nums}
+th{background:#E6EBF1;color:#152238;font-size:10px;font-weight:700;text-align:left;padding:6px 7px;white-space:nowrap}
+td{padding:5px 7px;border-top:1px solid #EAEFF5;vertical-align:top}.n{text-align:right;white-space:nowrap}
+td small{display:block;font-size:9px;color:#6B7B8A;margin-top:1px}
+tr.tot td{background:#E6EBF1;font-weight:700;border-top:2px solid #15303F}
+tr.hl td{background:#FFF6E3}
+.r{color:#C5362F}.y{color:#A86E00}.g{color:#0E7C6B}
+.old th{background:#fff;color:#5B6B7A}.old .n{text-align:left}
+.more{width:100%;border:0;border-top:1px solid #DDE5EE;background:#F7FAFD;color:#0B5CAD;font-size:10.5px;font-weight:700;height:32px;cursor:pointer}
+.ks{border:1px solid #CFE0F3;border-left:4px solid #0B5CAD;border-radius:8px;background:#F6FAFF;padding:3px 10px;margin-bottom:9px}
+.kr{display:grid;grid-template-columns:86px 1fr;gap:9px;padding:7px 0;line-height:1.42;font-size:12px}.kr+.kr{border-top:1px solid #DEE9F6}.kr>b{font-size:9.5px;color:#0B5CAD;padding-top:2px}
+.pc .kr{grid-template-columns:130px 1fr}
+.sk{height:9px;border-radius:4px;background:linear-gradient(90deg,#E1EBF6,#F3F8FD,#E1EBF6);background-size:200% 100%;animation:s 1.1s linear infinite;margin:5px 0}@keyframes s{to{background-position:-200% 0}}
+.ft{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.bt{border:1px solid #D3DDE8;background:#fff;border-radius:6px;height:30px;padding:0 10px;font-size:10.5px;font-weight:700;color:#475569;cursor:pointer}
+.tm{margin-left:auto;font-size:10px;color:#5B6B7A}
+.nx{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.nx button{border:1px solid #C5D8EE;background:#fff;color:#0B5CAD;border-radius:6px;min-height:32px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;text-align:left}
+.leg{background:#fff;border:1px solid #DCE4EE;border-radius:10px;padding:12px 14px;margin-top:18px;line-height:1.55;font-size:12px}.leg b{color:#10394E}.leg ol{margin:6px 0 0;padding-left:18px}
+.pcw{width:100%;overflow-x:auto}.stage.pc .cap{text-align:left}
+@media(max-width:860px){.stage.hp .col{display:none}.stage.hp .col.show{display:block;width:100%}.fr.hp{margin:0 auto}}
+@media(min-width:861px){#vw.hpOnly{display:none}}
+</style></head><body><div class="pg">
+<h1>JAWABAN AI DSM · SEKARANG DAN USULAN</h1><p class="sub">Klik pertanyaan untuk mencoba. Data contoh. Waktu tunggu hanya simulasi, bukan hasil ukur server.</p>
+<div class="ctl"><div class="seg" id="vw"><button data-v="old">SEKARANG</button><button data-v="new" class="on">USULAN</button></div><div class="seg" id="dv"><button data-d="hp" class="on">HP</button><button data-d="pc">DESKTOP</button></div></div>
+<div class="lb">PILIH PERTANYAAN</div><div class="qs" id="qs"></div><div class="stage hp" id="st"></div>
+<div class="leg"><b>Yang berubah</b><ol><li>Pertanyaan contoh dijawab langsung oleh DSM, tidak menunggu model AI.</li><li>Pertanyaan bebas: angka dan tabel tampil dulu, kesimpulan AI menyusul di tempatnya.</li><li>Jawaban selalu berisi KONDISI, PENGARUH TERBESAR, dan LANGKAH. Angkanya dihitung DSM, bukan AI.</li><li>Kartu hanya yang berhubungan dengan pertanyaan. Kolom di HP muat tanpa digeser.</li><li>“Dealer yang hilang” tidak lagi terbaca sebagai nama sales GILANG (terjadi saat model AI tidak menjawab).</li></ol></div></div>
+<script>
+const P=[['009.074','MAJU BERSAMA GADGET STORE','JAWA TIMUR','BAYU SEGARA',13,'14 Nov 2026',37],['007.149','SUMBER REJEKI ABADI SENTOSA GADGET STORE','JAWA TENGAH','ARIF HIDAYATULLOH',17,'4 Des 2026',17],['006.092','ANUGERAH SELULER SEMARANG','JAWA TENGAH','RATNA SARI DEWI',15,'7 Des 2026',14],['009.004','PUTRA MANDIRI GADGET STORE SURABAYA','JAWA TIMUR','MUHAMMAD FAJAR SHIDIQ RAMADHAN',12,'5 Des 2026',16],['008.087','BINTANG TIMUR SELULER','JAWA TIMUR','IPIN SAEPUDIN',12,'5 Des 2026',16],['005.021','BAROKAH PONSEL','JAWA TIMUR','ANDI',11,'1 Des 2026',20],['008.017','SUMBER REJEKI ABADI SENTOSA SELULER','JAWA TIMUR','ANDI',11,'3 Des 2026',18],['011.139','KING GADGET STORE','JAWA TENGAH','ARIF HIDAYATULLOH',10,'1 Des 2026',20],['007.016','PUTRA MANDIRI PONSEL SURABAYA','JAWA TIMUR','ANDI',10,'3 Des 2026',18],['009.151','KING PONSEL','JAWA TENGAH','NOVAL',6,'2 Nov 2026',49]];
+const L=[['009.074','MAJU BERSAMA GADGET STORE','JAWA TIMUR','BAYU SEGARA',13,'14 Nov 2026',37],['006.029','SUMBER REJEKI ABADI SENTOSA GADGET STORE','JAWA TIMUR','ANDI',9,'—','—'],['007.009','BAROKAH GADGET STORE','JAWA TIMUR','MUHAMMAD FAJAR SHIDIQ RAMADHAN',6,'24 Nov 2026',27],['009.053','SUMBER REJEKI ABADI SENTOSA PHONE SHOP','JAWA TIMUR','DEDE KURNIA',6,'6 Nov 2026',45],['005.063','BINTANG TIMUR PHONE SHOP','JAWA TIMUR','BAYU SEGARA',6,'4 Nov 2026',47],['005.098','MAJU BERSAMA PHONE SHOP','JAWA TENGAH','RATNA SARI DEWI',6,'17 Nov 2026',34],['009.151','KING PONSEL','JAWA TENGAH','NOVAL',6,'2 Nov 2026',49],['010.103','KING PHONE SHOP','JAWA TENGAH','RATNA SARI DEWI',5,'3 Nov 2026',48],['008.115','KING CELL','JAWA TENGAH','TRI YUDHA',5,'5 Nov 2026',46],['006.148','PUTRA MANDIRI PHONE SHOP PURWOKERTO','JAWA TENGAH','ARIF HIDAYATULLOH',5,'10 Nov 2026',41]];
+const T=[['006.001','ADELIA PONSEL','JAWA TIMUR','MUHAMMAD FAJAR SHIDIQ RAMADHAN',19,'8 Des 2026',13],P[1],P[2],P[0],P[6]];
+const B=[['ITEL',892,157,17.6,25.9,'39','6','63','217,4 jt'],['MOTOPAD',281,53,18.9,27.7,'13','2','23','135,6 jt'],['TECNO',1663,346,20.8,30.6,'75','7','121','692,4 jt'],['VILLAON',643,260,40.4,59.5,'41','5','90','47,7 jt'],['GROSS NAS',null,15,null,null,'4','4','7','2,7 jt']];
+const f=n=>n==null?'—':n.toLocaleString('id-ID'),p=n=>n==null?'—':n.toLocaleString('id-ID',{minimumFractionDigits:1})+'%',cl=n=>n==null?'':n<30?'r':n<60?'y':'g';
+const kp=a=>`<div class="kp">${a.map(k=>`<div class="kc"><small>${k[0]}</small><b>${k[1]}</b><em>${k[2]||'&nbsp;'}</em></div>`).join('')}</div>`;
+const dl=(t,R,pc)=>`<div class="tw"><div class="tt">${t}</div><table><tr><th>KODE</th><th>NAMA DEALER</th>${pc?'<th>REGION</th><th>SALES</th>':''}<th class="n">BULAN LALU</th>${pc?'<th class="n">ORDER TERAKHIR</th>':''}<th class="n">JEDA HARI</th></tr>${R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}${pc?'':`<small>${r[3]}</small>`}</td>${pc?`<td style="white-space:nowrap">${r[2]}</td><td>${r[3]}</td>`:''}<td class="n">${r[4]}</td>${pc?`<td class="n">${r[5]}</td>`:''}<td class="n">${r[6]}</td></tr>`).join('')}</table></div>`;
+const dOld=(t,R)=>`<div class="tw"><div class="tt" style="border:0">${t}</div><table><tr><th>DEALER</th><th>SALES</th><th>TERAKHIR</th><th>BLN LALU</th></tr>${R.map(r=>`<tr><td>${r[1]}</td><td>${r[3]}</td><td>${r[6]} hari</td><td>${r[4]}</td></tr>`).join('')}</table></div>`;
+const br=pc=>`<div class="tw"><div class="tt">PER BRAND · URUT % CAPAI TERENDAH</div><table><tr><th>BRAND</th><th class="n">TARGET</th><th class="n">AKTUAL</th>${pc?'<th class="n">KURANG</th>':''}<th class="n">% CAPAI</th><th class="n">% PROYEKSI</th>${pc?'<th class="n">MOD</th><th class="n">NOO</th><th class="n">SELL OUT</th><th class="n">OMZET (RP)</th>':''}</tr>${B.map(r=>`<tr class="${r[0]==='TECNO'?'hl':''}"><td style="white-space:nowrap">${r[0]}</td><td class="n">${f(r[1])}</td><td class="n">${f(r[2])}</td>${pc?`<td class="n">${r[1]?f(r[1]-r[2]):'—'}</td>`:''}<td class="n ${cl(r[3])}">${p(r[3])}</td><td class="n ${cl(r[4])}">${p(r[4])}</td>${pc?r.slice(5).map(v=>`<td class="n">${v}</td>`).join(''):''}</tr>`).join('')}<tr class="tot"><td>TOTAL</td><td class="n">3.479</td><td class="n">831</td>${pc?'<td class="n">2.648</td>':''}<td class="n">23,9%</td><td class="n">35,1%</td>${pc?'<td class="n">172</td><td class="n">24</td><td class="n">304</td><td class="n">1,10 M</td>':''}</tr></table>${pc?'':`<div class="ex" hidden><table><tr><th>BRAND</th><th class="n">MOD</th><th class="n">NOO</th><th class="n">SELL OUT</th><th class="n">OMZET (RP)</th></tr>${B.map(r=>`<tr><td>${r[0]}</td>${r.slice(5).map(v=>`<td class="n">${v}</td>`).join('')}</tr>`).join('')}<tr class="tot"><td>TOTAL</td><td class="n">172</td><td class="n">24</td><td class="n">304</td><td class="n">1,10 M</td></tr></table></div><button class="more" type="button">▾ LIHAT MOD, NOO, SELL OUT, OMZET</button>`}</div>`;
+const Q=[
+{q:'Brand mana yang paling ketinggalan dari target?',ai:0,
+ o:()=>`<div class="hd">ITEL paling jauh dari target (17,6%).</div>${kp([['SELL THRU','831','qty periode ini'],['MOD','172'],['NOO','24'],['SELL OUT','304'],['RUN RATE/HARI','48,9','qty ÷ 17 hari'],['OMZET','1,10 M']])}<div class="tw"><div class="tt" style="border:0">PER BRAND · 5 BRAND · URUT CAPAIAN TERENDAH</div><table style="min-width:560px"><tr>${['BRAND','TARGET','SELL THRU','CAPAIAN','PROYEKSI','MOD','NOO','SELL OUT','OMZET'].map(h=>`<th>${h}</th>`).join('')}</tr>${B.map(r=>`<tr><td>${r[0]}</td><td>${f(r[1])}</td><td>${f(r[2])}</td><td class="${cl(r[3])}">${p(r[3])}</td><td class="${cl(r[4])}">${p(r[4])}</td>${r.slice(5).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></div>`,
+ h:'ITEL paling rendah, 17,6% dari target.',k:[['TARGET | AKTUAL','3.479 | 831','semua brand'],['PROYEKSI','35,1%','akhir bulan'],['BUTUH / HARI','331 unit','sekarang 49 / hari']],t:br,
+ s:[['KONDISI','4 dari 4 brand yang punya target diproyeksikan tidak tercapai.'],['PENGARUH TERBESAR','TECNO kurang 1.317 unit, sekitar separuh dari semua kekurangan.'],['LANGKAH','Dahulukan TECNO, lalu ITEL yang kurang 735 unit.']],n:['TECNO kurang berapa dan mulai dari dealer mana?','10 dealer prioritas kunjungan minggu ini']},
+{q:'10 dealer prioritas kunjungan minggu ini',ai:0,
+ o:()=>`<div class="hd">Dipilih dari dealer yang ordernya besar bulan lalu tapi sekarang diam atau lama tidak order.</div>${dOld('DEALER PRIORITAS KUNJUNGAN (10 DARI 40)',P)}`,
+ h:'10 dealer ini mengambil 117 unit bulan lalu.',k:[['DEALER PRIORITAS','40','tampil 10'],['BULAN LALU','117 unit','10 dealer ini'],['JEDA TERLAMA','49 hari','KING PONSEL']],t:pc=>dl('DEALER PRIORITAS KUNJUNGAN · 10 DARI 40',P,pc),
+ s:[['KONDISI','2 dealer sudah lebih dari 30 hari tidak order.'],['PENGARUH TERBESAR','5 dealer teratas menyumbang 69 dari 117 unit.'],['LANGKAH','Mulai dari MAJU BERSAMA GADGET STORE. ANDI memegang 3 dealer di daftar ini.']],n:['Dealer yang hilang bulan ini','Brand mana yang paling ketinggalan dari target?']},
+{q:'Dealer yang hilang bulan ini',ai:0,
+ o:()=>`<div class="hd">[SALES GILANG] 0 dealer hilang.</div><div class="tw"><div class="tt" style="border:0">DEALER BULAN LALU ORDER, BULAN INI BELUM · 0 DEALER</div><table><tr>${['KODE','NAMA DEALER','REGION','SALES'].map(h=>`<th>${h}</th>`).join('')}</tr></table></div>`,
+ h:'19 dealer order bulan lalu, tetapi belum order bulan ini.',k:[['DEALER HILANG','19','tampil 10'],['BULAN LALU','67 unit','10 dealer ini'],['JEDA TERLAMA','49 hari','KING PONSEL']],t:pc=>dl('DEALER HILANG · 10 DARI 19',L,pc),
+ s:[['KONDISI','10 dealer teratas mengambil 67 unit bulan lalu.'],['PENGARUH TERBESAR','MAJU BERSAMA GADGET STORE, 13 unit bulan lalu.'],['LANGKAH','BAYU SEGARA dan RATNA SARI DEWI masing-masing punya 2 dealer di daftar ini. Hubungi lebih dulu.']],n:['10 dealer prioritas kunjungan minggu ini','Brand mana yang paling ketinggalan dari target?']},
+{q:'TECNO kurang berapa dan mulai dari dealer mana?',ai:1,
+ o:()=>`<div class="hd">TECNO masih jauh dari target. Bisa mulai dari dealer yang belum order TECNO dan ordernya besar bulan lalu.</div>${dOld('DEALER BELUM ORDER · TECNO (10 DARI 103, URUT BULAN LALU TERBESAR)',T)}`,
+ h:'TECNO kurang 1.317 unit, 103 dealer belum order TECNO.',k:[['TARGET | AKTUAL','1.663 | 346','20,8% tercapai'],['PROYEKSI','30,6%','akhir bulan'],['BUTUH / HARI','165 unit','sekarang 20 / hari']],t:pc=>dl('BELUM ORDER TECNO · 5 DARI 103',T,pc),
+ s:[['KONDISI','Dengan kecepatan sekarang, TECNO selesai di 30,6% dari target.'],['PENGARUH TERBESAR','103 dealer belum order TECNO bulan ini.'],['LANGKAH','Mulai dari 5 dealer ini. Bulan lalu mereka mengambil 75 unit dari semua brand.']],n:['Dealer yang hilang bulan ini','10 dealer prioritas kunjungan minggu ini']}];
+let V='new',D='hp',I=0,run=0;const $=s=>document.querySelector(s);
+$('#qs').innerHTML=Q.map((x,i)=>`<button class="qb" type="button" data-i="${i}">${x.q}${x.ai?' <small style="color:#A86E00">(pertanyaan bebas, pakai AI)</small>':''}</button>`).join('');
+const KS=s=>`<div class="ks">${s.map(r=>`<div class="kr"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')}</div>`;
+const FT=t=>`<div class="ft"><button class="bt" type="button">SALIN</button><button class="bt re" type="button">ULANGI</button><span class="tm">${t}</span></div>`;
+const NX=n=>`<div class="nx">${n.map(q=>`<button type="button" data-q="${q}">${q}</button>`).join('')}</div>`;
+function frame(w){return `<div class="col ${V===w?'show':''}"><p class="cap ${w==='new'?'new':''}">${w==='new'?'USULAN':'SEKARANG'}</p><div class="fr ${D} ${w}"><div class="wh"><i>✦</i><div><b>DSM AI</b><small>hanya baca · RGM</small></div></div><div class="cx"><span>Periode: <b>Desember 2026</b></span><span>Cakupan: <b>Seluruh cakupan Anda</b></span></div><div class="ch"><div class="u"><div>${Q[I].q}</div></div><div class="a" id="a_${w}"></div><div id="n_${w}"></div></div></div></div>`;}
+function go(){const my=++run,q=Q[I],pc=D==='pc',st=$('#st');st.className='stage '+D;$('#vw').className='seg '+(pc?'':'hpOnly');
+ st.innerHTML=pc?`<div class="pcw">${frame(V)}</div>`:frame('old')+frame('new');
+ if(pc){const k=Math.max(.7,Math.min(1,st.clientWidth/1046));$('.fr.pc').style.zoom=k;}
+ document.querySelectorAll('.qb').forEach((b,i)=>b.classList.toggle('on',i===I));
+ const wt=t=>`<div class="wt"><span class="sp"></span>${t}</div>`,at=(ms,fn)=>setTimeout(()=>{if(my===run)fn();},ms),o=$('#a_old'),n=$('#a_new');
+ if(o){o.innerHTML=wt('Menganalisis data…');at(5000,()=>{o.innerHTML=q.o()+FT('menunggu AI');});}
+ if(n){n.innerHTML=wt('Mengambil data…');at(400,()=>{const top=`<div class="hd">${q.h}</div>${kp(q.k)}${q.t(pc)}`;
+  if(!q.ai){n.innerHTML=top+KS(q.s)+FT('langsung dari DSM');$('#n_new').innerHTML=NX(q.n);return;}
+  n.innerHTML=top+`<div class="ks" id="wk"><div class="wt" style="padding:8px 0 3px;font-size:11.5px"><span class="sp"></span>AI menyusun kesimpulan…</div><div class="sk"></div><div class="sk" style="width:82%"></div><div class="sk" style="width:64%;margin-bottom:9px"></div></div>`;
+  at(4000,()=>{$('#wk').outerHTML=KS(q.s)+FT('kesimpulan oleh AI');$('#n_new').innerHTML=NX(q.n);});});}}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.i){I=+t.dataset.i;go();}else if(t.dataset.q){I=Q.findIndex(x=>x.q===t.dataset.q);go();}
+ else if(t.dataset.v){V=t.dataset.v;$('#vw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));go();}
+ else if(t.dataset.d){D=t.dataset.d;$('#dv').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));go();}
+ else if(t.classList.contains('re'))go();
+ else if(t.classList.contains('more')){const x=t.previousElementSibling;x.hidden=!x.hidden;t.textContent=x.hidden?'▾ LIHAT MOD, NOO, SELL OUT, OMZET':'▴ TUTUP';}});
+let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W){W=innerWidth;go();}});go();
+</script></body></html>

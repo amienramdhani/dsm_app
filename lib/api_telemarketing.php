@@ -438,7 +438,7 @@ function apiTMFollowUpSave($token,$input) {
 }
 function apiTMOrderSave($token,$input) {
     demoAssertWritable_($token);$u=guard_($token);if(!in_array($u['role'],['TELEMARKETING','SALES','ASM','RGM','ADMIN','SUPER ADMIN'],true))fail_('Akses form order ditolak.');$input=(array)$input;
-    return with_lock_named_('dsm_tm', function()use($u,$input){$db=snapshot_();$id=text_($input['id']??'')?:uuid_();$old=tmQuery_('SELECT * FROM _tm_order WHERE id=?',[$id])[0]??null;if($old&&$old['nik']!==$u['nik'])fail_('Order milik akun lain.');if((int)($input['revision']??0)!==(int)($old['revision']??0))fail_('Order berubah. Buka ulang order.');
+    return with_lock_named_('dsm_tm', function()use($u,$input,$token){$db=snapshot_();$id=text_($input['id']??'')?:uuid_();$old=tmQuery_('SELECT * FROM _tm_order WHERE id=?',[$id])[0]??null;if($old&&$old['nik']!==$u['nik'])fail_('Order milik akun lain.');if((int)($input['revision']??0)!==(int)($old['revision']??0))fail_('Order berubah. Buka ulang order.');
         $mode=$input['dealerMode']??'master';$dealer=$mode==='master'?text_($input['dealer']??''):'';if(!in_array($mode,['master','manual'],true))fail_('Mode dealer tidak valid.');
         if($mode==='master'){$allowed=$u['role']==='TELEMARKETING'?array_unique(array_column(tmLivePairs_($u['nik']),'dealer')):array_column(apiOrderBoot($token)['dealers'],'id');if(!in_array($dealer,$allowed,true))fail_('Dealer di luar penugasan.');}
         $business=tmQuery_('SELECT * FROM _tm_business WHERE id=? AND active=1',[text_($input['businessId']??'')])[0]??null;if(!$business)fail_('Pilih badan usaha aktif.');

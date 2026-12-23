@@ -22,10 +22,10 @@ function apiHealthCheck($token) {
     $T = fn($x) => text_($x); $up = fn($x) => js_upper(text_($x));
     // 1 · Region Map
     $rm = $safe('Region_Map') ?: []; $rmap = []; $rkeys = [];
-    if (!$rm) $add(1, 'r', 'Sheet Region_Map kosong / tidak ada.', 'Isi Region Map di Admin › Master › Region Map.', 'regionmap');
+    if (!$rm) $add(1, 'r', 'Sheet Region_Map kosong / tidak ada.', 'Isi Region Map di Admin › Wilayah › Region Map.', 'regionmap');
     foreach ($rm as $r) {
         $k = $T($r['REGION'] ?? null); if ($k === '') continue;
-        if (truthy($rmap[$up($k)] ?? null)) $add(1, 'r', 'REGION dobel di Region Map: ' . $k, 'Hapus salah satu di Admin › Master › Region Map.', 'regionmap');
+        if (truthy($rmap[$up($k)] ?? null)) $add(1, 'r', 'REGION dobel di Region Map: ' . $k, 'Hapus salah satu di Admin › Wilayah › Region Map.', 'regionmap');
         $rmap[$up($k)] = $T($r['WILAYAH_KPI'] ?? null); $rkeys[] = $k;
         if ($T($r['WILAYAH_KPI'] ?? null) === '') $add(1, 'r', 'REGION ' . $k . ' belum punya Big Region (WILAYAH_KPI).', 'Isi Big Region-nya di Region Map.', 'regionmap');
     }
@@ -93,7 +93,7 @@ function apiHealthCheck($token) {
     $rules = []; foreach ($safe('Product_Rules') ?: [] as $r) $rules[$T($r['BRAND'] ?? null)] = 1;
     $badB = [];
     foreach ($safe('Master_Product') ?: [] as $r) { $b = $T($r['BRAND'] ?? null); if ($T($r['KODE BARANG'] ?? null) !== '' && !isset($rules[$b])) $badB[$b] = ($badB[$b] ?? 0) + 1; }
-    foreach (js_keys($badB) as $b) $add(3, 'r', 'BRAND "' . js_or((string) $b, '(kosong)') . '" di Master Product belum ada di Product Rules (' . $badB[$b] . ' produk).', 'Tambah brand di Admin › Master › Product Rules (atau perbaiki BRAND produknya).', 'productrules');
+    foreach (js_keys($badB) as $b) $add(3, 'r', 'BRAND "' . js_or((string) $b, '(kosong)') . '" di Master Product belum ada di Product Rules (' . $badB[$b] . ' produk).', 'Tambah brand di Admin › Brand & Produk › Brand & Klasifikasi (atau perbaiki BRAND produknya).', 'productrules');
     $prodRows=$safe('Master_Product')?:[]; $seenProd=[]; $emptyType=[]; $emptyCat=[]; $emptyName=[];
     foreach($prodRows as $r){$k=$T($r['KODE BARANG']??null);if($k==='')continue;if(isset($seenProd[$k]))$add(3,'r','KODE BARANG duplikat: '.$k.'.','Buka Master Product, bandingkan baris duplikat dan pertahankan satu kode yang benar.','product');$seenProd[$k]=1;if($T($r['NAMA BARANG']??null)==='')$emptyName[]=$k;if($T($r['TYPE']??null)==='')$emptyType[]=$k;if($T($r['KATEGORI PRODUK']??null)==='')$emptyCat[]=$k;}
     if($emptyName)$add(3,'o',count($emptyName).' produk belum punya NAMA BARANG. Contoh: '.implode(', ',array_slice($emptyName,0,5)).'.','Buka Master Product → filter kode tersebut → lengkapi NAMA BARANG.','product');
@@ -110,7 +110,7 @@ function apiHealthCheck($token) {
         $kodeNik[$kode] = $nik;
         if (!isset($people[$nik])) $unk[$nik] = ($unk[$nik] ?? 0) + 1; else $dealersOf[$nik][$kode] = 1;
     }
-    foreach (js_sort(array_map('strval', js_keys($unk)), fn($a, $b) => $unk[$b] - $unk[$a]) as $nik) $add(4, 'r', 'NIK SALES ' . js_or((string) $nik, '(kosong)') . ' memegang ' . $unk[$nik] . ' baris dealer tapi tidak terdaftar sebagai user.', 'Daftarkan NIK di Admin › User › Tambah user massal (POSISI SALES), atau pindahkan dealernya lewat Transfer dealer.', 'users');
+    foreach (js_sort(array_map('strval', js_keys($unk)), fn($a, $b) => $unk[$b] - $unk[$a]) as $nik) $add(4, 'r', 'NIK SALES ' . js_or((string) $nik, '(kosong)') . ' memegang ' . $unk[$nik] . ' baris dealer tapi tidak terdaftar sebagai user.', 'Daftarkan NIK di Admin › Pengguna & Akses › Akun pengguna › Tambah user massal (POSISI SALES), atau pindahkan dealernya lewat Transfer dealer.', 'users');
     try {
         $nc = indukNameConflicts_();
         foreach (array_slice($nc, 0, 200) as $x) $add(4, 'o', 'Kode induk ' . $x['induk'] . ' punya ' . count($x['names']) . ' nama induk berbeda: ' . implode(' / ', $x['names']) . '.', 'Buka Admin › Dealer › Cari & edit dealer, cari ' . $x['induk'] . ', isi Nama induk sekali (otomatis berlaku untuk semua toko di induk itu).', 'cari & edit');

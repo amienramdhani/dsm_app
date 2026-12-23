@@ -174,13 +174,13 @@ html body #app #view .aksiSub th{color:#6b7a99;font-size:9.5px!important;font-we
   /* kelompok cakupan per role */
   function groups(d) {
     const nodes = d.nodes, L = d.level, out = [];
-    if (L === 'SALES') out.push({ name: 'Cakupan saya', keys: ['O'] });
+    if (L === 'SALES') out.push({ name: 'Cakupan Anda', keys: ['O'] });
     else if (L === 'ASM') {
-      out.push({ name: 'Tim saya', keys: ['O'] });
+      out.push({ name: 'Cakupan Anda', keys: ['O'] });
       if (nodes['P|' + d.me]) out.unshift({ name: 'Saya sendiri', keys: ['P|' + d.me] });
     } else if (L === 'RGM') {
       const own = Object.keys(nodes).filter(k => k.startsWith('B|') && (d.ownBig || []).map(String).includes(nodes[k].name));
-      if (own.length) out.push({ name: 'Area saya', keys: own });
+      if (own.length) out.push({ name: 'Cakupan Anda', keys: own });
       out.push({ name: 'Nasional (pembanding)', keys: ['N'] });
     } else out.push({ name: 'Nasional', keys: ['N'] });
     return out.filter(g => g.keys.every(k => nodes[k]));
@@ -336,14 +336,14 @@ html body #app #view .aksiSub th{color:#6b7a99;font-size:9.5px!important;font-we
   function renderMain(d) {
     const gs = groups(d);
     if (!gs.length) return '<div class="aksiBox"><div class="aksiEmpty">Belum ada data untuk cakupan ini.</div></div>';
-    const kpi = `<div class="aksiBox"><h3>Ringkasan SELLTHRU<em>data s.d. ${E(typeof tgl === 'function' ? tgl(d.cutoff) : d.cutoff)} · time gone ${P(d.run / d.days * 100)}</em></h3>${kpiScore(d)}${gs.map(g => `<div class="aksiGrp">${E(g.name)}</div>${kpiCards(d, g)}`).join('')}</div>`;
-    const g0 = gs.find(g => /Area saya|Tim saya|Cakupan saya|Nasional$/.test(g.name)) || gs[0];
+    const kpi = `<div class="aksiBox"><h3>Ringkasan SELL THRU<em>data s.d. ${E(typeof tgl === 'function' ? tgl(d.cutoff) : d.cutoff)} · time gone ${P(d.run / d.days * 100)}</em></h3>${kpiScore(d)}${gs.map(g => `<div class="aksiGrp">${E(g.name)}</div>${kpiCards(d, g)}`).join('')}</div>`;
+    const g0 = gs.find(g => /Cakupan Anda|Nasional$/.test(g.name)) || gs[0];
     const brands = `<div class="aksiBox aksiBrBox" data-mi="${AKSI_MI}"><h3><span class="aksiTtl">Pencapaian per brand</span><span style="display:flex;gap:8px;align-items:center"><span class="aksiMi"><span data-aksimi="st" class="${AKSI_MI === 'st' ? 'on' : ''}">SELL THRU</span><span data-aksimi="da" class="${AKSI_MI === 'da' ? 'on' : ''}">MOD</span></span><em>${E(g0.name)}</em></span></h3>${brandCards(d, g0)}</div>`;
     return kpi + brands;
   }
 
   /* ---------- A2: dealer (NOO + repeat order) ---------- */
-  const mainGroup = d => { const gs = groups(d); return gs.find(g => /Area saya|Tim saya|Cakupan saya|Nasional$/.test(g.name)) || gs[0]; };
+  const mainGroup = d => { const gs = groups(d); return gs.find(g => /Cakupan Anda|Nasional$/.test(g.name)) || gs[0]; };
   const repOf = (d, keys) => keys.reduce((o, k) => { const r = (d.rep || {})[k]; if (r) { o[0] += r[0]; o[1] += r[1]; } return o; }, [0, 0]);
   const gTxt = (g, dec) => g == null ? '' : ' <small style="display:inline">|</small> <span style="display:inline;white-space:nowrap" class="' + (g >= 0 ? 'aksiUp' : 'aksiRed') + '">' + (g >= 0 ? '▲ +' : '▼ ') + (typeof decimal === 'function' ? decimal(Math.abs(g)) : Math.abs(g).toFixed(1)) + '%</span>';
 
@@ -439,7 +439,7 @@ html body #app #view .aksiSub th{color:#6b7a99;font-size:9.5px!important;font-we
     const today = new Date(), lag = c => { if (!c) return null; const x = new Date(c + 'T00:00:00'); return Math.max(0, Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - x) / 864e5)); };
     const lg = lag(a.stCut), ls = lag(a.soCut);
     const it = (cls, t, v, hint) => `<div class="aksiA ${cls}"><b>${E(t)}: ${v}</b>${hint ? `<span class="aksiWhy">${E(hint)}</span>` : ''}</div>`;
-    return `<div class="aksiBox"><h3>Kesehatan data &amp; operasional<em>Admin · ${E(a.period)}</em></h3><div class="aksiAct">
+    return `<div class="aksiBox"><h3>Kesehatan data &amp; operasional<em>Admin · ${E(window.dsmMonLabel ? dsmMonLabel(a.period) : a.period)}</em></h3><div class="aksiAct">
       ${it(!a.stCut ? 'r' : lg > 2 ? 'a' : 'g', 'Upload SELL THRU', a.stCut ? 's.d. ' + E(typeof tgl === 'function' ? tgl(a.stCut) : a.stCut) + (lg ? ' (' + lg + ' hari lalu)' : ' (terbaru)') : 'belum ada', lg > 2 ? 'Data tertinggal; upload ST terbaru agar angka Beranda tidak basi.' : '')}
       ${it(!a.soCut ? 'a' : ls > 2 ? 'a' : 'g', 'Upload SELL OUT', a.soCut ? 's.d. ' + E(typeof tgl === 'function' ? tgl(a.soCut) : a.soCut) + (ls ? ' (' + ls + ' hari lalu)' : ' (terbaru)') : 'belum ada', !a.soCut || ls > 2 ? 'SO belum lengkap, kartu % SO/ST bisa kosong.' : '')}
       ${it(a.review > 0 ? 'a' : 'g', 'Antrean Perlu Ditinjau (Koreksi)', N(a.review) + ' baris', a.review > 0 ? 'Tinjau di menu Koreksi sebelum periode dikunci.' : '')}
@@ -574,7 +574,7 @@ html body #app #view .aksiSub th{color:#6b7a99;font-size:9.5px!important;font-we
   }
 
   function hideOldSummary(wrap) {
-    const secs = [...wrap.querySelectorAll(':scope > .v6xsec')].filter(e => e.textContent.trim().toUpperCase() === 'RINGKASAN SELLTHRU');
+    const secs = [...wrap.querySelectorAll(':scope > .v6xsec')].filter(e => e.textContent.trim().toUpperCase() === 'RINGKASAN SELL THRU');
     let last = null;
     secs.forEach(sec => { sec.classList.add('aksiOldHide'); const bx = sec.nextElementSibling; if (bx && bx.querySelector('.v6xsummary')) { bx.classList.add('aksiOldHide'); last = bx; } else last = sec; });
     return last;
