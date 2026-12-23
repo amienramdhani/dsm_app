@@ -4,18 +4,19 @@
 const KSM_NAMA = ['QTY' => 'SELL THRU', 'DA' => 'MOD', 'MOD' => 'MOD', 'NOO' => 'NOO', 'IDDLE' => 'DEALER IDDLE', 'OMZET' => 'OMZET', 'RECOVERY' => 'DEALER RECOVERY', 'REACTIVATION' => 'DEALER REACTIVATION', 'ACTIVATION' => 'DEALER ACTIVATION', 'RETENTION' => 'DEALER RETENTION'];
 const KSM_URUT = ['SELL THRU' => 0, 'MOD' => 1, 'NOO' => 2, 'DEALER RECOVERY' => 3, 'DEALER IDDLE' => 4, 'OMZET' => 5, 'DEALER RETENTION' => 6, 'DEALER REACTIVATION' => 7, 'DEALER ACTIVATION' => 8];
 
-/** Nama kolom indikator dalam satu kelompok: nama umum; indikator khusus yang kembar metriknya memakai labelnya sendiri. */
+/** Nama kolom satu indikator. Indikator khusus (punya INDIKATOR_ID atau filter TYPE) memakai labelnya, mis. KEY MODEL, MOD-Q MEGAPAD; lainnya nama umum. */
+function ksmName_(array $i, string $brand): string {
+    $n = KSM_NAMA[$i['metric']] ?? js_upper((string) $i['metric']);
+    if (!truthy($i['indicator'] ?? '') && !($i['types'] ?? [])) return $n;
+    $l = trim(preg_replace('/\s+/', ' ', preg_replace('/(?<![A-Z0-9])' . preg_quote($brand, '/') . '(?![A-Z0-9])/', ' ', js_upper(js_str($i['label'] ?? '')))));
+    $umum = array_merge(array_values(KSM_NAMA), array_keys(KSM_NAMA), ['ST', 'DEALER AKTIF']);
+    return $l === '' || in_array($l, $umum, true) ? $n : $l;
+}
+/** Nama tiap indikator dalam satu kelompok, dijamin tidak kembar. */
 function ksmNames_(array $inds, string $brand): array {
     $out = []; $used = [];
     usort($inds, fn($a, $b) => (int) (truthy($a['indicator'] ?? '')) - (int) (truthy($b['indicator'] ?? '')));
-    foreach ($inds as $i) {
-        $n = KSM_NAMA[$i['metric']] ?? js_upper((string) $i['metric']);
-        if (isset($used[$n])) {
-            $l = trim(preg_replace('/\s+/', ' ', str_replace($brand, '', js_upper(js_str($i['label'] ?? '')))));
-            $n = $l !== '' && !isset($used[$l]) ? $l : $n . ' ' . js_upper(js_or($i['indicator'] ?? null, (string) (count($used) + 1)));
-        }
-        $used[$n] = 1; $out[] = [$n, $i];
-    }
+    foreach ($inds as $i) { $n = ksmName_($i, $brand); if (isset($used[$n])) $n .= ' ' . js_upper(js_or($i['indicator'] ?? null, (string) (count($used) + 1))); $used[$n] = 1; $out[] = [$n, $i]; }
     return $out;
 }
 /** Tanda aturan indikator, untuk tahu apakah indikator Sales dan ASM memang sama. */
@@ -29,7 +30,9 @@ function ksmRow_(array $db, string $period, string $name, array $ids, string $bi
             $b = kpiExportGroupBrand_($g); if (isset($seen[$b])) $b = js_upper((string) $g['name']); $seen[$b] = 1;
             $row['s'][$lv][$b] = $g['score'];
             foreach (ksmNames_($g['indicators'], $b) as [$n, $i]) {
-                $sg = ksmSig_($i); if ($lv && isset($sig[$b][$n]) && $sig[$b][$n] !== $sg) $n .= ' ASM';
+                $sg = ksmSig_($i);
+                // Indikator ASM yang aturannya sama dengan milik Sales memakai kolom yang sama walau labelnya berbeda. Nama sama tetapi angkanya berbeda = kolom sendiri.
+                if ($lv) { $same = array_search($sg, $sig[$b] ?? [], true); $o = $row['c'][$b][$n] ?? null; if ($same !== false) $n = (string) $same; elseif ($o && ($o['t'] != (float) $i['target'] || $o['a'] != $i['actual'])) $n .= ' ASM'; }
                 $sig[$b][$n] = $sg; $c = $row['c'][$b][$n] ?? ['t' => (float) $i['target'], 'a' => $i['actual'], 'w' => [null, null], 'm' => [0, 0], 'cap' => [120, 120]];
                 $c['w'][$lv] = (float) $i['weight']; $c['m'][$lv] = (float) ($i['min'] ?? 0); $c['cap'][$lv] = (float) js_or($i['cap'] ?? null, 120);
                 $row['c'][$b][$n] = $c;

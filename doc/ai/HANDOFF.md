@@ -994,3 +994,5 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - 23 Des 10.28: user bilang baris KPI SALES di Perbandingan KPI ASM kurang rapi (angka MOD/RECOVERY tidak sejajar). Mockup: doc/mockup/2026-12-23/dsm-asm-kpi-sales-v4.html (baris judul kecil INDIKATOR KPI SALES, angka lurus dengan kolom). BELUM dikodekan, tunggu 'gas'.
 - 23 Des 10.30: user tidak suka judul kecil di antara RIVENJER dan ARHMAN. Mockup v5: doc/mockup/2026-12-23/dsm-asm-kpi-sales-v5.html (KPI SALES dengan indikator sama = urutan biasa + tanda; kuning di bawah hanya yang indikatornya berbeda). BELUM dikodekan, tunggu 'gas'.
 - 23 Des 10.31: 'gas' untuk mockup v5 → SELESAI dikodekan. Belum dikirim ke Amien (hitung dari 69903a9).
+- PATOKAN: Update 23 Des 10.33 sudah dikirim ke Amien (3 file, s.d. commit fa5c30d). Kiriman berikutnya dihitung dari fa5c30d.
+- 23 Des 10.48: perbaikan MOD ASM kembar di Summary KPI (lib/api_kpi_summary.php). Belum dikirim ke Amien (hitung dari fa5c30d).

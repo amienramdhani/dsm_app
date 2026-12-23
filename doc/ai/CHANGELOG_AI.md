@@ -6,6 +6,9 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-23 · Summary KPI: indikator kembar "MOD ASM"
+- `lib/api_kpi_summary.php`: indikator khusus (INDIKATOR_ID / filter TYPE) dinamai dari labelnya, dan indikator ASM yang aturannya sama dengan Sales memakai kolom yang sama. Sebelumnya MOD-Q MEGAPAD di set ASM terbaca MOD, bentrok dengan MOD biasa, lalu muncul sebagai MOD ASM. Hitungan tidak berubah. Diuji dengan 4 susunan buatan dan lab.
+
 ## 2026-12-23 · Baris KPI SALES sejajar kolom (mockup dsm-asm-kpi-sales-v5)
 - Perbandingan KPI ASM: hanya ASM yang indikatornya berbeda dari tabel yang turun ke bagian kuning, dengan baris judul INDIKATOR KPI SALES per susunan (`kpiSpBlock`); angka lurus dengan TARGET/AKTUAL/% CAPAI/POIN. KPI SALES dengan indikator sama tetap di urutan biasa dengan tanda. Ringkasan dan HP memakai aturan warna yang sama (`kpiSpDiff`). Hitungan tidak berubah.
 - `assets/dsm.js`, `assets/kpi_tabel.css`, `panduan-content.js`. Uji lab desktop & HP.
