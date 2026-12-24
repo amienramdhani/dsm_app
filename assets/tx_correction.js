@@ -24,7 +24,6 @@ const css=`
 .txcWhy{display:block;color:#b24259;font-size:10.5px;font-weight:700;margin-top:3px}
 .txcPager{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:12px;color:#51647d;font-weight:700}
 .txcMsg{border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700}.txcMsg.ok{background:#e8f7f0;color:#0e7a52;border:1px solid #bfe7d4}.txcMsg.bad{background:#fdecef;color:#b24259;border:1px solid #f4c6cf}.txcMsg.warn{background:#fff6e5;color:#8a5a00;border:1px solid #f1d9a5}
-.txcOrph{border:1px solid #f1d9a5;background:#fffaf0;border-radius:14px;padding:10px 12px}.txcOrph h4{margin:0 0 6px;font-size:12.5px;color:#8a5a00}.txcOrph .o{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px dashed #f1d9a5;font-size:12px}.txcOrph .o:first-of-type{border-top:0}
 .txcOv{position:fixed;inset:0;background:rgba(15,25,40,.45);display:flex;align-items:center;justify-content:center;z-index:9000;padding:14px}
 .txcModal{background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(20,40,80,.3);width:min(720px,100%);max-height:92vh;overflow:auto;padding:18px}
 .txcModal h3{margin:0 0 4px;font-size:16px}.txcModal .sub{color:#7c8899;font-size:11.5px;font-weight:600;margin-bottom:12px}
@@ -64,7 +63,7 @@ function refresh(){return S.tab==='SEARCH'?(S.date||S.q.trim().length>=3?search(
 function watch(){clearTimeout(waitT);waitT=setTimeout(async()=>{if(!root())return;let p=null;try{p=await rpc('apiPublishStatus',TOKEN)}catch(e){return watch()}
  if(p.status==='err'){toast('bad','Koreksi belum diproses','Publikasi gagal, koreksinya tetap tersimpan dan dicoba lagi otomatis.');return}
  if(p.status==='run'||(p.queue||[]).length)return watch();
- await refresh();if(root())toast('ok','Selesai diproses',NOW)},5000)}
+ await refresh();try{S.boot.orphans=(await rpc('apiTxCorrBoot',TOKEN)).orphans;renderOrph()}catch(e){}if(root())toast('ok','Selesai diproses',NOW)},5000)}
 const money=n=>'Rp '+N(n);
 
 function shell(){
@@ -103,11 +102,38 @@ function coFill(){[['txcCo','companies','company','Semua badan usaha','Ketik bad
  s.innerHTML=`<option value="">${all}</option>`+[...l].sort().map(x=>`<option value="${E(x)}"${x===S[f]?' selected':''}>${E(x)}</option>`).join('');if(window.dsmSearchable)window.dsmSearchable(s,ph);});}
 function diffMount(){const b=document.getElementById('txcList');if(!b)return;if(window.dsmRegionDiff)window.dsmRegionDiff.mount(b,S.period);else b.innerHTML='<div class="txcMsg bad">Modul Beda Region belum termuat. Muat ulang halaman.</div>';}
 function showMsg(){const m=document.getElementById('txcMsg');if(!m)return;m.innerHTML=S.msg?`<div class="txcMsg ${E(S.msg.t)}">${E(S.msg.m)}</div>`:''}
+/* Koreksi lepas: satu baris, isi dibuka bila perlu. Disembunyikan per perangkat; muncul lagi bila ada koreksi lepas lain. */
+const HK='dsmTxcLepasSembunyi',O={open:false,sel:new Set()};
+const hidden=()=>{try{return JSON.parse(localStorage.getItem(HK)||'[]')}catch(e){return O.hid||[]}};
+const setHidden=l=>{O.hid=l;try{localStorage.setItem(HK,JSON.stringify(l))}catch(e){}};
 function renderOrph(){
- const box=document.getElementById('txcOrph');if(!box)return;const o=S.boot?.orphans||[];
- if(!o.length){box.innerHTML='';return}
- box.innerHTML=`<div class="txcOrph"><h4>${o.length} koreksi tidak menempel ke transaksi mana pun dan tidak diterapkan</h4>${o.map(x=>`<div class="o"><span><b>${E(x.period)}</b> · ${E(x.ref.replace(/^[LC]\|/,'').replace(/\|/g,' · ')).slice(0,90)}<br><small>${E(x.why)} · ke ${whoLine(x.to)} · ${E(x.reason)}</small></span><button type="button" class="txcBtn warn" data-revoke="${x.id}">Cabut</button></div>`).join('')}</div>`;
- box.querySelectorAll('[data-revoke]').forEach(b=>b.onclick=()=>revokeDialog(Number(b.dataset.revoke)));
+ const box=document.getElementById('txcOrph');if(!box)return;const o=S.boot?.orphans||[],n=o.length;
+ O.sel.forEach(id=>{if(!o.some(x=>x.id===id))O.sel.delete(id)});
+ if(!n){box.innerHTML='';return}
+ const h=hidden();
+ if(o.every(x=>h.includes(x.id))){box.innerHTML=`<div class="txoHid">${N(n)} koreksi lepas disembunyikan · <a data-o="show" role="button" tabindex="0">TAMPILKAN</a></div>`;}
+ else{
+  const ml=window.dsmMonLabel||(x=>x),dl=d=>d?(window.dsmDateLabel?dsmDateLabel(d):d):'—',per=[...new Set(o.map(x=>x.period))].sort().map(ml).join(', '),k=O.sel.size,dash='<span class="muted">—</span>';
+  box.innerHTML=`<div class="txo"><div class="txoH"><span class="txoX"><b>${N(n)} KOREKSI LEPAS</b>${E(per)} · ${o.every(x=>x.why==='Baris tidak ada di data ST')?'transaksinya tidak ditemukan di data ST':'transaksinya berubah atau tidak ditemukan'}, jadi tidak diterapkan</span><button type="button" class="txoB" data-o="open" aria-expanded="${O.open}">${O.open?'TUTUP ▴':'LIHAT ▾'}</button><button type="button" class="txoB" data-o="hide">SEMBUNYIKAN</button></div>${O.open?`<div class="txoL"><table class="txoT"><thead><tr><th class="c"><input type="checkbox" class="txcCk" id="txoAll"${k===n?' checked':''} aria-label="Pilih semua koreksi lepas"></th><th>TANGGAL</th><th>BADAN USAHA</th><th>KODE DEALER</th><th>DOKUMEN</th><th>SKU</th><th class="r">UNIT / OMZET</th><th>DIKOREKSI KE</th><th>ALASAN</th><th></th></tr></thead><tbody>${o.map(x=>`<tr><td class="c"><input type="checkbox" class="txcCk" data-oi="${x.id}"${O.sel.has(x.id)?' checked':''} aria-label="Pilih koreksi"></td><td data-l="TANGGAL">${E(dl(x.date))}</td><td data-l="BADAN USAHA">${E(x.company)||dash}</td><td data-l="KODE DEALER">${E(x.dealer)||dash}${x.dealerNama?`<small>${E(x.dealerNama)}</small>`:''}</td><td data-l="DOKUMEN">${E(x.doc)||dash}${x.sub?`<small>${E(x.sub)}</small>`:''}</td><td data-l="SKU">${E(x.sku)||dash}</td><td class="r" data-l="UNIT / OMZET">${N(x.qty)}<small>${money(x.amount)}</small></td><td data-l="DIKOREKSI KE">${who(x.to)}</td><td data-l="ALASAN">${E(x.reason)}${x.why!=='Baris tidak ada di data ST'?`<small>${E(x.why)}</small>`:''}</td><td class="x"><button type="button" class="txoB" data-os="${x.id}">CARI</button></td></tr>`).join('')}</tbody></table></div><div class="txoF"><span>${k?N(k)+' dipilih':'Pilih koreksi yang mau dicabut'}</span><button type="button" class="txoB d" data-o="drop"${k?'':' disabled'}>CABUT ${k?N(k)+' ':''}TERPILIH</button></div>`:''}</div>`;
+ }
+ const keep=f=>{const y=window.scrollY,l=box.querySelector('.txoL'),t=l?l.scrollTop:0;f();renderOrph();const m=box.querySelector('.txoL');if(m)m.scrollTop=t;window.scrollTo(0,y)};
+ box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const a=b.dataset.o;a==='drop'?dropDialog():keep(()=>{if(a==='open')O.open=!O.open;else setHidden(a==='hide'?o.map(x=>x.id):[])})});
+ box.querySelectorAll('[data-oi]').forEach(c=>c.onchange=()=>keep(()=>{const id=Number(c.dataset.oi);c.checked?O.sel.add(id):O.sel.delete(id)}));
+ const al=box.querySelector('#txoAll');if(al){al.indeterminate=O.sel.size>0&&O.sel.size<n;al.onchange=()=>keep(()=>{o.forEach(x=>al.checked?O.sel.add(x.id):O.sel.delete(x.id))})}
+ box.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{const x=o.find(z=>z.id===Number(b.dataset.os));
+  Object.assign(S,{tab:'SEARCH',period:x.period,region:'',company:'',brand:'',date:'',q:x.doc,page:1,items:[],data:null});S.sel.clear();shell();search().then(()=>{const l=document.querySelector('.txcTools');if(l&&l.getBoundingClientRect().bottom>window.innerHeight-160)l.scrollIntoView({block:'center'})})});
+}
+function dropDialog(){
+ const ids=[...O.sel],n=ids.length;if(!n)return;
+ const o=overlay(`<h3>Cabut ${N(n)} koreksi lepas</h3><div class="sub">Koreksi ini memang tidak sedang diterapkan, jadi angka tidak berubah. Riwayatnya tetap tersimpan.</div><div class="txcForm"><label for="txoWhy">Alasan (min. 5 karakter)</label><textarea id="txoWhy"></textarea><div id="txcErr"></div></div><div class="txcAct"><button type="button" class="txcBtn ghost" id="txcCancel">Batal</button><button type="button" class="txcBtn" id="txoGo">Cabut ${N(n)} koreksi</button></div>`);
+ o.querySelector('#txcCancel').onclick=closeModal;
+ o.querySelector('#txoGo').onclick=async()=>{
+  const why=o.querySelector('#txoWhy').value.trim(),err=o.querySelector('#txcErr'),btn=o.querySelector('#txoGo');
+  if(why.length<5){err.innerHTML='<div class="txcMsg bad">Isi alasan minimal 5 karakter.</div>';return}
+  S.saving=true;btn.disabled=true;btn.textContent='Menyimpan…';
+  try{const r=await rpc('apiTxCorrDrop',TOKEN,ids,why);S.saving=false;closeModal();O.sel.clear();S.boot.orphans=S.boot.orphans.filter(x=>!ids.includes(x.id));renderOrph();toast('ok',N(r.dropped)+' koreksi lepas dicabut','Angka tidak berubah.');}
+  catch(e){S.saving=false;btn.disabled=false;btn.textContent=`Cabut ${N(n)} koreksi`;err.innerHTML=`<div class="txcMsg bad">${E(e.message||String(e))}</div>`}
+ };
 }
 function rowHtml(it,i){
  return `<tr data-i="${i}" class="${S.sel.has(it.key)?'sel':''}"><td data-l="Pilih" class="ckc"><input type="checkbox" class="txcCk" data-ck="${E(it.key)}"${S.sel.has(it.key)?' checked':''} aria-label="Pilih transaksi"></td><td data-l="Tanggal">${E(window.dsmDateLabel?dsmDateLabel(it.date):it.date)}</td>

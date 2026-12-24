@@ -137,3 +137,42 @@ html body #app #main#main .txcTools .txcDt .dmp{width:100%!important;min-width:0
 @media(max-width:760px){html body #app #main#main .txcTools:not([style*="none"]) .txcDt{width:100%!important;order:1}html body #app #main#main .txcTools .ss{order:0}html body #app #main#main .txcTools .ss:has(#txcSize){grid-column:auto!important;order:2}html body #app #main#main .txcTools #txcQ{order:3}html body #app #main#main .txcTools #txcGo{order:4}html body #app #main#main .txcTools:has(#txcGo) .txcDt{grid-column:1/-1}}
 /* HP: bar koreksi di atas menu bawah, tombol AI disembunyikan selama ada pilihan */
 @media(max-width:760px){html body #app #main#main .txcBulk{bottom:86px!important}html body:has(#txcBulk) #dsmAiFab{display:none!important}}
+/* Koreksi lepas (mockup 2026-12-24/dsm-koreksi-lepas-v1.html) */
+html body #app #main#main .txo{background:#FFFAF0;border:1px solid #F1D9A5;border-left:4px solid #D98A00;border-radius:8px;overflow:hidden}
+html body #app #main#main .txoH{display:flex;align-items:center;gap:10px;padding:7px 10px}
+html body #app #main#main .txoX{flex:1;min-width:0;font-size:11.5px;color:#5E4A1C}
+html body #app #main#main .txoX b{color:#8A5A00;margin-right:6px}
+html body #app #main#main .txoB{height:32px!important;min-height:0!important;border:1px solid #C9D4E0!important;background:#fff!important;color:#10394E!important;border-radius:6px!important;padding:0 12px!important;font:700 10.5px Inter,system-ui,sans-serif!important;box-shadow:none!important;cursor:pointer;white-space:nowrap}
+html body #app #main#main .txoB.d{color:#B3261E!important;border-color:#E7B4B0!important}
+html body #app #main#main .txoB:disabled{opacity:.45;cursor:not-allowed}
+html body #app #main#main .txoL{border-top:1px solid #F1D9A5;background:#fff;max-height:min(420px,50vh);overflow:auto}
+html body #app #main#main .txoT{width:100%!important;border-collapse:collapse!important;min-width:0!important;background:#fff}
+html body #app #main#main .txoT.txoT thead tr th{position:sticky!important;top:0!important;z-index:2;background:#E6EBF1!important;color:#15303F!important;font-size:10px!important;font-weight:700!important;text-align:left!important;padding:7px 8px!important;white-space:nowrap}
+html body #app #main#main .txoT.txoT tbody tr td{padding:5px 8px!important;border-top:1px solid #E8EDF3!important;border-bottom:0!important;vertical-align:middle!important;font-size:11px!important;font-weight:400!important;text-align:left!important;background:#fff!important;position:static!important}
+html body #app #main#main .txoT.txoT :is(thead,tbody) tr :is(th,td).r{text-align:right!important;font-variant-numeric:tabular-nums}
+html body #app #main#main .txoT.txoT tr :is(th,td).c{width:36px!important;min-width:36px!important;max-width:36px!important;text-align:center!important}
+html body #app #main#main .txoT.txoT tbody tr td small{display:block!important;color:#7b889a!important;font-size:9.5px!important;font-weight:400!important;text-align:inherit!important;margin:0!important;padding:0!important;width:auto!important;line-height:1.35!important}
+html body #app #main#main .txoT .txcCk{width:16px!important;height:16px!important}
+html body #app #main#main .txoT .txoB{height:26px!important;padding:0 9px!important;font-size:10px!important}
+html body #app #main#main .txoF{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid #D3E0EC;background:#F7FAFD;font-size:11px;color:#48606F}
+html body #app #main#main .txoF span{flex:1}
+html body #app #main#main .txoHid{font-size:11px;color:#48606F}
+html body #app #main#main .txoHid a{color:#0B5CAD;cursor:pointer;text-decoration:underline;font-weight:700}
+@media(max-width:760px){
+html body #app #main#main .txoH,html body #app #main#main .txoF{flex-wrap:wrap}
+html body #app #main#main :is(.txoX,.txoF span){flex:1 1 100%}
+html body #app #main#main :is(.txoH,.txoF) .txoB{flex:1}
+html body #app #main#main .txoL{max-height:60vh}
+html body #app #main#main .txoT,html body #app #main#main .txoT tbody{display:block!important}
+html body #app #main#main .txoT.txoT thead{display:none!important}
+html body #app #main#main .txoT.txoT tbody tr{display:grid!important;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);gap:6px 8px;padding:9px 10px;border-top:1px solid #E8EDF3}
+html body #app #main#main .txoT.txoT tbody tr td{display:block!important;border:0!important;padding:0!important;text-align:left!important;width:auto!important;min-width:0!important;overflow-wrap:anywhere}
+html body #app #main#main .txoT.txoT tbody tr td.c{grid-row:1/span 5;grid-column:1;width:28px!important;min-width:0!important}
+html body #app #main#main .txoT.txoT tbody tr td::before{content:attr(data-l);display:block;font-size:9px;font-weight:700;color:#7b889a}
+html body #app #main#main .txoT.txoT tbody tr td:is(.c,.x)::before{display:none}
+html body #app #main#main .txoT.txoT tbody tr td.x{grid-column:2/4}
+html body #app #main#main .txoT .txcCk{width:20px!important;height:20px!important}
+html body #app #main#main .txoT .txoB{width:100%;height:32px!important}
+}
+@media(max-width:760px){html body #app #main#main .txoT.txoT tbody tr td.r{text-align:left!important}html body #app #main#main .txoT.txoT tbody tr td{box-shadow:none!important}html body #app #main#main .txoT.txoT tbody tr td .txoB{display:flex!important;align-items:center;justify-content:center!important;text-align:center!important}}
+@media(min-width:761px){html body #app #main#main .txoT.txoT thead tr th.r.r{text-align:right!important;padding-right:8px!important}html body #app #main#main .txoT.txoT thead tr th.r.r *{margin-right:0!important}}

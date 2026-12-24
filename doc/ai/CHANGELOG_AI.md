@@ -6,6 +6,14 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-24 · Program: SALIN FOTO, KOLOM, TOTAL ikut filter
+- assets/program.js: fotoModel/fotoCanvas/salinFoto (gambar dari hTable/sTable yang sama dengan layar; ClipboardItem dengan cadangan unduh PNG), kolBtn + HID (localStorage dsmPrgKolom), totOf/rwSum (TOTAL dihitung dari dealer yang tampil; tanpa filter tetap angka server). assets/searchable.js (versi), panduan-content.js.
+
+## 2026-12-24 · Koreksi: KOREKSI LEPAS dirapikan
+- Kotak kuning jadi satu baris (LIHAT / SEMBUNYIKAN per perangkat, muncul lagi bila ada id baru), isi berupa tabel, CARI per dokumen, CABUT massal.
+- lib/api_txcorr.php: apiTxCorrDrop (hanya koreksi yang memang lepas, tanpa publikasi ulang karena angka tidak berubah), txcRefInfo_. api.php: RPC didaftarkan (tulis).
+- assets/tx_correction.js, assets/konsisten.css, assets/searchable.js (versi), panduan-content.js.
+
 ## 2026-12-24 · Koreksi: SALES DI FILE ST | SALES MAINTAIN | SALES EFEKTIF
 - lib/api_txcorr.php: txcOwner_ (pemegang per dealer, brand, tanggal), txcPending_ (koreksi tersimpan tetapi belum dipublikasi), txcOutAll_; cari nama juga mencocokkan Sales maintain; tab SUDAH DIKOREKSI ikut menampilkan yang menunggu; simpan mengembalikan queued.
 - Perbaikan: JADIKAN SALES MAINTAIN dulu memakai nik file ST untuk transaksi "Sales ST berbeda", sekarang pemegang sebenarnya.

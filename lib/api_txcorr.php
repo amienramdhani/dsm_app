@@ -72,15 +72,20 @@ function txcCandidates_(array $db, array $u): array {
 }
 function txcPeriods_(array $db): array { $k = array_map('strval', array_keys($db['raw'] ?? [])); rsort($k, SORT_STRING); return $k; }
 
+/** Isi baris dari catatan koreksi (tx_ref + fp), untuk koreksi lepas yang barisnya tidak ada lagi. */
+function txcRefInfo_(string $ref, string $fp, array $meta): array {
+    $r = explode('|', $ref); $f = explode('|', $fp); $c = $r[0] === 'C'; $code = $c ? ($r[5] ?? '') : ''; $cu = $meta['customers'][$code] ?? null;
+    return ['company' => $r[1] ?? '', 'doc' => $r[2] ?? '', 'sub' => $c ? (($r[3] ?? '') !== '' ? 'SJ ' . $r[3] : '') : 'baris ' . ($r[3] ?? ''), 'dealer' => $code, 'dealerNama' => $cu ? text_($cu['nama'] ?? '') : '', 'date' => $f[0] ?? '', 'sku' => $f[1] ?? '', 'qty' => (float) ($f[2] ?? 0), 'amount' => (float) ($f[3] ?? 0)];
+}
 function apiTxCorrBoot($token) {
     $db = snapshot_(); $u = adminGuard_($token, $db); $meta = $db['meta']; $periods = txcPeriods_($db); $cur = jkt_date('Y-m');
     $orph = json_decode((string) prop_get_('TXC_ORPHANS'), true); $orph = is_array($orph) ? $orph : []; $out = [];
     if ($orph) {
         txcSchema_(); $ids = array_values(array_unique(array_map(fn($o) => (int) $o['id'], $orph))); $ph = implode(',', array_fill(0, count($ids), '?'));
-        $q = db_()->prepare('SELECT id, tx_ref, period, raw_nik, new_nik, reason, created_at FROM dsm_txcorr WHERE active = 1 AND id IN (' . $ph . ')'); $q->execute($ids); $rows = []; foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) $rows[(int) $r['id']] = $r;
+        $q = db_()->prepare('SELECT id, tx_ref, fp, period, raw_nik, new_nik, reason, created_at FROM dsm_txcorr WHERE active = 1 AND id IN (' . $ph . ')'); $q->execute($ids); $rows = []; foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) $rows[(int) $r['id']] = $r;
         $why = ['FINGERPRINT' => 'Baris berubah sejak dikoreksi', 'NIK_TIDAK_AKTIF' => 'Sales tujuan tidak ada lagi', 'TIDAK_DITEMUKAN' => 'Baris tidak ada di data ST'];
         $sc0 = txcScope_($db, $u);
-        foreach ($orph as $o) { $r = $rows[(int) $o['id']] ?? null; if (!$r) continue; if ($sc0 !== null && !isset($sc0[(string) $r['new_nik']])) continue; $out[] = ['id' => (int) $r['id'], 'period' => $r['period'], 'ref' => $r['tx_ref'], 'to' => txcPerson_($meta, $r['new_nik']), 'reason' => $r['reason'], 'at' => $r['created_at'], 'why' => $why[$o['why']] ?? $o['why']]; }
+        foreach ($orph as $o) { $r = $rows[(int) $o['id']] ?? null; if (!$r) continue; if ($sc0 !== null && !isset($sc0[(string) $r['new_nik']])) continue; $out[] = ['id' => (int) $r['id'], 'period' => $r['period'], 'ref' => $r['tx_ref'], 'to' => txcPerson_($meta, $r['new_nik']), 'reason' => $r['reason'], 'at' => $r['created_at'], 'why' => $why[$o['why']] ?? $o['why']] + txcRefInfo_((string) $r['tx_ref'], (string) $r['fp'], $meta); }
     }
     txAttrSchema_(); $cos = []; foreach (db_()->query("SELECT DISTINCT period, company FROM dsm_attr WHERE company <> '' ORDER BY company")->fetchAll(PDO::FETCH_ASSOC) as $r) $cos[(string) $r['period']][] = (string) $r['company'];
     $brs = []; foreach (db_()->query("SELECT DISTINCT period, brand FROM dsm_attr WHERE brand <> '' ORDER BY brand")->fetchAll(PDO::FETCH_ASSOC) as $r) $brs[(string) $r['period']][] = (string) $r['brand'];
@@ -315,5 +320,21 @@ function apiTxCorrRevoke($token, $id, $reason = null) {
         try { $queued = txcRepublish_($db, $u, $r['period'], 'CABUT_KOREKSI #' . $id . ' · ' . $reason, $undo); } catch (Throwable $e) { throw $e; }
         audit_($u['nik'], 'TX_CORRECTION_REVOKE', '#' . $id . ' ' . $r['tx_ref'] . ' · ' . $reason);
         return ['ok' => true, 'queued' => $queued, 'id' => $id];
+    });
+}
+
+/** Cabut banyak koreksi lepas sekaligus. Koreksi lepas tidak sedang diterapkan, jadi angka tidak berubah dan tidak perlu publikasi ulang. */
+function apiTxCorrDrop($token, $ids, $reason = null) {
+    $reason = text_($reason); if (mb_strlen($reason) < 5) fail_('Isi alasan pencabutan minimal 5 karakter.');
+    if (is_string($ids)) $ids = json_decode($ids, true); $ids = is_array($ids) ? array_values(array_unique(array_filter(array_map('intval', $ids)))) : [];
+    if (!$ids) fail_('Pilih minimal satu koreksi.'); if (count($ids) > 200) fail_('Maksimal 200 koreksi per proses.');
+    return with_lock_(function () use ($token, $ids, $reason) {
+        $db = snapshot_(); $u = adminGuard_($token, $db); txcSchema_(); txAttrSchema_(); $pdo = db_(); $in = implode(',', $ids);
+        if (array_diff($ids, txcOrphanIds_()) || (int) $pdo->query("SELECT COUNT(*) FROM dsm_attr WHERE corr_id IN ($in)")->fetchColumn() > 0) fail_('Ada koreksi yang sekarang sudah terpasang di transaksinya. Muat ulang halaman, lalu cabut dari tab SUDAH DIKOREKSI.');
+        $rows = $pdo->query("SELECT id, tx_ref, period, new_nik FROM dsm_txcorr WHERE active = 1 AND id IN ($in)")->fetchAll(PDO::FETCH_ASSOC); if (!$rows) fail_('Koreksi tidak ditemukan atau sudah dicabut.');
+        foreach ($rows as $r) { assertPeriodOpen_($r['period']); if (!dbaCanManageNik_($u, $db, (string) $r['new_nik'])) fail_('Ada koreksi di luar kewenangan Admin.'); }
+        $pdo->prepare("UPDATE dsm_txcorr SET active = 0, revoked_by = ?, revoked_at = ?, revoke_reason = ? WHERE active = 1 AND id IN ($in)")->execute([$u['nik'], iso_now(), mb_substr($reason, 0, 500)]);
+        audit_($u['nik'], 'TX_CORRECTION_DROP', count($rows) . ' koreksi lepas · ' . implode(' ; ', array_map(fn($r) => '#' . $r['id'] . ' ' . $r['tx_ref'], array_slice($rows, 0, 40))) . ' · ' . $reason);
+        return ['ok' => true, 'dropped' => count($rows)];
     });
 }
