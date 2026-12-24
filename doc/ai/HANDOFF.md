@@ -2,6 +2,15 @@
 
 Last updated: 2026-10-20
 
+## SELESAI · Koreksi: tiga sales (24 Des 2026)
+Mockup: doc/mockup/2026-12-24/dsm-koreksi-tiga-sales-v1.html. Sudah dikoding, diuji di lab, belum di data asli.
+- Sales maintain dihitung saat dibaca (txcOwner_), publikasi dan dsm_attr tidak diubah. Transaksi sebelum tanggal mulai pencatatan per brand tanpa pemegang tersimpan = Belum tercatat.
+- Kolom SALES DI FILE ST | SALES MAINTAIN | SALES EFEKTIF + label asal. SALES MAINTAIN per dealer, per brand, per tanggal transaksi (permintaan user).
+- Tombol menyebut nama tujuan + jumlah berubah, dikunci bila tidak ada yang berubah; pesan hasil tampil di layar; tanda MENUNGGU DIPROSES sampai antrean selesai.
+- BUG (terlihat di lab): marker ST_BERBEDA menyimpan owner_nik = nik file ST, bukan pemegang dealer (txOwnerInfo_). Akibatnya JADIKAN SALES MAINTAIN melewati transaksi itu.
+- Teks "Semua halaman sudah memakai Sales efektif yang baru" muncul sebelum antrean selesai, harus diganti.
+- Usulan terpisah, belum di mockup: pilih semua hasil cari di atas 50.
+
 ## Repository
 
 Development repository:
@@ -1015,3 +1024,4 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - 24 Des 09.02: user minta kolom + dropdown filter BADAN USAHA di menu Koreksi. Mockup: doc/mockup/2026-12-24/dsm-koreksi-badan-usaha-v1.html. BELUM dikodekan, tunggu "gas". Berkas: assets/tx_correction.js, assets/konsisten.css (kartu HP), lib/api_txcorr.php (filter + cari company).
 - 24 Des: dicek, koreksi transaksi menempel lagi setelah upload ulang (diuji di lab: urutan diacak, nama sales berubah, baris ditambah). LEPAS bila qty/omzet/tanggal/SKU berubah, atau ID_BARIS dulu kosong lalu sekarang terisi (atau sebaliknya), karena kunci txKeys_ beda (C| vs L|). 7 koreksi September yang yatim tersimpan dengan kunci C| (tanpa ID_BARIS), jadi diduga ini penyebabnya. Usulan: pencocokan cadangan bila tepat satu baris cocok. BELUM dikerjakan, tunggu keputusan user.
 - 24 Des: Koreksi badan usaha + pencocokan cadangan SELESAI dikodekan, belum dikirim ke Amien (hitung dari 00faccc). Cek setelah publikasi: 7 koreksi September di kotak kuning harus hilang bila dugaan ID_BARIS benar.
+- PATOKAN: Update 24 Des 09.30 sudah dikirim ke Amien (6 file, s.d. commit 2866558). Kiriman berikutnya dihitung dari 2866558. Menunggu cek user: kotak kuning 7 koreksi September setelah data diproses ulang.

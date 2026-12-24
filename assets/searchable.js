@@ -29,7 +29,7 @@ function dsmSearchable(sel,placeholder){
    .then(()=>load('assets/portfolio_transfer.js?v=20261207a','dsmPortfolioTransferJs'))
    .then(()=>load('assets/dealer_transfer_direct.js?v=20261223a','dsmDealerTransferDirectJs'))
    .then(()=>load('assets/transfer_ui_hotfix.js?v=20261020a','dsmTransferUiHotfixJs'))
-   .then(()=>load('assets/tx_correction.js?v=20261224c','dsmTxCorrectionJs'))
+   .then(()=>load('assets/tx_correction.js?v=20261224d','dsmTxCorrectionJs'))
    .then(()=>load('assets/region_diff.js?v=20261223a','dsmRegionDiffJs'))
    .then(()=>load('assets/nosale.js?v=20261222a','dsmNoSaleJs'))
    .then(()=>load('assets/dealer_target.js?v=20261223a','dsmDealerTargetJs'))

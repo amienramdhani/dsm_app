@@ -6,6 +6,11 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-24 · Koreksi: SALES DI FILE ST | SALES MAINTAIN | SALES EFEKTIF
+- lib/api_txcorr.php: txcOwner_ (pemegang per dealer, brand, tanggal), txcPending_ (koreksi tersimpan tetapi belum dipublikasi), txcOutAll_; cari nama juga mencocokkan Sales maintain; tab SUDAH DIKOREKSI ikut menampilkan yang menunggu; simpan mengembalikan queued.
+- Perbaikan: JADIKAN SALES MAINTAIN dulu memakai nik file ST untuk transaksi "Sales ST berbeda", sekarang pemegang sebenarnya.
+- assets/tx_correction.js: kolom baru, label asal, tombol bernama + jumlah berubah, pesan melayang, MENUNGGU DIPROSES, pantau antrean sampai selesai. assets/konsisten.css: kartu HP, bar koreksi di atas menu bawah. Panduan ikut diperbarui.
+
 ## 2026-12-24 · Koreksi: badan usaha + koreksi tetap terpasang walau ID_BARIS berubah (mockup dsm-koreksi-badan-usaha-v1, "gas")
 - `lib/tx_effective.php`: `txcRematch_()` pencocokan cadangan bila kunci tidak ketemu atau nomornya dipakai baris lain. Koreksi tanpa ID_BARIS: badan usaha, no transaksi, no SJ, SKU, dealer, tanggal, qty, amount harus sama. Koreksi dengan ID_BARIS: badan usaha, no transaksi, tanggal, SKU, qty, amount. Hanya bila tepat satu baris cocok; baris kembar tetap dilaporkan. Kunci di `dsm_txcorr` tidak ditulis ulang.
 - `lib/api_txcorr.php`: `txcActiveIds_()` supaya ganti koreksi/riwayat mengenali koreksi yang terpasang lewat kunci lama; filter dan cari badan usaha; `companies` per periode.
