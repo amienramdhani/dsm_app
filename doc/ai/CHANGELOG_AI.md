@@ -6,6 +6,10 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-24 · Program: UPDATE VIA EXCEL dengan pratinjau
+- lib/api_program.php: apiProgramPesertaFile (xlsx isi form saat ini), apiProgramPesertaRead (baca .xlsx/.csv/tempelan, cocokkan kode termasuk nol yang hilang dan kode toko; hanya membaca). api.php: dua RPC didaftarkan.
+- assets/program.js: xDiff/xHtml/xBind menggantikan pasteBox dan template CSV. SAMAKAN DENGAN EXCEL mengeluarkan dealer yang tidak ada di file; baris bermasalah tidak mengubah apa pun; tersimpan lewat apiProgramSave seperti biasa. assets/searchable.js (versi), panduan-content.js.
+
 ## 2026-12-24 · Program: SALIN FOTO, KOLOM, TOTAL ikut filter
 - assets/program.js: fotoModel/fotoCanvas/salinFoto (gambar dari hTable/sTable yang sama dengan layar; ClipboardItem dengan cadangan unduh PNG), kolBtn + HID (localStorage dsmPrgKolom), totOf/rwSum (TOTAL dihitung dari dealer yang tampil; tanpa filter tetap angka server). assets/searchable.js (versi), panduan-content.js.
 

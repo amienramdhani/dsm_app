@@ -2,15 +2,19 @@
 
 Last updated: 2026-10-20
 
+## SELESAI · Program: UPDATE VIA EXCEL (24 Des 2026)
+Mockup: doc/mockup/2026-12-24/dsm-program-update-excel-v1.html. Ganti TEMPEL DARI EXCEL + UNDUH TEMPLATE di form program. Download peserta sekarang (.xlsx), unggah / tempel, pilih SAMAKAN DENGAN EXCEL atau TAMBAH / UBAH SAJA, pratinjau BERTAMBAH / KELUAR / TARGET BERUBAH / TETAP / BERMASALAH, lalu TERAPKAN KE DAFTAR (tersimpan setelah SIMPAN PROGRAM).
+Sudah dikoding, diuji di lab, belum di data asli, belum dikirim ke Amien (hitung dari 64d722b). Judul kolom kode di file: KODE_DEALER_INDUK (KODE_DEALER dan kode toko tetap dibaca). Form ubah program hanya ada di desktop. apiProgramSave melewati dealer tanpa target tanpa pemberitahuan (prgClean_ `if (!$pos($v)) continue`). Form user 117 peserta, halaman detail sebelumnya 102; sebabnya belum dipastikan.
+
 ## SELESAI · Program: SALIN FOTO dan KOLOM (24 Des 2026)
 Mockup: doc/mockup/2026-12-24/dsm-program-salin-foto-v1.html. Foto = tabel di layar (filter, cari, PER BULAN / PER BRAND, kolom), semua baris hasil filter. KOLOM: REGION, SUB REGION, ASM, SALES, GAP, % PROYEKSI, BUTUH / HARI bisa disembunyikan, diingat per perangkat. TOTAL mengikuti dealer yang tampil (sekarang c.total dari server = semua peserta). Pola salin: AKSES TIM di assets/dsm.js (ClipboardItem, cadangan unduh PNG).
-Sudah dikoding, diuji di lab, belum di data asli. Belum dikirim ke Amien bersama koreksi lepas: hitung dari 09a7e62.
+Sudah dikoding, diuji di lab, belum di data asli. Terkirim di Update 24 Des 11.15.
 
 ## SELESAI · Koreksi: kotak kuning koreksi lepas (24 Des 2026)
 Mockup: doc/mockup/2026-12-24/dsm-koreksi-lepas-v1.html. Satu baris (LIHAT / SEMBUNYIKAN), isi jadi tabel, CARI per dokumen, CABUT massal satu alasan. Sembunyi diingat per perangkat, muncul lagi bila ada koreksi lepas baru. 7 koreksi September (dealer 319.530, ke PURNAMA) masih lepas per 24 Des 10.40.
 
-## PATOKAN AMIEN: Update 24 Des 10.10 (24 Des 2026)
-Terkirim sampai commit 09a7e62 (5 file Koreksi). Daftar berikutnya dihitung dari commit ini; patokan 09.30 tidak dipakai lagi.
+## PATOKAN AMIEN: Update 24 Des 11.15 (24 Des 2026)
+Terkirim sampai commit 64d722b (7 file: Program salin foto + kolom, Koreksi lepas). Daftar berikutnya dihitung dari commit ini; patokan 10.10 tidak dipakai lagi.
 
 ## SELESAI · Koreksi: tiga sales (24 Des 2026)
 Mockup: doc/mockup/2026-12-24/dsm-koreksi-tiga-sales-v1.html. Sudah dikoding, diuji di lab, belum di data asli.

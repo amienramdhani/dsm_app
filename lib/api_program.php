@@ -395,6 +395,50 @@ function apiProgramDelete($token, $id, $reason = null) {
     audit_($u['nik'], 'PROGRAM_DELETE', $id . ' · ' . text_($reason));
     return ['ok' => true];
 }
+/** UPDATE VIA EXCEL (24 Des 2026, mockup dsm-program-update-excel-v1). File = isi form saat ini, termasuk yang belum disimpan. */
+function apiProgramPesertaFile($token, $in) {
+    $db = snapshot_(); adminGuard_($token, $db); $in = is_array($in) ? $in : []; $info = prgDealerInfo_($db);
+    $cols = array_values(array_map('text_', (array) ($in['cols'] ?? []))); if (!$cols || count($cols) > 130) fail_('Kolom target tidak valid.');
+    $rw = truthy($in['reward'] ?? null); $rows = [];
+    foreach (array_slice((array) ($in['rows'] ?? []), 0, 5000) as $r) {
+        $kd = text_($r['k'] ?? null); if ($kd === '') continue; $row = [$kd, $info[$kd]['nama'] ?? '', $info[$kd]['sub'] ?? ''];
+        foreach ($cols as $i => $_) { $v = prgNum_($r['v'][$i] ?? null); $row[] = $v === null ? '' : round($v, 2); }
+        if ($rw) $row[] = text_($r['r'] ?? null); $rows[] = $row;
+    }
+    $heads = array_merge(['KODE_DEALER_INDUK', 'NAMA DEALER', 'SUB REGION'], $cols, $rw ? ['REWARD'] : []);
+    $notes = ['Tambah peserta: isi KODE_DEALER_INDUK dan targetnya di baris baru. Keluarkan peserta: hapus barisnya, lalu pilih SAMAKAN DENGAN EXCEL.', 'NAMA DEALER dan SUB REGION hanya untuk memudahkan, tidak dibaca saat upload.', 'Program dengan beberapa target: sel kosong = dealer tidak ikut target itu.'];
+    if ($rw) $notes[] = 'REWARD: ' . implode(', ', array_map('text_', (array) ($in['groups'] ?? []))) . '. Kosong = tanpa reward.';
+    return workingXlsx_('Peserta-' . (trim(preg_replace('/[^A-Za-z0-9]+/', '-', text_($in['nama'] ?? null)), '-') ?: 'Program') . '.xlsx', 'Peserta', $heads, $rows, $notes, ['KODE_DEALER_INDUK'], ['NAMA DEALER', 'SUB REGION'], $cols);
+}
+/** Kode di Excel -> kode induk: persis, kode toko, atau nol yang hilang (5.091 -> 005.091, 1.01 -> 001.010). */
+function prgKodeCari_(array $meta, array $info, $raw): array {
+    $c = is_float($raw) || is_int($raw) ? rtrim(rtrim(number_format((float) $raw, 3, '.', ''), '0'), '.') : text_($raw); if ($c === '') return ['', '', ''];
+    $find = function ($x) use ($meta, $info) { foreach ([$x, js_upper($x)] as $y) { if (isset($info[$y])) return (string) $y; $i = (string) custInduk_($meta, $y); if (isset($info[$i])) return $i; } return ''; };
+    $id = $find($c); if ($id !== '') return [$c, $id, $id !== $c && js_upper($c) !== $id ? 'Kode toko ' . $c . ', induknya ' . $id : ''];
+    if (preg_match('/^(\d{1,3})(?:[.,](\d{1,3}))?$/', $c, $m)) { $p = str_pad($m[1], 3, '0', STR_PAD_LEFT) . '.' . str_pad($m[2] ?? '', 3, '0'); if ($p !== $c) { $id = $find($p); if ($id !== '') return [$c, $id, 'Di Excel tertulis ' . $c . ', dibaca ' . $p]; } }
+    return [$c, '', ''];
+}
+/** Baca file .xlsx/.csv (form) atau tempelan ({token, grid}). Hanya membaca; perbandingan ditampilkan di layar dan disimpan lewat apiProgramSave. */
+function apiProgramPesertaRead($form) {
+    $form = is_array($form) ? $form : []; $db = snapshot_(); adminGuard_($form['token'] ?? null, $db); $file = $form['file'] ?? null;
+    if (is_array($form['grid'] ?? null)) { $grid = array_map(fn($r) => array_values((array) $r), $form['grid']); $name = 'Tempelan'; }
+    else {
+        if (!blob_ok_($file, 8 * 1024 * 1024)) fail_('Pilih file .xlsx atau .csv maksimal 8 MB.'); $name = $file->getName();
+        if (preg_match('/\.csv$/i', $name)) { $t = strip_bom_($file->getDataAsString('UTF-8')); $grid = parseCsv_($t, csv_delim_count_($t)); }
+        elseif (preg_match('/\.xlsx$/i', $name)) $grid = xlsx_grid_($file->getBytes(), ['Peserta'])['grid'] ?? [];
+        else fail_('Gunakan file .xlsx atau .csv.');
+    }
+    $KH = ['KODE_DEALER_INDUK', 'KODE_DEALER', 'KODE CUSTOMER', 'KODE', 'KODE DEALER', 'KODE_DEALER_UNIQ', 'ID_DEALER']; $h = null; $kc = 0; $txt = fn($v) => js_upper(preg_replace('/\s+/', ' ', trim(text_($v))));
+    foreach (array_slice($grid, 0, 15) as $i => $r) { $up = array_map($txt, $r); foreach ($KH as $k) { $p = array_search($k, $up, true); if ($p !== false) { $h = $i; $kc = $p; break 2; } } }
+    $heads = $h === null ? null : array_map($txt, $grid[$h]); $info = prgDealerInfo_($db); $rows = [];
+    foreach ($grid as $i => $r) {
+        if ($h !== null && $i <= $h) continue; $any = false; foreach ($r as $v) if (text_($v) !== '') { $any = true; break; } if (!$any) continue;
+        [$raw, $id, $note] = prgKodeCari_($db['meta'], $info, $r[$kc] ?? ''); if (count($rows) >= 5000) fail_('Maksimal 5.000 baris per file.');
+        $rows[] = ['n' => $i + 1, 'raw' => $raw, 'id' => $id, 'note' => $note, 'c' => array_map(fn($v) => is_float($v) || is_int($v) ? $v : text_($v), $r)];
+    }
+    if (!$rows) fail_('Tidak ada baris dealer di file ini.');
+    return ['name' => $name, 'heads' => $heads, 'kc' => $kc, 'rows' => $rows];
+}
 /** Download Excel per program (11 Des 2026): hanya Admin & Super Admin, selalu semua area (angka lengkap).
  *  Satu periode: 1 sheet target ke samping. Beberapa periode: sheet RINGKASAN + 1 sheet per periode. */
 function prgSheet_(WbSheet $sh, array $heads, array $groups, array $rows, array $tot): void {
