@@ -6,6 +6,14 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-24 · Koreksi: badan usaha + koreksi tetap terpasang walau ID_BARIS berubah (mockup dsm-koreksi-badan-usaha-v1, "gas")
+- `lib/tx_effective.php`: `txcRematch_()` pencocokan cadangan bila kunci tidak ketemu atau nomornya dipakai baris lain. Koreksi tanpa ID_BARIS: badan usaha, no transaksi, no SJ, SKU, dealer, tanggal, qty, amount harus sama. Koreksi dengan ID_BARIS: badan usaha, no transaksi, tanggal, SKU, qty, amount. Hanya bila tepat satu baris cocok; baris kembar tetap dilaporkan. Kunci di `dsm_txcorr` tidak ditulis ulang.
+- `lib/api_txcorr.php`: `txcActiveIds_()` supaya ganti koreksi/riwayat mengenali koreksi yang terpasang lewat kunci lama; filter dan cari badan usaha; `companies` per periode.
+- `assets/tx_correction.js`, `assets/konsisten.css`: kolom + dropdown BADAN USAHA, kolom centang ramping, popup detail, kartu HP.
+- Tambahan 09.22: dropdown Semua brand (bisa digabung dengan badan usaha, juga di CARI TRANSAKSI); filter HP dua kolom.
+- Tambahan 09.26: filter tanggal (pemilih DSM; tanggal di bulan lain memindahkan periode; di CARI TRANSAKSI bisa tanpa kata cari). Kolom cari mencakup semua kolom (`txcQuery_`, `txcAttrCond_`): brand, sub region, omzet, unit ("5 unit"), tanggal, keterangan, NIK sebagian, Sales efektif; huruf kecil sekarang ketemu di daftar.
+- Uji lab: 14 skenario upload ulang; alur penuh lewat antrean publikasi (koreksi lama terpasang lagi, diganti, dicabut, kembali semula); desktop 1900/1366 dan HP 390. Belum dengan data asli; 7 koreksi September baru bisa dipastikan setelah publikasi di server.
+
 ## 2026-12-23 · Program Dealer: aktual per bulan dan brand per bulan (mockup dsm-program-per-bulan-v2, "gas")
 - `lib/api_program.php`: `prgActual_` ikut mengumpulkan aktual per bulan (dan brand di bulan itu), `months` dikirim hanya bila datanya sudah lebih dari satu bulan (`prgMoList_`); dealer di luar cakupan tidak dikirimi angka. Excel menambah kolom per bulan dan brand per bulan.
 - `assets/program.js`: + PER BULAN, tombol + di tiap bulan, + LIHAT DETAIL AKTUAL jadi + PER BRAND (pilihan diingat per perangkat); keterangan "s.d." bila bulan tidak penuh; HP di rincian dealer. Baris judul kedua menempel tepat di bawah baris pertama (dulu bertumpuk 5px).

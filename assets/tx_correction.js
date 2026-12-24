@@ -4,7 +4,7 @@
 const E=s=>(typeof esc==='function'?esc(s):String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
 const N=n=>Number(n||0).toLocaleString('id-ID',{maximumFractionDigits:0});
 const ID='txcPageApp';
-let S={sel:new Set(),tab:'REVIEW',period:'',region:'',q:'',page:1,size:25,boot:null,data:null,items:[],busy:false,msg:null};
+let S={sel:new Set(),tab:'REVIEW',period:'',region:'',company:'',brand:'',date:'',q:'',page:1,size:25,boot:null,data:null,items:[],busy:false,msg:null};
 let timer=null,seq=0;
 
 const css=`
@@ -62,20 +62,29 @@ function shell(){
   <div class="txcTools"${S.tab==='DIFF'?' style="display:none"':''}>
    <select id="txcPeriod" aria-label="Periode">${b.periods.map(p=>`<option value="${E(p)}"${p===S.period?' selected':''}>${E((window.dsmMonLabel||(x=>x))(p))}</option>`).join('')}</select>
    <select id="txcRegion" aria-label="Region"><option value="">Semua region</option>${b.regions.map(x=>`<option value="${E(x)}"${x===S.region?' selected':''}>${E(x)}</option>`).join('')}</select>
-   <input id="txcQ" class="grow" placeholder="${S.tab==='SEARCH'?'Invoice, no. referensi, kode/nama dealer, SKU, atau nama Sales (min. 3 huruf)…':'Cari invoice, dealer, SKU, atau Sales…'}" value="${E(S.q)}">
+   <select id="txcCo" aria-label="Badan usaha"></select>
+   <select id="txcBr" aria-label="Brand"></select>
+   <span class="txcDt"><input type="date" id="txcDate" placeholder="Semua tanggal" aria-label="Tanggal transaksi" value="${E(S.date)}" min="${E((b.periods[b.periods.length-1]||S.period)+'-01')}" max="${E([(b.periods[0]||S.period)+'-31',new Date(Date.now()+7*36e5).toISOString().slice(0,10)].sort()[0])}"></span>
+   <input id="txcQ" class="grow" placeholder="${S.tab==='SEARCH'?'Cari di semua kolom (min. 3 huruf)…':'Cari di semua kolom…'}" value="${E(S.q)}">
    ${S.tab==='SEARCH'?'<button type="button" class="txcBtn" id="txcGo">Cari</button>':`<select id="txcSize" aria-label="Jumlah baris">${[25,50,100].map(n=>`<option value="${n}"${n===S.size?' selected':''}>${n} baris</option>`).join('')}</select>`}
   </div>
   <div id="txcList"></div>
  </div>`;
  r.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>{S.sel.clear();S.tab=x.dataset.tab;S.page=1;S.items=[];S.data=null;shell();renderOrph();if(S.tab==='DIFF')diffMount();else if(S.tab!=='SEARCH')load();else renderList()});
- r.querySelector('#txcPeriod').onchange=e=>{S.period=e.target.value;S.sel.clear();S.page=1;S.tab==='SEARCH'?(S.items=[],renderList()):load()};
+ r.querySelector('#txcPeriod').onchange=e=>{S.period=e.target.value;S.sel.clear();S.page=1;S.company='';S.brand='';S.date='';{const d=r.querySelector('#txcDate');if(d)d.value='';}coFill();S.tab==='SEARCH'?(S.items=[],renderList()):load()};
  r.querySelector('#txcRegion').onchange=e=>{S.region=e.target.value;S.page=1;S.tab==='SEARCH'?(S.items=[],renderList()):load()};
+ coFill();[['#txcCo','company'],['#txcBr','brand']].forEach(([id,f])=>r.querySelector(id).onchange=e=>{S[f]=e.target.value;S.sel.clear();S.page=1;S.tab==='SEARCH'?(S.date||S.q.trim().length>=3?search():(S.items=[],renderList())):load()});
+ /* tanggal di bulan lain = periode ikut pindah ke bulan itu */
+ r.querySelector('#txcDate').onchange=e=>{const v=e.target.value;if(v===S.date)return;S.date=v;S.sel.clear();S.page=1;if(v&&v.slice(0,7)!==S.period&&b.periods.includes(v.slice(0,7))){S.period=v.slice(0,7);S.company='';S.brand='';S.items=[];S.data=null;shell();}S.tab==='SEARCH'?(S.date||S.q.trim().length>=3?search():(S.items=[],S.searched=false,renderList())):load()};
  const q=r.querySelector('#txcQ');q.oninput=()=>{S.q=q.value;if(S.tab==='SEARCH')return;clearTimeout(timer);timer=setTimeout(()=>{S.page=1;load()},380)};
  q.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(timer);S.q=q.value;S.page=1;S.tab==='SEARCH'?search():load()}};
  const sz=r.querySelector('#txcSize');if(sz)sz.onchange=e=>{S.size=Number(e.target.value);S.page=1;load()};
  const go=r.querySelector('#txcGo');if(go)go.onclick=()=>{S.q=q.value;search()};
  showMsg();renderOrph();renderList();
 }
+/* Pilihan badan usaha & brand: yang ada di bulan terpilih. Tab CARI TRANSAKSI memakai semua yang dikenal + hasil pencarian. */
+function coFill(){[['txcCo','companies','company','Semua badan usaha','Ketik badan usaha…'],['txcBr','brands','brand','Semua brand','Ketik brand…']].forEach(([id,k,f,all,ph])=>{const s=document.getElementById(id);if(!s)return;const m=S.boot?.[k]||{},l=new Set(S.tab==='SEARCH'?Object.values(m).flat():(m[S.period]||[]));(S.tab==='SEARCH'&&S.data&&S.data[k]||[]).forEach(x=>l.add(x));if(S[f])l.add(S[f]);
+ s.innerHTML=`<option value="">${all}</option>`+[...l].sort().map(x=>`<option value="${E(x)}"${x===S[f]?' selected':''}>${E(x)}</option>`).join('');if(window.dsmSearchable)window.dsmSearchable(s,ph);});}
 function diffMount(){const b=document.getElementById('txcList');if(!b)return;if(window.dsmRegionDiff)window.dsmRegionDiff.mount(b,S.period);else b.innerHTML='<div class="txcMsg bad">Modul Beda Region belum termuat. Muat ulang halaman.</div>';}
 function showMsg(){const m=document.getElementById('txcMsg');if(!m)return;m.innerHTML=S.msg?`<div class="txcMsg ${E(S.msg.t)}">${E(S.msg.m)}</div>`:''}
 function renderOrph(){
@@ -86,6 +95,7 @@ function renderOrph(){
 }
 function rowHtml(it,i){
  return `<tr data-i="${i}" class="${S.sel.has(it.key)?'sel':''}"><td data-l="Pilih" class="ckc"><input type="checkbox" class="txcCk" data-ck="${E(it.key)}"${S.sel.has(it.key)?' checked':''} aria-label="Pilih transaksi"></td><td data-l="Tanggal">${E(window.dsmDateLabel?dsmDateLabel(it.date):it.date)}</td>
+  <td data-l="Badan usaha" class="txcCoTd">${it.company?E(it.company):'<span class="muted">—</span>'}</td>
   <td data-l="Dealer" class="wide"><b>${E(it.dealer||it.induk)}</b><small>${E(it.customer)} · ${E(it.region)}</small></td>
   <td data-l="Dokumen">${E(it.doc)}${it.line?`<small>baris ${E(it.line)}</small>`:''}</td><td data-l="No. referensi">${it.ref?E(it.ref):'<span class="muted">—</span>'}</td>
   <td data-l="Brand / SKU">${E(it.brand)}<small>${E(it.sku)}</small></td>
@@ -100,7 +110,7 @@ function renderList(){
  if(S.tab==='SEARCH'&&!S.items.length&&!S.searched){box.innerHTML='<div class="txcMsg warn">Cari transaksi mana pun pada periode terpilih untuk dikoreksi, misalnya dari nomor invoice atau kode dealer.</div>';return}
  if(!S.items.length){box.innerHTML=`<div class="txcMsg ok">${S.tab==='REVIEW'?'Tidak ada transaksi yang perlu ditinjau pada filter ini.':S.tab==='CORRECTED'?'Belum ada transaksi yang dikoreksi pada filter ini.':S.tab==='KEEP'?'Tidak ada transaksi penjual kredit-tetap yang pemilik dealernya berbeda pada filter ini.':'Tidak ada transaksi yang cocok.'}</div>`;return}
  const d=S.data||{};
- box.innerHTML=`<div class="txcBox"><table class="txcTbl"><thead><tr><th><input type="checkbox" class="txcCk" id="txcAll" aria-label="Pilih semua di halaman"></th><th>TANGGAL</th><th>DEALER</th><th>DOKUMEN</th><th>NO. REFERENSI</th><th>BRAND / SKU</th><th class="r">UNIT / OMZET</th><th>SALES DI FILE ST</th><th>SALES EFEKTIF</th><th>KETERANGAN</th></tr></thead><tbody>${S.items.map(rowHtml).join('')}</tbody></table></div>
+ box.innerHTML=`<div class="txcBox"><table class="txcTbl"><thead><tr><th><input type="checkbox" class="txcCk" id="txcAll" aria-label="Pilih semua di halaman"></th><th>TANGGAL</th><th class="txcCoTd">BADAN USAHA</th><th>DEALER</th><th>DOKUMEN</th><th>NO. REFERENSI</th><th>BRAND / SKU</th><th class="r">UNIT / OMZET</th><th>SALES DI FILE ST</th><th>SALES EFEKTIF</th><th>KETERANGAN</th></tr></thead><tbody>${S.items.map(rowHtml).join('')}</tbody></table></div>
   <div class="txcPager"><span>${S.tab==='SEARCH'?`Menampilkan ${S.items.length} dari ${N(d.total)} transaksi${d.capped?' — persempit pencarian untuk melihat sisanya':''}`:`${N(d.total)} transaksi · halaman ${d.page} dari ${d.pages}`}</span>${S.tab==='SEARCH'?'':`<span><button type="button" class="txcBtn ghost" id="txcPrev"${d.page<=1?' disabled':''}>‹ Sebelumnya</button> <button type="button" class="txcBtn ghost" id="txcNext"${d.page>=d.pages?' disabled':''}>Berikutnya ›</button></span>`}</div>`;
  box.querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=e=>{if(e.target.closest('.ckc'))return;detail(S.items[Number(tr.dataset.i)])});
  box.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{c.checked?S.sel.add(c.dataset.ck):S.sel.delete(c.dataset.ck);c.closest('tr').classList.toggle('sel',c.checked);bulkBar();syncAll()});
@@ -137,13 +147,13 @@ function bulkDialog(mode){
 }
 async function load(){
  const my=++seq;S.busy=true;renderList();
- try{const r=await rpc('apiTxCorrList',TOKEN,{period:S.period,status:S.tab,region:S.region,q:S.q,page:S.page,size:S.size});if(my!==seq)return;S.data=r;S.items=r.items;S.searched=true;}
+ try{const r=await rpc('apiTxCorrList',TOKEN,{period:S.period,status:S.tab,region:S.region,company:S.company,brand:S.brand,date:S.date,q:S.q,page:S.page,size:S.size});if(my!==seq)return;S.data=r;S.items=r.items;S.searched=true;}
  catch(e){if(my!==seq)return;S.items=[];S.msg={t:'bad',m:e.message||String(e)};showMsg();}
  S.busy=false;renderList();
 }
 async function search(){
  const my=++seq;S.busy=true;S.msg=null;showMsg();renderList();
- try{const r=await rpc('apiTxCorrSearch',TOKEN,{period:S.period,region:S.region,q:S.q});if(my!==seq)return;S.data=r;S.items=r.items;S.searched=true;}
+ try{const r=await rpc('apiTxCorrSearch',TOKEN,{period:S.period,region:S.region,company:S.company,brand:S.brand,date:S.date,q:S.q});if(my!==seq)return;S.data=r;S.items=r.items;S.searched=true;coFill();}
  catch(e){if(my!==seq)return;S.items=[];S.searched=false;S.msg={t:'bad',m:e.message||String(e)};showMsg();}
  S.busy=false;renderList();
 }
@@ -156,7 +166,7 @@ async function detail(it){
  if(!it)return;
  const cands=(S.boot.candidates||[]).filter(c=>c.nik!==it.eff.nik);
  const o=overlay(`<h3>Koreksi transaksi</h3><div class="sub">${E(it.doc)}${it.line?' · baris '+E(it.line):''} · ${E(it.date)}</div>
-  <div class="txcInfo"><div><small>Dealer</small><b>${E(it.dealer||it.induk)}</b></div><div><small>Kode / Region</small><b>${E(it.customer)} · ${E(it.region)}</b></div><div><small>Brand / SKU</small><b>${E(it.brand)} · ${E(it.sku)}</b></div><div><small>Unit</small><b>${N(it.qty)}</b></div><div><small>Omzet</small><b>${money(it.amount)}</b></div><div><small>Marker</small><b>${tag(it)}</b></div></div>
+  <div class="txcInfo"><div><small>Badan usaha</small><b>${E(it.company||'—')}</b></div><div><small>Dealer</small><b>${E(it.dealer||it.induk)}</b></div><div><small>Kode / Region</small><b>${E(it.customer)} · ${E(it.region)}</b></div><div><small>Brand / SKU</small><b>${E(it.brand)} · ${E(it.sku)}</b></div><div><small>Unit</small><b>${N(it.qty)}</b></div><div><small>Omzet</small><b>${money(it.amount)}</b></div><div><small>Marker</small><b>${tag(it)}</b></div></div>
   <div class="txcChain"><div class="c"><small>Sales di file ST</small><b>${whoLine(it.raw)}</b></div><span class="ar">›</span><div class="c"><small>Pemilik dealer-brand</small><b>${whoLine(it.owner)}</b></div><span class="ar">›</span><div class="c eff"><small>Sales efektif sekarang</small><b>${whoLine(it.eff)}</b></div></div>
   ${it.review&&it.why?`<div class="txcMsg warn">${E(it.why)}</div>`:''}
   <div class="txcForm"><label for="txcTo">Sales efektif yang benar</label><select id="txcTo"><option value="">Pilih Sales…</option>${cands.map(c=>`<option value="${E(c.nik)}" data-nama="${E(c.nama)}" data-role="${E(c.role||'')}" data-region="${E(c.region||'')}" data-nik="${E(c.nik)}">${E(c.nama)} · ${E(c.nik)}${c.region?' · '+E(c.region):''}</option>`).join('')}</select>

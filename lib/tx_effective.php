@@ -36,13 +36,36 @@ function txKeys_(array $rows): array {
         $fp = $date . '|' . $sku . '|' . txcNum_($t['qty'] ?? 0) . '|' . txcNum_($t['amount'] ?? 0);
         if ($line !== '') { $ref = 'L|' . $company . '|' . $doc . '|' . $line; }
         else {
-            $cust = text_($t['uniq'] ?? ($t['customer'] ?? ''));
-            $base = 'C|' . $company . '|' . $doc . '|' . text_($t['sj'] ?? '') . '|' . $sku . '|' . $cust . '|' . $date . '|' . txcNum_($t['qty'] ?? 0) . '|' . txcNum_($t['amount'] ?? 0);
+            $base = txcBase_($t);
             $seen[$base] = ($seen[$base] ?? 0) + 1;
             $ref = $base . '|#' . $seen[$base];
         }
         $out[$i] = ['key' => sha1($ref), 'ref' => $ref, 'fp' => $fp];
     }
+    return $out;
+}
+
+/** Isi baris tanpa ID_BARIS: badan usaha | no transaksi | no SJ | SKU | dealer asli | tanggal | qty | amount. */
+function txcBase_(array $t): string {
+    return 'C|' . text_($t['company'] ?? '') . '|' . text_($t['doc'] ?? '') . '|' . text_($t['sj'] ?? '') . '|' . text_($t['sku'] ?? '') . '|' . text_($t['uniq'] ?? ($t['customer'] ?? '')) . '|' . text_($t['date'] ?? '') . '|' . txcNum_($t['qty'] ?? 0) . '|' . txcNum_($t['amount'] ?? 0);
+}
+/**
+ * Pencocokan cadangan untuk koreksi yang kuncinya tidak ketemu: [id koreksi => indeks baris], hanya bila tepat satu baris cocok.
+ * - Koreksi tanpa ID_BARIS: semua isi baris harus sama, barisnya sekarang punya ID_BARIS.
+ * - Koreksi dengan ID_BARIS: badan usaha, no transaksi, tanggal, SKU, qty, dan amount harus sama.
+ */
+function txcRematch_(array $rows, array $keys, array $left): array {
+    $fps = []; foreach ($left as $c) if ((string) $c['fp'] !== '') $fps[(string) $c['fp']] = true;
+    if (!$fps) return [];
+    $by = [];
+    foreach ($keys as $i => $k) { if (!isset($fps[$k['fp']])) continue; $t = $rows[$i];
+        if (text_($t['line'] ?? '') !== '') $by[txcBase_($t)][] = $i;
+        $by['L|' . text_($t['company'] ?? '') . '|' . text_($t['doc'] ?? '') . '¦' . $k['fp']][] = $i; }
+    $out = [];
+    foreach ($left as $id => $c) { $ref = (string) $c['tx_ref'];
+        if (strncmp($ref, 'C|', 2) === 0) $sig = preg_replace('/\|#\d+$/', '', $ref);
+        else { $p = strrpos($ref, '|'); $sig = substr($ref, 0, (int) $p) . '¦' . $c['fp']; }
+        if (count($by[$sig] ?? []) === 1) $out[$id] = $by[$sig][0]; }
     return $out;
 }
 
@@ -92,7 +115,7 @@ function txPrepRows_(array $meta, array $rows): array { return nikResolveRows_($
  * @return array ['rows','ownerChanged','corrected','orphans','notes','attr']
  */
 function effectiveRows_(array $meta, array $rows): array {
-    $res = ['rows' => $rows, 'ownerChanged' => 0, 'corrected' => 0, 'orphans' => [], 'notes' => [], 'attr' => []];
+    $res = ['rows' => $rows, 'ownerChanged' => 0, 'corrected' => 0, 'rematched' => 0, 'orphans' => [], 'notes' => [], 'attr' => []];
     if (!$rows) return $res;
     if (prop_get_('TXEFF_OFF') === '1') { if (function_exists('portfolioResolveRows_')) $res['rows'] = portfolioResolveRows_($meta, $rows); return $res; }
     $raw = []; foreach ($rows as $i => $t) $raw[$i] = (string) ($t['nik'] ?? '');
@@ -103,14 +126,25 @@ function effectiveRows_(array $meta, array $rows): array {
     if ($corr) {
         $people = []; foreach ($meta['people'] ?? [] as $p) $people[(string) $p['nik']] = true;
         $byKey = []; foreach ($corr as $c) $byKey[$c['tx_key']] = $c;
+        $left = [];
         foreach ($keys as $i => $k) {
             $c = $byKey[$k['key']] ?? null; if (!$c) continue;
             unset($byKey[$k['key']]);
-            if ($c['fp'] !== '' && $c['fp'] !== $k['fp']) { $res['orphans'][] = ['id' => (int) $c['id'], 'ref' => $c['tx_ref'], 'why' => 'FINGERPRINT']; continue; }
+            if ($c['fp'] !== '' && $c['fp'] !== $k['fp']) { $left[(int) $c['id']] = $c + ['why' => 'FINGERPRINT']; continue; }
             if (!isset($people[$c['new_nik']])) { $res['orphans'][] = ['id' => (int) $c['id'], 'ref' => $c['tx_ref'], 'why' => 'NIK_TIDAK_AKTIF']; continue; }
             $rows[$i]['nik'] = $c['new_nik']; $corrOf[$i] = (int) $c['id']; $res['corrected']++;
         }
-        foreach ($byKey as $c) $res['orphans'][] = ['id' => (int) $c['id'], 'ref' => $c['tx_ref'], 'why' => 'TIDAK_DITEMUKAN'];
+        foreach ($byKey as $c) $left[(int) $c['id']] = $c + ['why' => 'TIDAK_DITEMUKAN'];
+        // 24 Des 2026: ID_BARIS berubah (dulu kosong sekarang terisi, atau sebaliknya / bernomor ulang) -> pasang lagi bila isinya cocok ke tepat satu baris.
+        if ($left) {
+            krsort($left); $cand = txcRematch_($rows, $keys, $left);
+            foreach ($left as $id => $c) {
+                $i = $cand[$id] ?? null;
+                if ($i === null || isset($corrOf[$i])) { $res['orphans'][] = ['id' => $id, 'ref' => $c['tx_ref'], 'why' => $c['why']]; continue; }
+                if (!isset($people[$c['new_nik']])) { $res['orphans'][] = ['id' => $id, 'ref' => $c['tx_ref'], 'why' => 'NIK_TIDAK_AKTIF']; continue; }
+                $rows[$i]['nik'] = $c['new_nik']; $corrOf[$i] = $id; $res['corrected']++; $res['rematched']++;
+            }
+        }
     }
     // Pengecualian atribusi (marker + antrean Perlu Ditinjau)
     $ctx = ['meta' => $meta, 'dba' => function_exists('dbaIndex_') ? dbaIndex_() : [], 'gen' => function_exists('portfolioAssignmentIndex_') ? portfolioAssignmentIndex_() : []];
@@ -151,6 +185,7 @@ function effectiveRows_(array $meta, array $rows): array {
     $res['rows'] = $rows;
     if ($res['ownerChanged']) $res['notes'][] = 'Effective Sales: ' . $res['ownerChanged'] . ' baris disesuaikan ke pemilik dealer-brand menurut tanggal transaksi.';
     if ($res['corrected']) $res['notes'][] = 'Koreksi transaksi diterapkan: ' . $res['corrected'] . ' baris.';
+    if ($res['rematched']) $res['notes'][] = $res['rematched'] . ' koreksi transaksi dipasang lagi walaupun ID_BARIS-nya berubah.';
     if ($res['orphans']) $res['notes'][] = count($res['orphans']) . ' koreksi transaksi tidak menempel ke baris mana pun dan tidak diterapkan (perlu ditinjau).';
     return $res;
 }

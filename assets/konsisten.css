@@ -120,5 +120,16 @@ html body #akx .akF,html body #akx .akFi{display:contents}
  html body #app #main#main .txcTbl tr[data-i] td[data-l="Dokumen"],html body #app #main#main .txcTbl tr[data-i] td[data-l="Sales di file ST"]{grid-column:1/5}
  html body #app #main#main .txcTbl tr[data-i] td[data-l="Brand / SKU"],html body #app #main#main .txcTbl tr[data-i] td[data-l="Sales efektif"]{grid-column:5/9}
  html body #app #main#main .txcTbl tr[data-i] td[data-l="Qty"],html body #app #main#main .txcTbl tr[data-i] td[data-l="No. referensi"]{grid-column:9/13}
- html body #app #main#main .txcTbl tr[data-i] td[data-l="Keterangan"]{grid-column:1/-1;grid-row:4}
+ html body #app #main#main .txcTbl tr[data-i] td[data-l="Badan usaha"]{grid-column:1/5;grid-row:4}
+ html body #app #main#main .txcTbl tr[data-i] td[data-l="Keterangan"]{grid-column:5/13;grid-row:4}
 }
+/* 24 Des 2026: menu Koreksi, kolom centang ramping dan kolom BADAN USAHA */
+@media(min-width:761px){html body #app #main#main .txcTbl :is(th,td):first-child{width:36px!important;min-width:36px!important;max-width:36px!important;text-align:center!important;padding-left:8px!important;padding-right:4px!important}
+ html body #app #main#main .txcTbl .txcCoTd{white-space:nowrap!important}html body #app #main#main .txcTbl th.txcCoTd{background:#DCE8F8!important;color:#0B5CAD!important}html body #app #main#main .txcTbl tbody td.txcCoTd{background:#F3F8FE!important}
+ html body #app #main#main .txcTbl td[data-l="Tanggal"]{white-space:nowrap!important}
+ html body #app #main#main .txcTools .ss{flex:0 0 186px!important;width:186px!important;min-width:0!important}html body #app #main#main#main .txcTools .ss .ss-in{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}html body #app #main#main .txcTools .txcDt{flex:0 0 146px!important;width:146px!important}html body #app #main#main .txcTools .ss:has(#txcBr){flex-basis:150px!important;width:150px!important}html body #app #main#main .txcTools .ss:has(#txcSize){flex-basis:118px!important;width:118px!important}html body #app #main#main .txcTools #txcQ{flex:1 1 200px!important;min-width:200px!important}}
+@media(max-width:760px){html body #app #main#main .txcTools:not([style*="none"]){display:grid!important;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)!important;gap:8px!important}
+ html body #app #main#main .txcTools .ss{width:100%!important;min-width:0!important}html body #app #main#main#main .txcTools .ss .ss-in{width:100%!important;min-width:0!important;font-size:12px!important;padding-left:10px!important}
+ html body #app #main#main .txcTools :is(#txcQ,.ss:has(#txcSize),#txcGo){grid-column:1/-1;width:100%!important}}
+html body #app #main#main .txcTools .txcDt .dmp{width:100%!important;min-width:0!important;display:block!important}html body #app #main#main .txcTools .txcDt .dmpBox{border-radius:8px!important;border-color:#D9E0E8!important;box-shadow:0 1px 3px rgba(15,23,42,.1)!important}
+@media(max-width:760px){html body #app #main#main .txcTools:not([style*="none"]) .txcDt{width:100%!important;order:1}html body #app #main#main .txcTools .ss{order:0}html body #app #main#main .txcTools .ss:has(#txcSize){grid-column:auto!important;order:2}html body #app #main#main .txcTools #txcQ{order:3}html body #app #main#main .txcTools #txcGo{order:4}html body #app #main#main .txcTools:has(#txcGo) .txcDt{grid-column:1/-1}}

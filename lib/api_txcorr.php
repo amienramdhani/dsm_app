@@ -51,31 +51,60 @@ function apiTxCorrBoot($token) {
         $sc0 = txcScope_($db, $u);
         foreach ($orph as $o) { $r = $rows[(int) $o['id']] ?? null; if (!$r) continue; if ($sc0 !== null && !isset($sc0[(string) $r['new_nik']])) continue; $out[] = ['id' => (int) $r['id'], 'period' => $r['period'], 'ref' => $r['tx_ref'], 'to' => txcPerson_($meta, $r['new_nik']), 'reason' => $r['reason'], 'at' => $r['created_at'], 'why' => $why[$o['why']] ?? $o['why']]; }
     }
-    return ['periods' => $periods, 'period' => in_array($cur, $periods, true) ? $cur : ($periods[0] ?? $cur), 'regions' => array_values(RegionCore::regions($meta)), 'candidates' => txcCandidates_($db, $u), 'orphans' => $out,
+    txAttrSchema_(); $cos = []; foreach (db_()->query("SELECT DISTINCT period, company FROM dsm_attr WHERE company <> '' ORDER BY company")->fetchAll(PDO::FETCH_ASSOC) as $r) $cos[(string) $r['period']][] = (string) $r['company'];
+    $brs = []; foreach (db_()->query("SELECT DISTINCT period, brand FROM dsm_attr WHERE brand <> '' ORDER BY brand")->fetchAll(PDO::FETCH_ASSOC) as $r) $brs[(string) $r['period']][] = (string) $r['brand'];
+    return ['companies' => $cos ?: new stdClass(), 'brands' => $brs ?: new stdClass(), 'periods' => $periods, 'period' => in_array($cur, $periods, true) ? $cur : ($periods[0] ?? $cur), 'regions' => array_values(RegionCore::regions($meta)), 'candidates' => txcCandidates_($db, $u), 'orphans' => $out,
         'markers' => TXC_MARKERS, 'superuser' => $u['role'] === 'SUPER ADMIN'];
 }
 
+/** Arti kata cari selain teks kolom: tanggal, omzet, unit, dan keterangan (24 Des 2026). */
+function txcQuery_(string $q): array {
+    $q = js_upper(trim($q)); $o = ['date' => '', 'amount' => '', 'qty' => null, 'markers' => [], 'codes' => []];
+    $mon = ['JAN' => 1, 'FEB' => 2, 'MAR' => 3, 'APR' => 4, 'MEI' => 5, 'JUN' => 6, 'JUL' => 7, 'AGU' => 8, 'SEP' => 9, 'OKT' => 10, 'NOV' => 11, 'DES' => 12];
+    if (preg_match('/^(\d{1,2})\s+([A-Z]{3})[A-Z]*(?:\s+(\d{4}))?$/', $q, $m) && isset($mon[$m[2]])) $o['date'] = sprintf('%s-%02d-%02d', $m[3] ?? '____', $mon[$m[2]], $m[1]);
+    elseif (preg_match('#^(\d{1,2})[/-](\d{1,2})(?:[/-](\d{4}))?$#', $q, $m)) $o['date'] = sprintf('%s-%02d-%02d', $m[3] ?? '____', $m[2], $m[1]);
+    elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $q)) $o['date'] = $q;
+    $n = preg_replace('/^RP\s*|[.\s]/', '', $q); if (preg_match('/^\d{4,}$/', $n)) $o['amount'] = $n;
+    if (preg_match('/^(-?\d+)\s*UNIT$/', $q, $m)) $o['qty'] = (int) $m[1];
+    if (mb_strlen($q) >= 3) { foreach (TXC_MARKERS as $k => $v) if (mb_strpos(js_upper($v), $q) !== false) $o['markers'][] = $k; foreach (TXC_CODES as $k => $v) if (mb_strpos(js_upper($v), $q) !== false) $o['codes'][] = $k; }
+    return $o;
+}
+/** Syarat SQL dsm_attr untuk keterangan + Sales (nama/NIK) yang cocok. */
+function txcAttrCond_(array $x, array $sn): array {
+    $c = []; $p = []; $in = fn($l) => '(' . implode(',', array_fill(0, count($l), '?')) . ')';
+    if ($x['markers']) { $c[] = 'marker IN ' . $in($x['markers']); $p = array_merge($p, $x['markers']); }
+    if ($x['codes']) { $c[] = '(review = 1 AND code IN ' . $in($x['codes']) . ')'; $p = array_merge($p, $x['codes']); }
+    if ($sn) { $c[] = 'raw_nik IN ' . $in($sn); $c[] = 'eff_nik IN ' . $in($sn); $p = array_merge($p, $sn, $sn); }
+    return [$c, $p];
+}
+function txcDate_($v): string { $v = text_($v); return preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : ''; }
 function txcSalesNiks_(array $meta, string $q): array {
-    $q = js_upper($q); $o = []; foreach ($meta['people'] as $p) if ($q !== '' && (mb_strpos(js_upper(text_($p['nama'] ?? '')), $q) !== false || js_upper((string) $p['nik']) === $q)) $o[] = (string) $p['nik'];
+    $q = js_upper($q); $o = []; foreach ($meta['people'] as $p) if ($q !== '' && (mb_strpos(js_upper(text_($p['nama'] ?? '')), $q) !== false || js_upper((string) $p['nik']) === $q || (mb_strlen($q) >= 4 && mb_strpos(js_upper((string) $p['nik']), $q) !== false))) $o[] = (string) $p['nik'];
     return $o;
 }
 
 /** Antrean dari tabel pengecualian (server-side filter + paginasi). */
 function apiTxCorrList($token, $f = null) {
     $db = snapshot_(); $u = adminGuard_($token, $db); $meta = $db['meta']; $f = is_array($f) ? $f : [];
-    $period = PortalCore::month($f['period'] ?? jkt_date('Y-m')); $status = js_upper(text_($f['status'] ?? 'REVIEW')); $region = text_($f['region'] ?? ''); $q = trim(text_($f['q'] ?? ''));
-    $size = in_array((int) ($f['size'] ?? 25), [25, 50, 100], true) ? (int) $f['size'] : 25; $page = max(1, (int) ($f['page'] ?? 1));
+    $period = PortalCore::month($f['period'] ?? jkt_date('Y-m')); $status = js_upper(text_($f['status'] ?? 'REVIEW')); $region = text_($f['region'] ?? ''); $company = text_($f['company'] ?? ''); $brand = js_upper(text_($f['brand'] ?? '')); $date = txcDate_($f['date'] ?? ''); $q = trim(text_($f['q'] ?? ''));
+    $size = in_array((int) ($f['size'] ?? 25), [25, 50, 100], true) ? (int) ($f['size'] ?? 25) : 25; $page = max(1, (int) ($f['page'] ?? 1));
     txAttrSchema_(); $w = ['period = ?']; $p = [$period];
     if ($status === 'REVIEW') $w[] = 'review = 1'; elseif ($status === 'CORRECTED') $w[] = "marker = 'KOREKSI'"; elseif ($status === 'KEEP') $w[] = "marker = 'KREDIT_TETAP'";
     if ($region !== '') { $w[] = 'region = ?'; $p[] = $region; }
+    if ($company !== '') { $w[] = 'company = ?'; $p[] = $company; }
+    if ($brand !== '') { $w[] = 'brand = ?'; $p[] = $brand; }
+    if ($date !== '') { $w[] = 'tx_date = ?'; $p[] = $date; }
     $sc = txcScope_($db, $u);
     if ($sc !== null) { if (!$sc) $w[] = '1 = 0'; else { $sk = array_keys($sc); $ph = implode(',', array_fill(0, count($sk), '?')); $w[] = "(raw_nik IN ($ph) OR eff_nik IN ($ph) OR owner_nik IN ($ph))"; $p = array_merge($p, $sk, $sk, $sk); } }
     if ($q !== '') {
-        $like = txcLike_($q); $c = ['doc LIKE ?', 'ref_tx LIKE ?', 'line LIKE ?', 'sku LIKE ?', 'customer LIKE ?', 'induk LIKE ?']; $pp = [$like, $like, $like, $like, $like, $like];
+        $like = txcLike_(js_upper($q)); $c = ['UPPER(company) LIKE ?', 'UPPER(doc) LIKE ?', 'UPPER(ref_tx) LIKE ?', 'UPPER(line) LIKE ?', 'UPPER(sku) LIKE ?', 'UPPER(customer) LIKE ?', 'UPPER(induk) LIKE ?', 'UPPER(brand) LIKE ?', 'UPPER(region) LIKE ?']; $pp = array_fill(0, 9, $like);
         $dn = []; foreach ($meta['customers'] as $id => $cu) if (mb_strpos(js_upper(text_($cu['nama'] ?? '')), js_upper($q)) !== false) $dn[] = (string) $id;
         if ($dn) { $dn = array_slice($dn, 0, 200); $c[] = 'induk IN (' . implode(',', array_fill(0, count($dn), '?')) . ')'; $pp = array_merge($pp, $dn); }
         $sn = txcSalesNiks_($meta, $q);
-        if ($sn) { $ph = implode(',', array_fill(0, count($sn), '?')); $c[] = 'raw_nik IN (' . $ph . ')'; $c[] = 'eff_nik IN (' . $ph . ')'; $pp = array_merge($pp, $sn, $sn); }
+        $x = txcQuery_($q); [$c2, $p2] = txcAttrCond_($x, $sn); $c = array_merge($c, $c2); $pp = array_merge($pp, $p2);
+        if ($x['date'] !== '') { $c[] = 'tx_date LIKE ?'; $pp[] = $x['date']; }
+        if ($x['amount'] !== '') { $c[] = 'CAST(ROUND(amount) AS CHAR) LIKE ?'; $pp[] = '%' . $x['amount'] . '%'; }
+        if ($x['qty'] !== null) { $c[] = 'qty = ?'; $pp[] = $x['qty']; }
         $w[] = '(' . implode(' OR ', $c) . ')'; $p = array_merge($p, $pp);
     }
     $where = implode(' AND ', $w); $cnt = db_()->prepare('SELECT COUNT(*) FROM dsm_attr WHERE ' . $where); $cnt->execute($p); $total = (int) $cnt->fetchColumn();
@@ -87,17 +116,23 @@ function apiTxCorrList($token, $f = null) {
 /** Cari transaksi mana pun pada satu periode (untuk koreksi yang tidak ada di antrean). Maksimal 50 hasil. */
 function apiTxCorrSearch($token, $f = null) {
     $db = snapshot_(); $u = adminGuard_($token, $db); $meta = $db['meta']; $f = is_array($f) ? $f : [];
-    $period = PortalCore::month($f['period'] ?? jkt_date('Y-m')); $q = js_upper(trim(text_($f['q'] ?? ''))); $region = text_($f['region'] ?? '');
-    if (mb_strlen($q) < 3) fail_('Ketik minimal 3 karakter (invoice, kode dealer, nama dealer, SKU, atau Sales).');
+    $period = PortalCore::month($f['period'] ?? jkt_date('Y-m')); $q = js_upper(trim(text_($f['q'] ?? ''))); $region = text_($f['region'] ?? ''); $company = text_($f['company'] ?? ''); $brand = js_upper(text_($f['brand'] ?? '')); $date = txcDate_($f['date'] ?? '');
+    if (mb_strlen($q) < 3 && $date === '') fail_('Ketik minimal 3 karakter (invoice, badan usaha, dealer, brand, SKU, Sales, omzet, atau keterangan), atau pilih tanggal.');
     if (!isset($db['raw'][$period])) return ['items' => [], 'total' => 0, 'capped' => false];
     @ini_set('memory_limit', '1536M');
-    $rows = txPrepRows_($meta, dataRowsUnscoped_((string) $db['raw'][$period])); $keys = txKeys_($rows); $sn = txcSalesNiks_($meta, $q); $hit = []; $total = 0; $sc = txcScope_($db, $u);
+    $rows = txPrepRows_($meta, dataRowsUnscoped_((string) $db['raw'][$period])); $keys = txKeys_($rows); $sn = txcSalesNiks_($meta, $q); $hit = []; $total = 0; $sc = txcScope_($db, $u); $cos = []; $brs = [];
+    $x = txcQuery_($q); $ax = []; [$c2, $p2] = $q !== '' ? txcAttrCond_($x, $sn) : [[], []];
+    if ($c2) { txAttrSchema_(); $st = db_()->prepare('SELECT tx_key FROM dsm_attr WHERE period = ? AND (' . implode(' OR ', $c2) . ')'); $st->execute(array_merge([$period], $p2)); $ax = array_flip($st->fetchAll(PDO::FETCH_COLUMN)); }
+    $dre = $x['date'] !== '' ? '/^' . str_replace('_', '\\d', $x['date']) . '$/' : '';
     foreach ($rows as $i => $t) {
+        $co = text_($t['company'] ?? ''); if ($co !== '') $cos[$co] = true; if ($company !== '' && $co !== $company) continue;
+        $br = js_upper(text_($meta['products'][$t['sku'] ?? '']['brand'] ?? '')); if ($br !== '') $brs[$br] = true; if ($brand !== '' && $br !== $brand) continue; if ($date !== '' && ($t['date'] ?? '') !== $date) continue;
         if ($region !== '' && ($t['region'] ?? '') !== $region) continue;
         if ($sc !== null && !isset($sc[(string) $t['nik']])) continue;
         $cu = $meta['customers'][$t['customer']] ?? null;
-        $hay = js_upper(($t['doc'] ?? '') . '|' . ($t['ref'] ?? '') . '|' . ($t['line'] ?? '') . '|' . ($t['sku'] ?? '') . '|' . ($t['uniq'] ?? $t['customer']) . '|' . ($t['customer'] ?? '') . '|' . ($cu ? text_($cu['nama'] ?? '') : ''));
-        if (mb_strpos($hay, $q) === false && !in_array((string) $t['nik'], $sn, true)) continue;
+        $hay = js_upper($co . '|' . $br . '|' . ($t['region'] ?? '') . '|' . ($t['doc'] ?? '') . '|' . ($t['ref'] ?? '') . '|' . ($t['line'] ?? '') . '|' . ($t['sku'] ?? '') . '|' . ($t['uniq'] ?? $t['customer']) . '|' . ($t['customer'] ?? '') . '|' . ($cu ? text_($cu['nama'] ?? '') : ''));
+        if ($q !== '' && mb_strpos($hay, $q) === false && !in_array((string) $t['nik'], $sn, true) && !isset($ax[$keys[$i]['key']])
+            && !($dre !== '' && preg_match($dre, (string) ($t['date'] ?? ''))) && !($x['amount'] !== '' && strpos(number_format((float) $t['amount'], 0, '', ''), $x['amount']) !== false) && !($x['qty'] !== null && (int) $t['qty'] === $x['qty'])) continue;
         $total++; if (count($hit) < 50) $hit[] = $i;
     }
     $cur = []; if ($hit) { txAttrSchema_(); $ks = array_map(fn($i) => $keys[$i]['key'], $hit); $st = db_()->prepare('SELECT * FROM dsm_attr WHERE tx_key IN (' . implode(',', array_fill(0, count($ks), '?')) . ')'); $st->execute($ks); foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $a) $cur[$a['tx_key']] = $a; }
@@ -108,12 +143,18 @@ function apiTxCorrSearch($token, $f = null) {
             'customer' => $t['uniq'] ?? $t['customer'], 'induk' => $t['customer'], 'region' => $t['region'] ?? '', 'qty' => $t['qty'], 'amount' => $t['amount'], 'raw_nik' => $t['nik'], 'owner_nik' => $t['nik'], 'eff_nik' => $t['nik'], 'marker' => '', 'review' => 0, 'code' => '', 'corr_id' => null];
         $items[] = txcOut_($a, $meta);
     }
-    return ['items' => $items, 'total' => $total, 'capped' => $total > 50];
+    return ['items' => $items, 'total' => $total, 'capped' => $total > 50, 'companies' => array_map('strval', array_keys($cos)), 'brands' => array_map('strval', array_keys($brs))];
 }
 
+/** Id koreksi aktif untuk kunci baris ini, termasuk yang dipasang lagi setelah ID_BARIS berubah (kunci lama berbeda, terhubung lewat dsm_attr.corr_id). */
+function txcActiveIds_(array $keys): array {
+    if (!$keys) return []; txAttrSchema_(); txcSchema_(); $keys = array_values($keys); $ph = implode(',', array_fill(0, count($keys), '?'));
+    $q = db_()->prepare("SELECT id FROM dsm_txcorr WHERE active = 1 AND (tx_key IN ($ph) OR id IN (SELECT corr_id FROM dsm_attr WHERE corr_id IS NOT NULL AND tx_key IN ($ph)))"); $q->execute(array_merge($keys, $keys));
+    return array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN));
+}
 function apiTxCorrHistory($token, $key) {
     $db = snapshot_(); adminGuard_($token, $db); $key = text_($key); if (!preg_match('/^[0-9a-f]{40}$/', $key)) fail_('Kunci transaksi tidak valid.');
-    txcSchema_(); $q = db_()->prepare('SELECT id, raw_nik, new_nik, reason, actor, created_at, active, revoked_by, revoked_at, revoke_reason FROM dsm_txcorr WHERE tx_key = ? ORDER BY id DESC LIMIT 20'); $q->execute([$key]); $out = [];
+    txAttrSchema_(); txcSchema_(); $q = db_()->prepare('SELECT id, raw_nik, new_nik, reason, actor, created_at, active, revoked_by, revoked_at, revoke_reason FROM dsm_txcorr WHERE tx_key = ? OR tx_key IN (SELECT c.tx_key FROM dsm_attr a JOIN dsm_txcorr c ON c.id = a.corr_id WHERE a.tx_key = ?) ORDER BY id DESC LIMIT 20'); $q->execute([$key, $key]); $out = [];
     foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) $out[] = ['id' => (int) $r['id'], 'from' => txcPerson_($db['meta'], $r['raw_nik']), 'to' => txcPerson_($db['meta'], $r['new_nik']), 'reason' => $r['reason'], 'actor' => txcPerson_($db['meta'], $r['actor'])['nama'] ?: $r['actor'], 'at' => $r['created_at'], 'active' => (int) $r['active'] === 1, 'revokedBy' => $r['revoked_by'], 'revokedAt' => $r['revoked_at'], 'revokeReason' => $r['revoke_reason']];
     return ['items' => $out];
 }
@@ -151,7 +192,7 @@ function apiTxCorrSave($token, $period, $key, $newNik, $reason = null) {
         if ($newNik === $eff) fail_('Sales tujuan sama dengan Sales efektif saat ini.');
         if (!dbaCanManageNik_($u, $db, $eff) || !dbaCanManageNik_($u, $db, $newNik)) fail_('Sales sumber atau tujuan di luar kewenangan Admin.');
         $pdo = db_(); $now = iso_now(); $deact = [];
-        $s = $pdo->prepare('SELECT id FROM dsm_txcorr WHERE tx_key = ? AND active = 1'); $s->execute([$key]); foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $id) $deact[] = (int) $id;
+        $deact = txcActiveIds_([$key]);
         checkpoint_($u['nik'], 'Koreksi transaksi ' . $k['ref'] . ' · ' . $reason);
         $newId = 0;
         $undo = function () use ($pdo, &$newId, $deact) {
@@ -159,7 +200,7 @@ function apiTxCorrSave($token, $period, $key, $newNik, $reason = null) {
             foreach ($deact as $id) $pdo->prepare("UPDATE dsm_txcorr SET active = 1, revoked_by = '', revoked_at = '', revoke_reason = '' WHERE id = ?")->execute([$id]);
         };
         try {
-            if ($deact) $pdo->prepare("UPDATE dsm_txcorr SET active = 0, revoked_by = ?, revoked_at = ?, revoke_reason = 'DIGANTI KOREKSI BARU' WHERE tx_key = ? AND active = 1")->execute([$u['nik'], $now, $key]);
+            if ($deact) $pdo->prepare("UPDATE dsm_txcorr SET active = 0, revoked_by = ?, revoked_at = ?, revoke_reason = 'DIGANTI KOREKSI BARU' WHERE active = 1 AND id IN (" . implode(',', $deact) . ')')->execute([$u['nik'], $now]);
             $pdo->prepare('INSERT INTO dsm_txcorr (tx_key, tx_ref, period, raw_nik, new_nik, reason, actor, created_at, fp, active) VALUES (?,?,?,?,?,?,?,?,?,1)')->execute([$key, mb_substr($k['ref'], 0, 400), $period, $raw, $newNik, mb_substr($reason, 0, 500), $u['nik'], $now, $k['fp']]);
             $newId = (int) $pdo->lastInsertId();
             txcRepublish_($db, $u, $period, 'KOREKSI_TRANSAKSI ' . $k['ref'] . ' · ' . $reason, $undo);
@@ -202,16 +243,14 @@ function apiTxCorrBulk($token, $period, $keys, $mode, $reason = null) {
         $skip = array_filter($skip);
         if (!$todo) return ['ok' => true, 'changed' => 0, 'skipped' => $skip, 'requested' => count($keys)];
         unset($rows);
-        $now = iso_now(); $deact = []; $newIds = [];
-        $tkeys = array_column($todo, 'key'); $ph2 = implode(',', array_fill(0, count($tkeys), '?'));
-        $s = $pdo->prepare("SELECT id FROM dsm_txcorr WHERE active = 1 AND tx_key IN ($ph2)"); $s->execute($tkeys); foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $id) $deact[] = (int) $id;
+        $now = iso_now(); $newIds = []; $deact = txcActiveIds_(array_column($todo, 'key'));
         checkpoint_($u['nik'], 'Koreksi massal ' . count($todo) . ' transaksi (' . $mode . ') · ' . $reason);
         $undo = function () use ($pdo, &$newIds, $deact) {
             foreach ($newIds as $id) $pdo->prepare('DELETE FROM dsm_txcorr WHERE id = ?')->execute([$id]);
             foreach ($deact as $id) $pdo->prepare("UPDATE dsm_txcorr SET active = 1, revoked_by = '', revoked_at = '', revoke_reason = '' WHERE id = ?")->execute([$id]);
         };
         try {
-            if ($deact) $pdo->prepare("UPDATE dsm_txcorr SET active = 0, revoked_by = ?, revoked_at = ?, revoke_reason = 'DIGANTI KOREKSI MASSAL' WHERE active = 1 AND tx_key IN ($ph2)")->execute(array_merge([$u['nik'], $now], $tkeys));
+            if ($deact) $pdo->prepare("UPDATE dsm_txcorr SET active = 0, revoked_by = ?, revoked_at = ?, revoke_reason = 'DIGANTI KOREKSI MASSAL' WHERE active = 1 AND id IN (" . implode(',', $deact) . ')')->execute([$u['nik'], $now]);
             $ins = $pdo->prepare('INSERT INTO dsm_txcorr (tx_key, tx_ref, period, raw_nik, new_nik, reason, actor, created_at, fp, active) VALUES (?,?,?,?,?,?,?,?,?,1)');
             foreach ($todo as $x) { $ins->execute([$x['key'], mb_substr($x['ref'], 0, 400), $period, $x['raw'], $x['to'], mb_substr($reason, 0, 500), $u['nik'], $now, $x['fp']]); $newIds[] = (int) $pdo->lastInsertId(); }
             txcRepublish_($db, $u, $period, 'KOREKSI_MASSAL ' . count($todo) . ' transaksi (' . $mode . ') · ' . $reason, $undo);
