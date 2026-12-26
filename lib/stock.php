@@ -141,15 +141,16 @@ final class StockCore {
             $skus[$k]['stock'] += $t['stock'];
             $skus[$k]['sellout'] += $t['sellout'];
             $skus[$k]['cumST'] = ($skus[$k]['cumST'] ?? 0) + (float) ($t['st'] ?? 0); $skus[$k]['cumSO'] = ($skus[$k]['cumSO'] ?? 0) + (float) ($t['out'] ?? 0); // 2026-12-01 DOS lebar: ST & SO kumulatif sejak BASE
+            $skus[$k]['mST'] = ($skus[$k]['mST'] ?? 0) + (float) ($t['stM'] ?? 0); $skus[$k]['mSO'] = ($skus[$k]['mSO'] ?? 0) + (float) ($t['outM'] ?? 0); // 24 Des 2026: ST & SO bulan berjalan
         }
         $groups = [];
         foreach ($skus as $r) {
             $k = jkey([$r['customer'], $r['brand'], $r['type']]);
-            if (!isset($groups[$k])) $groups[$k] = array_merge($r, ['stock' => 0, 'sellout' => 0, 'cumST' => 0, 'cumSO' => 0, 'bad' => false, 'reasons' => []]);
+            if (!isset($groups[$k])) $groups[$k] = array_merge($r, ['stock' => 0, 'sellout' => 0, 'cumST' => 0, 'cumSO' => 0, 'mST' => 0, 'mSO' => 0, 'bad' => false, 'reasons' => []]);
             if ($r['early']) $groups[$k]['reasons'][] = 'SO sebelum baseline Desember 2025';
             if ($r['stock'] < 0) $groups[$k]['reasons'][] = 'Selisih negatif pada kode barang';
             if (!truthy($r['nik'])) $groups[$k]['reasons'][] = 'Pemilik dealer belum terpetakan';
-            $groups[$k]['stock'] += $r['stock']; $groups[$k]['sellout'] += $r['sellout']; $groups[$k]['cumST'] += $r['cumST'] ?? 0; $groups[$k]['cumSO'] += $r['cumSO'] ?? 0;
+            $groups[$k]['stock'] += $r['stock']; $groups[$k]['sellout'] += $r['sellout']; $groups[$k]['cumST'] += $r['cumST'] ?? 0; $groups[$k]['cumSO'] += $r['cumSO'] ?? 0; $groups[$k]['mST'] += $r['mST'] ?? 0; $groups[$k]['mSO'] += $r['mSO'] ?? 0;
             $groups[$k]['bad'] = $groups[$k]['bad'] || $r['early'] || $r['stock'] < 0 || !truthy($r['nik']);
         }
         $rows = [];

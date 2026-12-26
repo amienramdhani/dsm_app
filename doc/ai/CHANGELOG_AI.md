@@ -6,6 +6,54 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-26 · Beranda HP baru, gaya tab panel biru, ADMIN oranye
+- Beranda HP: performa pindah dari atas gambar ke panel biru yang menyatu dengan tab; nama di samping logo; tombol muat ulang di kanan. Contoh layar dan contoh ukuran di Admin ikut disamakan.
+- Tab HP di 10 halaman jadi panel biru dengan sorot penuh sampai pojok dan garis kuning. Desktop (6 halaman): tab menyatu di panel judul. Tab asli tetap ada dan disembunyikan, klik diteruskan (assets/tab_panel.js).
+- Tab menempel di bawah menu atas saat digeser, desktop dan HP.
+- Menu ADMIN desktop selalu oranye #F07A0C, lebih tua saat dibuka.
+- Warna latar tidak dipaksa: tetap mengikuti pilihan latar tiap pengguna.
+- File baru: assets/tab_panel.css, assets/tab_panel.js. File berubah: index.php, assets/{beranda_style.css,dsm.js,mobile_hero.css,mobile_hero.js,searchable.js,tampilan_admin.css,tampilan_admin.js,topnav.css,ui_rules.js}.
+
+## 2026-12-26 · Dua bug tampilan HP
+- Koreksi › BEDA SUB REGION: halaman melebar 1.350 px, sekarang pas layar (tabel tetap bisa digeser).
+- Transfer Dealer › VIA EXCEL: form download dan upload tersembunyi di balik dua tombol FILTER, sekarang tampil langsung.
+- File: assets/tx_correction.js, assets/dsm.js, assets/searchable.js.
+
+## 2026-12-26 · Audit Mode Demo: data dua akun tercampur
+- Ganti akun di tab yang sama (mulai/akhiri Demo, keluar lalu masuk akun lain) kini memuat ulang halaman, jadi simpanan data dan filter akun lama tidak terbawa (dulu mis. TIM akun Sales menampilkan 18 sales).
+- Token dipakai bersama semua tab: tiap permintaan menyebut akun yang tampil (`as`), server menolak dengan `IDENTITAS:` bila akun sudah berganti, tab memuat ulang.
+- Refresh dan tab baru tidak lagi mematikan Demo diam-diam. Demo berakhir lewat tombol KEMBALI KE SUPER ADMIN, keluar, atau saat DSM dibuka lagi setelah semua tab Demo tertutup > 3 menit (`sp-demo-hb`).
+- Dikunci saat Demo: apiPushSave, apiPushTest, apiNotifOpened, apiRenameDevice, apiRemoveDevice. Perangkat Super Admin tidak tampil di akun Demo. Simpan notifikasi melepas perangkat itu dari akun lain.
+- File: api.php, lib/auth.php, lib/api_push.php, assets/dsm.js.
+
+## 2026-12-25 · Setelan Hari Libur & Tampilan Beranda
+- Admin › Sistem: jadwal popup dan ilustrasi Beranda HP, tampilan bawaan per jam + jam tambahan, tingkat pencapaian, efek, GIF, koleksi foto (unduh, tampil besar). Digabung ke halaman Hari Libur.
+- Tanpa setelan, tampilan sama dengan sebelumnya. Foto ikut backup. Panduan ditambah.
+- File baru: lib/api_tampilan.php, tampilan_img.php, assets/tampilan.js, assets/tampilan_admin.js, assets/tampilan_admin.css.
+- File berubah: api.php, lib/activity.php, lib/api_analisa.php, lib/api_backup.php, panduan-content.js, assets/admin_revision.js, assets/dsm.js, assets/holiday_popup.js, assets/mobile_hero.js, assets/searchable.js.
+
+## 2026-12-25 · Perbaikan ilustrasi Beranda HP
+- Hari Minggu dan tanggal di Hari_Libur: tulisan menjadi "selamat beristirahat", bukan ajakan visit atau peringatan ritme.
+- Celah putih antara ilustrasi dan tab dihilangkan (termasuk saat halaman digeser).
+- File: assets/mobile_hero.js, assets/beranda_style.css, assets/searchable.js.
+
+## 2026-12-25 · Perbaikan filter BRAND di menu TIM
+- Menu TIM dan BRAND memakai variabel brandChoice yang sama sehingga saling menimpa. TIM kini memakai S.br sendiri.
+- File: assets/tim_v2.js.
+
+## 2026-12-25 · Transisi pindah menu
+- HP: halaman baru menutupi halaman lama searah menu. Desktop: kartu muncul berurutan. Halaman lama ditahan sampai yang baru siap.
+- Banner antrean publikasi tidak lagi memicu halaman memudar ulang di HP. Angka berjalan di kartu tidak bisa tampil di bawah nol.
+- File: assets/dsm.js, assets/dsm.css, assets/mobile_hero.js, assets/searchable.js, index.php.
+
+## 2026-12-24 · DOS: kolom ST & SO bulan berjalan atau dari awal
+- lib/store.php stockBalanceUnscoped_: stM/outM (tanggal 1 s.d. asof) di jalur SQL dan memori. lib/stock.php: mST/mSO. lib/api_export2.php: apiDOS WIDE kirim stM/soM/nSTM/nSOM; apiDOSExportData menerima stso (M/A, tanpa pilihan = kumulatif). Stok, SO basis, dan DOS tidak berubah.
+- assets/dsm.js: pilihan BULAN BERJALAN (bawaan) / DARI AWAL per akun di perangkat (dsm_dosst_NIK), ganti tanpa muat ulang; pilihan yang sama di Export DOS. assets/dsm.css, panduan-content.js.
+
+## 2026-12-24 · KPI RGM: kartu tidak menempel, judul brand dipendekkan
+- assets/dsm.css: .v7rgGrid desktop jarak 24px, latar biru muda, garis tepi kartu lebih tegas. HP tetap.
+- assets/dsm.js (v6RgmKpiHtml): brand dengan satu region cukup "ITEL JABODETABEK", tanpa "dihitung dari semua penjualan region". Yang lebih dari satu region tetap di tanda i.
+
 ## 2026-12-24 · Program: UPDATE VIA EXCEL dengan pratinjau
 - lib/api_program.php: apiProgramPesertaFile (xlsx isi form saat ini), apiProgramPesertaRead (baca .xlsx/.csv/tempelan, cocokkan kode termasuk nol yang hilang dan kode toko; hanya membaca). api.php: dua RPC didaftarkan.
 - assets/program.js: xDiff/xHtml/xBind menggantikan pasteBox dan template CSV. SAMAKAN DENGAN EXCEL mengeluarkan dealer yang tidak ada di file; baris bermasalah tidak mengubah apa pun; tersimpan lewat apiProgramSave seperti biasa. assets/searchable.js (versi), panduan-content.js.

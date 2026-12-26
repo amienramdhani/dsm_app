@@ -1,0 +1,30 @@
+/* Gaya tab panel biru (disetujui 26 Des 2026). Mockup: doc/mockup/2026-12-26/dsm-tab-semua-halaman-v1.html (HP) dan dsm-tab-desktop-v1.html pilihan A.
+   HP/tablet: baris tab jadi panel biru sendiri. Desktop: tab tampil di dalam panel judul (.phBan) lewat tab_panel.js. Beranda HP: beranda_style.css. */
+@media(max-width:820px){
+html body #app#app#app#app #main#main :is(.brTabs,.tvTabs,.v8tabs,.tpAna,.v7dtb,.tm-role-tabs,.dtdTabs,.txcTabs,.ntTabs){display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:0!important;width:100%!important;max-width:none!important;height:42px!important;min-height:42px!important;margin:10px 0 12px!important;padding:0!important;border:0!important;border-radius:14px!important;background:#0B5CAD!important;box-shadow:0 8px 16px -8px rgba(15,42,80,.33)!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important}
+html body #app#app#app#app #main#main :is(.brTabs,.tvTabs,.v8tabs,.tpAna,.v7dtb,.tm-role-tabs,.dtdTabs,.txcTabs,.ntTabs)::-webkit-scrollbar{display:none}
+html body #app#app#app#app #main#main :is(.brTabs,.tvTabs,.v8tabs,.tpAna,.v7dtb,.tm-role-tabs,.dtdTabs,.txcTabs,.ntTabs)>:is(button,a){flex:1 0 auto!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;position:relative!important;width:auto!important;min-width:0!important;max-width:none!important;height:42px!important;min-height:42px!important;margin:0!important;padding:0 8px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#D3E5F8!important;font:800 11px Inter,system-ui,"Segoe UI",Arial,sans-serif!important;letter-spacing:0!important;text-transform:uppercase!important;white-space:nowrap!important}
+html body #app#app#app#app #main#main :is(.brTabs,.tvTabs,.v8tabs,.tpAna,.v7dtb,.tm-role-tabs,.dtdTabs,.txcTabs,.ntTabs)>:is(button,a) :is(small,b,i,span){color:inherit!important;background:transparent!important;border:0!important}
+html body #app#app#app#app #main#main :is(.brTabs,.tvTabs,.v8tabs,.tpAna,.v7dtb,.tm-role-tabs,.dtdTabs,.txcTabs,.ntTabs)>:is(button,a)::before,html body #app#app#app#app #main#main :is(.brTabs,.tvTabs,.v8tabs,.tpAna,.v7dtb,.tm-role-tabs,.dtdTabs,.txcTabs,.ntTabs)>:is(button,a)::after{display:none!important}
+html body #app#app#app#app #main#main :is(.brTabs,.tvTabs,.v8tabs,.tpAna,.v7dtb,.tm-role-tabs,.dtdTabs,.txcTabs,.ntTabs)>:is(button,a):is(.on,.primary,[aria-selected="true"]){background:rgba(255,255,255,.15)!important;color:#fff!important}
+html body #app#app#app#app #main#main :is(.brTabs,.tvTabs,.v8tabs,.tpAna,.v7dtb,.tm-role-tabs,.dtdTabs,.txcTabs,.ntTabs)>:is(button,a):is(.on,.primary,[aria-selected="true"])::after{content:""!important;display:block!important;position:absolute!important;left:8px!important;right:8px!important;top:auto!important;bottom:0!important;width:auto!important;height:3px!important;margin:0!important;border-radius:3px 3px 0 0!important;background:#FFC22E!important;opacity:1!important;transform:none!important}
+html body #app#app#app#app #main#main :is(.brTabs,.tvTabs,.v8tabs,.tpAna,.v7dtb,.tm-role-tabs,.dtdTabs,.txcTabs,.ntTabs)>.tvSp{display:none!important}
+}
+@media(max-width:820px){
+html body #app#app#app#app #main#main :is(.brTabs,.tvTabs,.v8tabs,.tpAna,.v7dtb,.tm-role-tabs,.dtdTabs,.txcTabs,.ntTabs){position:sticky!important;top:var(--tpTop,46px)!important;z-index:24!important}
+html body #app#app#app#app #main#main :is(#tvTabs,.v6anaHead){display:contents!important}
+}
+@media(min-width:821px){
+html body #app#app#app#app #main#main .phBan.phTab{flex-wrap:wrap!important;justify-content:space-between!important;row-gap:0!important;padding:12px 22px 0!important;overflow:hidden!important;position:sticky!important;top:var(--tpTop,-3px)!important;z-index:45!important;transition:box-shadow .15s}
+html body #app#app#app#app #main#main .phBan.phNempel{box-shadow:0 8px 18px -8px rgba(15,42,80,.45)!important}
+html body #app#app#app#app #main#main .phBan>.tpIn{flex:0 0 calc(100% + 44px);display:flex;height:40px;margin:10px -22px 0;border-top:1px solid #3C7DBE;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+html body #app#app#app#app #main#main .phBan.phTab>.tpIn>button{flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:6px!important;position:relative!important;width:auto!important;height:40px!important;min-height:0!important;margin:0!important;padding:0 18px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#D3E5F8!important;font:800 11.5px Inter,system-ui,"Segoe UI",Arial,sans-serif!important;letter-spacing:0!important;text-transform:uppercase!important;white-space:nowrap!important;cursor:pointer!important}
+html body #app#app#app#app #main#main .phBan.phTab>.tpIn>button:first-child{padding-left:22px!important}
+html body #app#app#app#app #main#main .phBan.phTab>.tpIn>button:hover{color:#fff!important}
+html body #app#app#app#app #main#main .phBan.phTab>.tpIn>button:focus-visible{outline:2px solid #FFC22E!important;outline-offset:-3px!important}
+html body #app#app#app#app #main#main .phBan.phTab>.tpIn>button.on{background:rgba(255,255,255,.15)!important;color:#fff!important}
+html body #app#app#app#app #main#main .phBan.phTab>.tpIn>button.on::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#FFC22E}
+html body #app#app#app#app #main#main .phBan.phTab>.tpIn>button.on:first-child::after{left:22px}
+html body #app#app#app#app #main#main .tpSrc,html body #app#app#app#app #main#main .tpHide{display:none!important}
+html body #app#app#app#app #main#main .tvTabs.tpSisa{border:0!important;margin:0 0 10px!important;min-height:0!important}
+}

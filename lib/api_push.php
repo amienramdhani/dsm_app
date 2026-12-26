@@ -31,6 +31,9 @@ function apiPushSave($token, $prefs = null, $sub = null) {
     foreach ($d as $k => $v) { $x = $in[$k] ?? $v; $o[$k] = is_bool($v) ? (bool) $x : (preg_match('/^\d{2}:\d{2}$/D', (string) $x) ? (string) $x : $v); }
     prop_set_('PUSH_PREF_' . $u['nik'], json_encode($o));
     if (is_array($sub) && !empty($sub['endpoint']) && !empty($sub['keys']['p256dh']) && !empty($sub['keys']['auth'])) {
+        // Satu perangkat = satu akun: lepas perangkat ini dari akun lain (dulu bisa ikut terdaftar atas nama akun yang ditiru saat Mode Demo).
+        try { $q = db_()->query("SELECT k, v FROM _props WHERE k LIKE 'PUSH\\_SUB\\_%'"); foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) { if ($r['k'] === 'PUSH_SUB_' . $u['nik']) continue; $l = json_decode((string) $r['v'], true); if (!is_array($l)) continue;
+            $n = array_values(array_filter($l, fn($s) => ($s['endpoint'] ?? '') !== $sub['endpoint'])); if (count($n) !== count($l)) prop_set_((string) $r['k'], json_encode($n)); } } catch (Throwable $e) { error_log('[dsm] lepas push: ' . $e->getMessage()); }
         $list = json_decode(prop_get_('PUSH_SUB_' . $u['nik']) ?? '[]', true); $list = is_array($list) ? $list : [];
         $list = array_values(array_filter($list, fn($s) => ($s['endpoint'] ?? '') !== $sub['endpoint']));
         $list[] = ['endpoint' => (string) $sub['endpoint'], 'keys' => ['p256dh' => (string) $sub['keys']['p256dh'], 'auth' => (string) $sub['keys']['auth']]];

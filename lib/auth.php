@@ -260,7 +260,7 @@ function authSession_($token): array {
 // ------------------------------------------------------------------
 
 function apiMyDevices($token) {
-    $auth = authSession_($token);
+    $auth = authSession_($token); if (!empty($auth['s']['demoNik'])) return []; // Demo: jangan tampilkan perangkat Super Admin
     $myId = (string) ($auth['s']['deviceId'] ?? '');
     return array_map(fn($r) => ['deviceId' => $r['device_id'], 'nama' => $r['nama'], 'ua' => $r['ua'], 'created' => (int) $r['created_ms'], 'lastSeen' => (int) $r['last_seen_ms'], 'current' => $r['device_id'] === $myId && $myId !== ''], deviceList_((string) $auth['s']['nik']));
 }

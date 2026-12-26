@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 const SEL='button,.chip,[role="tab"],[role="tablist"],.btn,a.btn,input[type="button"],input[type="submit"]';
-function fix(root){(root.querySelectorAll?root:document).querySelectorAll(SEL).forEach(el=>{if(el.dataset.uiR)return;const r=el.getBoundingClientRect();if(!r.width||!r.height)return;el.dataset.uiR='1';const cs=getComputedStyle(el),rad=parseFloat(cs.borderTopLeftRadius)||0;if(rad>=Math.min(r.height*0.38,12)&&r.width>r.height*1.3&&rad>8)el.style.setProperty('border-radius','8px','important');});}
+function fix(root){(root.querySelectorAll?root:document).querySelectorAll(SEL).forEach(el=>{if(el.dataset.uiR||el.matches('.brTabs,.tvTabs,.v8tabs,.tpAna,.v7dtb,.tm-role-tabs,.dtdTabs,.txcTabs,.ntTabs'))return;/* panel tab punya sudut sendiri */const r=el.getBoundingClientRect();if(!r.width||!r.height)return;el.dataset.uiR='1';const cs=getComputedStyle(el),rad=parseFloat(cs.borderTopLeftRadius)||0;if(rad>=Math.min(r.height*0.38,12)&&r.width>r.height*1.3&&rad>8)el.style.setProperty('border-radius','8px','important');});}
 /* 2026-12-02 anti-freeze: hanya proses elemen yang BARU ditambahkan (bukan seluruh halaman tiap ada perubahan). */
 let t=0,Q=new Set();const run=()=>{clearTimeout(t);t=setTimeout(()=>{const roots=[...Q];Q.clear();roots.forEach(r=>{if(r.isConnected){if(r.matches&&r.matches(SEL))fix({querySelectorAll:()=>[r]});fix(r);}});},80);};
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)Q.add(n);if(Q.size)run();}).observe(document.documentElement,{childList:true,subtree:true});

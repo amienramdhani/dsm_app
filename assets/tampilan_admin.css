@@ -1,0 +1,162 @@
+/* Admin › Hari Libur: tampilan Beranda & popup (25 Des 2026). Semua selektor dikunci supaya tidak tertimpa CSS bawaan. */
+html body #app#app#app #main .tmpA{font-size:12px!important;color:#0f172a!important}
+html body #app#app#app #main .tmpA [hidden]{display:none!important}
+html body #app#app#app #main .tmpA .tp-tb{display:flex!important;gap:2px!important;border-bottom:1px solid #DCE5EE!important;margin:0 0 12px!important;overflow-x:auto!important}
+html body #app#app#app #main .tmpA .tp-tb button{border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:9px 14px!important;margin:0!important;font-size:11px!important;font-weight:700!important;color:#64748b!important;cursor:pointer!important;white-space:nowrap!important;min-height:0!important}
+html body #app#app#app #main .tmpA .tp-tb button.on{color:#0B5CAD!important;border-bottom-color:#0B5CAD!important}
+html body #app#app#app #main .tmpA .tp-tb i{color:#E08A00!important;font-style:normal!important;font-size:9px!important}
+html body #app#app#app #main .tmpA .tp-lb{display:block!important;font-size:10px!important;font-weight:700!important;color:#475569!important;margin:0 0 4px!important;letter-spacing:0!important;text-transform:none!important}
+html body #app#app#app #main .tmpA .tp-hd{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 0 8px!important}
+html body #app#app#app #main .tmpA .tp-hd .tp-lb{margin:0!important}
+html body #app#app#app #main .tmpA .tp-bt{height:32px!important;min-height:0!important;width:auto!important;border:1px solid #C9D4E0!important;background:#fff!important;color:#10394E!important;border-radius:6px!important;padding:0 12px!important;margin:0!important;font-size:10.5px!important;font-weight:700!important;line-height:1!important;cursor:pointer!important;white-space:nowrap!important;box-shadow:none!important}
+html body #app#app#app #main .tmpA .tp-bt.p{background:#0B5CAD!important;border-color:#0B5CAD!important;color:#fff!important}
+html body #app#app#app #main .tmpA .tp-bt.r{color:#B4231F!important;border-color:#EBC4C2!important}
+html body #app#app#app #main .tmpA .tp-bt.s{height:28px!important;padding:0 9px!important;font-size:10px!important}
+html body #app#app#app #main .tmpA .tp-bt:disabled{opacity:.6!important;cursor:wait!important}
+html body #app#app#app #main .tmpA .tp-sg{display:inline-flex!important;flex-wrap:wrap!important;background:#EEF3F9!important;border:1px solid #D9E2EC!important;border-radius:7px!important;padding:2px!important;gap:0!important}
+html body #app#app#app #main .tmpA .tp-sg button{border:0!important;background:none!important;box-shadow:none!important;height:27px!important;min-height:0!important;margin:0!important;padding:0 10px!important;font-size:10px!important;font-weight:700!important;color:#475569!important;border-radius:5px!important;cursor:pointer!important}
+html body #app#app#app #main .tmpA .tp-sg button.on{background:#fff!important;color:#0B5CAD!important;box-shadow:0 1px 3px rgba(20,50,90,.18)!important}
+html body #app#app#app #main .tmpA .tp-nx{display:flex!important;gap:9px!important;overflow-x:auto!important;padding:0 0 4px!important;margin:0 0 14px!important}
+html body #app#app#app #main .tmpA .tp-nx>div{flex:0 0 190px!important;border:1px solid #DCE5EE!important;border-radius:8px!important;padding:9px 11px!important;background:#fff!important}
+html body #app#app#app #main .tmpA .tp-nx>div.w{background:#FFFBF0!important;border-color:#F1DDAA!important}
+html body #app#app#app #main .tmpA .tp-nx small{display:block!important;font-size:10px!important;color:#64748b!important}
+html body #app#app#app #main .tmpA .tp-nx b{display:block!important;font-size:12px!important;margin:2px 0 7px!important;color:#10294A!important}
+html body #app#app#app #main .tmpA .tp-nx .tp-bt{margin-left:6px!important}
+html body #app#app#app #main .tmpA .tp-st{display:inline-block!important;font-size:9.5px!important;font-weight:700!important;border-radius:4px!important;padding:4px 7px!important;white-space:nowrap!important}
+html body #app#app#app #main .tmpA .tp-st.a{background:#DDF3E8!important;color:#0B6B47!important}
+html body #app#app#app #main .tmpA .tp-st.j{background:#E2EDFB!important;color:#0B4F97!important}
+html body #app#app#app #main .tmpA .tp-st.x{background:#EDF0F4!important;color:#5b6b7d!important}
+html body #app#app#app #main .tmpA .tp-st.w{background:#FFF1D2!important;color:#8A5D00!important}
+html body #app#app#app #main .tmpA .tp-tw{overflow-x:auto!important;border:1px solid #D3E0EC!important;border-radius:8px!important;max-height:none!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t{width:100%!important;min-width:0!important;border-collapse:separate!important;border-spacing:0!important;font-size:11px!important;margin:0!important;table-layout:auto!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t th{position:static!important;background:#E6EBF1!important;color:#0f172a!important;font-size:10px!important;font-weight:700!important;text-align:left!important;padding:8px 9px!important;border:0!important;border-bottom:2px solid #15303F!important;white-space:nowrap!important;height:auto!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t td{position:static!important;background:#fff!important;color:#0f172a!important;font-size:11px!important;font-weight:400!important;text-align:left!important;padding:7px 9px!important;border:0!important;border-bottom:1px solid #E8EDF3!important;vertical-align:middle!important;height:auto!important;white-space:normal!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t tr:last-child td{border-bottom:0!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t tr.pk td{background:#F2F7FD!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t td.nw{white-space:nowrap!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t td[style*="--c"]{border-left:4px solid var(--c)!important}
+html body #app#app#app #main .tmpA .tp-t small{font-size:10px!important;color:#64748b!important}
+html body #app#app#app #main .tmpA .tp-t .c1{width:84px!important}
+html body #app#app#app #main .tmpA .tp-th{width:74px!important;height:46px!important;border-radius:6px!important;background-color:#DDE6F0!important;background-size:cover!important;background-position:center!important;display:block!important}
+html body #app#app#app #main .tmpA .tp-th.d{background-image:linear-gradient(135deg,#2F6FE0,#6D4FD8 60%,#F59E5B)!important}
+html body #app#app#app #main .tmpA .tp-ac{display:flex!important;gap:5px!important;flex-wrap:wrap!important;align-items:center!important;margin:0!important}
+html body #app#app#app #main .tmpA .tp-ed{display:grid!important;grid-template-columns:minmax(0,1fr) 330px!important;gap:18px!important;align-items:start!important}
+html body #app#app#app #main .tmpA .tp-fg{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px 12px!important}
+html body #app#app#app #main .tmpA .tp-fg>.f{grid-column:1/-1!important;margin:0!important}
+html body #app#app#app #main .tmpA input[type=text],html body #app#app#app #main .tmpA input[type=time],html body #app#app#app #main .tmpA input[type=number],html body #app#app#app #main .tmpA input[type=date],html body #app#app#app #main .tmpA textarea{width:100%!important;height:34px!important;min-height:0!important;border:1px solid #C9D4E0!important;border-radius:6px!important;padding:0 9px!important;margin:0!important;font-size:12px!important;font-weight:400!important;background-color:#fff!important;color:#0f172a!important;box-shadow:none!important}
+html body #app#app#app #main .tmpA textarea{height:66px!important;padding:8px 9px!important;resize:vertical!important;line-height:1.45!important}
+html body #app#app#app #main .tmpA .tp-t input{height:30px!important;font-size:11px!important}
+html body #app#app#app #main .tmpA .tp-t input.w1{width:104px!important}
+html body #app#app#app #main .tmpA .tp-t input.w2{width:100%!important;min-width:180px!important}
+html body #app#app#app #main .tmpA .tp-t input.w2+input.w2{margin-top:4px!important}
+html body #app#app#app #main .tmpA .tp-t input[type=time]{width:92px!important;padding:0 6px!important}
+html body #app#app#app #main .tmpA input.w3{width:110px!important}
+html body #app#app#app #main .tmpA .tp-t input.w4{width:62px!important;display:inline-block!important}
+html body #app#app#app #main .tmpA .tp-ac .ss,html body #app#app#app #main .tmpA .tp-up .ss,html body #app#app#app #main .tmpA .tp-ac>select,html body #app#app#app #main .tmpA .tp-up>select{width:132px!important;min-width:0!important;flex:0 0 132px!important;margin:0!important}
+html body #app#app#app #main .tmpA .tp-ac .ss input.ss-in,html body #app#app#app #main .tmpA .tp-up .ss input.ss-in,html body #app#app#app #main .tmpA .tp-ac>select,html body #app#app#app #main .tmpA .tp-up>select{width:100%!important;height:28px!important;min-height:0!important;font-size:10px!important;font-weight:600!important;border:1px solid #C9D4E0!important;border-radius:6px!important;padding:0 24px 0 8px!important;margin:0!important;color:#10394E!important;background-color:#fff!important;text-overflow:ellipsis!important}
+html body #app#app#app #main .tmpA .tp-ck{display:flex!important;gap:8px!important;flex-wrap:wrap!important}
+html body #app#app#app #main .tmpA .tp-ck label{display:flex!important;flex-direction:row!important;align-items:center!important;gap:7px!important;border:1px solid #C9D4E0!important;border-radius:6px!important;background:#fff!important;padding:8px 11px!important;font-size:10.5px!important;font-weight:700!important;margin:0!important;cursor:pointer!important;color:#10394E!important;text-transform:none!important;letter-spacing:0!important;width:auto!important}
+html body #app#app#app #main .tmpA .tp-ck label:has(input:checked){border-color:#0B5CAD!important;background:#EAF2FC!important}
+html body #app#app#app #main .tmpA .tp-ck input{accent-color:#0B5CAD!important;margin:0!important;width:15px!important;height:15px!important;min-height:0!important;flex:0 0 15px!important}
+html body #app#app#app #main .tmpA .tp-up{display:flex!important;gap:9px!important;align-items:center!important;border:1px dashed #AFC1D4!important;border-radius:8px!important;padding:9px!important;background:#F8FBFE!important;flex-wrap:wrap!important}
+html body #app#app#app #main .tmpA .tp-up .tp-th{width:104px!important;height:65px!important;flex:0 0 104px!important}
+html body #app#app#app #main .tmpA .tp-up>div:not(.ss){flex:1 1 200px!important;min-width:150px!important;font-size:10.5px!important;color:#64748b!important;line-height:1.45!important}
+html body #app#app#app #main .tmpA .tp-up>div>b{display:block!important;color:#0f172a!important;font-size:11px!important}
+html body #app#app#app #main .tmpA .tp-nt{font-size:10.5px!important;color:#64748b!important;margin:5px 0 0!important;line-height:1.45!important}
+html body #app#app#app #main .tmpA .tp-sv{display:flex!important;justify-content:flex-end!important;gap:8px!important;border-top:1px solid #E6ECF3!important;margin:14px 0 0!important;padding:12px 0 0!important;flex-wrap:wrap!important}
+html body #app#app#app #main .tmpA .tp-ks{border:1px dashed #C9D6E3!important;border-radius:8px!important;padding:22px!important;text-align:center!important;color:#64748b!important;font-size:11.5px!important}
+html body #app#app#app #main .tmpA .tp-ks b{display:block!important;color:#10294A!important;font-size:12.5px!important;margin-bottom:3px!important}
+html body #app#app#app #main .tmpA .tp-gr{display:flex!important;height:26px!important;border-radius:6px!important;overflow:hidden!important}
+html body #app#app#app #main .tmpA .tp-gr button{border:0!important;border-right:1px solid #fff!important;border-radius:0!important;color:#fff!important;font-size:9px!important;font-weight:700!important;padding:0!important;margin:0!important;min-width:0!important;min-height:0!important;height:26px!important;flex-basis:0!important;flex-shrink:1!important;overflow:hidden!important;cursor:pointer!important;box-shadow:none!important}
+html body #app#app#app #main .tmpA .tp-gr button.on{box-shadow:inset 0 -4px 0 #0B1F45!important}
+html body #app#app#app #main .tmpA .tp-gj{display:flex!important;justify-content:space-between!important;font-size:9px!important;color:#64748b!important;margin:3px 0 9px!important}
+html body #app#app#app #main .tmpA .tp-pv{background:#F3F6FB!important;border:1px solid #DCE5EE!important;border-radius:12px!important;padding:12px!important}
+html body #app#app#app #main .tmpA .tp-pv>.tp-sg{display:flex!important;margin:0 0 8px!important}
+html body #app#app#app #main .tmpA .tp-pv>.tp-sg button{flex:1 1 auto!important;padding:0 5px!important}
+html body #app#app#app #main .tmpA .tp-pv input[type=range]{width:100%!important;margin:4px 0 0!important;accent-color:#0B5CAD!important;padding:0!important;border:0!important;height:20px!important}
+html body #app#app#app #main .tmpA .tp-hp{width:100%!important;max-width:306px!important;margin:auto!important;border-radius:20px!important;overflow:hidden!important;background:#EAF1FA!important;box-shadow:0 10px 28px rgba(20,50,90,.2)!important;position:relative!important;height:430px!important}
+html body #app#app#app #main .tmpA .tp-he{position:relative!important;aspect-ratio:1.45/1!important;color:#fff!important;background-color:#10233f!important;background-size:cover!important;background-position:center!important;overflow:hidden!important}
+html body #app#app#app #main .tmpA .tp-he::before{content:"";position:absolute!important;inset:0!important;background:linear-gradient(180deg,rgba(3,9,25,.24),rgba(3,9,25,.02) 50%,rgba(3,9,25,.36))!important}
+html body #app#app#app #main .tmpA .tp-lg{position:absolute!important;z-index:6!important;left:12px!important;top:9px!important;background:#fff!important;color:#0B5CAD!important;font-weight:800!important;font-size:10px!important;letter-spacing:.08em!important;border-radius:7px!important;padding:5px 9px!important}
+html body #app#app#app #main .tmpA .tp-hi{position:absolute!important;z-index:6!important;left:15px!important;right:15px!important;top:37px!important;text-shadow:0 2px 8px rgba(0,0,0,.4)!important}
+html body #app#app#app #main .tmpA .tp-hi small{display:block!important;font-size:10px!important;font-weight:600!important;color:#fff!important}
+html body #app#app#app #main .tmpA .tp-hi b{display:block!important;font-size:15px!important;color:#fff!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #app#app#app #main .tmpA .tp-mo{position:absolute!important;z-index:6!important;left:15px!important;top:80px!important;font-size:9.5px!important;font-weight:600!important;color:#fff!important;padding:5px 10px!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:99px!important;background:rgba(7,18,36,.4)!important;max-width:calc(100% - 30px)!important}
+html body #app#app#app #main .tmpA .tp-su{position:absolute!important;z-index:6!important;left:11px!important;right:11px!important;bottom:11px!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;padding:8px 11px!important;border-radius:13px!important;background:rgba(8,18,34,.55)!important;color:#fff!important}
+html body #app#app#app #main .tmpA .tp-su b{display:block!important;font-size:11px!important;color:#fff!important}
+html body #app#app#app #main .tmpA .tp-su span{font-size:9px!important;opacity:.88!important}
+html body #app#app#app #main .tmpA .tp-su strong{font-size:22px!important;color:#fff!important}
+html body #app#app#app #main .tmpA .tp-tt{background:#1B2A5E!important;border-radius:0 0 18px 18px!important;color:#9FB0DE!important;font-size:9px!important;font-weight:700!important;display:flex!important;justify-content:space-around!important;padding:10px 4px!important}
+html body #app#app#app #main .tmpA .tp-tt b{color:#fff!important}
+html body #app#app#app #main .tmpA .tp-bx{height:66px!important;margin:11px!important;border-radius:12px!important;background:#fff!important;border:1px solid #DEE7F1!important}
+html body #app#app#app #main .tmpA .tp-po{position:absolute!important;inset:0!important;background:rgba(10,22,52,.55)!important;display:grid!important;place-items:center!important;padding:18px!important;z-index:9!important}
+html body #app#app#app #main .tmpA .tp-pc{width:100%!important;background:#fff!important;border-radius:20px!important;overflow:hidden!important;text-align:center!important}
+html body #app#app#app #main .tmpA .tp-g{position:relative!important;overflow:hidden!important;aspect-ratio:2/1!important;background-color:#DDE7F2!important;background-size:cover!important;background-position:center!important}
+html body #app#app#app #main .tmpA .tp-g.d{aspect-ratio:auto!important;height:96px!important;background-image:linear-gradient(135deg,#2F6FE0,#6D4FD8 60%,#F59E5B)!important}
+html body #app#app#app #main .tmpA .tp-g.d::after{content:"";position:absolute!important;left:50%!important;top:23px!important;margin-left:-25px!important;width:50px!important;height:50px!important;border-radius:50%!important;background:radial-gradient(circle,#FFF6D6 0 38%,rgba(255,214,120,.55) 62%,transparent 72%)!important}
+html body #app#app#app #main .tmpA .tp-c{padding:13px 16px 16px!important}
+html body #app#app#app #main .tmpA .tp-c small{font-size:9.5px!important;font-weight:600!important;color:#6B7A8C!important}
+html body #app#app#app #main .tmpA .tp-c h4{margin:5px 0 6px!important;font-size:16px!important;line-height:1.25!important;color:#14203D!important}
+html body #app#app#app #main .tmpA .tp-c p{margin:0 0 12px!important;font-size:10.5px!important;line-height:1.5!important;color:#4B5568!important;white-space:pre-line!important}
+html body #app#app#app #main .tmpA .tp-c em{display:block!important;border-radius:8px!important;padding:10px!important;font-style:normal!important;font-size:11.5px!important;font-weight:800!important;color:#fff!important;background:#0B5CAD!important}
+html body #app#app#app #main .tmpA .tp-gl{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(178px,1fr))!important;gap:11px!important}
+html body #app#app#app #main .tmpA .tp-gl>div{border:1px solid #DCE5EE!important;border-radius:9px!important;overflow:hidden!important;background:#fff!important}
+html body #app#app#app #main .tmpA .tp-im{aspect-ratio:16/10!important;background-color:#DDE6F0!important;background-size:cover!important;background-position:center!important}
+html body #app#app#app #main .tmpA .tp-d{padding:8px 10px!important}
+html body #app#app#app #main .tmpA .tp-d b{display:block!important;font-size:11px!important;color:#10294A!important;overflow-wrap:anywhere!important}
+html body #app#app#app #main .tmpA .tp-d small{font-size:10px!important;color:#64748b!important}
+html body #app#app#app #main .tmpA .tp-d .tp-ac{margin-top:7px!important}
+html body #app#app#app #main .tmpA [data-im]{cursor:zoom-in!important}
+html body #app#app#app #main .tmpA [data-im]:focus-visible{outline:3px solid rgba(11,92,173,.5)!important;outline-offset:2px!important}
+@media(max-width:1080px){
+html body #app#app#app #main .tmpA .tp-ed{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:760px){
+html body #app#app#app #main .tmpA .tp-tb button{padding:9px 9px!important;font-size:10px!important}
+html body #app#app#app #main .tmpA .tp-bt{height:36px!important}
+html body #app#app#app #main .tmpA .tp-bt.s{height:32px!important}
+html body #app#app#app #main .tmpA input[type=text],html body #app#app#app #main .tmpA input[type=number],html body #app#app#app #main .tmpA input[type=time],html body #app#app#app #main .tmpA input[type=date],html body #app#app#app #main .tmpA textarea{font-size:16px!important;height:38px!important}
+html body #app#app#app #main .tmpA textarea{height:104px!important}
+html body #app#app#app #main .tmpA .tp-t input{font-size:14px!important;height:34px!important}
+html body #app#app#app #main .tmpA .tp-t input[type=time]{width:112px!important}
+html body #app#app#app #main .tmpA .tp-ac .ss input.ss-in,html body #app#app#app #main .tmpA .tp-up .ss input.ss-in,html body #app#app#app #main .tmpA .tp-ac>select,html body #app#app#app #main .tmpA .tp-up>select{height:32px!important;font-size:11px!important}
+html body #app#app#app #main .tmpA .tp-gl{grid-template-columns:1fr 1fr!important;gap:8px!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t,html body #app#app#app #main .tmpA table.tp-t.tp-t tbody{display:block!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t thead{display:none!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t tr{display:grid!important;grid-template-columns:78px minmax(0,1fr)!important;gap:3px 10px!important;padding:10px!important;border-bottom:1px solid #E1E8F0!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t tr:last-child{border-bottom:0!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t tr.pk{background:#F2F7FD!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t td{display:block!important;border:0!important;padding:1px 0!important;grid-column:2!important;width:auto!important;background:none!important;min-width:0!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t td.c1{grid-column:1!important;grid-row:1/7!important;width:auto!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t td[style*="--c"]{border-left:4px solid var(--c)!important;padding-left:4px!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t td.kos{display:none!important}
+html body #app#app#app #main .tmpA table.tp-t.tp-t td[data-l]::before{content:attr(data-l) "  ";font-size:9px!important;font-weight:700!important;color:#64748b!important}
+html body #app#app#app #main .tmpA .tp-t .tp-ac{margin-top:5px!important}
+html body #app#app#app #main .tmpA .tp-t input.w2{min-width:0!important}
+html body #app#app#app #main .tmpA .tp-t .tp-th{width:70px!important;height:44px!important}
+}
+html body #app#app#app #main .tmpA,html body #app#app#app #main .tmpA :is(button,input,select,textarea,table,th,td,div,span,b,small,p,h4,em,label,strong){font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif!important}
+html body #app#app#app #main .tmpA.tp-sibuk .tp-bd{opacity:.7}
+html body .tmpToast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:10050;background:#10294A;color:#fff;border-radius:8px;padding:10px 16px;font:600 11.5px/1.4 Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;max-width:min(420px,calc(100vw - 32px));box-shadow:0 8px 24px rgba(10,30,60,.3)}html body .tmpToast.bad{background:#A3231F}
+html body .tmpLb{position:fixed;inset:0;z-index:10040;background:rgba(10,22,46,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+html body .tmpLb img{max-width:min(1100px,100%);max-height:calc(100dvh - 140px);width:min(1100px,100%);object-fit:contain;border-radius:10px;display:block}html body .tmpLb .cp{color:#fff;font-size:12px;text-align:center}html body .tmpLb .cp b{display:block;font-size:14px;margin-bottom:2px}html body .tmpLb .br{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+html body .tmpLb button{height:34px;border:1px solid #C9D4E0;background:#fff;color:#10394E;border-radius:6px;padding:0 12px;font:700 10.5px Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;cursor:pointer}html body .tmpLb .br button.p{background:#0B5CAD!important;border-color:#0B5CAD!important;color:#fff!important}
+html body #app#app#app #main .tmpA{padding:12px 14px 14px!important}html body #app#app#app #main .tmpA .tp-c h4{text-transform:none!important}html body #app#app#app #main .tmpA .tp-t :is(th,td){box-shadow:none!important}html body #app#app#app #main .tmpA .tp-t :is(th,td)::after{display:none!important}
+@media(max-width:760px){html body #app#app#app #main .tmpA{padding:10px 10px 12px!important}html body #app#app#app #main .tmpA .tp-t.tp-t.tp-t td.c1{background:none!important}}
+/* tanggal di form hari libur dulu kepotong */
+html body #app #main #v6HolBox .v6hlform label:not(.grow){flex:0 0 170px!important;min-width:170px!important}html body #app #main #v6HolBox .v6hlform label:not(.grow) input{width:100%!important}
+html body #app#app#app #main .tmpA .tp-t.tp-t.tp-t :is(th,td){min-width:0!important;max-width:none!important}
+@media(min-width:761px){html body #app#app#app #main .tmpA .tp-t.tp-t.tp-t :is(th,td):first-child{width:92px!important;padding-right:4px!important}html body #app#app#app #main .tmpA .tp-t.tp-t.tp-t input.w2{min-width:150px!important}html body #app#app#app #main .tmpA .tp-t.tp-t.tp-t :is(th,td):last-child{width:218px!important;padding-left:4px!important}}
+@media(min-width:1081px) and (max-width:1500px){html body #app#app#app #main .tmpA .tp-ed{grid-template-columns:minmax(0,1fr) 290px!important;gap:14px!important}html body #app#app#app #main .tmpA .tp-t.tp-t.tp-t :is(th,td):last-child{width:150px!important}}
+html body #app#app#app #main .tmpA .tp-fg .dmp{width:100%!important}html body #app#app#app #main .tmpA .tp-fg .dmp>.dmpBox{height:34px!important;font-size:12px!important}
+@media(min-width:1081px) and (max-width:1500px){html body #app#app#app #main .tmpA .tp-t.tp-t.tp-t :is(th,td){padding-left:5px!important;padding-right:5px!important}html body #app#app#app #main .tmpA .tp-t.tp-t.tp-t :is(th,td):first-child{width:80px!important}html body #app#app#app #main .tmpA .tp-t.tp-t.tp-t :is(th,td):last-child{width:140px!important}html body #app#app#app #main .tmpA .tp-t.tp-t.tp-t td:last-child .ss{width:128px!important;max-width:128px!important}}
+@media(min-width:761px) and (max-width:1340px){html body #app#app#app #main .tmpA .tp-ed{grid-template-columns:minmax(0,1fr)!important}}
+/* 26 Des 2026: contoh layar mengikuti Beranda HP baru */
+html body #app#app#app #main .tmpA .tp-hp .tp-he{aspect-ratio:1.56/1!important}
+html body #app#app#app #main .tmpA .tp-hp .tp-hi{left:62px!important;top:5px!important}
+html body #app#app#app #main .tmpA .tp-hp .tp-mo{left:12px!important;top:43px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;text-shadow:0 1px 3px rgba(0,0,0,.65)!important}
+html body #app#app#app #main .tmpA .tp-hp .tp-su{position:static!important;justify-content:flex-start!important;gap:10px!important;padding:7px 15px!important;border-radius:0!important;background:#0B5CAD!important}
+html body #app#app#app #main .tmpA .tp-hp .tp-tt{background:#0B5CAD!important;border-top:1px solid #3C7DBE!important;color:#D3E5F8!important;padding:0!important;justify-content:space-between!important;overflow:hidden!important}
+html body #app#app#app #main .tmpA .tp-hp .tp-tt>*{padding:9px 7px!important}
+html body #app#app#app #main .tmpA .tp-hp .tp-tt b{background:rgba(255,255,255,.15)!important;box-shadow:inset 0 -3px 0 #FFC22E!important;padding-left:15px!important}
+html body #app#app#app #main .tmpA .tp-hp .tp-tt span:last-child{padding-right:15px!important}

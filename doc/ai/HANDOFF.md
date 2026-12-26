@@ -2,9 +2,60 @@
 
 Last updated: 2026-10-20
 
+## SELESAI (lab) · Beranda HP baru dan gaya tab (26 Des 2026)
+- Sudah dikodekan sesuai "gas A": Beranda HP panel biru, tab HP 10 halaman, tab desktop menyatu judul (A), tab menempel saat digeser, ADMIN oranye. Rincian di CHANGELOG. Catatan di bawah ini riwayat pilihan mockup.
+- Mockup: doc/mockup/2026-12-26/dsm-beranda-gambar-v1.html. 1 panel biru (disarankan), 2 garis tipis, 3 naik ke langit, 4 kartu putih di bawah tab, 5 mengecil sendiri.
+- Bro Ary memilih susunan nomor 1 (panel biru). Warna panel, tab, dan latar: doc/mockup/2026-12-26/dsm-beranda-warna-panel-v1.html (1 biru DSM disarankan, 2 putih, 3 biru langit muda, 4 hijau petrol, 5 ikut suasana). Tunggu pilihan dan "gas".
+- Usulan akhir: doc/mockup/2026-12-26/dsm-beranda-warna-otomatis-v1.html. WARNA PANEL: BIRU DSM (bawaan) atau IKUT GAMBAR (warna diambil dari gambar, kontras tulisan putih minimal 5,5, bisa dipilih manual), jadwal punya pilihan sendiri. Tunggu "gas".
+- Bro Ary memilih warna statis BIRU DSM (#0B5CAD, latar #E8F1FB); IKUT GAMBAR tidak dipakai. Tab aktif tanpa kotak: doc/mockup/2026-12-26/dsm-beranda-tab-aktif-v1.html (1 garis kuning disarankan, 2 garis putih, 3 sorot tipis). Tunggu pilihan dan "gas".
+- Bro Ary memilih SOROT TIPIS, sorot harus penuh sampai pojok panel: doc/mockup/2026-12-26/dsm-beranda-tab-aktif-v2.html (acuan terakhir). Tunggu "gas".
+- Bro Ary suka gaya tab v2 dan minta diterapkan ke tab lain. Mockup dari halaman asli (HP): doc/mockup/2026-12-26/dsm-tab-semua-halaman-v1.html (TIM, BRAND, TRANSAKSI, ANALISA, DOS, KPI, PERINGKAT, TRANSFER, KOREKSI, NOTIFIKASI). Hanya tab utama; pilihan di dalam halaman (mis. SELL THRU | MOD | NOO) tetap. CSS acuan ada di mockup. Desktop belum diubah. Tunggu "gas".
+- HP: Bro Ary bilang oke (belum bilang gas). Desktop: doc/mockup/2026-12-26/dsm-tab-desktop-v1.html, A tab menyatu di panel judul (disarankan), B panel sendiri. Halaman: BERANDA, BRAND, TIM, ANALISA, TRANSFER, KOREKSI. Pada A tab BRAND/TIM/KOREKSI naik ke atas filter dan kartu; toggle INDIKATOR di TIM tetap. Tunggu pilihan dan "gas".
+- Semua opsi: nama sejajar logo, tulisan suasana tanpa kotak, tombol muat ulang pindah ke kanan. Bila diterapkan, contoh layar di Admin › Tampilan Beranda harus ikut disamakan.
+
+## SELESAI (lab) · Audit Mode Demo (26 Des 2026)
+- Penyebab data nyangkut: simpanan tab lama + token bersama antar tab. Rincian di CHANGELOG. Demo dibandingkan dengan login asli untuk SALES, ASM, RGM, TELEMARKETING: sama, kecuali tombol export dan publikasi yang memang dikunci.
+- Perangkat yang telanjur terdaftar notifikasi atas nama akun Demo lepas setelah Super Admin menekan SIMPAN di Perangkat › Notifikasi dari perangkat itu.
+
+## SELESAI (lab) · Admin › Sistem › Hari Libur & Tampilan Beranda (25 Des 2026)
+- Sudah dikodekan dan diuji di lab, belum dicek di server asli. Data: `_props` TAMPILAN_CFG, foto: `storage/tampilan` (dibuat otomatis, harus bisa ditulis). Tab TANGGAL LIBUR hanya Super Admin. Batas awal pencapaian tetap 70/50/30/0 (Bro Ary belum memilih batas baru; usulan 100/90/70/50/0). Popup libur tidak muncul saat sedang di halaman Admin.
+- Mockup: doc/mockup/2026-12-25/dsm-tampilan-beranda-libur-v1.html. Tab JADWAL (popup dan/atau ilustrasi Beranda HP; sekali/tiap tahun/tiap minggu; tanggal + jam), TAMPILAN BAWAAN (foto + tulisan pagi/siang/sore/malam/Minggu/libur, popup bawaan), KOLEKSI FOTO (unduh, unduh semua, contoh ukuran). Klik foto = tampil besar (SEBELUMNYA, UNDUH, TUTUP, BERIKUTNYA).
+- Satu jadwal bisa FOTO DAN EFEK BERANDA BEDA DARI POPUP (foto popup 1200x600, foto Beranda 1280x800; foto Beranda kosong = ikut foto jam).
+- TAMPILAN BAWAAN bisa + TAMBAH JAM (nama, mulai, selesai, foto, sapaan, tulisan), mis. PETANG 18:00-19:00. Jam tambahan menang atas jam pokok selama rentangnya; tidak boleh saling bertabrakan dan tidak boleh lewat tengah malam. Sapaan semua jam bisa diubah.
+- Tab PENCAPAIAN: tingkat bebas (batas mulai %, foto, tulisan kartu, tulisan atas), hitung dari PACE atau % CAPAI TARGET, mulai hari kerja ke-N (awal 6), pilihan foto tingkat dipakai saat malam. Isi awal = aturan sekarang (70/50/30/0). Wajib ada tingkat 0%, batas tidak boleh kembar. Foto/tulisan atas kosong = ikut jam.
+- EFEK per jadwal, per jam, dan per tingkat pencapaian: TANPA, KILAT PELAN, KILAT KUAT, HUJAN, HUJAN + KILAT, SALJU, KEMBANG API, CONFETTI (digambar di canvas). Efek tingkat menang atas efek jam. GIF/WEBP bergerak boleh diunggah apa adanya, maksimal 3 MB, efek otomatis dimatikan. Hormati prefers-reduced-motion; berhenti saat ilustrasi tidak terlihat.
+- Urutan pakai: jadwal > hari libur > hari Minggu > pencapaian > jam tambahan > jam pokok. Tulisan kartu performa selalu ikut pencapaian. Tidak ada jadwal = bawaan. Jadwal bentrok: rentang paling pendek yang tampil.
+- Akses: Admin dan Super Admin.
+
+## SELESAI · Transisi pindah menu (25 Des 2026)
+- Mockup: doc/mockup/2026-12-25/dsm-transisi-menu-v1.html. Dipasang: HP opsi 4 TUMPUK (View Transition, 0,3 detik), desktop opsi 5 KARTU BERURUTAN.
+- Kode: `dsmTr` di assets/dsm.js (hold/swap/blocks/reveal). Halaman lama ditahan (.trOld) sampai render() selesai; layar loading baru muncul setelah 0,4 detik; klik menu beruntun -> yang terakhir dibuka.
+- Browser tanpa View Transition (iPhone sebelum iOS 18, Chrome lama): HP memakai fade 0,18 detik. prefers-reduced-motion: tanpa animasi.
+- Perlu dicek di HP asli spek rendah; kalau patah-patah ganti ke FADE HALUS.
+- Bug lama filter BRAND menu TIM berubah sendiri: SUDAH diperbaiki (assets/tim_v2.js, pilihan TIM dan BRAND dipisah).
+- ATURAN dari Bro Ary (25 Des 2026): kalau nemu bug langsung diperbaiki, lalu dilaporkan. Mockup + gas tetap untuk fitur/tampilan baru.
+
+## 24 Des 2026 · Menu Brand: omzet dan histori per type (MOCKUP v1, tunggu "gas")
+- Mockup: doc/mockup/2026-12-24/dsm-brand-omzet-type-v1.html
+- TREN SELL THRU: pilihan UNIT/OMZET + checklist type (maks. 6). 0-1 type = batang seperti sekarang, 2+ type = garis per type + tabel per bulan. Target hanya tampil di UNIT semua type.
+- RINCIAN MINGGUAN: pilihan UNIT/OMZET. SO tidak punya nilai rupiah di data; usulan: ESTIMASI OMZET SELL OUT = unit SO x harga rata-rata ST type itu (bulan ini, kalau 0 pakai bulan terakhir yang ada ST; belum pernah ada ST = "-"). % SO/ST tetap dari unit.
+- Sudah di dev tapi BELUM dikirim ke Amien: KPI RGM + DOS (67ed3e2), patokan terakhir Update 24 Des 13.20.
+
+## SELESAI · DOS: ST & SO bulan berjalan / dari awal (24 Des 2026)
+Sudah dikoding, diuji di lab, belum di data asli. Belum dikirim ke Amien bersama KPI RGM (4bef5f9): hitung dari 97001d8.
+Mockup: doc/mockup/2026-12-24/dsm-dos-st-so-bulan-v1.html (data lab). Tabel RINCIAN DEALER × BRAND: pilihan ST & SO = BULAN BERJALAN (bawaan) | DARI AWAL, diingat per perangkat; EST. STOCK, SO basis, DOS, kondisi tidak berubah; TOTAL dan MOD kolom ST/SO ikut; export Excel DOS dapat pilihan yang sama.
+Kode: stockBalanceUnscoped_ (lib/store.php, tambah masuk/keluar sejak tanggal 1 bulan asof, dua jalur: SQL dan memori, kunci memo mvbal ikut berubah), StockCore::calculate cumST/cumSO, apiDOS view WIDE, dosExportDealerRows_, v7DosWide + tog di assets/dsm.js. Batas tanggal = asof (tanggal terkecil antara cutoff ST dan SO).
+
+## SELESAI · KPI RGM: jarak antar kartu, desktop saja (24 Des 2026)
+Sudah dikoding, diuji di lab dengan angka dari screenshot user. Belum dikirim ke Amien (hitung dari 97001d8). Judul brand satu region berlaku di desktop dan HP.
+User MENOLAK opsi A dan B (dsm-kpi-rgm-rincian-v1.html), kartu sekarang dipertahankan, hanya terasa terlalu menempel. Mockup baru: doc/mockup/2026-12-24/dsm-kpi-rgm-jarak-v2.html (jarak 12px jadi 24px, latar grid biru muda + padding 20px, garis tepi kartu lebih tegas). Hanya CSS .v7rgGrid @media min-width:900px.
+Tambahan user: judul brand dengan satu region cukup "ITEL JABODETABEK", tulisan "dihitung dari semua penjualan (sub) region" (.rgRb) dihapus. Yang lebih dari satu region tetap di tanda i.
+Catatan opsi yang ditolak:
+Mockup: doc/mockup/2026-12-24/dsm-kpi-rgm-rincian-v1.html. A = satu tabel (RGM ke samping, brand urut sama, bobot 0% disembunyikan, POIN | BOBOT digabung, TOTAL dan TERLEMAH menempel); B = kartu dirapikan. Saran: A. HP tidak diubah. Kode: v6RgmKpiHtml di assets/dsm.js (bagian det), CSS .v7rgCard di assets/dsm.css. TERLEMAH sekarang ikut menghitung indikator bobot 0%.
+
 ## SELESAI · Program: UPDATE VIA EXCEL (24 Des 2026)
 Mockup: doc/mockup/2026-12-24/dsm-program-update-excel-v1.html. Ganti TEMPEL DARI EXCEL + UNDUH TEMPLATE di form program. Download peserta sekarang (.xlsx), unggah / tempel, pilih SAMAKAN DENGAN EXCEL atau TAMBAH / UBAH SAJA, pratinjau BERTAMBAH / KELUAR / TARGET BERUBAH / TETAP / BERMASALAH, lalu TERAPKAN KE DAFTAR (tersimpan setelah SIMPAN PROGRAM).
-Sudah dikoding, diuji di lab, belum di data asli, belum dikirim ke Amien (hitung dari 64d722b). Judul kolom kode di file: KODE_DEALER_INDUK (KODE_DEALER dan kode toko tetap dibaca). Form ubah program hanya ada di desktop. apiProgramSave melewati dealer tanpa target tanpa pemberitahuan (prgClean_ `if (!$pos($v)) continue`). Form user 117 peserta, halaman detail sebelumnya 102; sebabnya belum dipastikan.
+Sudah dikoding, diuji di lab, belum di data asli, terkirim di Update 24 Des 13.20. Judul kolom kode di file: KODE_DEALER_INDUK (KODE_DEALER dan kode toko tetap dibaca). Form ubah program hanya ada di desktop. apiProgramSave melewati dealer tanpa target tanpa pemberitahuan (prgClean_ `if (!$pos($v)) continue`). Form user 117 peserta, halaman detail sebelumnya 102; sebabnya belum dipastikan.
 
 ## SELESAI · Program: SALIN FOTO dan KOLOM (24 Des 2026)
 Mockup: doc/mockup/2026-12-24/dsm-program-salin-foto-v1.html. Foto = tabel di layar (filter, cari, PER BULAN / PER BRAND, kolom), semua baris hasil filter. KOLOM: REGION, SUB REGION, ASM, SALES, GAP, % PROYEKSI, BUTUH / HARI bisa disembunyikan, diingat per perangkat. TOTAL mengikuti dealer yang tampil (sekarang c.total dari server = semua peserta). Pola salin: AKSES TIM di assets/dsm.js (ClipboardItem, cadangan unduh PNG).
@@ -13,8 +64,8 @@ Sudah dikoding, diuji di lab, belum di data asli. Terkirim di Update 24 Des 11.1
 ## SELESAI · Koreksi: kotak kuning koreksi lepas (24 Des 2026)
 Mockup: doc/mockup/2026-12-24/dsm-koreksi-lepas-v1.html. Satu baris (LIHAT / SEMBUNYIKAN), isi jadi tabel, CARI per dokumen, CABUT massal satu alasan. Sembunyi diingat per perangkat, muncul lagi bila ada koreksi lepas baru. 7 koreksi September (dealer 319.530, ke PURNAMA) masih lepas per 24 Des 10.40.
 
-## PATOKAN AMIEN: Update 24 Des 11.15 (24 Des 2026)
-Terkirim sampai commit 64d722b (7 file: Program salin foto + kolom, Koreksi lepas). Daftar berikutnya dihitung dari commit ini; patokan 10.10 tidak dipakai lagi.
+## PATOKAN AMIEN: Update 24 Des 13.20 (24 Des 2026)
+Terkirim sampai commit 97001d8 (5 file: Program update via Excel). Daftar berikutnya dihitung dari commit ini; patokan 11.15 tidak dipakai lagi.
 
 ## SELESAI · Koreksi: tiga sales (24 Des 2026)
 Mockup: doc/mockup/2026-12-24/dsm-koreksi-tiga-sales-v1.html. Sudah dikoding, diuji di lab, belum di data asli.

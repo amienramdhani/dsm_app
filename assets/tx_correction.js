@@ -8,7 +8,7 @@ let S={sel:new Map(),tab:'REVIEW',period:'',region:'',company:'',brand:'',date:'
 let timer=null,seq=0;
 
 const css=`
-.txcWrap{display:grid;gap:12px}
+.txcWrap{grid-template-columns:minmax(0,1fr);display:grid;gap:12px}
 .txcHero{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#fff8ef,#fff);border:1px solid #f3dcc0;border-radius:16px;padding:12px 14px;box-shadow:0 6px 18px rgba(240,122,12,.08)}
 .txcHero i{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#f07a0c,#ff9a3c);color:#fff;display:grid;place-items:center;font-style:normal;font-size:19px;flex:none}
 .txcHero b{display:block;font-size:14px}.txcHero small{color:#6b7a90;font-weight:600;font-size:11.5px;line-height:1.4}

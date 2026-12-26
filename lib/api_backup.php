@@ -30,6 +30,7 @@ function backupRun_(): string {
     $dir = storage_dir_('files');
     foreach (glob($dir . '/*') ?: [] as $f) if (is_file($f)) { $zip->addFile($f, 'files/' . basename($f)); $files[] = ['name' => 'files/' . basename($f), 'sha256' => hash_file('sha256', $f)]; }
     foreach (glob(storage_dir_('info') . '/*') ?: [] as $f) if (is_file($f)) { $zip->addFile($f, 'info/' . basename($f)); $files[] = ['name' => 'info/' . basename($f), 'sha256' => hash_file('sha256', $f)]; } // lampiran Informasi
+    foreach (glob(storage_dir_('tampilan') . '/*') ?: [] as $f) if (is_file($f)) { $zip->addFile($f, 'tampilan/' . basename($f)); $files[] = ['name' => 'tampilan/' . basename($f), 'sha256' => hash_file('sha256', $f)]; } // foto Tampilan Beranda
     $zip->addFromString('manifest.json', json_encode(['schema' => 1, 'finished' => gmdate('c'), 'status' => 'LENGKAP', 'files' => $files]));
     if (!$zip->close()) fail_('Backup gagal ditulis (disk penuh?).');
     foreach ($tmp as $f) @unlink($f);

@@ -5,19 +5,20 @@
 (function(){
 'use strict';
 const TOT='__TOTAL__';
-const S={bi:0,tab:0,indEW:'ST',indPI:'ST',sel:null,cache:{},pop:false,tm:'w',ct:'b'};
+/* br = pilihan brand khusus menu TIM (jangan pakai brandChoice: itu milik menu BRAND, dulu saling menimpa) */
+const S={br:'ALL',tab:0,indEW:'ST',indPI:'ST',sel:null,cache:{},pop:false,tm:'w',ct:'b'};
 const W={good:'Tembus',warn:'Mengejar',bad:'Tertinggal',na:'Tanpa target'},CL={good:'ok',warn:'warn',bad:'bad',na:'na'};
 const COL={good:'#12866A',warn:'#C28A00',bad:'#D2453F',na:'#6B7785'};
 const IND={ST:{n:'SELL THRU',t:'target',a:'qty'},DA:{n:'MOD',t:'targetDA',a:'da'},NOO:{n:'NOO',t:'targetNOO',a:'noo'},SO:{n:'SELL OUT',t:null,a:'sellout'},OM:{n:'OMZET',t:null,a:'omzet',rp:true}};
 const EWM={ST:'QTY',DA:'DA',NOO:'NOO'},UNIT={QTY:'unit',DA:'dealer',NOO:'NOO'};
 const pc=n=>n==null?'—':pct(n);
 const nz=n=>Number(n)||0;
-const brandOpts=()=>`<option value="ALL" ${brandChoice==='ALL'?'selected':''}>SEMUA BRAND</option>`+REPORT.brands.map(b=>`<option value="${esc(b.brand)}" ${b.brand===brandChoice?'selected':''}>${esc(b.brand)}</option>`).join('');
-const brandTxt=()=>brandChoice==='ALL'?'SEMUA BRAND':brandChoice;
+const brandOpts=()=>`<option value="ALL" ${S.br==='ALL'?'selected':''}>SEMUA BRAND</option>`+REPORT.brands.map(b=>`<option value="${esc(b.brand)}" ${b.brand===S.br?'selected':''}>${esc(b.brand)}</option>`).join('');
+const brandTxt=()=>S.br==='ALL'?'SEMUA BRAND':S.br;
 function key(){return [REPORT.period,$('scopeSelect').value,teamLevel,JSON.stringify(teamScope)].join('|');}
 function cached(k,fn){return S.cache[k]||(S.cache[k]=Promise.resolve().then(fn).catch(err=>{delete S.cache[k];throw err;}));}
-function getEW(){const m=EWM[S.indEW]||'QTY';return cached('ew|'+key()+'|'+brandChoice+'|'+m,()=>rpc('apiEarlyWarning',TOKEN,REPORT.period,teamLevel,brandChoice,m,$('scopeSelect').value,teamScope));}
-function getPT(){return cached('pt|'+key()+'|'+brandChoice,()=>rpc('apiTeam',TOKEN,REPORT.period,teamLevel,brandChoice,$('scopeSelect').value,teamScope));}
+function getEW(){const m=EWM[S.indEW]||'QTY';return cached('ew|'+key()+'|'+S.br+'|'+m,()=>rpc('apiEarlyWarning',TOKEN,REPORT.period,teamLevel,S.br,m,$('scopeSelect').value,teamScope));}
+function getPT(){return cached('pt|'+key()+'|'+S.br,()=>rpc('apiTeam',TOKEN,REPORT.period,teamLevel,S.br,$('scopeSelect').value,teamScope));}
 function getPacks(){return cached('pk|'+key(),async()=>{const res=await Promise.all(REPORT.brands.map(b=>rpc('apiTeam',TOKEN,REPORT.period,teamLevel,b.brand,$('scopeSelect').value,teamScope)));return REPORT.brands.map((b,i)=>({brand:b.brand,rows:cleanTeamRows(res[i]),total:(res[i]||[]).find(x=>x.nama==='Total')}));});}
 function bossHead(){return teamLevel==='SALES'?'ASM':teamLevel==='ASM'?'RGM':teamLevel==='RGM'?'Head of Sales':teamLevel==='BIG REGION'?'Cakupan':'Big Region';}
 const bossTxt=p=>p.boss?esc((p.bossRole&&p.bossRole!=='CAKUPAN'&&p.bossRole!=='BIG REGION'?p.bossRole+' ':'')+p.boss):'—';
@@ -104,7 +105,7 @@ function filters(){
  return `<div class="tvFb"><label>Tingkat<select class="fi" id="teamLevel">${levels.map(l=>`<option value="${l}" ${l===teamLevel?'selected':''}>${l}</option>`).join('')}</select></label><label>Brand<select class="fi" id="teamBrand">${brandOpts()}</select></label><label>Big Region<select class="fi" id="teamBig">${filterOptions(bigs,teamScope.big,'Semua Big Region')}</select></label><label>Region<select class="fi" id="teamRegion">${filterOptions(regions,teamScope.region,'Semua Region')}</select></label><span class="tvSp"></span><button type="button" class="tvReset" id="tvReset">RESET</button></div>`;}
 function bindFilters(){
  const go=()=>render();
- $('teamLevel').onchange=e=>{teamLevel=e.target.value;S.sel=null;go();};$('teamBrand').onchange=e=>{brandChoice=e.target.value;go();};
+ $('teamLevel').onchange=e=>{teamLevel=e.target.value;S.sel=null;go();};$('teamBrand').onchange=e=>{S.br=e.target.value;go();};
  $('teamBig').onchange=e=>{teamScope.big=e.target.value;teamScope.region='ALL';teamScope.sub='ALL';S.sel=null;go();};
  $('teamRegion').onchange=e=>{teamScope.region=e.target.value;teamScope.sub='ALL';S.sel=null;go();};
  if($('tvFl'))$('tvFl').onclick=()=>{S.pop=!S.pop;$('tvPop').hidden=!S.pop;};
@@ -116,7 +117,7 @@ function tabsHtml(){const mb=isMobile(),t=(mb?['EARLY WARNING','PENCAPAIAN','IND
  return `<div class="tvTabs">${t.map((x,i)=>mb&&i===1?'':`<button type="button" class="${i===S.tab?'on':''}" data-tvt="${i}">${x}</button>`).join('')}<span class="tvSp"></span>${mb||S.tab>=3?'':ew?seg('ew',['ST','DA','NOO'],S.indEW):pi?seg('pi',['ST','DA','NOO','SO','OM'],S.indPI):'<small class="tvNote">semua indikator tampil sekaligus</small>'}</div>${mb?(ew?seg('ew',['ST','DA','NOO'],S.indEW):pi?seg('pi',['ST','DA','NOO','SO','OM'],S.indPI):''):''}`;}
 window.timV2=async function(v,seq){
  const levels=allowedTeamLevels();if(!levels.includes(teamLevel))teamLevel=levels[0]||'SALES';
- if(!S.bi){brandChoice='ALL';S.bi=1;}else if(brandChoice!=='ALL'&&!REPORT.brands.some(b=>b.brand===brandChoice))brandChoice='ALL';
+ if(S.br!=='ALL'&&!REPORT.brands.some(b=>b.brand===S.br))S.br='ALL';
  v.innerHTML=`<div class="tvRoot">${filters()}<div id="tvMint"></div><div id="tvTabs"></div><div id="tvBody"><div class="empty v6load">Memuat tim…</div></div></div>`;
  bindFilters();
  const ctx={v,seq};window._tvCtx=ctx;

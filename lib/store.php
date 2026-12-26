@@ -287,20 +287,22 @@ function stockBalance_(array $db, string $asof, string $from): array {
 }
 function stockBalanceUnscoped_(array $db, string $asof, string $from): array {
     $snap = movesSnap_($db); $base = StockCore::BASE; $out = [];
+    $m0 = max(substr($asof, 0, 8) . '01', $base); // 24 Des 2026: stM / outM = ST dan SO bulan berjalan (tanggal 1 s.d. $asof)
     if ($snap === null) {
         foreach ($db['stock']['moves'] ?? [] as $t) {
             if (strcmp($t['date'], $asof) > 0 || !movesRegionOk_($db, $t['region'] ?? '')) continue;
             $k = $t['customer'] . "\x1f" . $t['sku'];
-            if (!isset($out[$k])) $out[$k] = ['customer' => $t['customer'], 'sku' => $t['sku'], 'stock' => 0, 'out' => 0, 'sellout' => 0, 'early' => false, 'st' => 0, 'n' => 0];
+            if (!isset($out[$k])) $out[$k] = ['customer' => $t['customer'], 'sku' => $t['sku'], 'stock' => 0, 'out' => 0, 'sellout' => 0, 'early' => false, 'st' => 0, 'n' => 0, 'stM' => 0, 'outM' => 0];
             if (strcmp($t['date'], $base) < 0) { if (truthy($t['outQty'])) $out[$k]['early'] = true; continue; }
             $out[$k]['stock'] += $t['inQty'] - $t['outQty']; $out[$k]['st'] += $t['inQty']; $out[$k]['out'] += $t['outQty']; $out[$k]['n']++;
             if (strcmp($t['date'], $from) >= 0) $out[$k]['sellout'] += $t['outQty'];
+            if (strcmp($t['date'], $m0) >= 0) { $out[$k]['stM'] += $t['inQty']; $out[$k]['outM'] += $t['outQty']; }
         }
         return array_values($out);
     }
     $sel = $db['stock']['_sel'] ?? null;
     $key = $snap . '|' . $asof . '|' . $from . '|' . ($sel === null ? '*' : md5(implode("\x1f", array_keys($sel))));
-    return PortalCore::memo('mvbal', $key, function () use ($snap, $asof, $from, $base, $sel) {
+    return PortalCore::memo('mvbal', $key, function () use ($snap, $asof, $from, $base, $sel, $m0) {
         store_schema_();
         $w = 'snap = ? AND tanggal <= ?';
         if ($sel !== null) {
@@ -313,13 +315,15 @@ function stockBalanceUnscoped_(array $db, string $asof, string $from): array {
                 SUM(CASE WHEN tanggal >= ? THEN in_qty ELSE 0 END) masuk,
                 MAX(CASE WHEN tanggal < ? AND out_qty <> 0 THEN 1 ELSE 0 END) awal,
                 SUM(CASE WHEN tanggal >= ? AND tanggal >= ? THEN out_qty ELSE 0 END) jual,
-                SUM(CASE WHEN tanggal >= ? THEN 1 ELSE 0 END) jumlah
+                SUM(CASE WHEN tanggal >= ? THEN 1 ELSE 0 END) jumlah,
+                SUM(CASE WHEN tanggal >= ? THEN in_qty ELSE 0 END) masuk_bulan,
+                SUM(CASE WHEN tanggal >= ? THEN out_qty ELSE 0 END) keluar_bulan
                 FROM dsm_move WHERE ' . $w . ' GROUP BY kode_customer, kode_produk ORDER BY s';
         // urutan placeholder mengikuti posisi "?" di SQL
-        $args = [$base, $base, $base, $base, $from, $base, $base, $snap, $asof];
+        $args = [$base, $base, $base, $base, $from, $base, $base, $m0, $m0, $snap, $asof];
         if ($sel !== null) foreach (array_keys($sel) as $r) $args[] = (string) $r;
         $q = db_()->prepare($sql); $q->execute($args); $out = [];
-        while ($r = $q->fetch(PDO::FETCH_NUM)) $out[] = ['customer' => $r[0], 'sku' => $r[1], 'stock' => (int) $r[3], 'out' => (int) $r[4], 'st' => (int) $r[5], 'early' => (int) $r[6] === 1, 'sellout' => (int) $r[7], 'n' => (int) $r[8]];
+        while ($r = $q->fetch(PDO::FETCH_NUM)) $out[] = ['customer' => $r[0], 'sku' => $r[1], 'stock' => (int) $r[3], 'out' => (int) $r[4], 'st' => (int) $r[5], 'early' => (int) $r[6] === 1, 'sellout' => (int) $r[7], 'n' => (int) $r[8], 'stM' => (int) $r[9], 'outM' => (int) $r[10]];
         return $out;
     });
 }

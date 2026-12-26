@@ -5,7 +5,7 @@ require_once __DIR__ . '/users_bulk.php';
 const ACT_LABEL = [
     'CHECKPOINT' => 'Checkpoint', 'ACCOUNT_MERGE' => 'Gabung akun', 'ACCOUNT_DELETE' => 'Hapus akun', 'DEALER_TRANSFER' => 'Transfer dealer', 'DEALER_REGION' => 'Big Region dealer',
     'CUSTOMER_BULK' => 'Bulk edit dealer', 'GENERATOR_SETTING' => 'Ubah setelan Generator Sell Thru', 'DEALER_BRAND_ASSIGN' => 'Set PIC dealer-brand', 'DEALER_BRAND_TRANSFER' => 'Transfer PIC dealer-brand', 'DEALER_BRAND_CUTOVER' => 'Ubah cutover PIC', 'REGION_MAP_EDIT' => 'Edit Region Map', 'KPI_ADMIN' => 'KPI / target', 'CHECKPOINT_RESTORE' => 'Kembalikan checkpoint', 'LOGIN' => 'Login', 'PUBLISH' => 'Publish data',
-    'HARI_LIBUR_SIMPAN' => 'Simpan hari libur', 'HARI_LIBUR_HAPUS' => 'Hapus hari libur', 'DETAIL_KPI' => 'Buka detail KPI',
+    'HARI_LIBUR_SIMPAN' => 'Simpan hari libur', 'HARI_LIBUR_HAPUS' => 'Hapus hari libur', 'TAMPILAN_SIMPAN' => 'Simpan tampilan Beranda', 'TAMPILAN_FOTO' => 'Unggah foto tampilan', 'TAMPILAN_FOTO_HAPUS' => 'Hapus foto tampilan', 'DETAIL_KPI' => 'Buka detail KPI',
 ];
 
 function apiActivity($token, $q = null, $action = null) {

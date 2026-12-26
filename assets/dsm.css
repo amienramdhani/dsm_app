@@ -3369,6 +3369,12 @@ html body #app #view .table-scroll table.v7rgNt td.l{overflow-wrap:normal!import
 }
 @media (min-width:900px){html body #app #view .v7rgGrid table.v7rgNt th{white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;letter-spacing:0!important;vertical-align:bottom}}
 
+/* 24 Des 2026 (mockup dsm-kpi-rgm-jarak-v2): kartu KPI RGM tidak menempel, desktop saja */
+@media (min-width:900px){
+ html body #app #main#main .v7rgGrid{gap:24px!important;background:#E8EFF7;padding:20px;border-radius:12px}
+ html body #app #main#main .v7rgGrid .v7rgCard{border-color:#C6D4E3;box-shadow:0 4px 14px rgba(16,40,80,.10)}
+}
+
 /* ===== REVISI TABEL: warna per indikator + fix overlap header ===== */
 html body :is(#app,.modal) :is(#main,#view,#mbody) table.tpT thead th.tpH{vertical-align:bottom!important;white-space:nowrap!important;max-width:none!important;min-width:max-content!important;overflow:visible!important;text-overflow:clip!important}
 html body :is(#app,.modal) :is(#main,#view,#mbody) table.tpT thead th.tpG{background:var(--d)!important;color:#fff!important;text-align:center!important;border-left:3px solid #fff!important;border-bottom:0!important;box-shadow:none!important;letter-spacing:.05em;padding-top:7px!important;padding-bottom:7px!important}
@@ -3714,3 +3720,22 @@ html body #app #view form.v6hf .v6hfRow>label,html body #app #view form.v6hf .v6
 html body #app #view form.v6hf .filterCardFoot{margin-top:10px!important}
 html body #app #view tr.v6tutRow>td{background:#fafbfc!important;color:#64748b!important}html body #app #view tr.v6tutRow>td.hxn .textlink{color:#64748b!important}
 @media(max-width:900px){html body #app #view form.v6hf .v6hfMore.on{grid-template-columns:1fr!important}html body #app #view form.v6hf .v6hfMain>label,html body #app #view form.v6hf .v6hfMain>.filterField{flex:1 1 45%!important;min-width:0!important}html body #app #view form.v6hf .v6hfMain>.v6hfQ,html body #app #view form.v6hf .v6hfMain>.v6hfP{flex:1 1 100%!important}}
+/* 24 Des 2026: pilihan ST & SO di tabel DOS (desktop) */
+html body #app #main#main .v7wkbar:has(.dosStW){align-items:center}html body #app #main#main .v7wkbar:has(.dosStW) .v6seg{margin-bottom:0!important}
+.dosStW{display:inline-flex;align-items:center;gap:8px;margin-right:10px}.dosStW>b{font:700 10.5px/1 Inter,system-ui,sans-serif;color:#48606F;white-space:nowrap}.dosStW .v6seg button{white-space:nowrap}
+/* 25 Des 2026: transisi pindah menu (dsmTr di dsm.js) */
+html body #app #main#main.trNew{opacity:0!important;pointer-events:none!important}
+html body #app #main#main.trNew,html body #app #main#main.trRun,html body #app #main#main.trOld{animation:none!important}
+html body #app #main#main.trOld{position:fixed!important;margin:0!important;max-width:none!important;opacity:1;z-index:1;pointer-events:none;box-sizing:border-box;contain:layout}
+@media(max-width:760px){
+ html.trNext #mBottom,html.trPrev #mBottom{view-transition-name:dsm-nav}
+ html.trNext body:not(.dsmHeroPage) #app .topbar,html.trPrev body:not(.dsmHeroPage) #app .topbar{view-transition-name:dsm-top}
+ html:is(.trNext,.trPrev)::view-transition-group(*){animation-duration:.3s;animation-timing-function:cubic-bezier(.22,.8,.26,1)}
+ html:is(.trNext,.trPrev)::view-transition-old(root),html:is(.trNext,.trPrev)::view-transition-new(root){mix-blend-mode:normal;animation-duration:.3s;animation-timing-function:cubic-bezier(.22,.8,.26,1);animation-fill-mode:both}
+ html:is(.trNext,.trPrev)::view-transition-new(root){box-shadow:0 0 28px rgba(10,30,60,.3)}
+ html.trNext::view-transition-old(root){animation-name:trOutL}html.trNext::view-transition-new(root){animation-name:trInR}
+ html.trPrev::view-transition-old(root){animation-name:trOutR}html.trPrev::view-transition-new(root){animation-name:trInL}
+ html:is(.trNext,.trPrev)::view-transition-group(dsm-nav),html:is(.trNext,.trPrev)::view-transition-group(dsm-top){z-index:5}
+}
+@keyframes trInR{from{transform:translateX(100%)}to{transform:none}}@keyframes trInL{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes trOutL{from{transform:none;opacity:1}to{transform:translateX(-25%);opacity:.8}}@keyframes trOutR{from{transform:none;opacity:1}to{transform:translateX(25%);opacity:.8}}
