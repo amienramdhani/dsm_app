@@ -64,8 +64,12 @@ Sudah dikoding, diuji di lab, belum di data asli. Terkirim di Update 24 Des 11.1
 ## SELESAI · Koreksi: kotak kuning koreksi lepas (24 Des 2026)
 Mockup: doc/mockup/2026-12-24/dsm-koreksi-lepas-v1.html. Satu baris (LIHAT / SEMBUNYIKAN), isi jadi tabel, CARI per dokumen, CABUT massal satu alasan. Sembunyi diingat per perangkat, muncul lagi bila ada koreksi lepas baru. 7 koreksi September (dealer 319.530, ke PURNAMA) masih lepas per 24 Des 10.40.
 
-## PATOKAN AMIEN: Update 24 Des 13.20 (24 Des 2026)
-Terkirim sampai commit 97001d8 (5 file: Program update via Excel). Daftar berikutnya dihitung dari commit ini; patokan 11.15 tidak dipakai lagi.
+## 26 Des 2026 · Beranda HP versi MANAGEMENT (SELESAI DI DEV)
+- Permintaan Bro Ary: ilustrasi khusus HOS ke atas. Mockup: doc/mockup/2026-12-26/dsm-beranda-management-v1.html, contoh gambar buatan sendiri: folder ilustrasi-management.
+- Jadi: MANAGEMENT = HEAD OF SALES, COO, CCO, BOARD OF DIRECTOR (TMP_MANAJEMEN di lib/api_tampilan.php); lainnya TIM LAPANGAN (termasuk RGM, Admin, Super Admin). Foto dan tulisan terpisah per kelompok, jadwal punya TAMPIL KE (SEMUA, LAPANGAN, MANAGEMENT). Bro Ary akan mengganti gambar contoh dari Admin.
+
+## PATOKAN AMIEN: Update 26 Des 08.40 (26 Des 2026)
+Terkirim sampai commit a931da6 (30 file, 7 baru: setelan tampilan Beranda, Mode Demo, Beranda HP dan tab baru, transisi menu, DOS bulanan). Daftar berikutnya dihitung dari commit ini; patokan 24 Des 13.20 (97001d8) tidak dipakai lagi.
 
 ## SELESAI · Koreksi: tiga sales (24 Des 2026)
 Mockup: doc/mockup/2026-12-24/dsm-koreksi-tiga-sales-v1.html. Sudah dikoding, diuji di lab, belum di data asli.

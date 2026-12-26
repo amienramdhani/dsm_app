@@ -160,3 +160,9 @@ html body #app#app#app #main .tmpA .tp-hp .tp-tt{background:#0B5CAD!important;bo
 html body #app#app#app #main .tmpA .tp-hp .tp-tt>*{padding:9px 7px!important}
 html body #app#app#app #main .tmpA .tp-hp .tp-tt b{background:rgba(255,255,255,.15)!important;box-shadow:inset 0 -3px 0 #FFC22E!important;padding-left:15px!important}
 html body #app#app#app #main .tmpA .tp-hp .tp-tt span:last-child{padding-right:15px!important}
+/* 26 Des 2026: pilihan kelompok TIM LAPANGAN / MANAGEMENT */
+html body #app#app#app #main .tmpA .tp-uk{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px 10px!important;margin:0 0 14px!important}
+html body #app#app#app #main .tmpA .tp-uk .tp-lb{margin:0!important}
+html body #app#app#app #main .tmpA .tp-uk .tp-sg{margin:0!important;width:auto!important}
+html body #app#app#app #main .tmpA .tp-uk .tp-nt{margin:0!important}
+@media(max-width:760px){html body #app#app#app #main .tmpA .tp-uk .tp-sg{width:100%!important}html body #app#app#app #main .tmpA .tp-uk .tp-sg button{flex:1!important}}

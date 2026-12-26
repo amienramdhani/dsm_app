@@ -24,7 +24,7 @@ function dsmSearchable(sel,placeholder){
 (function dsmApprovedRevisionLoader(){
  if(document.getElementById('dsmAdminRevisionCss'))return;
  const css=document.createElement('link');css.id='dsmAdminRevisionCss';css.rel='stylesheet';css.href='assets/admin_revision.css?v=20261222a';document.head.appendChild(css);const kit=document.createElement('link');kit.id='dsmMobileKitCss';kit.rel='stylesheet';kit.href='assets/mobile_kit.css?v=20261019b';document.head.appendChild(kit);const dense=document.createElement('link');dense.id='dsmTableDenseCss';dense.rel='stylesheet';dense.href='assets/table_dense.css?v=20261130a';document.head.appendChild(dense);const kon=document.createElement('link');kon.id='dsmKonsistenCss';kon.rel='stylesheet';kon.href='assets/konsisten.css?v=20261222a';document.head.appendChild(kon);const uiR=document.createElement('link');uiR.id='dsmUiRulesCss';uiR.rel='stylesheet';uiR.href='assets/ui_rules.css?v=20261223a';document.head.appendChild(uiR);if(!document.getElementById('dsmUiRulesJs')){const uj=document.createElement('script');uj.id='dsmUiRulesJs';uj.src='assets/ui_rules.js?v=20261226a';document.head.appendChild(uj);}const hero=document.createElement('link');hero.id='dsmMobileHeroCss';hero.rel='stylesheet';hero.href='assets/mobile_hero.css?v=20261226b';document.head.appendChild(hero);const bst=document.createElement('link');bst.id='dsmBerandaStyleCss';bst.rel='stylesheet';bst.href='assets/beranda_style.css?v=20261226a';document.head.appendChild(bst);
- {const t=document.createElement('link');t.id='dsmTampilanCss';t.rel='stylesheet';t.href='assets/tampilan_admin.css?v=20261226a';document.head.appendChild(t);}
+ {const t=document.createElement('link');t.id='dsmTampilanCss';t.rel='stylesheet';t.href='assets/tampilan_admin.css?v=20261226b';document.head.appendChild(t);}
  const load=(src,id)=>new Promise((ok,fail)=>{if(document.getElementById(id)){ok();return}const s=document.createElement('script');s.id=id;s.src=src;s.onload=ok;s.onerror=fail;document.head.appendChild(s);});
  load('assets/person_picker.js?v=20261029a','dsmPersonPickerJs')
    .then(()=>load('assets/portfolio_transfer.js?v=20261207a','dsmPortfolioTransferJs'))
@@ -43,10 +43,10 @@ function dsmSearchable(sel,placeholder){
    .then(()=>load('assets/aksi.js?v=20261223a','dsmAksiJs'))
    .then(()=>load('assets/admin_revision.js?v=20261225a','dsmAdminRevisionJs'))
    .then(()=>load('assets/admin_portfolio_guard.js?v=20261019a','dsmAdminPortfolioGuardJs'))
-   .then(()=>load('assets/tampilan.js?v=20261225a','dsmTampilanJs'))
+   .then(()=>load('assets/tampilan.js?v=20261226a','dsmTampilanJs'))
    .then(()=>load('assets/mobile_hero.js?v=20261226a','dsmMobileHeroJs'))
    .then(()=>load('assets/holiday_popup.js?v=20261225a','dsmHolidayPopupJs'))
-   .then(()=>load('assets/tampilan_admin.js?v=20261226a','dsmTampilanAdminJs'))
+   .then(()=>load('assets/tampilan_admin.js?v=20261226b','dsmTampilanAdminJs'))
    .then(()=>load('assets/summary_split.js?v=20261019a','dsmSummarySplitJs'))
    .then(()=>load('assets/cell_inline.js?v=20261019c','dsmCellInlineJs'))
    .then(()=>load('assets/kpikhusus_period.js?v=20261017i','dsmKpiKhususPeriodJs'))

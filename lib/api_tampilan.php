@@ -3,6 +3,8 @@
  *  Setelan disimpan di _props TAMPILAN_CFG (JSON), foto di storage/tampilan (nama acak, disajikan tampilan_img.php).
  *  Tanpa setelan = DSM memakai bawaan di assets/tampilan.js. */
 const TMP_EFEK = ['', 'KILAT', 'KILAT2', 'HUJAN', 'BADAI', 'SALJU', 'KEMBANG', 'CONFETTI'];
+/** 26 Des 2026: Beranda versi MANAGEMENT (foto dan tulisan sendiri, disimpan di kunci M). Jabatan lain = tim lapangan. */
+const TMP_MANAJEMEN = ['HEAD OF SALES', 'CHIEF OPERATING OFFICER', 'CHIEF COMMERCIAL OFFICER', 'BOARD OF DIRECTOR'];
 const TMP_FOTO_RE = '/^[a-f0-9]{20}\.(jpg|png|webp|gif)$/D';
 
 function tmpGuard_($token): array {
@@ -18,7 +20,7 @@ function tmpTgl_($v): string { $v = is_string($v) ? $v : ''; if (!preg_match('/^
 /** Foto: kosong, foto bawaan ("hero:pagi"), atau berkas unggahan yang benar-benar ada. */
 function tmpIm_($v): string {
     $v = is_string($v) ? $v : ''; if ($v === '') return '';
-    if (preg_match('/^hero:(pagi|siang|sore|malam|badai)$/D', $v)) return $v;
+    if (preg_match('/^hero:(m_)?(pagi|siang|sore|malam|badai)$/D', $v)) return $v;
     if (preg_match(TMP_FOTO_RE, $v) && is_file(tmpDir_() . '/' . $v)) return $v;
     fail_('Foto tidak ditemukan di server. Unggah ulang fotonya.');
 }
@@ -41,7 +43,7 @@ function tmpNormJadwal_($rows): array {
             if ($a . $ja >= $z . $jz) fail_($n . ': waktu selesai harus setelah waktu mulai.');
             if ($u === 'TAHUNAN' && strtotime($z) - strtotime($a) > 300 * 86400) fail_($n . ': jadwal tiap tahun maksimal 300 hari.');
         }
-        $out[] = ['id' => $id, 'n' => $n, 'p' => $p, 'b' => $b, 'u' => $u, 'a' => $a, 'z' => $z, 'ja' => $ja, 'jz' => $jz, 'im' => tmpIm_($r['im'] ?? ''), 'ef' => tmpEf_($r['ef'] ?? ''), 'bd' => $p && $b && !empty($r['bd']) ? 1 : 0,
+        $out[] = ['id' => $id, 'n' => $n, 'p' => $p, 'b' => $b, 'ke' => in_array($r['ke'] ?? '', ['L', 'M'], true) ? $r['ke'] : '', 'u' => $u, 'a' => $a, 'z' => $z, 'ja' => $ja, 'jz' => $jz, 'im' => tmpIm_($r['im'] ?? ''), 'ef' => tmpEf_($r['ef'] ?? ''), 'bd' => $p && $b && !empty($r['bd']) ? 1 : 0,
             'im2' => tmpIm_($r['im2'] ?? ''), 'ef2' => tmpEf_($r['ef2'] ?? ''), 'ju' => tmpTx_($r['ju'] ?? '', 80), 'is' => tmpTx_($r['is'] ?? '', 400), 'bn' => tmpTx_($r['bn'] ?? '', 24), 'ch' => tmpTx_($r['ch'] ?? '', 60), 'on' => !empty($r['on']) ? 1 : 0];
     }
     return $out;
@@ -89,10 +91,11 @@ function tmpFotoList_(array $c): array {
 }
 function tmpAdminOut_(array $u): array { $c = tmpCfg_(); $f = tmpFotoList_($c); unset($c['foto']); return ['cfg' => (object) $c, 'foto' => $f, 'hol' => anaHol_(), 'holn' => (object) anaHolNames_(), 'superuser' => $u['role'] === 'SUPER ADMIN']; }
 /** Dikirim ke semua akun saat masuk: tanpa jadwal yang dimatikan atau sudah lewat. */
-function tmpPublic_(): ?array {
-    $c = tmpCfg_(); if (!$c) return null; unset($c['foto']); $y = gmdate('Y-m-d', time() - 86400);
-    if (isset($c['J'])) $c['J'] = array_values(array_filter($c['J'], fn($j) => $j['on'] && ($j['u'] !== 'SEKALI' || $j['z'] >= $y)));
-    return $c;
+function tmpPublic_(string $role = ''): ?array {
+    $g = in_array($role, TMP_MANAJEMEN, true) ? 'M' : 'L'; $c = tmpCfg_(); if (!$c && $g === 'L') return null; $y = gmdate('Y-m-d', time() - 86400);
+    $m = is_array($c['M'] ?? null) ? $c['M'] : []; unset($c['foto'], $c['M']); if ($g === 'M') { unset($c['B'], $c['PD'], $c['T'], $c['PS']); $c = $m + $c; }
+    if (isset($c['J'])) $c['J'] = array_values(array_filter($c['J'], fn($j) => $j['on'] && ($j['u'] !== 'SEKALI' || $j['z'] >= $y) && in_array($j['ke'] ?? '', ['', $g], true)));
+    $c['g'] = $g; return $c;
 }
 
 function apiTampilanAdmin($token) { return tmpAdminOut_(tmpGuard_($token)); }
@@ -102,6 +105,11 @@ function apiTampilanSave($token, $bagian = null, $data = null, $rev = null) {
         $c = tmpCfg_(); $r0 = (int) ($c['rev'] ?? 0);
         if ((int) $rev !== $r0) fail_('Setelan ini baru saja diubah orang lain. Muat ulang halaman, lalu ulangi perubahannya.');
         if ($bagian === 'JADWAL') $c['J'] = tmpNormJadwal_($data);
+        elseif ($bagian === 'BAWAAN_M' || $bagian === 'CAPAI_M') {
+            $m = is_array($c['M'] ?? null) ? $c['M'] : []; $ks = $bagian === 'BAWAAN_M' ? ['B', 'PD'] : ['T', 'PS']; foreach ($ks as $k) unset($m[$k]);
+            if ($data !== null) $m = array_merge($m, $bagian === 'BAWAAN_M' ? tmpNormBawaan_($data) : tmpNormCapai_($data));
+            if ($m) $c['M'] = $m; else unset($c['M']);
+        }
         elseif ($bagian === 'BAWAAN') { if ($data === null) unset($c['B'], $c['PD']); else { $n = tmpNormBawaan_($data); $c['B'] = $n['B']; $c['PD'] = $n['PD']; } }
         elseif ($bagian === 'CAPAI') { if ($data === null) unset($c['T'], $c['PS']); else { $n = tmpNormCapai_($data); $c['T'] = $n['T']; $c['PS'] = $n['PS']; } }
         else fail_('Bagian tidak dikenal.');

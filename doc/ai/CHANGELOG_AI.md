@@ -6,6 +6,12 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-26 · Beranda HP versi MANAGEMENT
+- Head of Sales, COO, CCO, dan Board of Director dapat ilustrasi dan tulisan sendiri (5 gambar baru di assets/hero/m_*.webp). Jabatan lain, termasuk RGM, tetap versi tim lapangan.
+- Admin > Hari Libur & Tampilan Beranda: tab TAMPILAN BAWAAN dan PENCAPAIAN punya pilihan UNTUK (TIM LAPANGAN | MANAGEMENT), disimpan terpisah (kunci M di TAMPILAN_CFG). Jadwal punya TAMPIL KE (SEMUA | LAPANGAN | MANAGEMENT); jadwal lama dianggap SEMUA. Koleksi foto memuat gambar management.
+- Server hanya mengirim setelan dan jadwal milik kelompok akun itu.
+- Diuji di lab: HOS, RGM, SALES, Admin, dan Demo sebagai HOS; desktop dan HP 390 px. Belum dicek di server asli.
+
 ## 2026-12-26 · Beranda HP baru, gaya tab panel biru, ADMIN oranye
 - Beranda HP: performa pindah dari atas gambar ke panel biru yang menyatu dengan tab; nama di samping logo; tombol muat ulang di kanan. Contoh layar dan contoh ukuran di Admin ikut disamakan.
 - Tab HP di 10 halaman jadi panel biru dengan sorot penuh sampai pojok dan garis kuning. Desktop (6 halaman): tab menyatu di panel judul. Tab asli tetap ada dan disembunyikan, klik diteruskan (assets/tab_panel.js).
