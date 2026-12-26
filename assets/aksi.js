@@ -306,7 +306,7 @@ html body #app #view .aksiSub th{color:#6b7a99;font-size:9.5px!important;font-we
     };
     const hd = (k, sp) => ['TARGET', 'AKTUAL MTD', '% CAPAI', '% PROYEKSI', 'LMTD', '% GROWTH'].map((h, i) => `<th class="${k}${i ? '' : ' ' + sp}">${h}</th>`).join('');
     const first = L === 'ASM' ? 'SALES' : L === 'RGM' ? 'SUB REGION' : 'REGION';
-    return strip + `<table class="aksiT2"><thead><tr><th rowspan="2" class="c0">${first}</th><th colspan="6" class="g1 sep" style="color:#1E5FB8!important;background:#DCE8F7!important">SELL THRU (UNIT)</th><th colspan="6" class="g2 sepm" style="color:#0E7C6B!important;background:#DAF0EB!important">MOD (DEALER)</th></tr><tr>${hd('s1', 'sep')}${hd('s2', 'sepm')}</tr></thead><tbody>${rows.map(r => `<tr class="${weak.includes(r) ? 'wk' : ''}"><td class="c0">${weak.includes(r) ? '<span class="aksiWk" title="Proyeksi SELL THRU terendah">⚠</span>' : ''}${E(r.name)}</td>${cells(r.s, 'st', 'sep', '')}${cells(r.m, 'da', 'sepm', '')}</tr>`).join('')}<tr class="tot"><td class="c0">TOTAL</td>${cells(tot, 'st', 'sep', 's1')}${cells(totM, 'da', 'sepm', 's2')}</tr></tbody></table>`;
+    return strip + `<table class="aksiT2" data-nolabel><thead><tr><th rowspan="2" class="c0">${first}</th><th colspan="6" class="g1 sep" style="color:#1E5FB8!important;background:#DCE8F7!important">SELL THRU (UNIT)</th><th colspan="6" class="g2 sepm" style="color:#0E7C6B!important;background:#DAF0EB!important">MOD (DEALER)</th></tr><tr>${hd('s1', 'sep')}${hd('s2', 'sepm')}</tr></thead><tbody>${rows.map(r => `<tr class="${weak.includes(r) ? 'wk' : ''}"><td class="c0">${weak.includes(r) ? '<span class="aksiWk" title="Proyeksi SELL THRU terendah">⚠</span>' : ''}${E(r.name)}</td>${cells(r.s, 'st', 'sep', '')}${cells(r.m, 'da', 'sepm', '')}</tr>`).join('')}<tr class="tot"><td class="c0">TOTAL</td>${cells(tot, 'st', 'sep', 's1')}${cells(totM, 'da', 'sepm', 's2')}</tr></tbody></table>`;
   }
 
   function brandCard(d, g, x, ind) {
@@ -597,6 +597,6 @@ html body #app #view .aksiSub th{color:#6b7a99;font-size:9.5px!important;font-we
       const anchor = old || wrap.querySelector(':scope > .v6xhero') || wrap.querySelector(':scope > .v7btabs');
       if (anchor) anchor.after(main); else wrap.prepend(main);
     }
-    if (main.dataset.sig !== sig) { try { main.innerHTML = renderMain(d); main.dataset.sig = sig; } catch (e) { main.innerHTML = '<div class="aksiBox"><div class="aksiEmpty">Ringkasan belum bisa ditampilkan: ' + E(e.message) + '</div></div>'; wrap.querySelectorAll(':scope > .aksiOldHide').forEach(e => e.classList.remove('aksiOldHide')); } }
+    if (main.dataset.sig !== sig) { try { const gs = groups(d); if (window.dsmRingkas && gs.length) window.dsmRingkas.main(main, { d, gs, g: gs.find(g => /Cakupan Anda|Nasional$/.test(g.name)) || gs[0], sumM, detailList }); else main.innerHTML = renderMain(d); main.dataset.sig = sig; } catch (e) { main.innerHTML = '<div class="aksiBox"><div class="aksiEmpty">Ringkasan belum bisa ditampilkan: ' + E(e.message) + '</div></div>'; wrap.querySelectorAll(':scope > .aksiOldHide').forEach(e => e.classList.remove('aksiOldHide')); } }
   };
 })();

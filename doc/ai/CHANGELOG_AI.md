@@ -6,6 +6,49 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-26 · Pilih foto Tampilan Beranda
+- Laporan Bro Ary: ada foto yang tidak bisa diganti (baris belum disebut). Di lab semua baris bisa diganti, dua kelompok, desktop dan HP, sebelum maupun sesudah perbaikan.
+- Titik rawan diperbaiki: input file sekarang menempel di halaman selama jendela pilih file terbuka (assets/tampilan_admin.js). Belum terbukti ini penyebabnya.
+
+## 2026-12-26 · Kode toko dobel di Master Customer (kasus BT09710, induk 317.218)
+- Cek Kesehatan langkah 4 sekarang mencantumkan KODE_DEALER yang tercatat lebih dari satu baris (nomor baris dan induknya).
+- Pengaman mcDobelGuard_: ganti induk dan upload dealer dibatalkan bila membuat kode toko baru jadi dobel.
+- Tambah dealer dan upload dengan kode sama memang sudah ditolak / dilewati (diuji di lab). Asal baris dobel di server belum diketahui pasti.
+
+## 2026-12-26 · Menu Dealer: bagian atas baru; Early Warning: tabel digulir di dalam kotak
+- Menu Dealer (mockup dsm-dealer-menu-v3.html): tab brand di judul biru, STATUS DEALER (desktop baris batang, HP 6 kartu), BULAN INI tanpa SELL OUT, dealer tutup jadi popup LIHAT. Kode di assets/dealer_status.js, gaya di berkas baru assets/dealer_atas.css.
+- Bug: klik kartu status dulu memunculkan daftar yang tidak sama dengan angkanya (lab: PASSIVE 44 di kartu, 219 di daftar) karena status per brand ikut dihitung. Sekarang memakai customerFilter.kartu, isi daftar dan export sama dengan angka yang diklik. Filter STATUS manual tidak berubah.
+- Klik kartu tidak lagi menggeser halaman ke daftar.
+- Tim > Early Warning > tabel lengkap: judul kolom dan TOTAL diam, data digulir di dalam kotak (assets/tim_v2.css), sama dengan Pencapaian Tim.
+- Diuji di lab saja: Super Admin, RGM, ASM, SALES; 1366, 800, 390 px. Belum dicek di server asli atau HP asli.
+
+## 2026-12-26 · Bug: Export Daftar Dealer tidak sama dengan layar
+- Menu Dealer: file sekarang berisi persis dealer yang tampil. Sebelumnya server menyaring STATUS dengan cara berbeda (lab: PASSIVE 219 di layar, 44 di file) dan mengabaikan filter RGM, ASM, SALES. Layar mengirim daftar kode, server memotongnya ke dealer yang boleh dilihat user.
+- EXPORT DATA > DAFTAR DEALER: sisa filter dari menu Dealer tidak ikut lagi, selalu semua dealer. Dialog menulis filter yang aktif.
+- Admin > DOWNLOAD DATA DEALER: tidak ditemukan penyaringan, 6.500 baris uji keluar utuh. Nama file ditambah jam supaya tidak tertukar dengan unduhan lama. Laporan dealer tidak kebawa di tombol ini BELUM ketemu penyebabnya, menunggu contoh kode dealer dari Bro Ary.
+
+## 2026-12-26 · Beranda RINGKASAN: tampilan baru (semua jabatan)
+- Berkas baru assets/beranda_ringkas.js dan assets/beranda_ringkas.css, dipanggil dari dsmAksiMount (assets/aksi.js). Tampilan lama jadi cadangan kalau berkas baru belum termuat.
+- Donat + kartu SELL THRU jadi satu panel, 4 kartu indikator lain, PENCAPAIAN PER BRAND jadi tabel (klik brand membuka rincian), proyeksi berdampingan dengan KONTRIBUSI PER BRAND.
+- Tetap ada: SKOR KPI (ASM, SALES), pembanding NASIONAL (RGM), "Saya sendiri" (ASM), garis peringatan, Dealer saya, Ringkasan analisa. Isi grafik proyeksi tidak diubah.
+- Panduan Ringkasan Pencapaian ditulis ulang.
+- Diuji di lab saja: HOS, RGM, ASM, SALES, Demo; desktop 1366, HP 390 dan 360 px. Belum dicek di server asli atau HP asli.
+
+## 2026-12-26 · Bug: judul REGION jadi SUB REGION di rincian brand Beranda
+- Penerjemah istilah otomatis mengubah judul kolom REGION di tabel rincian PENCAPAIAN PER BRAND. Tabel itu sekarang dikecualikan (assets/aksi.js).
+
+## 2026-12-26 · Beranda WILAYAH: tabel BRAND PER REGION + warna region
+- Donat dan 12 kartu diganti ringkasan satu baris + tabel region (assets/brand_region.js, assets/brand_region.css). Dipanggil v6ExecDraw; kartu lama tetap ada sebagai cadangan kalau berkas baru belum termuat.
+- SELL THRU dan MOD memakai target. NOO, SELL OUT, OMZET (dan brand tanpa target nasional) memakai bulan lalu sebagai ukuran. Rumus tidak berubah (v6XCalc).
+- HP: rincian region dari bawah, tab indikator, kotak brand. Popup penjualan luar wilayah baru, dipakai juga oleh heatmap (keep_seller.js).
+- Admin > Sistem > Warna & Urutan Region: apiRegionWarnaAdmin, apiRegionWarnaSave, _props REGION_WARNA, dikirim lewat apiV6Boot (rgw).
+- Pengurut, perata, dan pewarna tabel otomatis dikecualikan untuk .brg.
+- Diuji di lab: Super Admin, HOS, RGM, desktop 1366 dan HP 390 px, bentuk data 12 region dari screenshot. Belum dicek di server asli.
+
+## 2026-12-26 · Bug: SELL OUT di Beranda WILAYAH ikut tanggal data ST
+- Sebelumnya aktual, LMTD, hari kerja, dan proyeksi SELL OUT dipotong di tanggal data ST. Kalau data SO telat, bandingan bulan lalu dan proyeksi jadi tidak adil, dan angkanya beda dari menu Brand.
+- Sekarang memakai tanggal data SO (soCut, soPrevCut, soRun di lib/api_exec.php; v6XSoD di assets/dsm.js). Diuji di lab: total nasional, RGM, ASM, SALES; nasional sama dengan menu Brand (461).
+
 ## 2026-12-26 · Beranda HP versi MANAGEMENT
 - Head of Sales, COO, CCO, dan Board of Director dapat ilustrasi dan tulisan sendiri (5 gambar baru di assets/hero/m_*.webp). Jabatan lain, termasuk RGM, tetap versi tim lapangan.
 - Admin > Hari Libur & Tampilan Beranda: tab TAMPILAN BAWAAN dan PENCAPAIAN punya pilihan UNTUK (TIM LAPANGAN | MANAGEMENT), disimpan terpisah (kunci M di TAMPILAN_CFG). Jadwal punya TAMPIL KE (SEMUA | LAPANGAN | MANAGEMENT); jadwal lama dianggap SEMUA. Koleksi foto memuat gambar management.

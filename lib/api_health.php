@@ -116,6 +116,11 @@ function apiHealthCheck($token) {
         foreach (array_slice($nc, 0, 200) as $x) $add(4, 'o', 'Kode induk ' . $x['induk'] . ' punya ' . count($x['names']) . ' nama induk berbeda: ' . implode(' / ', $x['names']) . '.', 'Buka Admin › Dealer › Cari & edit dealer, cari ' . $x['induk'] . ', isi Nama induk sekali (otomatis berlaku untuk semua toko di induk itu).', 'cari & edit');
         if (count($nc) > 200) $add(4, 'o', '… dan ' . (count($nc) - 200) . ' kode induk lain dengan nama tidak seragam.', 'Upload dealer dengan nama induk yang benar juga otomatis menyeragamkan.', 'cari & edit');
     } catch (Throwable $e) {}
+    // 26 Des 2026: satu kode toko tercatat di beberapa baris
+    $tk = []; foreach (array_values($mc) as $i => $r) { $kt = $T($r['ID_DEALER'] ?? null); if ($kt === '') $kt = $T($r['KODE CUSTOMER'] ?? null); if ($kt !== '') $tk[$kt][] = [$i + 2, $T($r['KODE CUSTOMER'] ?? null)]; }
+    $dbl = array_filter($tk, fn($l) => count($l) > 1); $nd = 0;
+    foreach ($dbl as $kt => $l) { if ($nd++ >= 200) break; $ind = array_values(array_unique(array_column($l, 1))); $add(4, count($ind) > 1 ? 'r' : 'o', 'KODE_DEALER ' . $kt . ' tercatat ' . count($l) . ' kali di Master Customer (baris ' . implode(', ', array_column($l, 0)) . '), induk ' . implode(' dan ', $ind) . '.', count($ind) > 1 ? 'Satu kode toko tidak boleh punya dua induk. Cek mana induk yang benar di Cari & edit dealer.' : 'Barisnya dobel dengan induk yang sama. KPI dan MOD tidak ikut dobel karena dihitung per induk.', 'cari & edit'); }
+    if (count($dbl) > 200) $add(4, 'o', '… dan ' . (count($dbl) - 200) . ' kode toko lain yang tercatat lebih dari sekali.', 'Selesaikan yang tampil dulu, lalu cek ulang.', 'cari & edit');
     $mg = excelMangledMap_($kodes); $km = []; foreach ($kodes as $k) $km[$k] = 1;
     foreach (js_keys($mg) as $n) if (isset($km[(string) $n])) $add(4, 'o', 'Kode ' . $n . ' dan ' . $mg[$n] . ' dua-duanya ada — kemungkinan ' . $n . ' adalah ' . $mg[$n] . ' yang rusak oleh Excel.', 'Cek dealernya. Kalau sama, hapus/benerin kode ' . $n . ' (format kolom kode = Teks di Excel).', 'dealer');
     // 5 · PIC Dealer per Brand (effective-dated). Cross-region sah dan bukan error.

@@ -77,7 +77,7 @@
   brand:function(){return openBrandExport();},
   kpi:function(){return openKPIExport();},
   dos:function(){return openDOSExport();},
-  dealer:function(){return openDealerExport();},
+  dealer:function(){return openDealerExport(true);/* halaman ini tidak menampilkan filter, jadi selalu semua dealer */},
   perform:function(){return openHistoryExport();},
   status:async function(){await ensureAnalisa();v6StatusDlOpen();},
   kpiall:function(say){return kpiExportAll(say);},

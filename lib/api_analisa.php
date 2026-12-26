@@ -400,7 +400,7 @@ function anaHolNames_(): array {
     try { foreach (optionalTable_('Hari_Libur') as $r) { $d = PortalCore::iso($r['TANGGAL'] ?? null); if (truthy($d) && js_upper(array_key_exists('AKTIF', $r) ? js_str($r['AKTIF']) : 'undefined') !== 'FALSE') { $n = trim(js_str($r['KETERANGAN'] ?? '')); if ($n !== '') $out[$d] = $n; } } } catch (Throwable $e) {}
     return $out;
 }
-function apiV6Boot($token) { $t = null; $rl = ''; try { $rl = (string) (guard_($token)['role'] ?? ''); } catch (Throwable $e) {} try { $t = apiDealerTutupList($token); } catch (Throwable $e) {} return ['hol' => anaHol_(), 'holn' => (object) anaHolNames_(), 'tamp' => function_exists('tmpPublic_') ? tmpPublic_($rl) : null, 'tutup' => $t]; }
+function apiV6Boot($token) { $t = null; $rl = ''; try { $rl = (string) (guard_($token)['role'] ?? ''); } catch (Throwable $e) {} try { $t = apiDealerTutupList($token); } catch (Throwable $e) {} return ['hol' => anaHol_(), 'holn' => (object) anaHolNames_(), 'tamp' => function_exists('tmpPublic_') ? tmpPublic_($rl) : null, 'rgw' => function_exists('rgwCfg_') ? rgwCfg_() : null, 'tutup' => $t]; }
 
 /* v7 Brand MINGGUAN (mockup 2026-11-24 dsm-brand-mingguan-opsi): ST & SO mingguan per sales x TYPE untuk 1 brand.
    ST dari cube periode berjalan, SO dikreditkan ke sales pemilik dealer saat ini (sama seperti apiCompare). */

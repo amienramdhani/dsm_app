@@ -11,7 +11,6 @@
   const EXTRA = [['#E6EEFA', '#0B5CAD'], ['#EEE8FB', '#6D3FD8'], ['#E3F4F6', '#0E7C8C'], ['#FFF1DC', '#C25A12']];
   window.dsCol = s => DSCOL[s] || EXTRA[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % EXTRA.length].concat('•');
   window.dsMon = p => MON[(+String(p || '').slice(5, 7) || 1) - 1];
-  const SUSAH = ['IDLE', 'INACTIVE'];
   const ORDER = ['ACTIVE', 'PASSIVE', 'IDLE', 'INACTIVE', 'PROSPECT'];
   const DESC = { 'ACTIVE': 'Order minimal 2 dari 3 bulan closing terakhir.', 'PASSIVE': 'Order hanya 1 dari 3 bulan closing terakhir.', 'IDLE': 'Tidak order 3–5 bulan berturut-turut.', 'INACTIVE': 'Tidak order 6 bulan atau lebih berturut-turut.',
     'PROSPECT': 'Belum pernah order di 2026 (per brand: belum pernah ambil brand ini).', 'AKTIF': 'Order (minimal unit) di bulan terakhir pola.', 'DI BAWAH MIN': 'Bulan terakhir order, tapi di bawah minimal unit.', 'BANGKIT': 'Sempat berhenti beberapa bulan, lalu order lagi di bulan terakhir pola.',
@@ -31,53 +30,82 @@
   function rule() { const r = REPORT.statusInfo?.rule || {}; return { win: r.win || 3, act: r.act || 2, inact: r.inact || 6 }; }
   function orderOf(c, b) { const d = c.ds; if (!d) return { q: 0, da: false }; if (b === 'TOTAL') return { q: d.order?.q || 0, da: (d.order?.nda || 0) > 0, nda: d.order?.nda || 0 }; const x = (d.bc || {})[b]; return x ? { q: x.q || 0, da: !!x.da } : { q: 0, da: false }; }
 
+  /* ---------- Bagian atas menu Dealer (mockup 2026-12-26 dsm-dealer-menu-v3.html) ----------
+   * Desktop: STATUS DEALER baris batang + BULAN INI. HP: judul biru + tab brand, BULAN INI satu baris, 6 kartu status.
+   * Klik kartu disimpan di customerFilter.kartu supaya isi Daftar Dealer sama persis dengan angka yang diklik. */
+  const WARNA = { ACTIVE: ['#1F8A4C', '#CDE8D8'], PASSIVE: ['#D28A00', '#F8E3B4'], IDLE: ['#E2703A', '#F9D9C9'], INACTIVE: ['#C23030', '#F3CCCC'], PROSPECT: ['#2478CC', '#CBE0F5'] };
+  const warna = s => WARNA[s] || [dsCol(s)[1], dsCol(s)[0]];
+  const lebar = window.matchMedia('(min-width:821px)'); /* sama dengan page_header.js */
+  lebar.addEventListener?.('change', () => { if (typeof PAGE !== 'undefined' && PAGE === 'customer' && REPORT && document.querySelector('.dla')) gambar(); });
+  const pct = (a, b) => (b ? a / b * 100 : 0).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+  const cap = m => m.charAt(0) + m.slice(1).toLowerCase();
+  /* pilihan kartu hanya berlaku selama filter Daftar Dealer belum diubah dari tempat lain */
+  window.dsKartu = function () {
+    const k = customerFilter.kartu; if (!k) return null;
+    return customerFilter.statuses.length === 1 && customerFilter.statuses[0] === k.s && customerFilter.order === (k.o || 'ALL') && customerFilter.brand === (k.b === 'TOTAL' ? 'ALL' : k.b) ? k : null;
+  };
+  window.dsKartuOk = (c, k) => stOf(c, k.b) === k.s && (!k.o || (orderOf(c, k.b).q > 0) === (k.o === 'YES'));
+  const tutupIni = () => (REPORT.customers || []).filter(c => c.v6tutup && String(c.v6tutup.date).slice(0, 7) === REPORT.period);
+
   window.dsTopSummary = function (cs) {
     const info = REPORT.statusInfo; if (!info) return '';
-    const b = mode(), M = dsMon(REPORT.period), cut = REPORT.coverage?.cutoff || '', day = +cut.slice(8, 10) || 1;
-    const by = {}, ord = {}; let nOrder = 0, nDA = 0, nPair = 0, nAll = 0, nNoo = 0; const bk = {};
-    cs.forEach(c => { const s = stOf(c, b); if (!s) return; nAll++; const o = orderOf(c, b); by[s] = (by[s] || 0) + 1; if (o.q > 0) { ord[s] = (ord[s] || 0) + 1; nOrder++; if (SUSAH.includes(s)) bk[s] = (bk[s] || 0) + 1; } if (o.da) nDA++; nPair += o.nda || 0; if (o.q > 0 && nooOf(c, b)) nNoo++; });
-    const mon = s => s.charAt(0) + s.slice(1).toLowerCase(), m0 = dsMon(info.months?.[0]), m1 = dsMon(info.months?.[info.months.length - 1]);
-    const lockTxt = info.locked ? `<span class="dsChip lock"><em>🔒 STATUS</em>dikunci 1 ${M.charAt(0) + M.slice(1).toLowerCase()}</span>` : `<span class="dsChip temp"><em>⏳ STATUS</em>sementara · ${m1} belum ditutup</span>`;
-    const seg = `<div class="dsSeg" role="tablist"><span class="${b === 'TOTAL' ? 'on' : ''}" data-dsb="TOTAL">TOTAL</span>${(REPORT.brands || []).map(x => `<span class="${b === x.brand ? 'on' : ''}" data-dsb="${esc(x.brand)}">${esc(x.brand)}</span>`).join('')}</div>`;
-    const big = b === 'TOTAL'
-      ? `<div class="dsK big"><div class="ic">✓</div><div><span>SUDAH ORDER ${M}</span><div class="n">${num(nOrder)}</div><small>MOD <b>${num(nPair)}</b> (dealer per brand)</small><b class="dsKpi" data-dsi="total">≠ MOD KPI ⓘ</b></div></div>`
-      : `<div class="dsK big"><div class="ic">✓</div><div><span>SUDAH ORDER ${M} · ${esc(b)}</span><div class="n">${num(nDA)}</div><small>memenuhi minimal MOD · ${num(nOrder - nDA)} lagi order di bawah minimal</small><b class="dsKpi" data-dsi="brand">= MOD KPI ⓘ</b></div></div>`;
-    const base = ORDER.slice();
-    const more = Object.keys(by).filter(s => !base.includes(s) && by[s] > 0);
-    const card = s => { const c = dsCol(s); return `<div class="dsK" data-dss="${esc(s)}"><div class="ic" style="background:${c[0]};color:${c[1]}">${c[2]}</div><div><span>${esc(s)}</span><div class="n">${num(by[s] || 0)}</div><small>✓ ${num(ord[s] || 0)} sudah order ${M}</small></div></div>`; };
-    const nb = SUSAH.reduce((a, s) => a + (bk[s] || 0), 0);
-    return `<section class="dsTop"><div class="dsChips">${lockTxt}</div>${seg}
-      <div class="dsSl">ORDER BULAN INI</div><div class="dsKg">${big}</div>
-      ${dsMobile(b, M, by, ord, nAll, nOrder, nDA, nPair, nNoo, base.concat(more), m0, m1)}
-      <div class="dsSl">STATUS DEALER (POLA ${m0}–${m1}) <span class="dsI" data-dsi="status">i</span></div><div class="dsKg">${base.concat(more).map(card).join('')}</div>
-</div></section>`;
+    const b = mode(), all = b === 'TOTAL', M = dsMon(REPORT.period), hp = !lebar.matches, k = dsKartu(), hr = +String(REPORT.coverage?.cutoff || '').slice(8, 10) || 0;
+    const by = {}, ord = {}; let nOrder = 0, nMod = 0, nAll = 0;
+    cs.forEach(c => { const s = stOf(c, b); if (!s) return; nAll++; const o = orderOf(c, b); by[s] = (by[s] || 0) + 1; if (o.q > 0) { ord[s] = (ord[s] || 0) + 1; nOrder++; } nMod += all ? (o.nda || 0) : (o.da ? 1 : 0); });
+    const list = ORDER.concat(Object.keys(by).filter(s => !ORDER.includes(s) && by[s] > 0)), mx = Math.max(1, ...list.map(s => by[s] || 0));
+    const m0 = cap(dsMon(info.months?.[0])), m1 = cap(dsMon(info.months?.[info.months.length - 1])), nNoo = all ? REPORT.total.noo : (REPORT.brands || []).find(x => x.brand === b)?.current?.noo;
+    const kunci = info.locked ? `dikunci 1 ${cap(M)}` : `sementara, ${m1} belum ditutup`, jd = all ? '' : ' · ' + esc(b), nT = REPORT.v6tutupNow || 0;
+    const lock = `<div class="dsChips"><span class="dsChip ${info.locked ? 'lock' : 'temp'}"><em>STATUS</em>${kunci}</span></div>`;
+    const seg = `<div class="dsSeg" role="tablist">${['TOTAL'].concat((REPORT.brands || []).map(x => x.brand)).map(x => `<button type="button" role="tab" aria-selected="${b === x}" class="${b === x ? 'on' : ''}" data-dsb="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+    const sq = s => `<i class="dla-q" style="background:${warna(s)[0]}"></i>`, ii = t => `<button type="button" class="dla-i" data-dsi="${t}" aria-label="Keterangan">i</button>`;
+    const attr = s => `class="${hp ? 'dla-c' : 'dla-r'}${k && k.s === s ? ' on' : ''}" role="button" tabindex="0" data-dss="${esc(s)}" style="--c:${warna(s)[0]};--l:${warna(s)[1]}"`;
+    const kol = (s, o) => k && k.s === s && k.o === o ? ' class="on"' : '';
+    const pn = (t, sub, isi, cls) => `<section class="dla-p ${cls || ''}"><header><b>${t}</b><small>${sub}</small></header><div class="dla-b">${isi}</div></section>`;
+    const kpi = (c, l, v, n) => `<div class="dla-k" style="--c:${c}"><span>${l}</span><b>${v}</b><small>${n}</small></div>`;
+    const bulan = pn('BULAN INI' + jd, `${hr ? '1–' + hr + ' ' : ''}${cap(M)} ${REPORT.period.slice(0, 4)}`, `<div class="dla-ks">${kpi('#0B5CAD', hp ? 'SUDAH ORDER' : 'SUDAH ORDER ' + M, num(nOrder), pct(nOrder, nAll) + ' dari ' + num(nAll) + (hp ? '' : ' dealer'))}${kpi('#0E7C6B', 'MOD ' + ii(all ? 'total' : 'brand'), num(nMod), all ? 'Per dealer-brand' : 'Sama dengan KPI')}${kpi('#6D3FD8', 'NOO', num(nNoo || 0), all ? 'Per dealer-brand' : 'Dealer baru')}</div>`, 'dla-bln');
+    let isi;
+    if (hp) {
+      isi = `<div class="dla-s${k ? ' dim' : ''}">${list.filter(s => by[s]).map(s => `<i class="${k && k.s === s ? 'on' : ''}" style="flex:${by[s]} 1 0;background:${warna(s)[0]}"></i>`).join('')}</div><div class="dla-g">${list.map(s => { const n = by[s] || 0, o = ord[s] || 0; return `<div ${attr(s)}><div class="a"><div class="n">${sq(s)}<span>${esc(s)}</span><b>${num(n)}</b></div><div class="dla-br"><u style="width:${n ? o / n * 100 : 0}%"></u></div></div><div class="f"><button type="button" data-dso="YES"${kol(s, 'YES')}>SUDAH ORDER<b>${num(o)}</b></button><button type="button" data-dso="NO"${kol(s, 'NO')}>BELUM ORDER<b>${num(n - o)}</b></button></div></div>`; }).join('')}
+        <div class="dla-c tt"><div class="a"><div class="n"><i class="dla-q" style="background:#7B8794"></i><span>TUTUP</span><b>${num(nT)}</b></div><small>Tidak masuk total</small></div><div class="f"><button type="button" data-dstutup ${nT ? '' : 'disabled'}>${nT ? 'LIHAT' : 'TIDAK ADA'}</button></div></div></div>`;
+    } else {
+      isi = `<div class="dla-r h"><span>STATUS</span><span class="r">DEALER</span><span>SUDAH ORDER DARI TOTAL</span><span class="r">SUDAH ORDER ${M}</span><span class="r">BELUM ORDER</span></div>${list.map(s => { const n = by[s] || 0, o = ord[s] || 0; return `<div ${attr(s)}><span class="n">${sq(s)}${esc(s)}</span><span class="r">${num(n)}</span><span class="dla-br"><i style="width:${n / mx * 100}%"></i><u style="width:${o / mx * 100}%"></u></span><span class="r"><button type="button" data-dso="YES"${kol(s, 'YES')}>${num(o)} <small>${pct(o, n)}</small></button></span><span class="r"><button type="button" data-dso="NO"${kol(s, 'NO')}>${num(n - o)} <small>${pct(n - o, n)}</small></button></span></div>`; }).join('')}
+        <div class="dla-r t"><span>TOTAL</span><span class="r">${num(nAll)}</span><span></span><span class="r">${num(nOrder)} <small>${pct(nOrder, nAll)}</small></span><span class="r">${num(nAll - nOrder)} <small>${pct(nAll - nOrder, nAll)}</small></span></div>${nT ? `<div class="dla-t"><span>${num(nT)} dealer tutup bulan ini, tidak dihitung di atas.</span><button type="button" data-dstutup>LIHAT</button></div>` : ''}`;
+    }
+    const st = pn('STATUS DEALER' + jd + ' ' + ii('status'), `Pola ${m0}–${m1}, ${kunci} · ${hp ? 'ketuk untuk menyaring' : 'klik status, sudah order, atau belum order untuk menyaring daftar'}`, isi, 'dla-st');
+    return `<div class="dla${hp ? ' hp' : ''}">${lock}${seg}<div class="dla-2">${hp ? bulan + st : st + bulan}</div></div>`;
   };
-  /* Versi HP (mockup dsm-dealer-status-hp.html Opsi A): kartu DA bulan ini + daftar status. Desktop tetap memakai kartu lama (page_tidy). */
-  function dsMobile(b, M, by, ord, nAll, nOrder, nDA, nPair, nNoo, list, m0, m1) {
-    const one = customerFilter.statuses.length === 1 && customerFilter.order === 'ALL' ? customerFilter.statuses[0] : null;
-    const tot = list.reduce((a, s) => a + (by[s] || 0), 0) || 1, nd = b === 'TOTAL' ? nOrder : nDA;
-    const bar = list.filter(s => by[s]).map(s => `<i style="flex:${by[s]} 1 0;background:${dsCol(s)[1]}"></i>`).join('');
-    const rows = list.map(s => { const c = dsCol(s), n = by[s] || 0, o = ord[s] || 0; return `<div class="dsMr${one === s ? ' on' : ''}" data-dss="${esc(s)}" style="--c:${c[1]};--bg:${c[0]}"><div class="ic" style="background:${c[0]};color:${c[1]}">${c[2]}</div><div class="tx"><b style="color:${c[1]}">${esc(s)}</b><div class="mb"><i style="width:${n ? Math.round(o / n * 100) : 0}%"></i></div><small>${s === 'PROSPECT' && nNoo ? `<em>NOO ${num(nNoo)}</em> · ` : ''}✓ ${num(o)} sudah order ${M}${n ? ' · ' + Math.round(o / n * 100) + '%' : ''}</small></div><div class="nn"><b>${num(n)}</b><small>${(n / tot * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%</small></div></div>`; }).join('');
-    return `<div class="dsM">
-      <div class="dsMc"><div class="dsMh"><b>ORDER BULAN INI${b === 'TOTAL' ? '' : ' · ' + esc(b)}</b><small>${num(nAll)} dealer</small></div>
-        <div class="dsMo"><div><span>DEALER BERTRANSAKSI ${M} · unik</span><div class="n">${num(nd)}</div></div><div class="r">belum order<br><b>${num(Math.max(0, nAll - nOrder))}</b></div></div>
-        <div class="dsMp"><i style="width:${nAll ? Math.round(nd / nAll * 1000) / 10 : 0}%"></i></div>
-        <div class="dsMt">${b === 'TOTAL' ? `<span data-dsi="total">MOD KPI semua brand: ${num(nPair)} ⓘ</span>` : `<span data-dsi="brand">= MOD KPI ${esc(b)} · ${num(nOrder - nDA)} order di bawah minimal ⓘ</span>`}</div></div>
-      <div class="dsMc"><div class="dsMh"><b>STATUS POLA ${rule().win} BULAN · ${m0}–${m1} <span class="dsI" data-dsi="status">i</span></b><small>ketuk untuk saring</small></div>
-        <div class="dsMbar">${bar}</div><div class="dsMl${one ? ' dim' : ''}">${rows}</div>
-        <p class="dsMn">Basis ST qty 2026 · untuk analisa, tidak mempengaruhi KPI</p></div></div>`;
+  /* HP: judul, periode, dan tab brand disatukan di panel biru (desktop sudah diurus page_header.js dan tab_panel.js) */
+  window.dsKepala = function () {
+    const main = document.getElementById('main'), box = main && main.querySelector('.dla.hp'); if (!box || main.querySelector(':scope>.dla-h')) return;
+    const t = main.querySelector(':scope>.ptitle'), p = main.querySelector(':scope>.psub'), seg = box.querySelector('.dsSeg'); if (!t || !p || !seg) return;
+    const h = document.createElement('div'), a = document.createElement('div'), sub = document.createElement('div'); h.className = 'dla-h'; a.className = 'dla-ha'; sub.className = 'dla-hs'; sub.textContent = 'Daftar dan status dealer sesuai cakupan Anda';
+    t.before(h); a.append(t, sub, p); h.append(a, seg);
+    p.querySelectorAll('.v6c').forEach(x => x.childNodes.forEach(n => { if (n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/([A-Za-z]{3})[a-z]*\s+\d{4}/, '$1'); }));
+    const l = document.createElement('span'); l.className = 'dla-l'; l.textContent = box.querySelector('.dsChip').textContent.replace('STATUS', 'STATUS '); p.append(l);
+    const on = seg.querySelector('.on'); if (on) seg.scrollLeft = on.offsetLeft - seg.offsetLeft - (seg.clientWidth - on.offsetWidth) / 2;
+  };
+  function tutupBuka() {
+    const L = tutupIni().sort((a, b) => a.v6tutup.date < b.v6tutup.date ? 1 : -1);
+    modal('DEALER TUTUP BULAN INI', `<div class="table-scroll"><table><thead><tr><th>KODE</th><th>NAMA DEALER</th><th>SUB REGION</th><th>TANGGAL TUTUP</th><th>ALASAN</th></tr></thead><tbody>${L.map(c => `<tr><td>${esc(c.id)}</td><td>${esc(c.nama)}</td><td>${esc(c.subRegion || c.region || '—')}</td><td>${esc(tgl(c.v6tutup.date))}</td><td style="white-space:normal">${esc(c.v6tutup.alasan || '—')}</td></tr>`).join('')}</tbody></table></div>`);
   }
+  function lepasKartu() { customerFilter.kartu = null; customerFilter.statuses = []; customerFilter.order = 'ALL'; customerFilter.brand = 'ALL'; customerFilter.grade = 'ALL'; }
+  function gambar() { const y = window.scrollY; customerPage = 0; Promise.resolve(render()).finally(() => { window.scrollTo(0, y); requestAnimationFrame(() => window.scrollTo(0, y)); }); }
   const INFO = {
     total: 'Angka MOD di KPI dihitung per pasangan dealer-brand (1 dealer yang order 2 brand = 2 MOD). Di mode TOTAL, kartu ini menghitung DEALER, jadi angkanya berbeda. Pilih brand di atas untuk melihat angka yang sama persis dengan MOD KPI brand itu.',
     brand: 'Sama persis dengan angka MOD di KPI brand ini: minimal unit, tipe wajib, dan aturan promotor mengikuti editor KPI periode ini.',
-    get status() { const r = rule(); return `Status dihitung dari jumlah bulan order dalam ${r.win} bulan closing terakhir (data ST qty, basis 2026) dan dikunci tiap tanggal 1. ACTIVE = order min ${r.act} dari ${r.win} bulan · PASSIVE = order 1 bulan · IDLE = tidak order ${r.win}–${r.inact - 1} bulan berturut-turut · INACTIVE = tidak order ≥ ${r.inact} bulan · PROSPECT = belum pernah order di 2026 (per brand: belum pernah ambil brand itu). Bulan berjalan hanya untuk monitoring progres. Hanya untuk analisa, tidak mempengaruhi KPI. Aturan diatur Super Admin di Admin › Brand & Produk › Aturan Status Dealer.`; },
-    bangkit: 'Dealer yang status kuncinya Idle / Inactive tapi sudah order bulan ini. Ketuk salah satu kotak untuk memfilter daftar dealer.' };
+    get status() { const r = rule(); return `Status dihitung dari jumlah bulan order dalam ${r.win} bulan closing terakhir (data ST qty, basis 2026) dan dikunci tiap tanggal 1. ACTIVE = order min ${r.act} dari ${r.win} bulan · PASSIVE = order 1 bulan · IDLE = tidak order ${r.win}–${r.inact - 1} bulan berturut-turut · INACTIVE = tidak order ≥ ${r.inact} bulan · PROSPECT = belum pernah order di 2026 (per brand: belum pernah ambil brand itu). Bulan berjalan hanya untuk monitoring progres. Hanya untuk analisa, tidak mempengaruhi KPI. Aturan diatur Super Admin di Admin › Brand & Produk › Aturan Status Dealer.`; } };
   document.addEventListener('click', e => {
-    const s = e.target.closest('[data-dsb]'); if (s) { DSV.brand = s.dataset.dsb; render(); return; }
+    const s = e.target.closest('[data-dsb]'); if (s) { if (dsKartu()) lepasKartu(); DSV.brand = s.dataset.dsb; gambar(); return; }
+    if (e.target.closest('[data-dstutup]')) { tutupBuka(); return; }
     const i = e.target.closest('[data-dsi]'); if (i) { e.stopPropagation(); dsSheet('Keterangan', `<p class="hint" style="font-size:13px;line-height:1.55">${esc(INFO[i.dataset.dsi])}</p>`); return; }
-    const k = e.target.closest('[data-dsbk]'); if (k) { const st = k.dataset.dsbk, on = customerFilter.order === 'YES' && customerFilter.statuses.length === 1 && customerFilter.statuses[0] === st; customerFilter.statuses = on ? [] : [st]; customerFilter.order = on ? 'ALL' : 'YES'; if (DSV.brand !== 'TOTAL') customerFilter.brand = DSV.brand; render(); setTimeout(() => document.getElementById('dealerList')?.scrollIntoView({ behavior: 'smooth' }), 60); return; }
-    const c = e.target.closest('[data-dss]'); if (c) { const st = c.dataset.dss, on = customerFilter.statuses.length === 1 && customerFilter.statuses[0] === st && customerFilter.order === 'ALL'; customerFilter.statuses = on ? [] : [st]; customerFilter.order = 'ALL'; if (DSV.brand !== 'TOTAL') customerFilter.brand = DSV.brand; render(); setTimeout(() => document.getElementById('dealerList')?.scrollIntoView({ behavior: 'smooth' }), 60); }
+    const c = e.target.closest('[data-dss]'); if (c) {
+      const st = c.dataset.dss, o = e.target.closest('[data-dso]')?.dataset.dso || '', k = dsKartu();
+      if (k && k.s === st && (k.o || '') === o) lepasKartu();
+      else { customerFilter.kartu = { b: DSV.brand, s: st, o }; customerFilter.statuses = [st]; customerFilter.order = o || 'ALL'; customerFilter.brand = DSV.brand === 'TOTAL' ? 'ALL' : DSV.brand; customerFilter.grade = 'ALL'; }
+      gambar();
+    }
   });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.dla [data-dss]')) { e.preventDefault(); e.target.click(); } });
   window.dsSheet = function (title, html) {
     let o = document.getElementById('dsOv'); if (!o) { o = document.createElement('div'); o.id = 'dsOv'; document.body.appendChild(o); o.addEventListener('click', ev => { if (ev.target === o || ev.target.closest('[data-dsx]')) o.classList.remove('on'); }); }
     o.innerHTML = `<div class="dsSheet"><div class="dsSh"><b>${esc(title)}</b><button type="button" data-dsx aria-label="Tutup">✕</button></div><div class="dsSb">${html}</div></div>`; o.classList.add('on'); return o;

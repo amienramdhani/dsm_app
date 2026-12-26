@@ -76,6 +76,14 @@ function mcGrid_(): array {
 }
 function mcPut_(array $g): void { putTable_('Master_Customer', $g['heads'], array_map(fn($r) => array_map(fn($h) => $r[$h] ?? '', $g['heads']), $g['rows'])); }
 function mcUniq_(array $r): string { return text_($r[UNIQ_COL] ?? null) ?: text_($r['KODE CUSTOMER'] ?? null); }
+/** Kode toko (KODE_DEALER) yang tercatat di lebih dari satu baris Master_Customer: kode → jumlah baris. */
+function mcDobel_(array $uniqs): array { $n = []; foreach ($uniqs as $k) if ($k !== '') $n[$k] = ($n[$k] ?? 0) + 1; return array_filter($n, fn($x) => $x > 1); }
+/** Pengaman 26 Des 2026: perubahan tidak boleh menambah kode toko dobel (yang sudah dobel dari dulu tidak menghalangi). */
+function mcDobelGuard_(array $lama, array $baru): void {
+    $a = mcDobel_($lama); $new = [];
+    foreach (mcDobel_($baru) as $k => $n) if ($n > ($a[$k] ?? 1)) $new[] = (string) $k;
+    if ($new) fail_('KODE_DEALER ' . implode(', ', array_slice($new, 0, 5)) . (count($new) > 5 ? ', dst.' : '') . ' akan tercatat dua kali di Master Customer. Tidak ada yang disimpan. Cek dealernya di Cari & edit dealer dulu.');
+}
 function mcCanEdit_(array $u, array $db, $nik): bool {
     if ($u['role'] === 'SUPER ADMIN') return true;
     $p = null; foreach ($db['meta']['people'] as $x) if ($x['nik'] === $nik) { $p = $x; break; }
@@ -87,6 +95,7 @@ function dealerClosed_(): array { $s = []; try { foreach (dtRows_() as $x) if ($
 function findRow_(array $rows, callable $f): ?array { foreach ($rows as $r) if ($f($r)) return $r; return null; }
 
 function indukRewrite_(array &$g, array &$pairs, $db): void {
+    $uLama = array_map('mcUniq_', $g['rows']);
     $map = []; foreach ($pairs as $p) $map[$p['lama']] = $p['baru'];
     $name = [];
     foreach ($g['rows'] as $r) { $k = text_($r['KODE CUSTOMER'] ?? null); if (!isset($map[$k]) && text_($r['NAMA INDUK CUSTOMER'] ?? null) !== '') $name[$k] = $name[$k] ?? text_($r['NAMA INDUK CUSTOMER']); }
@@ -98,6 +107,7 @@ function indukRewrite_(array &$g, array &$pairs, $db): void {
         foreach ($pairs as &$p) if ($p['lama'] === $k) $p['toko']++; unset($p);
     }
     unset($r);
+    mcDobelGuard_($uLama, array_map('mcUniq_', $g['rows']));
     indukRewriteOthers_($map);
 }
 function indukRewriteOthers_(array $map): void {

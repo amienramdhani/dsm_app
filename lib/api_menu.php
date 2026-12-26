@@ -536,9 +536,13 @@ function apiExportDealerExcel($token, $selection = null, $from = null, $to = nul
         foreach ($brands as $b) { $first = $source['first'][jkey([$row['id'], $b])] ?? null; if ($first && substr($first['date'], 0, 7) >= $from && substr($first['date'], 0, 7) <= $to && in_set($set, $first['nik'] ?? null)) return true; }
         return false;
     };
-    $rows = js_filter(array_values($E), fn($r) => str_contains(js_lower($r['id'] . ' ' . $r['nama']), $q) && (!$statuses || in_array($r['status'], $statuses, true)) && ($city === 'ALL' || $r['kota'] === $city) && ($region === 'ALL' || $r['ownerRegion'] === $region) && ($subRegion === 'ALL' || $r['ownerSubRegion'] === $subRegion)
+    // 26 Des 2026: isi file = dealer yang tampil di layar. Layar mengirim daftar kodenya; server hanya memotong hasil yang memang boleh dilihat user ($E).
+    $idIn = is_array($f['ids'] ?? null) ? $f['ids'] : null; $idSet = [];
+    if ($idIn !== null) { if (count($idIn) > 50000) fail_('Daftar dealer terlalu banyak.'); foreach ($idIn as $x) if (is_string($x) || is_int($x)) $idSet[(string) $x] = 1; }
+    if ($idIn !== null) { $rows = array_values(array_filter($E, fn($r) => isset($idSet[(string) $r['id']]))); $ATX = attrExportApply_($rows, []); $rows = $ATX['rows']; }
+    else { $rows = js_filter(array_values($E), fn($r) => str_contains(js_lower($r['id'] . ' ' . $r['nama']), $q) && (!$statuses || in_array($r['status'], $statuses, true)) && ($city === 'ALL' || $r['kota'] === $city) && ($region === 'ALL' || $r['ownerRegion'] === $region) && ($subRegion === 'ALL' || $r['ownerSubRegion'] === $subRegion)
         && ($order === 'ALL' || ($order === 'YES' && $sum($r, 'st') > 0) || ($order === 'NO' && $sum($r, 'st') <= 0) || ($order === 'NEW' && $isNew($r))));
-    $ATX = attrExportApply_($rows, $f); $rows = $ATX['rows'];
+    $ATX = attrExportApply_($rows, $f); $rows = $ATX['rows']; }
     $uniq = function (array $a) { $x = array_values(array_unique(array_filter($a, fn($v) => truthy($v)))); sort($x, SORT_STRING); return implode(', ', $x); };
     foreach ($rows as &$r) {
         if (!$r['salesIds'] && truthy($r['masterNik'])) $r['salesIds'][] = $r['masterNik'];

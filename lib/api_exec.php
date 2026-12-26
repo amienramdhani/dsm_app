@@ -104,7 +104,10 @@ function apiExec($token, $period, $selection = null) {
     $prev = anaPrev_($period, 1); $prevEnd = PortalCore::end($prev); $cut = $c['cutoff'];
     $pc = $prev . '-' . substr($cut, 8);
     $prevCut = $c['closed'] ? $prevEnd : (strcmp($pc, $prevEnd) <= 0 ? $pc : $prevEnd);
-    $wk = anaWork_($period, $cut, $c['closed']); $brands = anaDeviceBrands_($meta); $devSet = [];
+    // 26 Des 2026: SELL OUT punya tanggal data sendiri (sering telat dari ST). LMTD dan proyeksinya ikut tanggal data SO, bukan tanggal ST.
+    $soCut = $cut; $soPrevCut = $prevCut; $sc = text_($db['so']['coverage'][$period]['cutoff'] ?? '');
+    if (preg_match('/^\d{4}-\d\d-\d\d$/D', $sc) && substr($sc, 0, 7) === $period && strcmp($sc, $cut) < 0) { $soCut = $sc; $spc = $prev . '-' . substr($sc, 8); $soPrevCut = strcmp($spc, $prevEnd) <= 0 ? $spc : $prevEnd; }
+    $wk = anaWork_($period, $cut, $c['closed']); $soRun = $soCut === $cut ? $wk['run'] : anaWork_($period, $soCut, false)['run']; $brands = anaDeviceBrands_($meta); $devSet = [];
     foreach ($brands as $b) $devSet[$b] = 1;
     $P = $c['people'];
     // Kredit tetap ke penjual + region kartu "TERTENTU": semua penjualan orang itu dihitung di region pilihan (juga targetnya).
@@ -261,11 +264,11 @@ function apiExec($token, $period, $selection = null) {
             $soReady = true;
             foreach (stockMoves_($pv, $prev . '-01', $cut, ['out' => true]) as $t) {
                 if (!truthy($t['outQty'] ?? null)) continue;
-                $sd = strcmp($t['date'], $period . '-01') >= 0 && strcmp($t['date'], $cut) <= 0 ? 0 : (strcmp($t['date'], $prev . '-01') >= 0 && strcmp($t['date'], $prevCut) <= 0 ? 1 : -1); if ($sd < 0) continue;
+                $sd = strcmp($t['date'], $period . '-01') >= 0 && strcmp($t['date'], $soCut) <= 0 ? 0 : (strcmp($t['date'], $prev . '-01') >= 0 && strcmp($t['date'], $soPrevCut) <= 0 ? 1 : -1); if ($sd < 0) continue;
                 $p = $meta['products'][$t['sku']] ?? null; if (!$p || !truthy($p['device'] ?? null)) continue;
                 $ow = isset($pv['stock']['owners']) && truthy($pv['stock']['owners']) ? ($pv['stock']['owners'][$t['customer']] ?? null) : '';
                 if (!truthy($ow) || !isset($idSet[(string) $ow]) || isset($onl[(string) $ow])) continue;
-                $each($ow, $p['brand'], function (&$x) use ($sd, $t, $cut, $pd) { $x['so'][$sd] += $t['outQty']; if ($sd === 0 && $t['date'] === $cut) $x['so'][2] += $t['outQty']; if ($sd === 0 && $pd !== '' && $t['date'] === $pd) $x['so'][3] += $t['outQty']; });
+                $each($ow, $p['brand'], function (&$x) use ($sd, $t, $soCut, $pd) { $x['so'][$sd] += $t['outQty']; if ($sd === 0 && $t['date'] === $soCut) $x['so'][2] += $t['outQty']; if ($sd === 0 && $pd !== '' && $t['date'] === $pd) $x['so'][3] += $t['outQty']; });
             }
         }
     } catch (Throwable $e) {}
@@ -579,6 +582,6 @@ function apiExec($token, $period, $selection = null) {
             $shownBrands = array_values(array_filter($shownBrands, fn($b) => !isset($off[js_upper($b)])));
         }
     }
-    return ['onlineBigs' => $level === 'TOP' || $level === 'RGM' ? js_keys($ON['bigs']) : [], 'level' => $level, 'me' => $uNik, 'kpiMe' => $kpiMe, 'dealers' => $dealers, 'ownSub' => js_keys($ownSub), 'period' => $period, 'prev' => $prev, 'cutoff' => $cut, 'prevCutoff' => $prevCut, 'closed' => $c['closed'], 'days' => $wk['days'], 'run' => $wk['run'], 'brands' => $shownBrands, 'soReady' => $soReady,
+    return ['onlineBigs' => $level === 'TOP' || $level === 'RGM' ? js_keys($ON['bigs']) : [], 'level' => $level, 'me' => $uNik, 'kpiMe' => $kpiMe, 'dealers' => $dealers, 'ownSub' => js_keys($ownSub), 'period' => $period, 'prev' => $prev, 'cutoff' => $cut, 'prevCutoff' => $prevCut, 'closed' => $c['closed'], 'days' => $wk['days'], 'run' => $wk['run'], 'soCut' => $soCut, 'soPrevCut' => $soPrevCut, 'soRun' => $soRun, 'brands' => $shownBrands, 'soReady' => $soReady,
         'vis' => js_obj($visOut), 'pd' => $pd, 'nodes' => js_obj($nodes), 'co' => js_obj($coAcc), 'rep' => js_obj($repOut), 'admin' => $adminOut, 'daily' => js_obj($daily), 'hist' => ['months' => $hist['months'], 'v' => js_obj($hist['v']), 't' => js_obj($hist['t'])], 'ownBig' => ($isRgm || $low) ? js_keys($ownBig) : null, 'asm' => $asm, 'orgHeat' => js_obj($orgHeat), 'kpi' => js_obj($kpi), 'dealer' => ['daLaluBelum' => $daLalu, 'tutupBulanIni' => $tutNow, 'pengajuan' => $pend, 'aktifUniq' => $dealerAktifUniq, 'aktifUniqLmtd' => $dealerAktifUniqLmtd]];
 }

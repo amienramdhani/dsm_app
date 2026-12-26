@@ -2,7 +2,7 @@
    jadi isi dan fungsi halaman tidak berubah. HP: hanya menggeser baris tab supaya tab aktif kelihatan. */
 (function(){
  'use strict';
- var SEL={beranda:'.v7btabs',brand:'.brTabs',tim:'.tvTabs',analisa:'.tpAna',transfer:'.dtdTabs',koreksi:'.txcTabs'},HP='.txcTabs,.tpAna,.ntTabs,.tvTabs,.v8tabs,.brTabs';
+ var SEL={beranda:'.v7btabs',brand:'.brTabs',tim:'.tvTabs',analisa:'.tpAna',transfer:'.dtdTabs',koreksi:'.txcTabs',customer:'.dsSeg'},HP='.txcTabs,.tpAna,.ntTabs,.tvTabs,.v8tabs,.brTabs';
  var mq=matchMedia('(min-width:821px)'),pg=function(){try{return typeof PAGE!=='undefined'?PAGE:'';}catch(e){return '';}};
  var btns=function(t){return Array.prototype.filter.call(t.children,function(c){return /^(BUTTON|A)$/.test(c.tagName)&&!c.hidden;});};
  var aktif=function(b){return b.classList.contains('on')||b.classList.contains('primary')||b.getAttribute('aria-selected')==='true';};

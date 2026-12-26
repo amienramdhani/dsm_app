@@ -143,3 +143,35 @@ function apiTampilanFotoHapus($token, $f = null) {
         audit_($u['nik'], 'TAMPILAN_FOTO_HAPUS', $f); return ['foto' => tmpFotoList_($c)];
     });
 }
+
+/** Warna & urutan region di tabel Brand per Region (26 Des 2026). _props REGION_WARNA: rev, u (PULAU|SEMUA), g (kelompok: k, n, w), m (REGION => k). Null = bawaan di assets/brand_region.js. */
+function rgwCfg_(): ?array { $j = prop_get_('REGION_WARNA'); $c = $j ? json_decode($j, true) : null; if (!is_array($c) || !is_array($c['g'] ?? null)) return null; $c['m'] = (object) ($c['m'] ?? []); return $c; }
+function rgwRev_(): int { $c = json_decode((string) prop_get_('REGION_WARNA'), true); return (int) ($c['rev'] ?? 0); }
+function rgwOut_(): array {
+    $r = []; foreach (snapshot_()['meta']['people'] ?? [] as $p) { $w = text_($p['wilayah'] ?? null); if ($w !== '' && in_array($p['role'] ?? '', ['SALES', 'ASM', 'RGM'], true)) $r[$w] = 1; }
+    $live = function_exists('regionLive_') ? regionLive_(snapshot_()['meta'])['big'] : $r; $r = array_map('strval', array_keys(array_intersect_key($r, $live) ?: $r)); sort($r, SORT_STRING);
+    return ['cfg' => rgwCfg_() ?? ['rev' => rgwRev_()], 'regions' => $r];
+}
+function apiRegionWarnaAdmin($token) { tmpGuard_($token); return rgwOut_(); }
+function apiRegionWarnaSave($token, $data = null, $rev = null) {
+    $u = tmpGuard_($token);
+    return with_lock_named_('dsm_region_warna', function () use ($u, $data, $rev) {
+        $r0 = rgwRev_(); if ((int) $rev !== $r0) fail_('Setelan ini baru saja diubah orang lain. Muat ulang halaman, lalu ulangi perubahannya.');
+        $c = ['rev' => $r0 + 1];
+        if ($data !== null) {
+            if (!is_array($data) || !is_array($data['g'] ?? null) || !is_array($data['m'] ?? null)) fail_('Data tidak valid.');
+            if (count($data['g']) > 8) fail_('Kelompok maksimal 8.'); if (count($data['m']) > 100) fail_('Data region tidak valid.');
+            $g = []; $ids = []; $nms = [];
+            foreach (array_values($data['g']) as $x) {
+                $k = is_array($x) && is_string($x['k'] ?? null) ? $x['k'] : ''; if (!preg_match('/^k\d{1,15}$/D', $k) || isset($ids[$k])) fail_('Data kelompok tidak valid.');
+                $n = js_upper(tmpTx_($x['n'] ?? '', 20)); if ($n === '') fail_('Isi nama kelompok dulu.'); if (isset($nms[$n])) fail_('Nama kelompok ' . $n . ' dipakai dua kali.');
+                $w = (int) ($x['w'] ?? 0); if ($w < 0 || $w > 7) fail_('Warna tidak valid.'); $ids[$k] = 1; $nms[$n] = 1; $g[] = ['k' => $k, 'n' => $n, 'w' => $w];
+            }
+            $m = []; foreach ($data['m'] as $r => $k) { $r = js_upper(tmpTx_((string) $r, 80)); if ($r !== '') $m[$r] = is_string($k) && isset($ids[$k]) ? $k : ''; }
+            $c += ['u' => ($data['u'] ?? '') === 'SEMUA' ? 'SEMUA' : 'PULAU', 'g' => $g, 'm' => (object) $m];
+        }
+        $j = json_encode($c, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); if ($j === false) fail_('Setelan tidak bisa disimpan.'); prop_set_('REGION_WARNA', $j);
+        audit_($u['nik'], 'REGION_WARNA_SIMPAN', $data === null ? 'kembali ke awal' : count($c['g']) . ' kelompok, urutan ' . $c['u']);
+        return rgwOut_();
+    });
+}

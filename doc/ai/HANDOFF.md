@@ -68,7 +68,10 @@ Mockup: doc/mockup/2026-12-24/dsm-koreksi-lepas-v1.html. Satu baris (LIHAT / SEM
 - Permintaan Bro Ary: ilustrasi khusus HOS ke atas. Mockup: doc/mockup/2026-12-26/dsm-beranda-management-v1.html, contoh gambar buatan sendiri: folder ilustrasi-management.
 - Jadi: MANAGEMENT = HEAD OF SALES, COO, CCO, BOARD OF DIRECTOR (TMP_MANAJEMEN di lib/api_tampilan.php); lainnya TIM LAPANGAN (termasuk RGM, Admin, Super Admin). Foto dan tulisan terpisah per kelompok, jadwal punya TAMPIL KE (SEMUA, LAPANGAN, MANAGEMENT). Bro Ary akan mengganti gambar contoh dari Admin.
 
-## PATOKAN AMIEN: Update 26 Des 08.40 (26 Des 2026)
+## PATOKAN AMIEN: Update 26 Des 10.30 (26 Des 2026)
+- Sudah dikirim ke Amien (12 file, s.d. commit 9cef72a). Kiriman berikutnya dihitung dari 9cef72a. Menunggu cek user setelah deploy: Demo sebagai HOS (Beranda HP management) dan ganti foto dari Admin.
+
+## Patokan sebelumnya: Update 26 Des 08.40 (26 Des 2026)
 Terkirim sampai commit a931da6 (30 file, 7 baru: setelan tampilan Beranda, Mode Demo, Beranda HP dan tab baru, transisi menu, DOS bulanan). Daftar berikutnya dihitung dari commit ini; patokan 24 Des 13.20 (97001d8) tidak dipakai lagi.
 
 ## SELESAI · Koreksi: tiga sales (24 Des 2026)
@@ -1094,3 +1097,31 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - 24 Des: dicek, koreksi transaksi menempel lagi setelah upload ulang (diuji di lab: urutan diacak, nama sales berubah, baris ditambah). LEPAS bila qty/omzet/tanggal/SKU berubah, atau ID_BARIS dulu kosong lalu sekarang terisi (atau sebaliknya), karena kunci txKeys_ beda (C| vs L|). 7 koreksi September yang yatim tersimpan dengan kunci C| (tanpa ID_BARIS), jadi diduga ini penyebabnya. Usulan: pencocokan cadangan bila tepat satu baris cocok. BELUM dikerjakan, tunggu keputusan user.
 - 24 Des: Koreksi badan usaha + pencocokan cadangan SELESAI dikodekan, belum dikirim ke Amien (hitung dari 00faccc). Cek setelah publikasi: 7 koreksi September di kotak kuning harus hilang bila dugaan ID_BARIS benar.
 - PATOKAN: Update 24 Des 09.30 sudah dikirim ke Amien (6 file, s.d. commit 2866558). Kiriman berikutnya dihitung dari 2866558. Menunggu cek user: kotak kuning 7 koreksi September setelah data diproses ulang.
+
+## 26 Des 2026 · Beranda WILAYAH: redesign BRAND PER REGION (SELESAI DI DEV, letak LUAR WILAYAH nomor 3)
+- Mockup: doc/mockup/2026-12-26/dsm-brand-per-region-v1.html. A TABEL PERINGKAT (rekomendasi), B KARTU PADAT, C FOKUS KEKURANGAN. Kode sekarang: v6ExecDraw, panel v6xbpbpanel di assets/dsm.js.
+- Bro Ary pilih A. v2: doc/mockup/2026-12-26/dsm-brand-per-region-v2.html, batang tebal gaya RSM dan kelompok kolom VS BULAN LALU (LMTD, SELISIH, GROWTH).
+- v3: doc/mockup/2026-12-26/dsm-brand-per-region-v3.html. SELL THRU dan MOD pakai target seperti v2. NOO, SELL OUT, OMZET tanpa target: garis batang = LMTD, tabel AKTUAL, KONTRIBUSI, PROYEKSI, HARI INI, LMTD, SELISIH, GROWTH (NOO tanpa GROWTH), urut selisih turun terdalam. SELL OUT memakai soCut/soRun yang sudah ada di dev.
+- v4: doc/mockup/2026-12-26/dsm-brand-per-region-v4.html. Indikator tanpa target tidak memakai batang isi lagi; di desktop kolom SELISIH diberi grafik naik turun dari garis tengah (pilihan ANGKA SAJA juga ada, belum dipilih Bro Ary). HP angka saja.
+- v5: doc/mockup/2026-12-26/dsm-brand-per-region-v5.html. Grafik naik turun ditolak. Baris diberi warna lembut per pulau (JAWA, SUMATERA, KALIMANTAN, SULAWESI) + URUTAN PER PULAU | SEMUA REGION. Growth tanpa target: opsi A angka bersih (rekomendasi), B sel berwarna, C dua batang. Rincian HP baru (ritme per hari, vs bulan lalu, per brand). HP: indikator jadi tab, brand jadi kotak 4 kolom.
+- v6: doc/mockup/2026-12-26/dsm-brand-per-region-v6.html. Keputusan Bro Ary: growth desktop sel berwarna (semua indikator), HP angka bersih. Tambahan usulan: Admin > Wilayah > WARNA REGION (kelompok, 8 warna lembut siap pakai, region ke kelompok), bawaan ditebak dari nama region, region baru tak dikenal = tanpa warna.
+- v6 diperbarui: kolom harian pindah ke samping AKTUAL dengan judul bertanggal (AKTUAL 23 DES), ikut tanggal data terakhir indikator itu (SELL OUT ikut tanggal data SO). Istilah HARI INI / HARI TERAKHIR tidak dipakai di panel ini.
+- v6 diperbarui lagi: pilihan URUTAN (PER PULAU | SEMUA REGION) tidak ada di Beranda, hanya di Admin (panel WARNA DAN URUTAN REGION, bawaan PER PULAU).
+- v6 diperbarui: panel WARNA DAN URUTAN REGION ditaruh di Admin > Sistem (bukan Wilayah). Penjualan luar wilayah (SELL THRU saja): desktop tulisan kecil "N luar" di bawah AKTUAL membuka popup, HP tombol DIJUAL SALES LUAR WILAYAH di rincian region. Isi popup sama dengan keep_seller.js sekarang (sales, wilayah utama, unit, dealer, tanda LUAR WILAYAH / WILAYAH TAMBAHAN).
+- v7 (yang berlaku): doc/mockup/2026-12-26/dsm-brand-per-region-v7.html = v6 + tiga letak LUAR WILAYAH di desktop: 1 kolom sendiri, 2 samping nama, 3 baris di bawah tabel (rekomendasi). Letak di bawah angka AKTUAL ditolak Bro Ary.
+
+## 26 Des 2026 · Beranda RINGKASAN: redesign (SELESAI DI DEV, belum dikirim ke Amien, hitung dari 9cef72a)
+- Mockup: doc/mockup/2026-12-26/dsm-beranda-ringkasan-v1.html. Donat dan kartu SELL THRU digabung jadi satu ringkasan, 4 kartu indikator lain, PENCAPAIAN PER BRAND tabel (rekomendasi) atau kartu, isi grafik proyeksi tidak diubah.
+- v2: doc/mockup/2026-12-26/dsm-beranda-ringkasan-v2.html. Klik brand membuka rincian di bawah barisnya seperti sekarang (rata-rata dan butuh per hari, SELL THRU | MOD per region, tiga proyeksi terendah ditandai).
+- v3 (yang berlaku): doc/mockup/2026-12-26/dsm-beranda-ringkasan-v3.html. Bro Ary pilih brand TABEL. Keterangan PENCAPAIAN PER BRAND = "Nasional · klik brand untuk lebih detail". Grafik proyeksi berdampingan dengan KONTRIBUSI PER BRAND (batang + garis porsi target = rekomendasi, atau donat). Keputusan Bro Ary: kontribusi pakai BATANG, tampilan untuk SEMUA jabatan, tabel brand di HP memuat AKTUAL hari terakhir (bertanggal) untuk SELL THRU dan MOD.
+
+## 26 Des 2026 · Download data dealer (Admin) ada yang tidak kebawa: MENUNGGU CONTOH KODE
+- Tombol mengeluarkan semua baris Master_Customer. Dugaan: dealer belum ada di master, dicari pakai kode induk/kode toko, atau file lama yang terbuka. Export Daftar Dealer (jalur lain) sudah diperbaiki.
+
+## 26 Des 2026 · Menu DEALER: bagian atas (SELESAI DI DEV, mockup v3, belum dikirim ke Amien, hitung dari 9cef72a)
+- Mockup: doc/mockup/2026-12-26/dsm-dealer-menu-v1.html (desktop + HP). Brand jadi tab di judul biru dan menggantikan filter Brand; status jadi baris batang (sudah order dari total) dengan BELUM ORDER; RGM dan STATUS ORDER pindah (FILTER LAIN / klik status); tabel KODE, NAMA DEALER terpisah; kolom brand A kotak status (rekomendasi) atau B batang potensi; HP kartu diganti tabel, ketuk membuka rincian per brand.
+- v2 (yang berlaku): doc/mockup/2026-12-26/dsm-dealer-menu-v2.html. Bro Ary hanya mau bagian atas yang diubah (tab brand di judul biru, STATUS DEALER, BULAN INI); Daftar Dealer tetap. HP: status tetap KARTU, dirapikan jadi 6 kartu sama besar (kartu keenam TUTUP) dengan SUDAH ORDER | BELUM ORDER yang bisa diketuk. Tunggu "gas".
+- v3 (yang berlaku): doc/mockup/2026-12-26/dsm-dealer-menu-v3.html. SELL OUT dibuang dari BULAN INI (desktop dan HP). HP: BULAN INI satu baris 3 kartu, kartu status dipadatkan, label ditulis lengkap SUDAH ORDER dan BELUM ORDER (jangan disingkat). Tunggu "gas".
+
+## 26 Des 2026 · Kode toko dobel (BT09710): tunggu keputusan Bro Ary
+- Usulan tombol RAPIKAN KODE DOBEL (gabungkan baris yang KODE_DEALER dan induknya sama, isi kolom kosong dari baris kembarnya, ada cadangan). HAPUS di Cari & edit dealer menghapus SEMUA baris dengan kode itu, jangan dipakai untuk kasus ini. Belum dikoding.

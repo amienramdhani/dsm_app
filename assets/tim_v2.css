@@ -41,7 +41,8 @@ html body #app#app#app #view .tvRoot .tvBtn{border:1px solid #1E5FB8;color:#1E5F
 html body #app#app#app #view .tvRoot .tvBtn:hover{background:#1E5FB8;color:#fff}
 html body #app#app#app #view .tvRoot .tvSc{overflow:auto;max-height:calc(100vh - 230px);border-top:1px solid #D5DDE6}
 html body #app#app#app #view .tvRoot .tvSc.h0{max-height:none;border:1px solid #D5DDE6;border-radius:8px;margin-top:8px}
-html body #app#app#app #view .tvRoot .tvSc.tvFull{max-height:none}
+/* 26 Des 2026: tabel lengkap Early Warning digulir di dalam kotaknya sendiri, judul kolom dan TOTAL diam (sama dengan Pencapaian Tim) */
+html body #app#app#app #view .tvRoot .tvSc.tvFull{max-height:calc(100vh - 230px)}
 html body #app#app#app #view .tvRoot .tvHint{font-size:10px;color:#6B7785;margin:4px 0 0}html body #app#app#app #view .tvRoot .tvPad{padding:4px 12px 8px}
 html body #app#app#app #view .tvRoot .tvNoteB{padding:8px 14px 12px;font-size:10.5px;color:#6B7785;line-height:1.5}
 html body #app#app#app #view .tvRoot table.tvT{border-collapse:separate!important;border-spacing:0!important;width:100%;font-family:Inter,system-ui,sans-serif!important;font-variant-numeric:tabular-nums}

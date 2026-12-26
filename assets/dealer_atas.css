@@ -1,0 +1,81 @@
+/* Bagian atas menu Dealer (26 Des 2026, mockup dsm-dealer-menu-v3.html). Dipakai assets/dealer_status.js. */
+html body:not(#_#_#_#_) .dla{display:block!important;margin:0 0 12px!important;font-variant-numeric:tabular-nums!important;color:#10294A!important}
+html body:not(#_#_#_#_) .dla button{font-family:inherit!important;box-shadow:none!important;letter-spacing:0!important;text-transform:none!important;min-height:0!important;min-width:0!important;margin:0!important}
+html body:not(#_#_#_#_) .dla .dsChips{display:none!important}
+html body:not(#_#_#_#_) .dla-2{display:grid!important;grid-template-columns:minmax(0,3fr) minmax(0,1fr)!important;gap:12px!important;align-items:stretch!important}
+html body:not(#_#_#_#_) .dla.hp .dla-2{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+html body:not(#_#_#_#_) .dla-p{background:#fff!important;border:1px solid #CBD8E6!important;border-radius:12px!important;overflow:hidden!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important;min-width:0!important}
+html body:not(#_#_#_#_) .dla-p>header{background:#E6EBF1!important;padding:10px 14px!important;margin:0!important;display:block!important}
+html body:not(#_#_#_#_) .dla-p>header>b{display:flex!important;align-items:center!important;gap:6px!important;font-size:13px!important;font-weight:700!important;color:#10294A!important;line-height:1.3!important}
+html body:not(#_#_#_#_) .dla-p>header>small{display:block!important;font-size:10.5px!important;color:#516278!important;line-height:1.35!important;font-weight:400!important}
+html body:not(#_#_#_#_) .dla-b{padding:12px 14px!important;flex:1!important;min-width:0!important}
+html body:not(#_#_#_#_) .dla.hp .dla-p>header{padding:7px 11px!important}
+html body:not(#_#_#_#_) .dla.hp .dla-p>header>b{font-size:12px!important}
+html body:not(#_#_#_#_) .dla.hp .dla-p>header>small{font-size:10px!important}
+html body:not(#_#_#_#_) .dla.hp .dla-b{padding:8px!important}
+html body:not(#_#_#_#_) .dla .dla-i{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:15px!important;height:15px!important;padding:0!important;border:1px solid #9FB0C2!important;border-radius:50%!important;background:#fff!important;color:#4A5B70!important;font-size:9px!important;font-weight:700!important;line-height:1!important;cursor:pointer!important;position:relative!important;flex:none!important}
+html body:not(#_#_#_#_) .dla .dla-i::after{content:'';position:absolute;inset:-9px}
+html body:not(#_#_#_#_) .dla-ks{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;height:100%!important}
+html body:not(#_#_#_#_) .dla-k{border:1px solid #D3DEE9!important;border-top:3px solid var(--c)!important;border-radius:9px!important;padding:9px 11px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;background:#fff!important}
+html body:not(#_#_#_#_) .dla-k>span{display:flex!important;align-items:center!important;gap:5px!important;font-size:10px!important;font-weight:700!important;color:#5A6B80!important;white-space:nowrap!important}
+html body:not(#_#_#_#_) .dla-k>b{font-size:20px!important;line-height:1.25!important;font-weight:700!important;color:#10294A!important}
+html body:not(#_#_#_#_) .dla-k>small{font-size:10px!important;color:#516278!important;line-height:1.3!important;font-weight:400!important}
+html body:not(#_#_#_#_) .dla.hp .dla-ks{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+html body:not(#_#_#_#_) .dla.hp .dla-k{padding:6px 8px 7px!important;justify-content:flex-start!important}
+html body:not(#_#_#_#_) .dla.hp .dla-k>span{font-size:9px!important;min-height:15px!important}
+html body:not(#_#_#_#_) .dla.hp .dla-k>b{font-size:16px!important}
+html body:not(#_#_#_#_) .dla.hp .dla-k>small{font-size:9px!important}
+html body:not(#_#_#_#_) .dla-q{display:inline-block!important;width:9px!important;height:9px!important;border-radius:2px!important;flex:none!important}
+html body:not(#_#_#_#_) .dla-r{display:grid!important;grid-template-columns:86px 54px minmax(0,1fr) 118px 118px!important;gap:12px!important;align-items:center!important;padding:4px 8px!important;border:1px solid transparent!important;border-radius:6px!important;font-size:11px!important;line-height:1.3!important;cursor:pointer!important;margin:0!important;color:#10294A!important}
+html body:not(#_#_#_#_) .dla-r:not(.h):not(.t):not(.on):hover{background:#F1F7FD!important}
+html body:not(#_#_#_#_) .dla-r.on{background:#E3EFFC!important;border-color:#0B5CAD!important}
+html body:not(#_#_#_#_) .dla-r.h{font-size:10px!important;font-weight:700!important;color:#5A6B80!important;cursor:default!important}
+html body:not(#_#_#_#_) .dla-r.t{border:0!important;border-top:1px solid #C6D2DF!important;border-radius:0!important;font-weight:700!important;cursor:default!important;margin-top:3px!important;padding-top:8px!important}
+html body:not(#_#_#_#_) .dla-r .r{text-align:right!important}
+html body:not(#_#_#_#_) .dla-r.t .r:nth-last-child(-n+2){padding-right:5px!important}
+html body:not(#_#_#_#_) .dla-r .n{display:flex!important;align-items:center!important;gap:7px!important;font-weight:700!important}
+html body:not(#_#_#_#_) .dla-r small{font-size:10px!important;color:#6A7A8E!important;font-weight:400!important}
+html body:not(#_#_#_#_) .dla-r button{border:0!important;background:none!important;padding:3px 5px!important;border-radius:4px!important;font-size:11px!important;font-weight:400!important;color:#10294A!important;cursor:pointer!important;line-height:1.3!important;height:auto!important}
+html body:not(#_#_#_#_) .dla-r button:hover,html body:not(#_#_#_#_) .dla-r button.on{background:#0B5CAD!important;color:#fff!important}
+html body:not(#_#_#_#_) .dla-r button:hover small,html body:not(#_#_#_#_) .dla-r button.on small{color:#fff!important}
+html body:not(#_#_#_#_) .dla-br{display:block!important;position:relative!important;height:17px!important;margin:0!important}
+html body:not(#_#_#_#_) .dla-br i,html body:not(#_#_#_#_) .dla-br u{position:absolute!important;left:0!important;top:0!important;bottom:0!important;display:block!important;text-decoration:none!important}
+html body:not(#_#_#_#_) .dla-br i{background:var(--l)!important;border-radius:4px!important}
+html body:not(#_#_#_#_) .dla-br u{background:var(--c)!important;border-radius:4px 0 0 4px!important}
+html body:not(#_#_#_#_) .dla-t{margin-top:8px!important;padding:7px 9px!important;background:#F3F6F9!important;border-radius:6px!important;font-size:10.5px!important;color:#4A5B70!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important}
+html body:not(#_#_#_#_) .dla-t button{border:1px solid #B9C7D6!important;background:#fff!important;border-radius:6px!important;height:26px!important;padding:0 9px!important;font-size:10px!important;font-weight:700!important;color:#10294A!important;cursor:pointer!important}
+html body:not(#_#_#_#_) .dla-s{display:flex!important;gap:2px!important;height:8px!important;margin:0 0 8px!important;border-radius:4px!important;overflow:hidden!important}
+html body:not(#_#_#_#_) .dla-s i{display:block!important;min-width:3px!important}
+html body:not(#_#_#_#_) .dla-s.dim i:not(.on){opacity:.25!important}
+html body:not(#_#_#_#_) .dla-g{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+html body:not(#_#_#_#_) .dla-c{border:1px solid #D3DEE9!important;border-radius:9px!important;background:#fff!important;overflow:hidden!important;cursor:pointer!important;display:flex!important;flex-direction:column!important;min-width:0!important;padding:0!important;margin:0!important}
+html body:not(#_#_#_#_) .dla-c.on{border-color:#0B5CAD!important;box-shadow:0 0 0 1px #0B5CAD!important}
+html body:not(#_#_#_#_) .dla-c.tt{cursor:default!important}
+html body:not(#_#_#_#_) .dla-c .a{padding:6px 8px 5px!important;flex:1!important}
+html body:not(#_#_#_#_) .dla-c .n{display:flex!important;align-items:center!important;gap:6px!important;font-size:10px!important;font-weight:700!important;color:#33475F!important}
+html body:not(#_#_#_#_) .dla-c .n b{margin-left:auto!important;font-size:15px!important;line-height:1.2!important;color:#10294A!important;font-weight:700!important}
+html body:not(#_#_#_#_) .dla-c .a>small{display:block!important;font-size:9px!important;color:#6A7A8E!important;margin-top:1px!important;line-height:1.2!important}
+html body:not(#_#_#_#_) .dla-c .dla-br{height:6px!important;margin-top:4px!important;background:var(--l)!important;border-radius:4px!important;overflow:hidden!important}
+html body:not(#_#_#_#_) .dla-c .f{display:grid!important;grid-template-columns:1fr 1fr!important;border-top:1px solid #E3EAF1!important;background:#F7F9FB!important}
+html body:not(#_#_#_#_) .dla-c.tt .f{grid-template-columns:1fr!important}
+html body:not(#_#_#_#_) .dla-c .f button{border:0!important;border-radius:0!important;background:none!important;padding:0 6px 0 8px!important;white-space:nowrap!important;font-size:8.5px!important;line-height:1.2!important;font-weight:700!important;color:#5A6B80!important;height:33px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:1px!important;cursor:pointer!important;width:auto!important}
+html body:not(#_#_#_#_) .dla-c .f button+button{border-left:1px solid #E3EAF1!important}
+html body:not(#_#_#_#_) .dla-c .f button b{font-size:11px!important;font-weight:400!important;color:#10294A!important}
+html body:not(#_#_#_#_) .dla-c .f button.on{background:#0B5CAD!important;color:#fff!important}
+html body:not(#_#_#_#_) .dla-c .f button.on b{color:#fff!important}
+html body:not(#_#_#_#_) .dla-c.tt .f button{align-items:center!important;color:#0B5CAD!important;font-size:10px!important}
+html body:not(#_#_#_#_) .dla-c.tt .f button:disabled{color:#8A98A8!important;opacity:1!important;cursor:default!important}
+html body:not(#_#_#_#_) .dla-h{background:#0B5CAD!important;border-radius:12px!important;overflow:hidden!important;margin:0 0 10px!important;color:#fff!important}
+html body:not(#_#_#_#_) .dla-ha{padding:12px!important}
+html body:not(#_#_#_#_) .dla-h .ptitle{margin:0!important;font-size:17px!important;line-height:1.25!important;color:#fff!important;font-weight:700!important;letter-spacing:0!important}
+html body:not(#_#_#_#_) .dla-hs{font-size:11px!important;color:#E2EDF8!important;margin:0 0 8px!important}
+html body:not(#_#_#_#_) .dla-h .psub{margin:0!important;display:flex!important;flex-wrap:wrap!important;gap:6px!important;align-items:center!important;color:#fff!important}
+html body:not(#_#_#_#_) .dla-h .v6cmp{display:inline-flex!important;gap:6px!important;align-items:center!important;margin:0!important;color:#fff!important}
+html body:not(#_#_#_#_) .dla-h .v6cmp em{color:#fff!important;font-style:normal!important;font-size:10px!important;margin:0!important}
+html body:not(#_#_#_#_) .dla-h .v6c{background:#fff!important;border:0!important;border-radius:6px!important;padding:4px 6px!important;font-size:9.5px!important;font-weight:700!important;line-height:1.3!important;white-space:nowrap!important;color:#0B5CAD!important;display:inline-block!important}
+html body:not(#_#_#_#_) .dla-h .v6c.b{color:#9A5A00!important}
+html body:not(#_#_#_#_) .dla-h .v6c i{background:none!important;padding:0!important;margin:0!important;color:inherit!important;font-style:normal!important;font-size:9.5px!important;font-weight:700!important}
+html body:not(#_#_#_#_) .dla-l{border:1px solid #7FA9D6!important;border-radius:6px!important;padding:3px 6px!important;font-size:9.5px!important;font-weight:700!important;line-height:1.3!important;color:#fff!important;white-space:nowrap!important}
+html body:not(#_#_#_#_) .dla-h .dsSeg{display:flex!important;gap:0!important;margin:0!important;padding:0!important;border:0!important;border-top:1px solid #3B7DC0!important;overflow-x:auto!important;scrollbar-width:none!important;background:none!important;border-radius:0!important}
+html body:not(#_#_#_#_) .dla-h .dsSeg button{flex:none!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;background:none!important;color:#fff!important;height:40px!important;min-height:0!important;padding:0 12px!important;margin:0!important;font-size:10.5px!important;font-weight:700!important;letter-spacing:0!important;box-shadow:none!important;width:auto!important;white-space:nowrap!important;font-family:inherit!important;cursor:pointer!important}
+html body:not(#_#_#_#_) .dla-h .dsSeg button.on{background:#2F74BB!important;border-bottom-color:#F0B21E!important}

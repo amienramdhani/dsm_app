@@ -229,6 +229,7 @@ function syncMaster_(array $rd, $fileName, $dry = false): array {
     if ($dry) return ['list' => $list, 'add' => $add, 'upd' => $upd, 'same' => $same, 'dupSame' => $dupSame, 'rejected' => $rejected, 'note' => $note, 'total' => count($rd['objects']), 'ignored' => $ignored, 'induk' => $pairList, 'namaFix' => $namaFix];
     $out = ['rows' => [['kind' => $rd['kind'], 'period' => '-', 'region' => '-', 'rows' => count($rd['objects']), 'qty' => '', 'note' => $note]], 'rejected' => $rejected, 'heads' => $rd['heads']];
     if (!$add && !$upd) { $out['rows'][0]['note'] = $note . ' | tidak ada perubahan'; return $out; }
+    if ($cust && $ai !== false) { $uk = fn($r) => text_($r[$ai] ?? null) ?: text_($r[$ki] ?? null); mcDobelGuard_(array_map($uk, array_slice($before, 1)), array_map($uk, $rows)); }
     checkpoint_('SYNC', 'Sync ' . $rd['kind'] . ' ' . $fileName);
     $others = [];
     if ($pairList) { foreach (array_merge(array_map(fn($c) => $c['sheet'], INDUK_KEYED), [INDUK_LOG]) as $s) $others[$s] = readGrid_($s); }
@@ -300,7 +301,7 @@ function apiDealerDownloadAll($token) {
     // 21 Des 2026: kolom SALES (teks lama) disamakan dengan nama dari NIK SALES supaya tidak basi setelah transfer
     $si = array_search('SALES', $heads, true); if ($si !== false && $ni !== false) foreach ($rows as &$rr) { $nm = personNameByNik_($db, text_($rr[$ni] ?? '')); if ($nm !== '') $rr[$si] = $nm; } unset($rr);
     [$outHeads,$outRows] = addRefAfter_(uniqOutHeads_($heads),$rows,'NIK SALES','NAMA SALES',fn($r,$h)=>personNameByNik_($db,text_($r[array_search('NIK SALES',$h,true)]??'')));
-    return workingXlsx_('Data-Dealer-' . jkt_date('Ymd') . '.xlsx', 'Master_Customer', $outHeads, $outRows,
+    return workingXlsx_('Data-Dealer-' . jkt_date('Ymd-Hi') . '.xlsx', 'Master_Customer', $outHeads, $outRows,
         ['1 baris = 1 toko. KODE_DEALER = kode toko unik, KODE_DEALER_INDUK = kode induk (dipakai hitung MOD per induk).', 'NIK SALES jangan diubah di sini — pindah pemegang pakai Transfer Dealer.', 'NAMA SALES hanya referensi dan diabaikan saat upload.', 'Format kolom kode & No. HP sebagai Teks supaya angka 0 di depan tidak hilang.'], ['KODE_DEALER','KODE_DEALER_INDUK','NIK SALES'], ['NAMA SALES']);
 }
 
