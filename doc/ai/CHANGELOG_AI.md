@@ -6,6 +6,33 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-26 · Popup rincian dealer didesain ulang (desktop dan HP)
+- Modul baru assets/dealer_popup.js/.css, dipanggil detail(id) di dsm.js. Tampilan lama (dealer_detail.js) tetap ada sebagai cadangan.
+- Kepala biru, tombol aksi selalu terlihat termasuk AJUKAN/TANDAI DEALER TUTUP. PIC dan status masuk tabel PER BRAND (desktop). TRANSAKSI punya BADAN USAHA. HISTORI PENJUALAN BULANAN PER BRAND tetap ada di desktop.
+- Isi tab STATUS tidak diubah kecuali judul bulan jadi tiga huruf.
+- Formulir tutup dealer, catat order, catat FU, dan ubah kontak memakai fungsi yang sudah ada.
+- Diuji di lab: SA, Admin, HOS, ASM, Sales, Telemarketing; 1366, 1024, 800, 390, 360 px.
+
+## 2026-12-26 · Beranda: tab AKSI dan TIM & KPI didesain ulang
+- Modul baru assets/aksi_tim.js/.css, dipanggil assets/aksi.js. Tampilan lama tetap ada sebagai cadangan. KOMITMEN tidak diubah.
+- AKSI: rincian per prioritas dengan tombol ke halaman terkait, repeat order dan NOO per region, daftar dealer satu panel bertab. Ambang prioritas tidak berubah.
+- TIM & KPI: SKOR KPI ASM per brand (RGM ke atas), KPI dan omzet per region, STATUS KPI dengan GAP dan POIN KPI, POSISI SAYA di tim, region, nasional untuk Sales dan ASM. Posisi dan skor ASM dari apiRank, diambil saat tab dibuka.
+- Perbaikan: jumlah region/sales jauh di bawah time gone dulu berhenti di 3; dealer milik sales di luar tim ASM dulu tampil sebagai NIK.
+- lib/api_exec.php: kpiMe membawa skor, batas minimal; dealer membawa nama sales pemilik.
+- Diuji di lab: HOS, RGM, ASM, Sales, Super Admin; 1366/1440, 390, 360 px; simulasi 23 ASM dan 7 brand.
+
+## 2026-12-26 · Beranda: halaman rincian region didesain ulang
+- Modul baru assets/region_rinci.js/.css, dipanggil v6ExecDrill (gambar lama tetap ada sebagai cadangan). Heatmap dan kartu SUB REGION jadi satu panel PER SUB REGION. Grafik proyeksi, tren (dengan garis growth) dan kalender memakai gambar yang sama seperti sebelumnya.
+- lib/api_exec.php: orgHeat punya `td` (aktual tanggal data terakhir) untuk tabel per ASM dan SALES. Angka lama tidak berubah.
+- Baris LAINNYA = total region dikurangi jumlah baris, supaya tabel cocok dengan TOTAL.
+- Judul halaman BERANDA disembunyikan di halaman rincian karena judul region sudah menggantikannya.
+- Diuji di lab: HOS, RGM, Super Admin; 1366/1440, 390, 360 px; semua tombol, layar penuh, kembali ke nasional, jumlah baris sama dengan TOTAL.
+
+## 2026-12-26 · Beranda: rincian brand dan popup region lebih jelas
+- PENCAPAIAN PER BRAND: rincian brand punya kolom AKTUAL tanggal data terakhir (SELL THRU dan MOD). Brand lain diburamkan saat satu brand dibuka.
+- Popup region di HP (WILAYAH): PER BRAND punya judul kolom, semua bagian menyebut indikatornya (SELL THRU, MOD, dan seterusnya) dan satuannya.
+- Diuji di lab: HOS, RGM, ASM, Super Admin; 1366, 390, 360 px. Jumlah kolom baru sama dengan baris TOTAL.
+
 ## 2026-12-26 · Pilih foto Tampilan Beranda
 - Laporan Bro Ary: ada foto yang tidak bisa diganti (baris belum disebut). Di lab semua baris bisa diganti, dua kelompok, desktop dan HP, sebelum maupun sesudah perbaikan.
 - Titik rawan diperbaiki: input file sekarang menempel di halaman selama jendela pilih file terbuka (assets/tampilan_admin.js). Belum terbukti ini penyebabnya.

@@ -133,7 +133,7 @@
   window.dsP12Html = function (ds, M) {
     const P = ds.p12, ms = P.months || [], y0 = (ms[0] || '').slice(0, 4), y1 = (ms[11] || '').slice(0, 4), cut = ms.findIndex(m => m.slice(0, 4) !== y0);
     const yr = cut > 0 ? `<div class="ds12y" style="grid-template-columns:${cut}fr ${12 - cut}fr"><span>BULAN · ${y0}</span><span>${y1} →</span></div>` : `<div class="ds12y"><span>BULAN · ${y0}</span></div>`;
-    const mn = `<div class="ds12m">${ms.map((m, i) => `<span class="${i >= 9 ? 'w' : ''}">${+m.slice(5, 7)}</span>`).join('')}</div>`;
+    const mn = `<div class="ds12m">${ms.map((m, i) => `<span class="${i >= 9 ? 'w' : ''}">${['Des', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov'][+m.slice(5, 7) % 12]}</span>`).join('')}</div>`;
     const card = (nm, st, q, pola, info, tot) => `<div class="ds12r${tot ? ' tot' : ''}"><div class="n"><b>${esc(nm)}</b>${pill(st)}</div><div class="q">${q > 0 ? num(q) + ' <small>unit ' + M + '</small>' : '<small>belum order ' + M + '</small>'}</div><div class="p">${tot ? yr + mn : ''}${d12(pola)}</div><div class="t">${info}</div></div>`;
     const bs = Object.keys(ds.bs || {});
     const hd = `<div class="ds12h"><span>BRAND · STATUS</span><div>${yr}${mn}</div><span>UNIT ${M}</span><span>KETERANGAN</span></div>`;

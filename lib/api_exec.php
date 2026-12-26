@@ -372,7 +372,8 @@ function apiExec($token, $period, $selection = null) {
         $heatActual = []; $heatLmtd = [];
         $heatDealerActual = []; $heatDealerLmtd = [];
         $heatNooActual = []; $heatNooLmtd = [];
-        $heatAdd = function (array $rows, bool $prevSide) use (&$heatActual, &$heatLmtd, &$heatDealerActual, &$heatDealerLmtd, $allowedPerson, $onl, $devSet, $pemOwner, $rowKeys, $bigOf) {
+        $heatHari = []; $heatDealerHari = []; $heatNooHari = []; // 2026-12-26: aktual tanggal data terakhir untuk tabel PER SUB REGION di rincian region
+        $heatAdd = function (array $rows, bool $prevSide) use (&$heatActual, &$heatLmtd, &$heatDealerActual, &$heatDealerLmtd, &$heatHari, &$heatDealerHari, $cut, $allowedPerson, $onl, $devSet, $pemOwner, $rowKeys, $bigOf) {
             foreach ($rows as $r) {
                 $rn = (string) ($r['nik'] ?? '');
                 // 2026-12-03 baris heatmap ikut aturan yang sama dengan TOTAL (lokasi dealer / pemilik kredit-tetap PEMILIK):
@@ -385,12 +386,15 @@ function apiExec($token, $period, $selection = null) {
                 if (!$allowedPerson($rn) || isset($onl[$rn]) || !isset($devSet[$br]) || !truthy($q)) continue;
                 if ($prevSide) $heatLmtd[$rn][$br] = ($heatLmtd[$rn][$br] ?? 0) + $q;
                 else $heatActual[$rn][$br] = ($heatActual[$rn][$br] ?? 0) + $q;
+                $hariIni = !$prevSide && (string) ($r['date'] ?? '') === (string) $cut;
+                if ($hariIni) $heatHari[$rn][$br] = ($heatHari[$rn][$br] ?? 0) + $q;
                 // Ikuti definisi DA existing: dealer-brand aktif bila akumulasi transaksi positif >= 2 unit.
                 if ($q > 0) {
                     $cid = (string) ($r['customer'] ?? '');
                     if ($cid !== '') {
                         if ($prevSide) $heatDealerLmtd[$rn][$br][$cid] = ($heatDealerLmtd[$rn][$br][$cid] ?? 0) + $q;
                         else $heatDealerActual[$rn][$br][$cid] = ($heatDealerActual[$rn][$br][$cid] ?? 0) + $q;
+                        if ($hariIni) $heatDealerHari[$rn][$br][$cid] = ($heatDealerHari[$rn][$br][$cid] ?? 0) + $q;
                     }
                 }
             }
@@ -414,6 +418,7 @@ function apiExec($token, $period, $selection = null) {
                 $parts = json_decode($fk, true); $br = (string) ($parts[1] ?? '');
                 if ($br === '' || !isset($devSet[$br])) continue;
                 $fd = (string) ($f['date'] ?? '');
+                if ($fd === (string) $cut) $heatNooHari[$rn][$br] = ($heatNooHari[$rn][$br] ?? 0) + 1;
                 if ($fd >= $period . '-01' && $fd <= $cut) $heatNooActual[$rn][$br] = ($heatNooActual[$rn][$br] ?? 0) + 1;
                 elseif ($fd >= $prev . '-01' && $fd <= $prevCut) $heatNooLmtd[$rn][$br] = ($heatNooLmtd[$rn][$br] ?? 0) + 1;
             }
@@ -430,7 +435,7 @@ function apiExec($token, $period, $selection = null) {
         $sumNoo = function (array $tm, string $b, array $src): int {
             $v = 0; foreach ($tm as $sn) $v += (int) ($src[(string) $sn][$b] ?? 0); return $v;
         };
-        $heatPack = function (array $tm, string $b) use ($sumSt, $countDa, $sumNoo, $heatActual, $heatLmtd, $heatDealerActual, $heatDealerLmtd, $heatNooActual, $heatNooLmtd, $tgt): array {
+        $heatPack = function (array $tm, string $b) use ($sumSt, $countDa, $sumNoo, $heatActual, $heatLmtd, $heatDealerActual, $heatDealerLmtd, $heatNooActual, $heatNooLmtd, $heatHari, $heatDealerHari, $heatNooHari, $tgt): array {
             $stA = $sumSt($tm, $b, $heatActual); $stL = $sumSt($tm, $b, $heatLmtd);
             $daA = $countDa($tm, $b, $heatDealerActual); $daL = $countDa($tm, $b, $heatDealerLmtd);
             $nooA = $sumNoo($tm, $b, $heatNooActual); $nooL = $sumNoo($tm, $b, $heatNooLmtd);
@@ -438,7 +443,7 @@ function apiExec($token, $period, $selection = null) {
             try { $stT = $tgt($tm, $b, 'QTY'); } catch (Throwable $e) { $stT = 0; }
             try { $daT = $tgt($tm, $b, 'DA'); } catch (Throwable $e) { $daT = 0; }
             try { $nooT = $tgt($tm, $b, 'NOO'); } catch (Throwable $e) { $nooT = 0; }
-            return ['st' => ['a' => $stA, 'lm' => $stL, 't' => $stT], 'da' => ['a' => $daA, 'lm' => $daL, 't' => $daT], 'noo' => ['a' => $nooA, 'lm' => $nooL, 't' => $nooT]];
+            return ['st' => ['a' => $stA, 'lm' => $stL, 't' => $stT, 'td' => $sumSt($tm, $b, $heatHari)], 'da' => ['a' => $daA, 'lm' => $daL, 't' => $daT, 'td' => $countDa($tm, $b, $heatDealerHari)], 'noo' => ['a' => $nooA, 'lm' => $nooL, 't' => $nooT, 'td' => $sumNoo($tm, $b, $heatNooHari)]];
         };
 
         $salesHeat = [];
@@ -541,11 +546,12 @@ function apiExec($token, $period, $selection = null) {
         $ownIds = js_filter(js_keys($own), fn($n) => isset($P[$n]) && truthy($P[$n]['sales'] ?? null)); $bigName = js_keys($ownBig)[0] ?? '';
         try {
             $kk = PortalCore::kpi($db, $period, $ownIds, $bigName);
-            $kpiMe = ['score' => $kk['score'], 'status' => $kk['status'], 'groups' => array_map(fn($g) => ['name' => $g['name'], 'score' => $g['score'], 'ind' => array_map(fn($x) => ['label' => js_or($x['label'] ?? null, $x['metric'] . (truthy($x['brand']) && $x['brand'] !== 'ALL' ? ' ' . $x['brand'] : '')), 'metric' => $x['metric'], 'brand' => $x['brand'], 'weight' => $x['weight'], 'target' => $x['target'], 'actual' => $x['actual'], 'ach' => $x['ach'], 'state' => $x['state']], $g['indicators'])], $kk['groups'] ?? [])];
+            $kpiMe = ['score' => $kk['score'], 'status' => $kk['status'], 'groups' => array_map(fn($g) => ['name' => $g['name'], 'score' => $g['score'], 'ind' => array_map(fn($x) => ['label' => js_or($x['label'] ?? null, $x['metric'] . (truthy($x['brand']) && $x['brand'] !== 'ALL' ? ' ' . $x['brand'] : '')), 'metric' => $x['metric'], 'brand' => $x['brand'], 'weight' => $x['weight'], 'target' => $x['target'], 'actual' => $x['actual'], 'ach' => $x['ach'], 'score' => $x['score'] ?? null, 'belowMin' => !empty($x['belowMin']), 'min' => $x['min'] ?? 0, 'state' => $x['state']], $g['indicators'])], $kk['groups'] ?? [])];
         } catch (Throwable $e) {}
         $stock = [];
         try { $sc = StockCore::calculate($c['source'], $period, $ownIds, []); if ($sc && truthy($sc['ready'])) foreach ($sc['rows'] ?? [] as $t) { $id = (string) js_or($t['customer'] ?? null, $t['id'] ?? null); $stock[$id] = ($stock[$id] ?? 0) + js_or($t['stock'] ?? null, 0); } } catch (Throwable $e) {}
         $D = [];
+        $nmSales = []; foreach ($meta['people'] as $p) $nmSales[(string) ($p['nik'] ?? '')] = text_($p['nama'] ?? ''); // nama pemilik dealer di luar tim ASM (dulu tampil NIK)
         $dl = function ($id) use (&$D, $meta) { $ks = (string) $id; if (!isset($D[$ks])) { $cu = $meta['customers'][$ks] ?? []; $D[$ks] = ['id' => $id, 'nama' => js_or($cu['nama'] ?? null, $id), 'nik' => js_or($cu['nik'] ?? null, ''), 'hp' => js_or($cu['hp'] ?? null, ''), 'kota' => js_or($cu['kota'] ?? null, ''), 'mtd' => 0, 'lmtd' => 0, 'lm' => 0, 'br' => [], 'lmBr' => [], 'n' => 0, 'noo' => null]; } return $ks; };
         foreach (PortalCore::slice($db, $period, $ownIds, $cut) as $r) { if (!isset($devSet[$r['brand']]) || !truthy($r['q'])) continue; $i = $dl($r['customer']); $D[$i]['mtd'] += $r['q']; $D[$i]['br'][$r['brand']] = ($D[$i]['br'][$r['brand']] ?? 0) + $r['q']; $D[$i]['n']++; }
         $ownSet = js_set($ownIds); $prevOwn = fn($cut2) => js_filter($remap(PortalCore::slice($db, $prev, allNiks_($db), $cut2)), fn($r) => isset($ownSet[(string) $r['nik']]));
@@ -557,7 +563,7 @@ function apiExec($token, $period, $selection = null) {
         $tutC = []; try { $tutC = dtClosed_(); } catch (Throwable $e) {}
         foreach (js_keys($D) as $id) {
             if (truthy($tutC[$id] ?? null) && strcmp($tutC[$id], $cut) <= 0) continue;
-            $x = $D[$id]; $x['br'] = js_obj($x['br']); $x['lmBr'] = js_obj($x['lmBr']); $x['stok'] = isset($stock[$id]) ? max(0, js_mround($stock[$id])) : null; $dealers[] = $x;
+            $x = $D[$id]; $x['sales'] = $x['nik'] === '' ? '' : ($nmSales[(string) $x['nik']] ?? ''); $x['br'] = js_obj($x['br']); $x['lmBr'] = js_obj($x['lmBr']); $x['stok'] = isset($stock[$id]) ? max(0, js_mround($stock[$id])) : null; $dealers[] = $x;
         }
     }
     $adminOut = null;

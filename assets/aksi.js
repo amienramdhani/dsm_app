@@ -348,6 +348,9 @@ html body #app #view .aksiSub th{color:#6b7a99;font-size:9.5px!important;font-we
   const repOf = (d, keys) => keys.reduce((o, k) => { const r = (d.rep || {})[k]; if (r) { o[0] += r[0]; o[1] += r[1]; } return o; }, [0, 0]);
   const gTxt = (g, dec) => g == null ? '' : ' <small style="display:inline">|</small> <span style="display:inline;white-space:nowrap" class="' + (g >= 0 ? 'aksiUp' : 'aksiRed') + '">' + (g >= 0 ? '▲ +' : '▼ ') + (typeof decimal === 'function' ? decimal(Math.abs(g)) : Math.abs(g).toFixed(1)) + '%</span>';
 
+  /* repeat order per region (TOP) atau sub region (RGM), terendah dulu */
+  const repKids = d => (d.level === 'TOP' || d.level === 'RGM' ? Object.keys(d.nodes) : []).filter(k => (d.level === 'TOP' ? k.startsWith('B|') : k.startsWith('S|')) && (d.rep || {})[k]).map(k => { const r = d.rep[k]; return { k, n: d.nodes[k].name, b: r[0], r: r[1], p: r[0] ? r[1] / r[0] * 100 : 0 }; }).sort((a, b) => a.p - b.p);
+
   function dealerBlock(d, g) {
     const noo = sumM(g.keys, d.nodes, 'ALL', 'noo'), ng = noo.lm ? (noo.a - noo.lm) / noo.lm * 100 : null;
     const [base, rep] = repOf(d, g.keys), pr = base ? rep / base * 100 : null, belum = base - rep;
@@ -384,29 +387,30 @@ html body #app #view .aksiSub th{color:#6b7a99;font-size:9.5px!important;font-we
   /* ---------- A3: poin ringkasan + prioritas tindakan (berbasis aturan) ---------- */
   function actions(d, g) {
     const out = [], tg = d.days ? d.run / d.days * 100 : 0, left = Math.max(0, d.days - d.run);
-    const add = (sev, title, why, steps) => out.push({ sev, title, why, steps });
+    const add = (sev, title, why, steps, x) => out.push({ sev, title, why, steps, ...x });
     const st = sumM(g.keys, d.nodes, 'ALL', 'st'), c = v6XCalc(st, 'st', d);
     const lag = d.brands.map(b => { const m = sumM(g.keys, d.nodes, b, 'st'); return { b, m, c: v6XCalc(m, 'st', d) }; }).filter(x => x.c.hasT && x.c.pp < 85).sort((a, b) => a.c.pp - b.c.pp);
+    const sisaT = left ? 'sisa ' + left + ' hari kerja' : 'bulan selesai', bLag = lag.slice(0, 5).map(x => [x.b, x.c.pp]);
     const lagArr = lag.length ? ['Brand tertinggal: ' + lag.slice(0, 5).map(x => x.b + ' ' + P(x.c.pp)).join(' · ')] : [];
     if (c.hasT) {
       const gap = Math.max(0, st.t - st.a), need = left ? gap / left : gap, rr = d.run ? st.a / d.run : 0;
-      if (c.pp < 85) add('r', `Proyeksi SELL THRU baru ${P(c.pp)} dari target`, [`Gap ${N(gap)} unit;`, `butuh ${N(need)} unit/hari kerja, run rate sekarang ${N(rr)} unit/hari.`], [...lagArr, 'Buka brand yang tertinggal di tab Ringkasan (klik kartu brand) dan cek region penyebabnya.', 'Kejar dealer yang belum order brand tersebut bulan ini.', 'Tetapkan target harian tim sebesar kebutuhan per hari kerja.']);
-      else if (c.pp < 100) add('a', `Proyeksi SELL THRU ${P(c.pp)} — belum sampai target`, [`Gap ${N(gap)} unit;`, `butuh ${N(need)} unit/hari kerja vs run rate ${N(rr)}.`], [...lagArr, 'Pastikan brand yang tertinggal dikejar sebelum akhir periode.']);
+      if (c.pp < 85) add('r', `Proyeksi SELL THRU baru ${P(c.pp)} dari target`, [`Gap ${N(gap)} unit;`, `butuh ${N(need)} unit/hari kerja, run rate sekarang ${N(rr)} unit/hari.`], [...lagArr, 'Buka brand yang tertinggal di tab Ringkasan (klik kartu brand) dan cek region penyebabnya.', 'Kejar dealer yang belum order brand tersebut bulan ini.', 'Tetapkan target harian tim sebesar kebutuhan per hari kerja.'], { w: `Kurang ${N(gap)} unit, ${sisaT}`, k: [['KURANG', N(gap)], ['BUTUH / HARI', left ? N(need) : '—'], ['RATA-RATA / HARI', N(rr)]], h: 'BRAND TERTINGGAL, % PROYEKSI', b: bLag, o: ['Kejar dealer yang belum order brand tertinggal bulan ini.', d.level === 'SALES' ? 'Tetapkan target harian sebesar kebutuhan per hari.' : 'Tetapkan target harian tim sebesar kebutuhan per hari.'], go: 'r' });
+      else if (c.pp < 100) add('a', `Proyeksi SELL THRU ${P(c.pp)} — belum sampai target`, [`Gap ${N(gap)} unit;`, `butuh ${N(need)} unit/hari kerja vs run rate ${N(rr)}.`], [...lagArr, 'Pastikan brand yang tertinggal dikejar sebelum akhir periode.'], { t: `Proyeksi SELL THRU ${P(c.pp)}, belum sampai target`, w: `Kurang ${N(gap)} unit, ${sisaT}`, k: [['KURANG', N(gap)], ['BUTUH / HARI', left ? N(need) : '—'], ['RATA-RATA / HARI', N(rr)]], h: 'BRAND TERTINGGAL, % PROYEKSI', b: bLag, o: ['Pastikan brand yang tertinggal dikejar sebelum akhir periode.'], go: 'r' });
     }
     if (d.soReady) {
       const so = sumM(g.keys, d.nodes, 'ALL', 'so'), p = st.a > 0 ? so.a / st.a * 100 : null;
-      if (p != null && p < 70) add('a', `% SO/ST rendah: ${P(p)}`, `Sell out ${N(so.a)} dari sell thru ${N(st.a)} — stok menumpuk di dealer.`, ['Tahan penambahan ST ke dealer dengan stok tinggi.', 'Dorong sell out (promo/aktivitas toko) di dealer berstok besar.']);
+      if (p != null && p < 70) add('a', `% SO/ST rendah: ${P(p)}`, `Sell out ${N(so.a)} dari sell thru ${N(st.a)} — stok menumpuk di dealer.`, ['Tahan penambahan ST ke dealer dengan stok tinggi.', 'Dorong sell out (promo/aktivitas toko) di dealer berstok besar.'], { t: `SELL OUT baru ${P(p)} dari SELL THRU`, w: 'Stok menumpuk di dealer', k: [['SELL THRU', N(st.a)], ['SELL OUT', N(so.a)], ['SELISIH', N(st.a - so.a)]], o: ['Tahan penambahan SELL THRU ke dealer dengan stok tinggi.', 'Dorong SELL OUT (promo, aktivitas toko) di dealer berstok besar.'], go: 'dos' });
     }
     const [base, rep] = repOf(d, g.keys), belum = base - rep;
-    if (base && belum / base > 0.3) add('a', `${N(belum)} dari ${N(base)} dealer belum repeat order`, `Baru ${P(rep / base * 100)} dealer bulan lalu yang order lagi bulan ini.`, ['Hubungi dealer di daftar "Belum repeat" (tab ini), mulai dari volume bulan lalu terbesar.', 'Cari tahu alasan: stok masih ada, harga, atau kunjungan kurang.']);
+    if (base && belum / base > 0.3) add('a', `${N(belum)} dari ${N(base)} dealer belum repeat order`, `Baru ${P(rep / base * 100)} dealer bulan lalu yang order lagi bulan ini.`, ['Hubungi dealer di daftar "Belum repeat" (tab ini), mulai dari volume bulan lalu terbesar.', 'Cari tahu alasan: stok masih ada, harga, atau kunjungan kurang.'], { w: `Baru ${P(rep / base * 100)} dealer bulan lalu yang order lagi`, k: [['ORDER BULAN LALU', N(base)], ['SUDAH ORDER LAGI', N(rep)], ['BELUM', N(belum)]], h: (d.level === 'TOP' ? 'REGION' : 'SUB REGION') + ' TERENDAH, % REPEAT ORDER', b: repKids(d).slice(0, 3).map(x => [x.n, x.p]), ambang: [70, 50], o: ['Hubungi dealer yang belum order, mulai dari volume bulan lalu terbesar.', 'Cari tahu alasannya: stok masih ada, harga, atau kunjungan kurang.'], go: 'belum' });
     if (Array.isArray(d.dealers) && d.run) {
       const hi = d.dealers.filter(x => x.stok > 0 && x.mtd > 0 && x.stok / (x.mtd / d.run) > 45);
-      if (hi.length) add('a', `${N(hi.length)} dealer berstok lebih dari 45 hari`, 'Perkiraan hari stok dihitung dari stok dibagi rata-rata ST harian bulan ini.', ['Jangan dorong ST tambahan ke dealer ini; fokus sell out.', 'Cek stok model lambat dan pertimbangkan tukar/alihkan.']);
+      if (hi.length) add('a', `${N(hi.length)} dealer berstok lebih dari 45 hari`, 'Perkiraan hari stok dihitung dari stok dibagi rata-rata ST harian bulan ini.', ['Jangan dorong ST tambahan ke dealer ini; fokus sell out.', 'Cek stok model lambat dan pertimbangkan tukar/alihkan.'], { w: 'Perkiraan dari stok dibagi rata-rata SELL THRU harian', o: ['Jangan tambah SELL THRU ke dealer ini, fokus SELL OUT.', 'Cek stok model lambat, pertimbangkan tukar atau alihkan.'], go: 'dos' });
     }
     /* unit bawahan yang tertinggal jauh dari time gone */
     const kids = Object.keys(d.nodes).filter(k => (d.level === 'ASM' ? k.startsWith('P|') && k !== 'P|' + d.me : (d.level === 'RGM' ? k.startsWith('S|') : (d.level === 'TOP' ? k.startsWith('B|') : false))));
-    const lagK = kids.map(k => { const m = v6XM(d.nodes[k], 'ALL', 'st'); return { n: d.nodes[k].name, m, pct: m.t ? m.a / m.t * 100 : null }; }).filter(x => x.m.t > 0 && x.pct < tg * 0.8).sort((a, b) => a.pct - b.pct).slice(0, 3);
-    if (lagK.length) add('r', `${lagK.length} ${d.level === 'ASM' ? 'sales' : d.level === 'TOP' ? 'Big Region' : 'region'} jauh di bawah time gone (${P(tg)})`, lagK.map(x => `${x.n} ${P(x.pct)}`).join(' · '), ['Jadwalkan review mingguan dengan yang tertinggal.', 'Cek kendala: dealer idle, stok, atau target belum realistis.']);
+    const lagKs = kids.map(k => { const m = v6XM(d.nodes[k], 'ALL', 'st'); return { n: d.nodes[k].name, m, pct: m.t ? m.a / m.t * 100 : null }; }).filter(x => x.m.t > 0 && x.pct < tg * 0.8).sort((a, b) => a.pct - b.pct), lagK = lagKs.slice(0, 5), lbK = d.level === 'ASM' ? 'sales' : d.level === 'TOP' ? 'region' : 'sub region';
+    if (lagK.length) add('r', `${lagKs.length} ${lbK} jauh di bawah time gone ${P(tg)}`, lagK.map(x => `${x.n} ${P(x.pct)}`).join(' · '), ['Jadwalkan review mingguan dengan yang tertinggal.', 'Cek kendala: dealer idle, stok, atau target belum realistis.'], { w: lagK.slice(0, 3).map(x => x.n).join(', ') + (lagKs.length > 3 ? ', dan ' + (lagKs.length - 3) + ' lainnya' : ''), h: lbK.toUpperCase() + ' TERTINGGAL, % CAPAI TARGET', b: lagK.map(x => [x.n, x.pct]), e: tg, o: ['Jadwalkan review mingguan dengan ' + lbK + ' yang tertinggal.', 'Cek kendala: dealer idle, stok, atau target belum realistis.'], go: d.level === 'ASM' ? 'tim' : 'w' });
     return out.sort((a, b) => ({ r: 0, a: 1 }[a.sev] - { r: 0, a: 1 }[b.sev]));
   }
 
@@ -569,7 +573,9 @@ html body #app #view .aksiSub th{color:#6b7a99;font-size:9.5px!important;font-we
     const g = mainGroup(d);
     const hd = `<div class="aksiHd"><h2>Aksi — ${E(roleName)}</h2><small>Data s.d. ${E(typeof tgl === 'function' ? tgl(d.cutoff) : d.cutoff)} · time gone ${P(d.run / d.days * 100)}</small></div>`;
     if (!g) return hd + '<div class="aksiBox"><div class="aksiEmpty">Belum ada data untuk cakupan ini.</div></div>';
-    const adm = adminBlock(d), nAct = actions(d, g).length;
+    const adm = adminBlock(d), nAct = actions(d, g).length, V = window.dsmAksiTim;
+    /* 26 Des 2026: tampilan baru assets/aksi_tim.js (mockup dsm-aksi-v1); di bawahnya cadangan tampilan lama */
+    if (V) return V.aksi({ d, g, list: actions(d, g), sumM, rep: repOf(d, g.keys), kids: repKids(d), adm, komitmen: commitHtml() });
     const seg = `<div class="aksiSeg"><span data-seg="p">PRIORITAS${nAct ? `<i>${nAct}</i>` : ''}</span><span data-seg="k">KOMITMEN</span><span data-seg="d">DEALER</span>${adm ? '<span data-seg="a">DATA</span>' : ''}</div>`;
     return hd + seg + '<div class="aksiSec" data-sec="p">' + dailyBlock(d, g) + actionBlock(d, g) + '</div><div class="aksiSec aksiCmWrap" data-sec="k" data-aksi-commit>' + commitHtml() + '</div><div class="aksiSec" data-sec="d">' + dealerBlock(d, g) + '</div>' + (adm ? '<div class="aksiSec" data-sec="a">' + adm + '</div>' : '');
   }
@@ -589,6 +595,7 @@ html body #app #view .aksiSub th{color:#6b7a99;font-size:9.5px!important;font-we
     let tab = wrap.querySelector(':scope > .v6xaksiTab');
     if (!tab) { tab = document.createElement('div'); tab.className = 'v6xaksi v6xaksiTab'; tab.dataset.v7tab = 'a'; wrap.appendChild(tab); }
     if (tab.dataset.sig !== sig) { try { tab.innerHTML = renderTab(d); tab.dataset.sig = sig; if (!tab.dataset.sec) tab.dataset.sec = 'p'; commitBind(tab); commitLoad(tab); } catch (e) { tab.innerHTML = '<div class="aksiBox"><div class="aksiEmpty">Tab AKSI belum bisa ditampilkan: ' + E(e.message) + '</div></div>'; } }
+    try { if (window.dsmAksiTim) window.dsmAksiTim.tim(wrap, d); } catch (e) { wrap.querySelectorAll(':scope > .tk-hilang').forEach(x => x.classList.remove('tk-hilang')); }
     /* ringkasan SELLTHRU di tab RINGKASAN (menggantikan panel lama yang disembunyikan) */
     const old = hideOldSummary(wrap);
     let main = wrap.querySelector(':scope > .v6xaksiMain');

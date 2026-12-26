@@ -1125,3 +1125,22 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 
 ## 26 Des 2026 · Kode toko dobel (BT09710): tunggu keputusan Bro Ary
 - Usulan tombol RAPIKAN KODE DOBEL (gabungkan baris yang KODE_DEALER dan induknya sama, isi kolom kosong dari baris kembarnya, ada cadangan). HAPUS di Cari & edit dealer menghapus SEMUA baris dengan kode itu, jangan dipakai untuk kasus ini. Belum dikoding.
+
+## PATOKAN AMIEN: Update 26 Des 13.40 = commit 61728e4 (25 file)
+- Kiriman berikutnya dihitung dari 61728e4. Beranda RINGKASAN, BRAND PER REGION, menu Dealer bagian atas, Early Warning, cek kode dobel, dan perbaikan pilih foto sudah termasuk.
+- Menunggu Bro Ary: hasil cek setelah deploy, baris foto yang tidak bisa diganti, contoh kode dealer yang tidak kebawa download, keputusan tombol RAPIKAN KODE DOBEL.
+
+## 26 Des 2026 · Beranda: halaman rincian region (SUDAH DIKODING, disetujui 26 Des dengan garis growth di TREN tetap ada)
+- Mockup: doc/mockup/2026-12-26/dsm-rincian-region-v1.html (desktop + HP). Donat diganti ringkasan seperti RINGKASAN; heatmap dan kartu SUB REGION digabung jadi satu panel PER SUB REGION (TABEL | HEATMAP BRAND); proyeksi berdampingan dengan PENYEBAB UTAMA; TREN BULANAN tanpa garis growth, berdampingan dengan KALENDER; blok DESEMBER MTD di bawah tren dibuang karena sama dengan ringkasan atas.
+- Baris LAINNYA di tabel: target 259 dan LMTD 3.358 JABODETABEK tidak ada di kartu sub region. Cek sumbernya saat koding.
+- Yang sudah dikoding hari ini dan belum dikirim (hitung dari 61728e4): assets/beranda_ringkas.js/.css, assets/brand_region.js/.css, assets/region_rinci.js/.css (baru), assets/dsm.js, index.php, lib/api_exec.php, panduan-content.js.
+
+## 26 Des 2026 · Beranda tab AKSI (mockup v1) dan TIM & KPI (mockup v3): SUDAH DIKODING, belum dikirim ke Amien (hitung dari 61728e4)
+- Mockup: doc/mockup/2026-12-26/dsm-aksi-v1.html (desktop + HP, nasional + ASM). KOMITMEN tidak diubah. Aturan prioritas dan ambangnya tetap.
+- Baru: rincian angka per prioritas dengan tombol ke halaman terkait, NOO per region, tiga daftar dealer jadi satu panel bertab.
+- Bug yang ditemukan: DEALER PERLU DIKUNJUNGI di akun ASM bisa menampilkan NIK sebagai nama kelompok (dealer milik sales di luar tim ASM). Bereskan saat koding.
+
+## 26 Des 2026 · Popup dealer HP dan desktop v2: SUDAH DIKODING, belum dikirim ke Amien (hitung dari 61728e4)
+- Mockup: doc/mockup/2026-12-26/dsm-popup-dealer-hp-v1.html (HP) dan dsm-popup-dealer-desktop-v1.html (desktop, hanya lima kartu jadi satu baris). Semua isi tab lama tetap ada; alamat dan telepon pindah ke KONTAK; TANDAI/AJUKAN DEALER TUTUP selalu terlihat (HP: baris bawah, desktop: kanan atas), permintaan Bro Ary.
+- Pilihan lain untuk desktop: dsm-popup-dealer-desktop-v2.html (redesign total, PIC dan status masuk tabel PER BRAND, HISTORI dan KONTAK di RINGKASAN). Bro Ary COCOK dengan v2; sudah gas 26 Des.
+- Isi tab STATUS popup dealer TIDAK diubah (desktop dan HP), permintaan Bro Ary 26 Des. Tab lain mengikuti mockup.
