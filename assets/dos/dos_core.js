@@ -4,7 +4,7 @@
 'use strict';
 const D = {};
 const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const U = s => String(s == null ? '' : s).trim().toUpperCase();
+const U = s => String(s == null ? '' : s).trim().replace(/\s+/g, ' ').toUpperCase();
 const NF = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
 const fmt = n => NF.format(Math.round(n));
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -36,27 +36,56 @@ const ALIAS = {
   st: { gudang: ['KODEGUDANG', 'GUDANG', 'KODEGD'], kode: ['KODEBARANG', 'KODEITEM', 'KODE', 'ITEMCODE'], qty: ['QTY', 'QUANTITY', 'JUMLAH', 'ST', 'ST30HARI'], from: ['PERIODEDARI', 'DARI', 'TANGGALDARI'], to: ['PERIODESAMPAI', 'SAMPAI', 'PERIODEHINGGA', 'TANGGALSAMPAI'] },
   item: { kode: ['KODEBARANG', 'KODEITEM', 'KODE', 'ITEMCODE'], item: ['ITEM', 'NAMABARANG', 'NAMAITEM'], brand: ['BRAND'], group: ['PRODUCTGROUP', 'GROUPPRODUK'], cat: ['PRODUCTCATEGORY', 'KATEGORIPRODUK'], type: ['TYPE', 'PRODUCTTYPE'], warna: ['WARNA', 'COLOUR', 'COLOR'], kategori: ['KATEGORI', 'KATEGORY'] },
   gudang: { kode: ['KODEGUDANG', 'GUDANG', 'KODE'], nama: ['NAMAGUDANG', 'NAMAGD', 'NAMA'], region: ['REGION', 'REG'], company: ['COMPANY', 'PT', 'PERUSAHAAN'], devisi: ['DEVISI', 'DIVISI'] },
-  harga: { brand: ['BRAND'], type: ['TYPE', 'PRODUCTTYPE'], harga: ['HARGAMODAL', 'HARGA'] }
+  harga: { brand: ['BRAND'], type: ['TYPE', 'PRODUCTTYPE'], harga: ['HARGAMODAL', 'HARGA'], kategori: ['KATEGORI', 'KATEGORY'] }
 };
 const LABEL = {
   stok: { gudang: 'Kode Gudang', kode: 'Kode Barang', qty: 'Qty', date: 'Tanggal Stok' }, po: { gudang: 'Kode Gudang', kode: 'Kode Barang', qty: 'Qty', date: 'Tanggal Data' },
   st: { gudang: 'Kode Gudang', kode: 'Kode Barang', qty: 'Qty', from: 'Periode Dari', to: 'Periode Sampai' },
   item: { kode: 'KODE', item: 'ITEM', brand: 'BRAND', group: 'PRODUCT GROUP', cat: 'PRODUCT CATEGORY', type: 'TYPE', warna: 'WARNA', kategori: 'KATEGORI' },
-  gudang: { kode: 'Kode Gudang', nama: 'Nama Gudang', region: 'Region', company: 'Company', devisi: 'Devisi' }, harga: { brand: 'Brand', type: 'Type', harga: 'Harga Modal' }
+  gudang: { kode: 'Kode Gudang', nama: 'Nama Gudang', region: 'Region', company: 'Company', devisi: 'Devisi' }, harga: { brand: 'Brand', type: 'Type', harga: 'Harga Modal', kategori: 'Kategori' }
 };
 const REQUIRED = { stok: ['gudang', 'kode', 'qty'], po: ['gudang', 'kode', 'qty'], st: ['gudang', 'kode', 'qty'], item: ['kode', 'brand', 'type'], gudang: ['kode', 'devisi'], harga: ['brand', 'type', 'harga'] };
 D.TEMPLATE = {
   stok: [['Kode Gudang', 'Kode Barang', 'Qty', 'Tanggal Stok'], ['GMJKT', 'FG-0001', 10, '2026-12-08']], po: [['Kode Gudang', 'Kode Barang', 'Qty', 'Tanggal Data'], ['GMJKT', 'FG-0001', 100, '2026-12-08']],
   st: [['Kode Gudang', 'Kode Barang', 'Qty', 'Periode Dari', 'Periode Sampai'], ['GMJKT', 'FG-0001', 40, '2026-11-08', '2026-12-07']],
   item: [['KODE', 'ITEM', 'BRAND', 'PRODUCT GROUP', 'PRODUCT CATEGORY', 'TYPE', 'WARNA', 'KATEGORI'], ['FG-0001', 'ITEL A80 BLACK', 'ITEL', 'HANDPHONE', 'HANDPHONE', 'A80', 'BLACK', 'CONTINUE']],
-  gudang: [['Kode Gudang', 'Nama Gudang', 'Region', 'Company', 'Devisi'], ['GMJKT', 'JAKARTA', 'JAKARTA', 'PT MSI', 'OFFLINE'], ['GBO', 'ONLINE', 'ONLINE', 'PT MSI', 'ONLINE']], harga: [['Brand', 'Type', 'Harga Modal'], ['ITEL', 'A80', 1350000]]
+  gudang: [['Kode Gudang', 'Nama Gudang', 'Region', 'Company', 'Devisi'], ['GMJKT', 'JAKARTA', 'JAKARTA', 'PT MSI', 'OFFLINE'], ['GBO', 'ONLINE', 'ONLINE', 'PT MSI', 'ONLINE']], harga: [['Brand', 'Type', 'Harga Modal', 'Kategori'], ['ITEL', 'A80', 1350000, 'CONTINUE']]
 };
 const hasCols = (aoa, kind) => aoa.slice(0, 15).some(h => REQUIRED[kind].every(k => colIdx(h || [], ALIAS[kind][k]) >= 0));
 const colIdx = (hdr, names, strict) => { const h = hdr.map(norm); for (const n of names) { const i = h.indexOf(n); if (i >= 0) return i; } if (!strict) for (const n of names) { const i = h.findIndex(x => x && x.indexOf(n) === 0); if (i >= 0) return i; } return -1; };
+D.SHEETNAME = { stok: 'Stock', po: 'Incoming PO', st: 'ST 30D', item: 'Master Item', gudang: 'Master Gudang', harga: 'Harga' };
+/* Kenali isi satu sheet dari judul kolomnya. */
+D.detect = aoa => {
+  if (!aoa || !aoa.length) return '';
+  for (const k of ['item', 'harga', 'gudang']) if (hasCols(aoa, k)) return k;
+  if (!hasCols(aoa, 'stok')) return '';
+  const h = [].concat(...aoa.slice(0, 15).map(r => (r || []).map(norm)));
+  return h.some(x => /^PERIODE(DARI|SAMPAI)/.test(x)) ? 'st' : h.includes('TANGGALSTOK') ? 'stok' : h.includes('TANGGALPO') || h.includes('INCOMINGPO') ? 'po' : '';
+};
+/* Satu file harian: tiap sheet dibagi ke jenis datanya. Nama sheet dulu, lalu isi judul kolom. */
+D.splitWorkbook = wb => {
+  const get = n => { const a = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' }); a.sheet = n; return a; };
+  const out = {}, sisa = new Map(wb.SheetNames.map(n => [n, get(n)]));
+  if (sisa.size > 1) for (const k of ['stok', 'po', 'st', 'gudang', 'harga', 'item']) {
+    const c = [...sisa.keys()].filter(n => SHEET[k].test(norm(n)) && hasCols(sisa.get(n), k));
+    if (c.length > 1) throw new Error(`Ada ${c.length} sheet untuk ${D.NAMA[k]} (${c.join(', ')}). Sisakan satu saja.`);
+    if (c.length) { out[k] = sisa.get(c[0]); sisa.delete(c[0]); }
+  }
+  const asing = []; sisa.forEach((a, n) => { const k = D.detect(a); if (k && !out[k]) out[k] = a; else if (hasCols(a, 'stok')) asing.push(n); });
+  Object.defineProperty(out, 'asing', { value: asing }); // sheet berisi gudang/kode/qty tetapi jenisnya tidak jelas
+  return out;
+};
+D.readWorkbook = file => new Promise((ok, no) => {
+  if (!W.XLSX) return no(new Error('Pustaka Excel belum termuat. Muat ulang halaman.'));
+  const fr = new FileReader(); fr.onerror = () => no(new Error('File tidak bisa dibaca.'));
+  fr.onload = () => { try { ok(XLSX.read(fr.result, { type: 'array', cellDates: true })); } catch (e) { no(new Error('Format file tidak dikenali (pakai .xlsx atau .csv).')); } };
+  fr.readAsArrayBuffer(file);
+});
 /* Workbook banyak sheet: pilih sheet sesuai jenis data, jangan asal sheet pertama. */
 const SHEET = { stok: /^STOC?K/, po: /^(INCOMING|PO($|\d|INCOMING))/, st: /^(ST($|\d|HARI)|SELLTHRU)/, item: /ITEM|BARANG|PRODUK|PRODUCT/, gudang: /GUDANG|WAREHOUSE/, harga: /HARGA|PRICE/ };
 D.pickSheet = (wb, kind) => {
   const get = n => { const a = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' }); a.sheet = n; return a; }, ns = wb.SheetNames;
+  if (kind && ns.length === 1 && !SHEET[kind].test(norm(ns[0]))) { const lain = ['stok', 'po', 'st', 'gudang', 'harga', 'item'].find(k => SHEET[k].test(norm(ns[0]))); if (lain) throw new Error(`Sheet "${ns[0]}" adalah data ${D.NAMA[lain]}, bukan ${D.NAMA[kind]}. Unggah lewat tombol ${D.NAMA[lain].toUpperCase()}.`); }
   if (!kind || ns.length === 1) return get(ns[0]);
   const byName = ns.filter(n => SHEET[kind].test(norm(n)));
   if (byName.length === 1) return get(byName[0]);
@@ -72,6 +101,8 @@ D.readFile = (file, kind) => new Promise((ok, no) => {
   fr.readAsArrayBuffer(file);
 });
 const num = v => { if (typeof v === 'number') return v; const s = String(v == null ? '' : v).trim().replace(/\s/g, ''); if (!s) return NaN; const t = /,\d{1,2}$/.test(s) ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, ''); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; };
+/* Kategori type: CONTINUE / NEW / EOL. Isian umum dari ERP (FINISHED GOOD dst) dianggap belum diisi. */
+D.katOf = s => { const k = U(s); return ['', '-', '0', 'FINISHED GOOD', 'MATERIAL', 'AKTIVA'].includes(k) ? '' : k; };
 /* kind: stok|po|st|item|gudang|harga. Hasil: {rows, date|from|to, notes:[{lv,t}], block:bool} */
 D.parse = (kind, aoa, fallback) => {
   fallback = fallback || {}; const notes = [], al = ALIAS[kind], req = REQUIRED[kind];
@@ -92,7 +123,10 @@ D.parse = (kind, aoa, fallback) => {
   if (['item', 'gudang', 'harga'].includes(kind)) {
     const cols = Object.keys(al); let bad = 0;
     out.rows = body.map(r => cols.map(k => { const v = map[k] >= 0 ? r[map[k]] : ''; return v == null ? '' : (k === 'harga' ? (num(v) || 0) : String(v).trim()); })).filter(r => { const ok = r[0] !== '' && r[1] !== ''; if (!ok) bad++; return ok; });
-    if (kind === 'harga') { const n = out.rows.length; out.rows = out.rows.filter(r => r[2] > 0); if (n > out.rows.length) notes.push({ lv: 'wn', t: `${fmt(n - out.rows.length)} baris tanpa harga (kosong, 0, atau #N/A) dilewati` }); }
+    if (kind === 'harga') {
+      const m = new Map(); let nol = 0; out.rows.forEach(r => { const h = r[2] > 0 ? r[2] : 0, k = D.katOf(r[3]), key = U(r[0]) + '|' + U(r[1]), o = m.get(key); if (!h) nol++; if (o) { if (h) o[2] = h; if (k) o[3] = k; } else m.set(key, [r[0], r[1], h, k]); });
+      out.rows = [...m.values()].filter(r => r[2] > 0 || r[3]); if (nol) notes.push({ lv: 'wn', t: `${fmt(nol)} baris tanpa harga (kosong, 0, atau #N/A) dilewati` });
+    }
     if (kind === 'item') out.rows = out.rows.map(r => r.slice());
     if (bad) notes.push({ lv: 'wn', t: `${fmt(bad)} baris dilewati karena kolom kunci kosong` });
     if (!out.rows.length) { notes.push({ lv: 'er', t: 'Tidak ada baris yang terbaca.' }); out.block = true; }
@@ -118,8 +152,8 @@ D.parse = (kind, aoa, fallback) => {
     if (out.from && out.to) {
       const n = D.diffDays(out.from, out.to) + 1;
       if (n < 0 + 1) { notes.push({ lv: 'er', t: 'Periode ST terbalik (dari lebih besar dari sampai).' }); out.block = true; }
-      else if (n !== 30) notes.push({ lv: 'wn', t: `Periode ST ${n} hari (bukan 30 hari). DOS tetap dibagi 30 hari, jadi hasilnya bisa meleset.` });
-      else notes.push({ lv: 'ok', t: `Periode ST ${D.tgl(out.from)} – ${D.tgl(out.to)} = 30 hari` });
+      else if (n < 28 || n > 31) notes.push({ lv: 'wn', t: `Periode ST ${n} hari, bukan sebulan. DOS tetap dibagi 30 hari, jadi hasilnya bisa meleset.` });
+      else notes.push({ lv: 'ok', t: `Periode ST ${D.tgl(out.from)} – ${D.tgl(out.to)} · DOS dibagi 30 hari` });
     }
   } else out.date = pick('date', LABEL[kind].date, fallback.date);
   return out;
@@ -133,9 +167,9 @@ D.checkAgainst = (kind, parsed, data) => {
   else notes.push({ lv: 'wn', t: 'Master Gudang belum diunggah. ALL/OFFLINE/ONLINE belum bisa dipisah.' });
   if (ks.size) {
     const un = new Map(); parsed.rows.forEach(r => { if (!ks.has(r[1])) un.set(r[1], (un.get(r[1]) || 0) + r[2]); });
-    if (un.size) { const q = [...un.values()].reduce((a, b) => a + b, 0); notes.push({ lv: 'wn', t: `${un.size} kode barang (${fmt(q)} unit) belum ada di Master Item. Dihitung di "${D.MISSING}".` }); }
+    if (un.size) { const q = [...un.values()].reduce((a, b) => a + b, 0); notes.push({ lv: 'wn', t: `${un.size} kode barang (${fmt(q)} unit) belum ada di Master Item dan belum dihitung.` }); }
     else notes.push({ lv: 'ok', t: 'Semua kode barang ada di Master Item' });
-  } else notes.push({ lv: 'wn', t: 'Master Item belum diunggah. Semua unit masuk "' + D.MISSING + '".' });
+  } else notes.push({ lv: 'wn', t: 'Master Item belum diunggah, jadi DOS belum bisa dihitung.' });
   const prev = (data.cur || {})[kind];
   if (prev && prev.total) {
     const d = parsed.total - prev.total, p = d / prev.total * 100;
@@ -159,8 +193,8 @@ D.build = data => {
   const M = data.masters || {}, items = new Map(), guds = new Map(), harga = new Map();
   ((M.item || {}).rows || []).forEach(r => items.set(U(r[0]), { item: r[1], brand: U(r[2]), group: U(r[3]), cat: U(r[4]), type: U(r[5]), warna: U(r[6]), kat: U(r[7]) }));
   ((M.gudang || {}).rows || []).forEach(r => guds.set(U(r[0]), { nama: r[1], region: r[2], company: U(r[3]), dev: U(r[4]) }));
-  ((M.harga || {}).rows || []).forEach(r => harga.set(U(r[0]) + '|' + U(r[1]), +r[2] || 0));
-  const recs = new Map(), miss = { kode: new Map(), gudang: new Map(), harga: new Map() };
+  ((M.harga || {}).rows || []).forEach(r => harga.set(U(r[0]) + '|' + U(r[1]), { h: +r[2] || 0, k: D.katOf(r[3]) }));
+  const recs = new Map(), miss = { kode: new Map(), gudang: new Map(), harga: new Map(), kat: new Map() }, unk = { s: 0, p: 0, t: 0 };
   const transit = { s: 0, p: 0, t: 0, gud: new Set() }, show = (data.settings && data.settings.allowed) || [];
   const note = (m, key, src) => { const e = m.get(key) || {}; e[src] = 1; m.set(key, e); };
   ['stok', 'po', 'st'].forEach(kind => {
@@ -169,8 +203,9 @@ D.build = data => {
     c.rows.forEach(([g, k, q]) => {
       g = U(g); k = U(k); const it = items.get(k), gd = guds.get(g);
       if (D.isTransit(g, gd && gd.nama)) { if (!show.length || (it && show.includes(it.group))) { transit[f] += q; transit.gud.add(g); } return; }
-      if (!it) note(miss.kode, k, kind); if (!gd) note(miss.gudang, g, kind);
-      const brand = it ? it.brand || D.MISSING : D.MISSING, type = it ? it.type || k : k, kat = it ? it.kat : '', warna = it ? it.warna : '';
+      if (!gd) note(miss.gudang, g, kind);
+      if (!it) { note(miss.kode, k, kind); unk[f] += q; return; } // belum dikenali: tidak dihitung, dicatat di PERLU DIISI
+      const brand = it.brand || D.MISSING, type = it.type || k, hk = harga.get(brand + '|' + type), kat = (hk && hk.k) || D.katOf(it.kat), warna = it.warna;
       const key = brand + '\t' + type + '\t' + kat + '\t' + warna + '\t' + g;
       let r = recs.get(key);
       if (!r) { r = { brand, type, kat, warna, gud: g, grp: it ? it.group : '', cat: it ? it.cat : '', dev: gd ? gd.dev : '', company: gd ? gd.company : '', s: 0, p: 0, t: 0, miss: !it }; recs.set(key, r); }
@@ -178,11 +213,11 @@ D.build = data => {
     });
   });
   const list = [...recs.values()], allowed = (data.settings && data.settings.allowed) || [];
-  list.forEach(r => { r.h = harga.get(r.brand + '|' + r.type) || 0; if (!r.miss && !r.h && (r.s || r.p) && (!allowed.length || allowed.includes(r.grp))) note(miss.harga, r.brand + '|' + r.type, 'item'); });
-  return { recs: list, transit, miss, harga, allowed, groups: [...new Set(list.map(r => r.grp).filter(Boolean))].sort(), brands: [...new Set(list.map(r => r.brand))].sort((a, b) => a === D.MISSING ? 1 : b === D.MISSING ? -1 : a.localeCompare(b)), companies: [...new Set(list.map(r => r.company).filter(Boolean))].sort() };
+  list.forEach(r => { const hk = harga.get(r.brand + '|' + r.type); r.h = (hk && hk.h) || 0; if (allowed.length && !allowed.includes(r.grp)) return; if (!r.h && (r.s || r.p)) note(miss.harga, r.brand + '|' + r.type, 'item'); if (!r.kat) note(miss.kat, r.brand + '|' + r.type, 'item'); });
+  return { recs: list, transit, unk, kats: [...new Set(list.filter(r => !allowed.length || allowed.includes(r.grp)).map(r => r.kat).filter(Boolean))].sort(), miss, harga, allowed, groups: [...new Set(list.map(r => r.grp).filter(Boolean))].sort(), brands: [...new Set(list.filter(r => !allowed.length || allowed.includes(r.grp)).map(r => r.brand))].sort((a, b) => a === D.MISSING ? 1 : b === D.MISSING ? -1 : a.localeCompare(b)), companies: [...new Set(list.map(r => r.company).filter(Boolean))].sort() };
 };
 /* filter: {brand, q, company, groups:[]} */
-D.pick = (B, f) => B.recs.filter(r => (r.miss || !B.allowed.length || B.allowed.includes(r.grp)) && (r.miss || !f.groups || !f.groups.length || f.groups.includes(r.grp)) && (!f.brand || r.brand === f.brand) && (!f.q || r.type.toLowerCase().indexOf(f.q.toLowerCase()) >= 0) && (!f.company || r.company === f.company));
+D.pick = (B, f) => B.recs.filter(r => (r.miss || !B.allowed.length || B.allowed.includes(r.grp)) && (r.miss || !f.groups || !f.groups.length || f.groups.includes(r.grp)) && (!f.brand || r.brand === f.brand) && (!f.q || r.type.toLowerCase().indexOf(f.q.toLowerCase()) >= 0) && (!f.company || r.company === f.company) && (!f.kat || r.kat === f.kat));
 const z = () => ({ so: 0, po: 0, to: 0, sn: 0, pn: 0, tn: 0, su: 0, pu: 0, tu: 0 });
 D.perType = rs => {
   const m = new Map();
@@ -286,7 +321,7 @@ D.aoa = m => {
 D.saveXlsx = (sheets, name) => { const wb = XLSX.utils.book_new(); sheets.forEach(s => { const a = D.aoa(s.model), ws = XLSX.utils.aoa_to_sheet(a.rows); ws['!merges'] = a.merges; ws['!cols'] = a.rows[a.rows.length - 1].map((_, i) => ({ wch: Math.min(34, Math.max(8, ...a.rows.map(r => String(r[i] == null ? '' : r[i]).length + 2))) })); XLSX.utils.book_append_sheet(wb, ws, s.name.replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31) || 'DOS'); }); XLSX.writeFile(wb, name); };
 
 /* ---------- render: foto (canvas, digambar manual) ---------- */
-const FILL = { gA: '#D6EFE3', gO: '#FFE7BD', gN: '#FFF6C2' };
+const FILL = { gA: '#DCEBFA', gO: '#DDF1EB', gN: '#ECE4FB' };
 D.png = (m, o) => new Promise(ok => {
   const SC = 2, F = '12px Inter, Arial, sans-serif', FB = '700 12px Inter, Arial, sans-serif', RH = 24, PAD = 8;
   const cv = document.createElement('canvas'), cx = cv.getContext('2d'); cx.font = F;
@@ -302,7 +337,7 @@ D.png = (m, o) => new Promise(ok => {
   const titleH = 22 + (o.lines || []).length * 16 + 10, nR = m.head.length + m.body.length + 1;
   const W0 = Math.max(TW + 24, 520), H0 = titleH + nR * RH + 34;
   cv.width = W0 * SC; cv.height = H0 * SC; cx.scale(SC, SC); cx.fillStyle = '#fff'; cx.fillRect(0, 0, W0, H0);
-  cx.textBaseline = 'middle'; cx.font = '800 15px Inter, Arial, sans-serif'; cx.fillStyle = '#10394E'; cx.fillText(o.title || '', 12, 20);
+  cx.textBaseline = 'middle'; cx.font = '800 15px Inter, Arial, sans-serif'; cx.fillStyle = '#0B5CAD'; cx.fillText(o.title || '', 12, 20);
   cx.font = '11px Inter, Arial, sans-serif'; cx.fillStyle = '#5b6b7c'; (o.lines || []).forEach((l, i) => cx.fillText(l, 12, 40 + i * 16));
   const ox = 12, oy = titleH, line = '#c9d2dc';
   const box = (x, y, ww, hh, bg, thick) => { if (bg) { cx.fillStyle = bg; cx.fillRect(ox + x, oy + y, ww, hh); } cx.strokeStyle = line; cx.lineWidth = 1; cx.strokeRect(ox + x + .5, oy + y + .5, ww, hh); if (thick) { cx.strokeStyle = '#15303F'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(ox + x, oy + y); cx.lineTo(ox + x, oy + y + hh); cx.stroke(); } };

@@ -187,3 +187,9 @@ Branches:
 Active AI development happens in `dev`.
 
 Final production handoff to Amin's repository is a separate step.
+
+## Isian tidak boleh loncat (permintaan Bro Ary, 26 Des 2026, berlaku di SEMUA halaman dan SEMUA isian)
+- Pindah sel atau kolom dengan Tab, Shift+Tab, Enter, panah, atau klik ke samping/atas/bawah tidak boleh membuat halaman loncat atau balik ke atas. Kotak scroll di dalam tabel juga tidak boleh kembali ke awal.
+- Berlaku juga untuk klik data, kartu, judul kolom, dan filter di halaman yang sama. Uji dengan server dilambatkan (0,7 detik atau lebih), karena di lab yang cepat loncatan tidak kelihatan.
+- Jangan menggambar ulang tabel isian saat nilai berubah. Bila terpaksa, kembalikan fokus, posisi kursor, scrollY, scrollTop, dan scrollLeft.
+- Wajib diuji setiap mengubah halaman yang punya isian.

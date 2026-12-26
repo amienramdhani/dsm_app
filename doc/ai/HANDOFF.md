@@ -2,12 +2,27 @@
 
 Last updated: 2026-10-20
 
-**PATOKAN AMIEN TERBARU: Update 26 Des 14.55 = cc872de (17 file). Kiriman berikutnya dihitung dari sini.**
+**PATOKAN AMIEN TERBARU: Update 26 Des 15.05 = 858ee35 (8 file). Kiriman berikutnya dihitung dari sini.**
+
+## Ukuran tampilan HP (26 Des 2026): SELESAI (lab), PERLU DICEK DI HP ASLI (Android, iPhone, HP yang zoom Chrome-nya 80%)
+- Bro Ary: zoom 100% di HP terlalu besar, ingin 100% terasa seperti 80%, khusus HP. Mockup: doc/mockup/2026-12-26/dsm-ukuran-tampilan-hp-v1.html (100/90/85/80, dari layar asli).
+- Rencana: atur lebar viewport HP, popup saran zoom 80% (zoomSuggestOverlay) dihapus, pilihan KECIL/SEDANG/BESAR di LAINNYA per HP. RISIKO: pengguna yang sudah menyetel Chrome ke 80% jangan sampai mengecil dua kali; harus dicek di HP asli.
+
+## Brand > Growth, indikator ST vs SO (26 Des 2026): SELESAI (lab)
+- Mockup dsm-growth-st-vs-so-v1.html disetujui dan sudah dikoding. Audit loncat ke atas selesai, perbaikan di assets/isian_tetap.js.
+- Usul, belum diputuskan: TIM > Early Warning, rincian orang yang diklik di tabel tampil langsung di bawah barisnya (sekarang tetap di atas, halaman tidak ditarik).
+
+## Admin · redesign (26 Des 2026): kerangka v1 disetujui ("oke bro"), Beranda Admin direvisi di v2, TUNGGU PERSETUJUAN + GAS
+- v4 (dsm-admin-redesign-v4.html): v3 + isi ke-43 panel digambar ulang dengan satu set komponen. SUDAH GAS 26 Des 15.57. Tahap 1 selesai; tahap 2 sampai 4 (isi panel) belum. Aturan komponen: satu gaya tab (sg), satu baris filter berlabel di atas (br/fd), tombol aksi rata kanan, satu tombol biru per bagian, merah garis untuk yang menghapus, tabel seragam dengan TINDAKAN di kanan, ringkasan angka satu baris (sx), upload 3 langkah (up), simpan di kanan bawah (sv), tanpa kotak di dalam kotak biru. Daftar langsung tampil tanpa tombol MUAT (Region Map, Sub Region, Edit Target, Atur KPI, Badan Usaha, Riwayat Aktivitas, Checkpoint, Master Product, PIC).
+- Urutan koding yang diusulkan: (1) kerangka + Beranda Admin, (2) Data Harian, Dealer, Approval, (3) KPI & Target, Pengguna & Akses, (4) sisanya. Fungsi, id, dan RPC panel tidak diubah.
+- v3 (dsm-admin-redesign-v3.html): sama dengan v2, header kartu kelompok diberi warna lembut per kelompok. v2 sudah di-"gas" 26 Des 15.40, lalu ditahan untuk warna ini.
+- v2: doc/mockup/2026-12-26/dsm-admin-redesign-v2.html. Beranda: strip kondisi (SELL THRU, SELL OUT, PUBLIKASI, MASTER, BACKUP, PENGGUNA), PERLU DIKERJAKAN berangka, DATA PER REGION, SERING DIPAKAI, kartu per kelompok (HP: 8 tombol kelompok). Butuh tambahan data server: rincian jumlah approval per jenis dan umurnya, waktu publikasi terakhir, waktu cek master terakhir.
+- doc/mockup/2026-12-26/dsm-admin-redesign-v1.html (desktop + HP). Kepala biru dengan tab kelompok, panel langsung terbuka tanpa daftar lipat, Beranda Admin: PERLU DIKERJAKAN (menggabungkan banner Perlu perhatian dan TUGAS HARI INI), SERING DIPAKAI (sematan), SEMUA PANEL. Isi 43 panel tidak diubah. Hilang: MTD/LMTD, angka jumlah panel, warna per kelompok, donat DATA HARIAN, TERAKHIR DIBUKA.
 
 ## DOS Internal · data asli SCM 21 Des 2026 sudah masuk (26 Des 2026)
 - Data mentah tidak disimpan di repo. Hasil lab HANDPHONE + TABLET (tanpa kode yang belum ada di master): stok 73.508, PO 1.566, ST 56.490.
 - SUDAH DIPUTUSKAN: tetap bagi 30 hari; transit tidak dihitung (stok jadi 71.974, DOS 39,1); LIVE DEMO ikut; KATEGORI dipakai tetapi master masih FINISHED GOOD semua, sumber CONTINUE/NEW/EOL belum ada. Masih ditunggu: laporan DOS lama 21 Des untuk pembanding.
-- Usul: satu kotak unggah untuk satu workbook + gaya halaman senada DSM. Mockup: doc/mockup/2026-12-26/dsm-dos-internal-satu-file-v1.html, TUNGGU GAS. Usul di dalamnya: KATEGORI jadi kolom baru di sheet Harga (per type), tanggal Incoming PO ikut tanggal stok, menu MASTER dilebur ke UPDATE DATA.
+- Usul: satu kotak unggah untuk satu workbook + gaya halaman senada DSM. Mockup: doc/mockup/2026-12-26/dsm-dos-internal-satu-file-v1.html, SUDAH DIKODING 26 Des. Isinya: KATEGORI jadi kolom baru di sheet Harga (per type), tanggal Incoming PO ikut tanggal stok, menu MASTER dilebur ke UPDATE DATA.
 
 ## SELESAI (lab) · Beranda HP baru dan gaya tab (26 Des 2026)
 - Sudah dikodekan sesuai "gas A": Beranda HP panel biru, tab HP 10 halaman, tab desktop menyatu judul (A), tab menempel saat digeser, ADMIN oranye. Rincian di CHANGELOG. Catatan di bawah ini riwayat pilihan mockup.

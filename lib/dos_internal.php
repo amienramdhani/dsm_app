@@ -15,7 +15,7 @@ require_once __DIR__ . '/js.php';
 const DOS_KINDS = ['stok', 'po', 'st'];
 const DOS_MASTERS = ['item', 'gudang', 'harga'];
 const DOS_KIND_NAMA = ['stok' => 'Stok', 'po' => 'Incoming PO', 'st' => 'ST 30 hari', 'item' => 'Master Item', 'gudang' => 'Master Gudang', 'harga' => 'Harga Modal'];
-const DOS_MASTER_COLS = ['item' => 8, 'gudang' => 5, 'harga' => 3]; // item: kode,item,brand,group,category,type,warna,kategori | gudang: kode,nama,region,company,devisi | harga: brand,type,harga
+const DOS_MASTER_COLS = ['item' => 8, 'gudang' => 5, 'harga' => 4]; // item: kode,item,brand,group,category,type,warna,kategori | gudang: kode,nama,region,company,devisi | harga: brand,type,harga,kategori (CONTINUE/NEW/EOL)
 const DOS_MAX_ROWS = 80000;
 const DOS_HIST_DAYS = 30;
 const DOS_TOKEN_TTL = 1800;
@@ -214,7 +214,8 @@ function dosCleanRows_($rows): array {
     return ['rows' => $out, 'total' => $tot, 'skip' => $skip];
 }
 
-function dosSaveDaily_(array $auth, string $kind, array $in): array {
+/** Periksa data harian tanpa menyimpan. Hasil: [isi, ringkasan]. */
+function dosPrepDaily_(string $kind, array $in): array {
     if (!in_array($kind, DOS_KINDS, true)) fail_('Jenis data tidak dikenal.');
     $c = dosCleanRows_($in['rows'] ?? null);
     $p = ['kind' => $kind, 'fname' => dosT_($in['fname'] ?? '', 120), 'rows' => $c['rows'], 'count' => count($c['rows']), 'total' => $c['total'],
@@ -226,6 +227,10 @@ function dosSaveDaily_(array $auth, string $kind, array $in): array {
         $meta = ['from' => $p['from'], 'to' => $p['to']];
     } else { $p['date'] = dosDate_($in['date'] ?? ''); $meta = ['date' => $p['date']]; }
     $meta += ['fname' => $p['fname'], 'count' => $p['count'], 'total' => $p['total'], 'warn' => count($p['warn'])];
+    return [$p, $meta];
+}
+function dosSaveDaily_(array $auth, string $kind, array $in): array {
+    [$p, $meta] = dosPrepDaily_($kind, $in);
     $prev = dosCur_($kind);
     $s = dosStore_($kind, $p, $meta, $auth['nama']);
     dosLog_($auth['nama'] . ' (SCM)', 'Upload ' . DOS_KIND_NAMA[$kind], number_format($p['count'], 0, ',', '.') . ' baris' . ($p['warn'] ? ' · ' . count($p['warn']) . ' catatan' : ''));
@@ -242,7 +247,7 @@ function dosCleanMaster_(string $kind, $rows): array {
         $r = array_pad(array_values($r), $n, '');
         if ($kind === 'item') $c = [dosU_((string) $r[0]), dosT_($r[1]), dosU_((string) $r[2]), dosU_((string) $r[3]), dosU_((string) $r[4]), dosU_((string) $r[5]), dosU_((string) $r[6]), dosU_((string) $r[7])];
         elseif ($kind === 'gudang') { $dv = dosU_((string) $r[4]); $c = [dosU_((string) $r[0]), dosT_($r[1]), dosU_((string) $r[2]), dosU_((string) $r[3]), in_array($dv, ['OFFLINE', 'ONLINE'], true) ? $dv : '']; }
-        else { if (!is_numeric($r[2])) { $bad++; continue; } $c = [dosU_((string) $r[0]), dosU_((string) $r[1]), round((float) $r[2], 2)]; }
+        else { $h = is_numeric($r[2]) ? round((float) $r[2], 2) : 0; $kt = dosU_(dosT_($r[3], 40)); if ($h <= 0 && $kt === '') { $bad++; continue; } $c = [dosU_((string) $r[0]), dosU_((string) $r[1]), max(0, $h), $kt]; }
         $key = $kind === 'harga' ? $c[0] . '|' . $c[1] : $c[0];
         if ($key === '' || ($kind === 'harga' && ($c[0] === '' || $c[1] === ''))) { $bad++; continue; }
         if (isset($seen[$key])) { $dup++; $out[$seen[$key]] = $c; continue; }
@@ -259,6 +264,28 @@ function dosSaveMaster_(array $auth, string $kind, array $in): array {
     $s = dosStore_($kind, $p, ['fname' => $p['fname'], 'count' => $p['count'], 'warn' => $c['dup'] + $c['bad']], $auth['nama']);
     dosLog_($auth['nama'] . ' (SCM)', 'Upload ' . DOS_KIND_NAMA[$kind], $p['count'] . ' baris' . ($c['dup'] ? ' · ' . $c['dup'] . ' dobel digabung' : '') . ($c['bad'] ? ' · ' . $c['bad'] . ' baris dibuang' : ''));
     return ['id' => $s['id'], 'count' => $p['count'], 'dup' => $c['dup'], 'bad' => $c['bad'], 'prevCount' => $prev['count'] ?? null];
+}
+
+/** Simpan satu file berisi banyak data sekaligus. Semua diperiksa dulu; bila satu gagal, tidak ada yang tersimpan. Master yang isinya sama tidak disimpan ulang. */
+function dosSaveAll_(array $auth, array $in): array {
+    $items = $in['items'] ?? null; $fname = dosT_($in['fname'] ?? '', 120);
+    if (!is_array($items) || !$items || count($items) > 6) fail_('Tidak ada data untuk disimpan.');
+    $siap = [];
+    foreach ($items as $it) {
+        $kind = is_array($it) ? (string) ($it['kind'] ?? '') : '';
+        if (isset($siap[$kind])) fail_('Jenis data dobel dalam satu file.');
+        if (in_array($kind, DOS_KINDS, true)) $siap[$kind] = dosPrepDaily_($kind, ['fname' => $fname] + $it);
+        elseif (in_array($kind, DOS_MASTERS, true)) { $c = dosCleanMaster_($kind, $it['rows'] ?? null); $siap[$kind] = [['kind' => $kind, 'fname' => $fname, 'rows' => $c['rows'], 'count' => count($c['rows'])], ['fname' => $fname, 'count' => count($c['rows']), 'warn' => $c['dup'] + $c['bad']]]; }
+        else fail_('Jenis data tidak dikenal.');
+    }
+    $out = []; $nama = [];
+    foreach (array_merge(DOS_MASTERS, DOS_KINDS) as $kind) if (isset($siap[$kind])) {
+        [$p, $meta] = $siap[$kind];
+        if (in_array($kind, DOS_MASTERS, true)) { $cur = dosCur_($kind); if ($cur && json_encode($cur['rows'] ?? null) === json_encode($p['rows'])) { $out[$kind] = ['count' => $p['count'], 'same' => true]; continue; } }
+        dosStore_($kind, $p, $meta, $auth['nama']); $out[$kind] = ['count' => $p['count'], 'same' => false]; $nama[] = DOS_KIND_NAMA[$kind];
+    }
+    dosLog_($auth['nama'] . ' (SCM)', 'Upload file harian', ($nama ? implode(', ', $nama) : 'Tidak ada perubahan') . ($fname !== '' ? ' · ' . $fname : ''));
+    return ['saved' => $out];
 }
 
 function dosRestore_(array $auth, $id): array {
@@ -337,6 +364,7 @@ function dosApi_(string $a, array $in): array {
         if ($auth['role'] !== 'scm') fail_('Halaman ini hanya untuk melihat data.');
         if ($a === 'save') $r = dosSaveDaily_($auth, (string) ($in['kind'] ?? ''), $in);
         elseif ($a === 'master') $r = dosSaveMaster_($auth, (string) ($in['kind'] ?? ''), $in);
+        elseif ($a === 'saveAll') $r = dosSaveAll_($auth, $in);
         elseif ($a === 'settings') $r = dosSaveSettings_($auth, $in['groups'] ?? null);
         elseif ($a === 'restore') $r = dosRestore_($auth, $in['id'] ?? '');
         elseif ($a === 'pin') $r = dosChangeOwnPin_($auth, (string) ($in['old'] ?? ''), (string) ($in['new'] ?? ''));

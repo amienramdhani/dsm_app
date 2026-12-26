@@ -6,6 +6,35 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-26 · Ukuran tampilan HP: bawaan setara 80%
+- Sesuai mockup dsm-ukuran-tampilan-hp-v1.html (gas Bro Ary). Baru: assets/ukuran_hp.js di <head> mengatur meta viewport khusus HP (lebar halaman = lebar HP / 0,8). Pilihan KECIL 80 / SEDANG 90 / BESAR 100 di LAINNYA (localStorage dsm-ukuran-hp). Mendatar dibatasi 760 px supaya tidak jadi tampilan desktop. Tablet dan desktop tidak berubah.
+- Popup saran zoom 80% (zoomSuggestOverlay) dihapus. HP yang zoom browsernya sudah kecil tidak dikecilkan lagi (dites dengan simulasi, belum di Chrome HP asli). Menu Klaim dan halaman DOS Internal belum ikut.
+- Panduan baru m-ukuran-hp. Tulisan menu LAINNYA tidak lagi keluar kotak di HP sempit.
+
+## 2026-12-26 · Admin: ganti tampilan lama/baru pindah ke Sistem
+- Permintaan Bro Ary. Panel baru Sistem › Tampilan Admin (Super Admin), sama di tampilan lama dan baru. Tombol di Beranda Admin dan di dekat kolom cari dihapus.
+
+## 2026-12-26 · Growth ST vs SO dirapikan + klik tidak loncat ke atas di semua halaman
+- Sesuai mockup dsm-growth-st-vs-so-v1.html (gas Bro Ary). ST vs SO memakai kerangka yang sama dengan SELL THRU/SELL OUT/OMZET: filter satu baris (PERIODE), ringkasan, grafik 5 TERENDAH/TERTINGGI, tabel yang bisa diurutkan. HP: INDIKATOR di luar tombol FILTER (berlaku untuk semua indikator), tabel mulai dari TOTAL. Rumus dan batas warna (50/80) tidak diubah.
+- BUG (semua halaman): penjaga di ui_rules.js hanya 0,35 detik, jadi halaman loncat ke atas bila server lebih lama (DOS: kartu kondisi, region, judul brand; Growth: urut kolom). assets/isian_tetap.js sekarang menahan tinggi halaman sejak klik sampai data selesai dimuat, termasuk kotak scroll di dalam tabel dan popup.
+- TIM > Early Warning: klik nama di tabel lengkap tidak lagi menarik halaman ke rincian di atas.
+- Tes lab dengan server dilambatkan 0,7 detik, desktop 1366 dan HP 390.
+
+## 2026-12-26 · Admin tampilan baru tahap 1 (kerangka dan Beranda) + isian tidak loncat di semua halaman
+- Sesuai mockup dsm-admin-redesign-v4.html (gas Bro Ary). Baru: assets/admin_baru.js/.css. admin_revision.js menyerahkan ke dsmAdminBaru.pasang bila V6ADMIN.tampilan bukan 'lama'. Isi panel dipindah apa adanya, belum diseragamkan (tahap 2 sampai 4).
+- Cadangan: kode tampilan lama tidak dihapus. Tombol TAMPILAN LAMA / TAMPILAN BARU (Super Admin, apiAdminTampilanSave, prop ADMIN_TAMPILAN, berlaku untuk semua Admin). Branch cadangan: backup/admin-lama-2026-12-26.
+- apiAdminHome menambah cek (master) dan pub (publikasi). dsm.js: window.dsmApprovalRinci dan window.dsmAdminBanner.
+- BUG (semua halaman): tabel yang digambar ulang saat nilai berubah menghilangkan fokus, Tab berikutnya lari ke menu atas (Target Region, Atur KPI, Region Map). Baru: assets/isian_tetap.js mengembalikan fokus dan posisi scroll. Dropdown yang bisa diketik (searchable.js): pilihan tidak lagi ikut urutan Tab, Enter tidak melepas fokus.
+- Tes lab: Super Admin 43 panel (1366 dan 390 px), Admin 27 panel, bolak-balik tampilan lama/baru, 33 penekanan tombol per panel isian.
+
+## 2026-12-26 · DOS Internal: unggah satu file, kategori, dan gaya DSM
+- Sesuai mockup dsm-dos-internal-satu-file-v1.html (gas Bro Ary). SCM mengunggah satu workbook, tiap sheet dibagi otomatis (D.splitWorkbook), diperiksa, lalu SIMPAN SEMUA. Backend baru: perintah saveAll di lib/dos_internal.php; semua diperiksa dulu, bila satu gagal tidak ada yang tersimpan; master yang sama tidak disimpan ulang.
+- Menu MASTER dilebur ke UPDATE DATA (UNGGAH TERPISAH). Tanggal Incoming PO ikut tanggal stok bila kosong. Pemilih tanggal memakai month_picker.js.
+- KATEGORI: kolom ke-4 di sheet Harga (per type). FINISHED GOOD/MATERIAL/AKTIVA dianggap belum diisi. Filter kategori muncul bila ada isinya. PERLU DIISI punya UNDUH HARGA DAN KATEGORI.
+- Kode yang belum ada di Master Item TIDAK dihitung lagi (dulu dihitung sebagai BELUM ADA DI MASTER); jumlahnya ditulis di bawah tabel.
+- BUG: CATATAN AKTIVITAS di halaman SCM kosong; jam update sebelum pukul 07.00 mundur satu hari; master aktif di RIWAYAT tidak bertanda AKTIF.
+- Tes: dos_internal_test.php 57 lulus; lab dengan data asli 21 Des (desktop, HP 390, halaman Lihat, foto, Excel, 7 file bermasalah). Belum dites di server.
+
 ## 2026-12-26 · Popup dealer desktop: tab KONTAK, dan DOS Internal: gudang transit dikeluarkan
 - Popup dealer desktop: KONTAK pindah ke tab sendiri, PER BRAND dan HISTORI 6 BULAN sama tinggi. HP tidak berubah.
 - DOS Internal: gudang transit (nama memuat TRANSIT/TRANSIS, atau kode #HPM) tidak dihitung; jumlah unit yang dikeluarkan ditulis di bawah tabel.

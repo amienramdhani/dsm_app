@@ -16,7 +16,7 @@ const GROUPS=[
  ['s','Sistem','#6F7B8E','sistem','Master, kalender, backup, log',[
   ['MASTER',[T(/cek kesehatan/i,'health error master catatan kualitas janggal'),T(/^download & upload master|bulk master|download data master/i,'massal upload download bulk master dealer customer product sales target kpi region promotor grade dos struktur organisasi'),T(/^master & kebijakan/i,'publish kebijakan terbitkan publikasi',{name:'Publikasi Master'})]],
   ['KALENDER & ORDER',[T(/hari libur/i,'kalender libur cuti popup foto gif ilustrasi beranda tampilan jadwal efek pencapaian tulisan'),T(/^warna & urutan region/i,'warna region pulau kelompok jawa sumatera urutan beranda brand per region'),T(/badan usaha/i,'order pt cv form order')]],
-  ['APLIKASI',[T(/autobackup|backup/i,'cadangan backup'),T(/status sync/i,'sinkron sync'),T(/riwayat aktivitas/i,'audit log aktivitas'),T(/video tutorial/i,'login youtube kontak admin wa'),T(/alat ukur/i,'probe performa lambat'),T(/.*/,'',{rest:1})]]]],
+  ['APLIKASI',[T(/autobackup|backup/i,'cadangan backup'),T(/status sync/i,'sinkron sync'),T(/riwayat aktivitas/i,'audit log aktivitas'),T(/video tutorial/i,'login youtube kontak admin wa'),T(/^tampilan admin/i,'tampilan lama baru kembali ganti menu admin'),T(/alat ukur/i,'probe performa lambat'),T(/.*/,'',{rest:1})]]]],
  ['x','Hati-hati','#D1293F','awas','Fitur yang mengubah banyak data',[['',[T(/kunci periode/i,'lock bulan final tutup periode',{w:1}),T(/pemulihan regional/i,'restore rollback kembalikan',{w:1}),T(/kembalikan checkpoint/i,'checkpoint titik pemulihan undo master rollback',{w:1}),T(/ganti kode induk/i,'hapus delete kode induk',{w:1})]]]],
 ];
 /* Ikon garis per panel (bukan emoji). Urutan penting: pola pertama yang cocok dipakai. */
@@ -124,6 +124,8 @@ function enhanceAdminGroups(wrap){
  GROUPS.forEach(g=>g[5].forEach(sec=>sec[1].filter(t=>t.link).forEach(t=>{const target=items.find(d=>(d.dataset.feature||'').toLowerCase().includes(t.link));if(!target||(t.pick&&!(target._subs||[]).includes(t.pick)))return;
   const h=document.createElement('div');h.className='dsmSecHd';h.dataset.dsmGroup=g[0];h.textContent=sec[0];const a=document.createElement('button');a.type='button';a.className='dsmLink';a.dataset.dsmGroup=g[0];a.innerHTML=`<span><b>${esc(t.label)}</b><small>${esc(t.sub)}</small></span><i>›</i>`;a.onclick=()=>{goPanel(target);if(t.pick&&target._sub)target._sub(t.pick)};
   const lastOfG=[...list.children].filter(x=>x.dataset.dsmGroup===g[0]).pop();(lastOfG||list.lastChild).after(h);h.after(a);heads.push(h,a)})));
+ /* 26 Des 2026: tampilan baru (assets/admin_baru.js). Kode di bawah ini adalah tampilan lama dan sengaja dibiarkan utuh supaya bisa dipakai lagi lewat Sistem › Tampilan Admin. */
+ if(window.dsmAdminBaru&&(window.V6ADMIN||{}).tampilan!=='lama'){try{window.dsmAdminBaru.pasang({wrap,list,nav,finder,items:sorted,GROUPS,UI,saveUi,iconOf,svg,P,esc});return}catch(e){console.error('[DSM] tampilan Admin baru',e);wrap.classList.remove('admB');wrap.classList.add('dsmAdm8')}}
  const home=document.createElement('div');home.className='dsmHome';list.prepend(home);
  const newNav=nav.cloneNode(false);nav.replaceWith(newNav);const newFinder=finder.cloneNode(true);finder.replaceWith(newFinder);newFinder.placeholder='Cari panel… brand, target, kontak';const countEl=wrap.querySelector('#adminFeatureCount');
  let cur=(()=>{try{return sessionStorage.getItem('dsm-adm-tab')||'home'}catch(e){return'home'}})(),q='';

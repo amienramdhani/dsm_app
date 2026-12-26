@@ -60,5 +60,18 @@ function apiAdminHome($token) {
     } catch (Throwable $e) {}
     try { if (function_exists('pqState_')) { $s = pqState_(); if (($s['status'] ?? '') === 'err') $out['publish'] = ['err' => mb_substr((string) ($s['err'] ?? 'lihat Publikasi Data'), 0, 200)]; } } catch (Throwable $e) {}
     try { if (function_exists('aksesDiam_')) $out['akses'] = aksesDiam_(3); } catch (Throwable $e) {}
+    // 26 Des 2026: strip kondisi di Beranda Admin (hasil terakhir, berapa pun umurnya)
+    try { $h = json_decode(prop_get_('V6_HEALTH_SUM') ?? '', true); if (is_array($h) && !empty($h['at'])) $out['cek'] = ['red' => (int) ($h['red'] ?? 0), 'orange' => (int) ($h['orange'] ?? 0), 'at' => (int) $h['at']]; } catch (Throwable $e) {}
+    try { if (function_exists('pqState_')) { $s = pqState_(); $out['pub'] = ['status' => (string) ($s['status'] ?? 'idle'), 'at' => (int) ($s['last'] ?? 0), 'errAt' => (int) ($s['errAt'] ?? 0)]; } } catch (Throwable $e) {}
     return $out;
+}
+
+/** Tampilan menu Admin: 'baru' (bawaan) atau 'lama'. Satu pilihan untuk semua Admin, hanya Super Admin yang mengubah. */
+function adminTampilan_(): string { return prop_get_('ADMIN_TAMPILAN') === 'lama' ? 'lama' : 'baru'; }
+function apiAdminTampilanSave($token, $v = '') {
+    $u = guard_($token);
+    if ($u['role'] !== 'SUPER ADMIN') fail_('Hanya Super Admin yang bisa mengganti tampilan Admin.');
+    if (!in_array($v, ['baru', 'lama'], true)) fail_('Pilihan tampilan tidak dikenal.');
+    prop_set_('ADMIN_TAMPILAN', $v); audit_((string) $u['nik'], 'ADMIN_TAMPILAN', $v);
+    return ['tampilan' => $v];
 }

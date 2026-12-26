@@ -7,14 +7,14 @@ function dsmSearchable(sel,placeholder){
  const E=s=>String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));
  const label=()=>sel.options[sel.selectedIndex]?.text||'';
  const sync=()=>{inp.value=label();};
- const draw=q=>{const k=(q||'').trim().toLowerCase(),opts=[...sel.options].filter(o=>!k||o.text.toLowerCase().includes(k));list.innerHTML=opts.length?opts.map(o=>`<button type="button" class="ss-opt${o.selected?' on':''}" data-i="${o.index}" ${o.disabled?'disabled':''}>${E(o.text)}</button>`).join(''):'<div class="ss-none">Tidak ditemukan</div>';};
+ const draw=q=>{const k=(q||'').trim().toLowerCase(),opts=[...sel.options].filter(o=>!k||o.text.toLowerCase().includes(k));list.innerHTML=opts.length?opts.map(o=>`<button type="button" tabindex="-1" class="ss-opt${o.selected?' on':''}" data-i="${o.index}" ${o.disabled?'disabled':''}>${E(o.text)}</button>`).join(''):'<div class="ss-none">Tidak ditemukan</div>';};
  const place=()=>{const r=inp.getBoundingClientRect(),below=window.innerHeight-r.bottom;Object.assign(list.style,{position:'fixed',left:r.left+'px',width:Math.max(r.width,180)+'px',right:'auto',zIndex:9999,top:(below<250&&r.top>below)?'auto':(r.bottom+4)+'px',bottom:(below<250&&r.top>below)?(window.innerHeight-r.top+4)+'px':'auto'});};
  const open=()=>{draw('');list.hidden=false;place();inp.placeholder=label()||ph;inp.value='';const on=list.querySelector('.on');if(on)list.scrollTop=on.offsetTop-40;};
  const close=()=>{list.hidden=true;inp.placeholder=ph;sync();};
- const pick=i=>{sel.selectedIndex=+i;sel.dispatchEvent(new Event('change',{bubbles:true}));close();inp.blur();};
+ const pick=(i,tetap)=>{sel.selectedIndex=+i;sel.dispatchEvent(new Event('change',{bubbles:true}));close();if(!tetap)inp.blur();}; /* tetap: dipilih lewat keyboard, fokus tidak dilepas supaya Tab berikutnya tetap berurutan */
  inp.addEventListener('focus',open);inp.addEventListener('click',()=>{if(list.hidden)open();});
  inp.addEventListener('input',()=>{list.hidden=false;draw(inp.value);place();});window.addEventListener('scroll',()=>{if(!list.hidden)place();},true);window.addEventListener('resize',()=>{if(!list.hidden)place();});
- inp.addEventListener('keydown',e=>{if(e.key==='Escape'){close();inp.blur();}else if(e.key==='Enter'){e.preventDefault();const f=list.querySelector('.ss-opt:not([disabled])');if(f)pick(f.dataset.i);}});
+ inp.addEventListener('keydown',e=>{if(e.key==='Escape'){close();inp.blur();}else if(e.key==='Enter'){e.preventDefault();const f=list.querySelector('.ss-opt:not([disabled])');if(f&&!list.hidden)pick(f.dataset.i,1);}});
  list.addEventListener('mousedown',e=>{const b=e.target.closest('.ss-opt');if(b&&!b.disabled){e.preventDefault();pick(b.dataset.i);}else e.preventDefault();});
  inp.addEventListener('blur',()=>setTimeout(close,120));
  sel.addEventListener('change',sync);sync();
@@ -41,7 +41,7 @@ function dsmSearchable(sel,placeholder){
    .then(()=>load('assets/owner_history.js?v=20261222a','dsmOwnerHistoryJs'))
    .then(()=>load('assets/telegram_agent.js?v=20261116a','dsmTelegramAgentJs'))
    .then(()=>load('assets/aksi.js?v=20261226c','dsmAksiJs'))
-   .then(()=>load('assets/admin_revision.js?v=20261226a','dsmAdminRevisionJs'))
+   .then(()=>load('assets/admin_revision.js?v=20261226c','dsmAdminRevisionJs'))
    .then(()=>load('assets/admin_portfolio_guard.js?v=20261019a','dsmAdminPortfolioGuardJs'))
    .then(()=>load('assets/tampilan.js?v=20261226a','dsmTampilanJs'))
    .then(()=>load('assets/mobile_hero.js?v=20261226a','dsmMobileHeroJs'))

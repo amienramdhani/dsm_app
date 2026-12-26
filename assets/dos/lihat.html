@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>DOS Internal · Lihat</title><link rel="stylesheet" href="dos.css?v=20261226b"></head>
-<body><div class="wrapx" id="app"></div>
-<script src="../generator/xlsx.lib.js"></script><script src="dos_core.js?v=20261226b"></script><script src="dos_view.js?v=20261226b"></script>
+<title>DOS Internal · Lihat</title><link rel="stylesheet" href="dos.css?v=20261226c"></head>
+<body><div id="app"></div>
+<script src="../generator/xlsx.lib.js"></script><script src="dos_core.js?v=20261226c"></script><script src="dos_view.js?v=20261226c"></script>
 <script>
 (function(){
 var app=document.getElementById('app'),K='dosViewTok';DOS.endpoint='../../dos.php';
@@ -17,7 +17,7 @@ function gate(msg){
 function load(){
  app.innerHTML='<div class="panel"><div class="ld">Memuat data DOS…</div></div>';
  DOS.api('data',{}).then(function(d){
-  app.innerHTML='<div class="top"><div class="lg"><i>DSM</i><div><b>DOS Internal</b><small>Hanya lihat</small></div></div><button class="btn s" id="out">KELUAR</button></div><div id="v"></div>';
+  app.innerHTML='<div class="hdr"><div class="in"><div class="top"><div><b>DOS INTERNAL</b><small>Hanya lihat</small></div><button class="btn" id="out">KELUAR</button></div></div></div><div class="in isi" id="v"></div>';
   document.getElementById('out').onclick=function(){try{sessionStorage.removeItem(K)}catch(e){}DOS.token='';gate('')};
   DOS.mountView(document.getElementById('v'),d);
  }).catch(function(e){try{sessionStorage.removeItem(K)}catch(x){}gate(e.expired?'Sesi habis. Masukkan PIN lagi.':e.message)});

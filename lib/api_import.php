@@ -286,7 +286,7 @@ function apiAdmin($token) {
     $bosses = [];
     foreach ($db['meta']['people'] as $p) if ($super || (in_array($p['role'], ['ASM', 'RGM'], true) && in_array($p['wilayah'] ?? null, $u['adminRegions'] ?? [], true))) $bosses[] = ['nik' => $p['nik'], 'nama' => $p['nama'], 'role' => $p['role'], 'wilayah' => $p['wilayah'] ?? null];
     $versions = $super ? array_reverse(array_slice(optionalTable_('Version_Log'), -60)) : [];
-    return ['superuser' => $super, 'url' => null, 'notes' => $super ? $db['notes'] : [], 'regions' => RegionCore::regions($db['meta']),
+    return ['superuser' => $super, 'tampilan' => function_exists('adminTampilan_') ? adminTampilan_() : 'baru', 'url' => null, 'notes' => $super ? $db['notes'] : [], 'regions' => RegionCore::regions($db['meta']),
         'brands' => importBrandList_($db['meta']), 'regionMap' => settings_()['regions'], 'managedRegions' => $u['adminRegions'] ?? [],
         'periods' => $db['coverage'], 'processed' => $db['processed'], 'parts' => partitionStatus_($db['parts'] ?? null), 'users' => $users, 'dealerSales' => $dealerSales, 'bosses' => $bosses,
         'locks' => $super ? array_map(function ($r) { foreach ($r as $k => $v) if ($v === 'TRUE' || $v === 'FALSE') $r[$k] = $v === 'TRUE'; return $r; }, optionalTable_('Period_Locks')) : [], 'versions' => $versions, 'backup' => $super ? backupStatus_() : null,

@@ -49,6 +49,18 @@ dosApi_('save', ['t' => $t, 'kind' => 'st', 'from' => '2026-11-08', 'to' => '202
 $r2 = dosApi_('save', ['t' => $t, 'kind' => 'stok', 'date' => '2026-12-09', 'rows' => [['GMJKT', 'FG-1', 99]]]);
 t('stok kedua: total sebelumnya dilaporkan', $r2['prevTotal'] === 27);
 
+// --- satu file sekaligus (saveAll)
+$hg = [['ITEL', 'A80', 1350000, 'continue'], ['ITEL', 'S25', '', 'NEW'], ['ITEL', 'P55', 0, '']];
+$r = dosApi_('saveAll', ['t' => $t, 'fname' => 'harian.xlsx', 'items' => [['kind' => 'harga', 'rows' => $hg], ['kind' => 'po', 'date' => '2026-12-09', 'rows' => [['GMJKT', 'FG-1', 4]]]]]);
+$d = dosApi_('data', ['t' => $t]);
+t('saveAll: dua jenis tersimpan', $d['cur']['po']['total'] === 4 && $d['masters']['harga']['count'] === 2);
+t('harga: kategori tersimpan, type tanpa harga boleh asal ada kategori', $d['masters']['harga']['rows'][0][3] === 'CONTINUE' && $d['masters']['harga']['rows'][1][2] == 0 && $d['masters']['harga']['rows'][1][3] === 'NEW');
+$r = dosApi_('saveAll', ['t' => $t, 'items' => [['kind' => 'harga', 'rows' => $hg]]]); t('saveAll: master sama tidak disimpan ulang', $r['saved']['harga']['same'] === true);
+$m = thrown(fn() => dosApi_('saveAll', ['t' => $t, 'items' => [['kind' => 'po', 'date' => '2026-12-10', 'rows' => [['GMJKT', 'FG-1', 77]]], ['kind' => 'stok', 'date' => 'x', 'rows' => $stok]]]));
+t('saveAll: satu gagal, tidak ada yang tersimpan', $m !== '' && dosApi_('data', ['t' => $t])['cur']['po']['total'] === 4);
+t('saveAll: jenis dobel ditolak', thrown(fn() => dosApi_('saveAll', ['t' => $t, 'items' => [['kind' => 'harga', 'rows' => $hg], ['kind' => 'harga', 'rows' => $hg]]])) !== '');
+t('saveAll: PIN lihat ditolak', thrown(fn() => dosApi_('saveAll', ['t' => $vt, 'items' => [['kind' => 'harga', 'rows' => $hg]]])) !== '');
+
 // --- tampilan lihat memfilter Product Group
 $dv = dosApi_('data', ['t' => $vt]);
 t('lihat: tidak ada histori/log', !isset($dv['hist']) && !isset($dv['log']));

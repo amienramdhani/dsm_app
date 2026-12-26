@@ -257,3 +257,21 @@ html body #app#app#app .v7ixt td,html body #app#app#app .v7ixt th{text-align:cen
 .v7tbx{font-size:11px;background:#EEF4FB;border:1px solid #D6E3F3;border-radius:8px;padding:8px 10px;margin-top:8px;color:#0f172a;line-height:1.5}.v7tbx b{color:#0B3F78}
 html body #app#app#app .v7trx .v7fa label select{max-width:200px}
 html body #app#app#app .v7trx .v7rs{height:30px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:0 12px;font-weight:700;font-size:10.5px;color:#334155;min-height:0;width:auto;cursor:pointer;font-family:inherit}
+
+/* ST vs SO di Growth, kerangka sama dengan indikator lain (mockup 2026-12-26 dsm-growth-st-vs-so-v1) */
+html body #app .v7gt .v7sa .n .v7sp{display:inline-block;color:#0E7C6B}html body #app .v7gt .v7sa .n .v7sp.s-r{color:#C0322C}html body #app .v7gt .v7sa .n .v7sp.s-y{color:#A26A00}html body #app .v7gt .v7sa .n .v7sp.s-b{color:#1E5FB8}
+html body #app .v7gt .v7sp.xl{font-size:16px;padding:4px 10px;border-radius:7px}
+html body #app .v7gt em.v7st{background:none!important;padding:0!important;border:0!important}
+.v7gt .v7st.s-r{color:#C0322C}.v7gt .v7st.s-y{color:#A26A00}.v7gt .v7st.s-g{color:#0E7C6B}.v7gt .v7st.s-b{color:#1E5FB8}
+html body #app .v7gt .v7sc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 10px}
+html body #app .v7gt .v7sc>div{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:9px 13px;min-width:0}
+html body #app#app#app .v7gt .v7sc h4{margin:0 0 6px;font-size:11px;font-weight:700;color:#0f172a;display:flex;justify-content:space-between;align-items:center;min-height:30px;letter-spacing:0}
+.v7sc .r{display:grid;grid-template-columns:minmax(90px,170px) 1fr 46px;gap:10px;align-items:center;height:23px;font-size:11px;color:#0f172a}
+.v7sc .r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v7sc .r b{text-align:right;font-variant-numeric:tabular-nums}
+.v7sc .r i{display:block;height:9px;border-radius:5px;background:#E8EEF5;position:relative}.v7sc .r u{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.v7sc .r s{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:#33475F}
+.v7sc u.s-r,.v7sl i.s-r{background:#D9443C}.v7sc u.s-y,.v7sl i.s-y{background:#F0A21B}.v7sc u.s-g,.v7sl i.s-g{background:#12A05C}.v7sc u.s-b,.v7sl i.s-b{background:#2F7DE0}
+.v7sl{display:flex;gap:5px 14px;flex-wrap:wrap;font-size:10.5px;color:#334155;margin-top:8px}.v7sl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+html body #app#app#app .v7gtm .v7segs{flex-wrap:wrap}html body #app#app#app .v7gtm .v7segs .v6seg{margin-bottom:0!important}html body #app#app#app .v7gtm .v7segs label{flex:1 1 100%}
+@media(max-width:760px){html body #app .v7gt .v7sc{grid-template-columns:1fr}
+ html body #app .v7gtm .v7sa{display:block;margin-bottom:8px}.v7gtm .v7sa .nums{justify-content:space-between;border-right:0;border-bottom:1px solid #e5e7eb}.v7gtm .v7sa .ins{grid-template-columns:1fr 1fr}.v7gtm .v7sa .ins div{border-left:0;padding:8px 14px}.v7gtm .v7sa .ins b{white-space:normal}}
+@media(max-width:760px){html body #app#app#app .v7gt .v7tw.m.so th{padding:6px 4px!important;font-size:9px!important;letter-spacing:0!important}html body #app#app#app .v7gt .v7tw.m.so .v7ar{margin-left:1px}html body #app#app#app .v7gt .v7tw.m.so td:first-child{white-space:normal!important;max-width:112px}}

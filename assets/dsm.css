@@ -3739,3 +3739,9 @@ html body #app #main#main.trOld{position:fixed!important;margin:0!important;max-
 }
 @keyframes trInR{from{transform:translateX(100%)}to{transform:none}}@keyframes trInL{from{transform:translateX(-100%)}to{transform:none}}
 @keyframes trOutL{from{transform:none;opacity:1}to{transform:translateX(-25%);opacity:.8}}@keyframes trOutR{from{transform:none;opacity:1}to{transform:translateX(25%);opacity:.8}}
+/* Ukuran tampilan HP di menu LAINNYA (assets/ukuran_hp.js) */
+.mmUk{margin-top:14px}.mmUkB{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:6px}
+html body #app .mmUkB button{height:40px;min-height:40px;border:1px solid #C5D0DC;border-radius:8px;background:#fff;color:#14263B;font-size:11.5px;font-weight:700;padding:0;width:auto}
+html body #app .mmUkB button.on{background:#0B5CAD;border-color:#0B5CAD;color:#fff}
+html body #app .mmDrawer .mmPanel .mmIt>span.mmTx{white-space:normal!important;line-height:1.2!important;min-width:0}
+@media(max-width:400px){html body #app .mmDrawer .mmPanel .mmIt>span.mmTx{font-size:10.5px!important}html body #app .mmDrawer .mmPanel .mmIt{gap:5px;padding-left:6px;padding-right:4px}}
