@@ -47,7 +47,7 @@ D.mountView = (root, data) => {
     $('dvK').innerHTML = cards.map((k, i) => `<div class="card${i === 5 ? ' w' : ''}"><span>${k[0]}</span><b>${E(k[1])}</b><small>${E(k[2])}</small></div>`).join('');
     const m = model(rs); $('dvT').innerHTML = D.html(m);
     const mis = B.miss.kode.size + B.miss.gudang.size;
-    $('dvNote').textContent = mis ? `${B.miss.kode.size} kode barang & ${B.miss.gudang.size} gudang belum ada di master (dihitung di "${D.MISSING}" / hanya di ALL)` : '';
+    $('dvNote').textContent = (B.transit.s ? `Gudang transit tidak dihitung: ${fmt(B.transit.s)} unit di ${B.transit.gud.size} gudang${mis ? ' · ' : ''}` : '') + (mis ? `${B.miss.kode.size} kode barang & ${B.miss.gudang.size} gudang belum ada di master (dihitung di "${D.MISSING}" / hanya di ALL)` : '');
     $('dvCopy').textContent = 'SALIN FOTO'; return m;
   }
   const title = brand => S.tab === 'warna' ? `${brand} · STOK PER WARNA & GUDANG` : S.tab === 'ringkas' ? 'RINGKASAN LEBIH DARI 60 HARI' : `MONITORING DOS ${brand}`;

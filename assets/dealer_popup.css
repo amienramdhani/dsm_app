@@ -128,3 +128,8 @@ html body:not(#_#_#_#_) #mask .dpx.hp .dp-ak[data-n="1"]{grid-template-columns:1
 html body:not(#_#_#_#_) #mask .dpx .b-tw:has(>.dp-tx){overflow:clip!important}
 html body:not(#_#_#_#_) #mask .dpx .brg.rk.at .b-t.b-t.b-t.b-t.b-t.at-t.dp-tx>thead>tr>th{position:sticky!important;top:-12px!important;z-index:3!important}
 html body:not(#_#_#_#_) #mask .dpx .brg.rk.at .b-t.b-t.b-t.b-t.b-t.at-t.dp-tx>tfoot>tr>td{position:sticky!important;bottom:-12px!important;z-index:3!important;background:#E6EBF1!important}
+@media(min-width:1121px){html body:not(#_#_#_#_) #mask .dpx .dp-2{align-items:stretch!important}}
+@media(min-width:1121px){html body:not(#_#_#_#_) #mask .dpx .dp-kn>.rk-p{display:flex!important;flex-direction:column!important;height:100%!important;box-sizing:border-box!important}}
+@media(min-width:1121px){html body:not(#_#_#_#_) #mask .dpx .dp-kn>.rk-p>.rk-b{flex:1!important;display:flex!important;flex-direction:column!important;justify-content:center!important}}
+@media(min-width:1121px){html body:not(#_#_#_#_) #mask .dpx .dp-2>.rk-p{height:100%!important;box-sizing:border-box!important}}
+@media(max-width:1120px){html body:not(#_#_#_#_) #mask .dpx .dp-kn .dp-gr{max-width:520px!important}}

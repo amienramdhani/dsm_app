@@ -6,6 +6,18 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-26 · Popup dealer desktop: tab KONTAK, dan DOS Internal: gudang transit dikeluarkan
+- Popup dealer desktop: KONTAK pindah ke tab sendiri, PER BRAND dan HISTORI 6 BULAN sama tinggi. HP tidak berubah.
+- DOS Internal: gudang transit (nama memuat TRANSIT/TRANSIS, atau kode #HPM) tidak dihitung; jumlah unit yang dikeluarkan ditulis di bawah tabel.
+- Keputusan Bro Ary: DOS tetap dibagi 30 hari walau periode ST 31 hari; LIVE DEMO tetap dihitung; KATEGORI (CONTINUE/NEW/EOL) tetap dipakai.
+
+## 2026-12-26 · DOS Internal: baca workbook banyak sheet dan perbaikan harga
+- BUG: hanya sheet pertama yang dibaca, sehingga workbook SCM (Stock, Incoming PO, ST 30D, Master Item, Master Gudang, Harga) yang diunggah ke kotak Incoming PO tersimpan sebagai stok tanpa peringatan. Sekarang sheet dipilih sesuai jenis data (D.pickSheet); bila tidak jelas ditolak. File yang salah kotak juga ditolak.
+- BUG: harga kosong/0/#N/A bisa menimpa harga benar untuk type yang sama. Baris itu sekarang dilewati dengan catatan.
+- BUG: PERLU DIISI bagian harga memuat gift/aksesori dan melewatkan type berharga 0. Sekarang hanya type yang ditampilkan, ada stok/PO, dan belum punya harga.
+- File: assets/dos/dos_core.js, scm.js, scm.html, lihat.html. Rumus DOS tidak diubah.
+- Diuji di lab dengan data asli SCM 21 Des 2026.
+
 ## 2026-12-26 · Popup rincian dealer didesain ulang (desktop dan HP)
 - Modul baru assets/dealer_popup.js/.css, dipanggil detail(id) di dsm.js. Tampilan lama (dealer_detail.js) tetap ada sebagai cadangan.
 - Kepala biru, tombol aksi selalu terlihat termasuk AJUKAN/TANDAI DEALER TUTUP. PIC dan status masuk tabel PER BRAND (desktop). TRANSAKSI punya BADAN USAHA. HISTORI PENJUALAN BULANAN PER BRAND tetap ada di desktop.

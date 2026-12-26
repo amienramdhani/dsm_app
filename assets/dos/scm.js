@@ -57,7 +57,7 @@ function slot(d, k) {
   <div class="bar" style="margin:10px 0 0"><button class="btn p" data-s ${ok ? '' : 'disabled'}>${hasWn ? 'SIMPAN DENGAN CATATAN' : 'SIMPAN'}</button>${U.name ? '<button class="btn" data-x>BATAL</button>' : ''}</div>`;
   const inp = d.querySelector('input[type=file]');
   const reparse = () => { if (!U.aoa) return; U.parsed = D.parse(k, U.aoa, U.fb); if (!U.parsed.block) U.parsed.notes = U.parsed.notes.concat(D.checkAgainst(k, U.parsed, S.data)); slot(d, k); };
-  inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { U.aoa = await D.readFile(f); U.name = f.name; reparse(); } catch (e) { D.toast(e.message, 4000); } };
+  inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { U.aoa = await D.readFile(f, k); U.name = f.name; reparse(); } catch (e) { D.toast(e.message, 4000); } };
   d.querySelectorAll('[data-f]').forEach(i => i.onchange = () => { U.fb[i.dataset.f] = i.value; if (U.aoa) reparse(); });
   const x = d.querySelector('[data-x]'); if (x) x.onclick = () => { delete S.up[k]; slot(d, k); };
   const sv = d.querySelector('[data-s]');
@@ -101,7 +101,7 @@ function mslot(d, k, def) {
   d.innerHTML = `<div class="hd"><b>${D.NAMA[k]}</b>${c ? `<span class="pill g">${fmt(c.count)} BARIS</span>` : '<span class="pill r">BELUM ADA</span>'}</div><p class="hint">${E(def)}</p>${c ? `<p class="hint">Update ${E(D.jam(c.at))} · ${E(c.by || '')}${c.fname ? ' · ' + E(c.fname) : ''}</p>` : ''}
   <label class="drop${U.name ? ' has' : ''}"><input type="file" accept=".xlsx,.xls,.csv">${U.name ? `<b>${E(U.name)}</b><span>klik untuk ganti file</span>` : '<b>Pilih file master</b><span>.xlsx / .csv</span>'}</label>${p ? lisNotes(p.notes) : ''}${diff}
   <div class="bar" style="margin:10px 0 0"><button class="btn p" data-s ${ok ? '' : 'disabled'}>SIMPAN MASTER</button>${U.name ? '<button class="btn" data-x>BATAL</button>' : ''}<button class="btn s" data-t>TEMPLATE</button></div>`;
-  d.querySelector('input').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const aoa = await D.readFile(f); U.name = f.name; U.parsed = D.parse(k, aoa); mslot(d, k, def); } catch (x) { D.toast(x.message, 4000); } };
+  d.querySelector('input').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const aoa = await D.readFile(f, k); U.name = f.name; U.parsed = D.parse(k, aoa); mslot(d, k, def); } catch (x) { D.toast(x.message, 4000); } };
   const x = d.querySelector('[data-x]'); if (x) x.onclick = () => { delete S.mup[k]; mslot(d, k, def); };
   d.querySelector('[data-t]').onclick = () => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(D.TEMPLATE[k]), 'MASTER'); XLSX.writeFile(wb, `template_master_${k}.xlsx`); };
   const sv = d.querySelector('[data-s]'); sv.onclick = async () => { sv.disabled = true; sv.textContent = 'MENYIMPAN…'; try { const r = await D.api('master', { kind: k, rows: p.rows, fname: U.name }); D.toast(`${D.NAMA[k]} tersimpan: ${fmt(r.count)} baris${r.dup ? ', ' + r.dup + ' dobel digabung' : ''}.`); delete S.mup[k]; await refresh(); } catch (e) { fail(e); sv.disabled = false; sv.textContent = 'SIMPAN MASTER'; } };

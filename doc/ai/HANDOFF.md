@@ -2,6 +2,13 @@
 
 Last updated: 2026-10-20
 
+**PATOKAN AMIEN TERBARU: Update 26 Des 14.55 = cc872de (17 file). Kiriman berikutnya dihitung dari sini.**
+
+## DOS Internal · data asli SCM 21 Des 2026 sudah masuk (26 Des 2026)
+- Data mentah tidak disimpan di repo. Hasil lab HANDPHONE + TABLET (tanpa kode yang belum ada di master): stok 73.508, PO 1.566, ST 56.490.
+- SUDAH DIPUTUSKAN: tetap bagi 30 hari; transit tidak dihitung (stok jadi 71.974, DOS 39,1); LIVE DEMO ikut; KATEGORI dipakai tetapi master masih FINISHED GOOD semua, sumber CONTINUE/NEW/EOL belum ada. Masih ditunggu: laporan DOS lama 21 Des untuk pembanding.
+- Usul: satu kotak unggah untuk satu workbook + gaya halaman senada DSM. Mockup: doc/mockup/2026-12-26/dsm-dos-internal-satu-file-v1.html, TUNGGU GAS. Usul di dalamnya: KATEGORI jadi kolom baru di sheet Harga (per type), tanggal Incoming PO ikut tanggal stok, menu MASTER dilebur ke UPDATE DATA.
+
 ## SELESAI (lab) · Beranda HP baru dan gaya tab (26 Des 2026)
 - Sudah dikodekan sesuai "gas A": Beranda HP panel biru, tab HP 10 halaman, tab desktop menyatu judul (A), tab menempel saat digeser, ADMIN oranye. Rincian di CHANGELOG. Catatan di bawah ini riwayat pilihan mockup.
 - Mockup: doc/mockup/2026-12-26/dsm-beranda-gambar-v1.html. 1 panel biru (disarankan), 2 garis tipis, 3 naik ke langit, 4 kartu putih di bawah tab, 5 mengecil sendiri.
@@ -1135,12 +1142,12 @@ Saran teknis: pindahkan kode asli tool (logika + fitur) ke DSM, hanya ganti sumb
 - Baris LAINNYA di tabel: target 259 dan LMTD 3.358 JABODETABEK tidak ada di kartu sub region. Cek sumbernya saat koding.
 - Yang sudah dikoding hari ini dan belum dikirim (hitung dari 61728e4): assets/beranda_ringkas.js/.css, assets/brand_region.js/.css, assets/region_rinci.js/.css (baru), assets/dsm.js, index.php, lib/api_exec.php, panduan-content.js.
 
-## 26 Des 2026 · Beranda tab AKSI (mockup v1) dan TIM & KPI (mockup v3): SUDAH DIKODING, belum dikirim ke Amien (hitung dari 61728e4)
+## 26 Des 2026 · Beranda tab AKSI (mockup v1) dan TIM & KPI (mockup v3): SUDAH DIKODING, sudah dikirim ke Amien (Update 26 Des 14.55)
 - Mockup: doc/mockup/2026-12-26/dsm-aksi-v1.html (desktop + HP, nasional + ASM). KOMITMEN tidak diubah. Aturan prioritas dan ambangnya tetap.
 - Baru: rincian angka per prioritas dengan tombol ke halaman terkait, NOO per region, tiga daftar dealer jadi satu panel bertab.
 - Bug yang ditemukan: DEALER PERLU DIKUNJUNGI di akun ASM bisa menampilkan NIK sebagai nama kelompok (dealer milik sales di luar tim ASM). Bereskan saat koding.
 
-## 26 Des 2026 · Popup dealer HP dan desktop v2: SUDAH DIKODING, belum dikirim ke Amien (hitung dari 61728e4)
+## 26 Des 2026 · Popup dealer HP dan desktop v2: SUDAH DIKODING, sudah dikirim ke Amien (Update 26 Des 14.55)
 - Mockup: doc/mockup/2026-12-26/dsm-popup-dealer-hp-v1.html (HP) dan dsm-popup-dealer-desktop-v1.html (desktop, hanya lima kartu jadi satu baris). Semua isi tab lama tetap ada; alamat dan telepon pindah ke KONTAK; TANDAI/AJUKAN DEALER TUTUP selalu terlihat (HP: baris bawah, desktop: kanan atas), permintaan Bro Ary.
 - Pilihan lain untuk desktop: dsm-popup-dealer-desktop-v2.html (redesign total, PIC dan status masuk tabel PER BRAND, HISTORI dan KONTAK di RINGKASAN). Bro Ary COCOK dengan v2; sudah gas 26 Des.
 - Isi tab STATUS popup dealer TIDAK diubah (desktop dan HP), permintaan Bro Ary 26 Des. Tab lain mengikuti mockup.

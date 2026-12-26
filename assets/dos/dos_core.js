@@ -51,12 +51,24 @@ D.TEMPLATE = {
   item: [['KODE', 'ITEM', 'BRAND', 'PRODUCT GROUP', 'PRODUCT CATEGORY', 'TYPE', 'WARNA', 'KATEGORI'], ['FG-0001', 'ITEL A80 BLACK', 'ITEL', 'HANDPHONE', 'HANDPHONE', 'A80', 'BLACK', 'CONTINUE']],
   gudang: [['Kode Gudang', 'Nama Gudang', 'Region', 'Company', 'Devisi'], ['GMJKT', 'JAKARTA', 'JAKARTA', 'PT MSI', 'OFFLINE'], ['GBO', 'ONLINE', 'ONLINE', 'PT MSI', 'ONLINE']], harga: [['Brand', 'Type', 'Harga Modal'], ['ITEL', 'A80', 1350000]]
 };
+const hasCols = (aoa, kind) => aoa.slice(0, 15).some(h => REQUIRED[kind].every(k => colIdx(h || [], ALIAS[kind][k]) >= 0));
 const colIdx = (hdr, names, strict) => { const h = hdr.map(norm); for (const n of names) { const i = h.indexOf(n); if (i >= 0) return i; } if (!strict) for (const n of names) { const i = h.findIndex(x => x && x.indexOf(n) === 0); if (i >= 0) return i; } return -1; };
-D.readFile = file => new Promise((ok, no) => {
+/* Workbook banyak sheet: pilih sheet sesuai jenis data, jangan asal sheet pertama. */
+const SHEET = { stok: /^STOC?K/, po: /^(INCOMING|PO($|\d|INCOMING))/, st: /^(ST($|\d|HARI)|SELLTHRU)/, item: /ITEM|BARANG|PRODUK|PRODUCT/, gudang: /GUDANG|WAREHOUSE/, harga: /HARGA|PRICE/ };
+D.pickSheet = (wb, kind) => {
+  const get = n => { const a = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' }); a.sheet = n; return a; }, ns = wb.SheetNames;
+  if (!kind || ns.length === 1) return get(ns[0]);
+  const byName = ns.filter(n => SHEET[kind].test(norm(n)));
+  if (byName.length === 1) return get(byName[0]);
+  const isi = (byName.length ? byName : ns).map(get).filter(a => a.length && hasCols(a, kind));
+  if (isi.length === 1) return isi[0];
+  throw new Error(`File ini punya ${ns.length} sheet dan sheet ${D.NAMA[kind]} tidak bisa ditentukan. Beri nama sheet "${D.NAMA[kind]}" lalu unggah lagi.`);
+};
+D.readFile = (file, kind) => new Promise((ok, no) => {
   if (!W.XLSX) return no(new Error('Pustaka Excel belum termuat. Muat ulang halaman.'));
   const fr = new FileReader();
   fr.onerror = () => no(new Error('File tidak bisa dibaca.'));
-  fr.onload = () => { try { const wb = XLSX.read(fr.result, { type: 'array', cellDates: true }); const ws = wb.Sheets[wb.SheetNames[0]]; ok(XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' })); } catch (e) { no(new Error('Format file tidak dikenali (pakai .xlsx atau .csv).')); } };
+  fr.onload = () => { let wb; try { wb = XLSX.read(fr.result, { type: 'array', cellDates: true }); } catch (e) { return no(new Error('Format file tidak dikenali (pakai .xlsx atau .csv).')); } try { ok(D.pickSheet(wb, kind)); } catch (e) { no(e); } };
   fr.readAsArrayBuffer(file);
 });
 const num = v => { if (typeof v === 'number') return v; const s = String(v == null ? '' : v).trim().replace(/\s/g, ''); if (!s) return NaN; const t = /,\d{1,2}$/.test(s) ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, ''); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; };
@@ -72,12 +84,15 @@ D.parse = (kind, aoa, fallback) => {
     const miss = req.map(k => LABEL[kind][k]).join(', ');
     return { rows: [], notes: [{ lv: 'er', t: `Kolom wajib tidak ditemukan. Harus ada: ${miss}. Unduh template di AKUN & BANTUAN.` }], block: true };
   }
-  notes.push({ lv: 'ok', t: `Kolom lengkap · header di baris ${hi + 1}` });
+  const hdr = (aoa[hi] || []).map(norm), salah = kind === 'po' && hdr.includes('TANGGALSTOK') ? 'STOK' : (kind === 'po' || kind === 'stok') && hdr.some(h => /^PERIODE(DARI|SAMPAI)/.test(h)) ? 'ST 30 HARI' : kind === 'stok' && hdr.includes('TANGGALPO') ? 'INCOMING PO' : '';
+  if (salah) return { rows: [], notes: [{ lv: 'er', t: `Ini file ${salah}, bukan ${D.NAMA[kind].toUpperCase()}. Unggah di kotak ${salah}.` }], block: true };
+  notes.push({ lv: 'ok', t: `Kolom lengkap · ${aoa.sheet ? 'sheet ' + aoa.sheet + ' · ' : ''}header di baris ${hi + 1}` });
   const body = aoa.slice(hi + 1).filter(r => r.some(c => String(c).trim() !== ''));
   const out = { rows: [], notes, block: false };
   if (['item', 'gudang', 'harga'].includes(kind)) {
     const cols = Object.keys(al); let bad = 0;
     out.rows = body.map(r => cols.map(k => { const v = map[k] >= 0 ? r[map[k]] : ''; return v == null ? '' : (k === 'harga' ? (num(v) || 0) : String(v).trim()); })).filter(r => { const ok = r[0] !== '' && r[1] !== ''; if (!ok) bad++; return ok; });
+    if (kind === 'harga') { const n = out.rows.length; out.rows = out.rows.filter(r => r[2] > 0); if (n > out.rows.length) notes.push({ lv: 'wn', t: `${fmt(n - out.rows.length)} baris tanpa harga (kosong, 0, atau #N/A) dilewati` }); }
     if (kind === 'item') out.rows = out.rows.map(r => r.slice());
     if (bad) notes.push({ lv: 'wn', t: `${fmt(bad)} baris dilewati karena kolom kunci kosong` });
     if (!out.rows.length) { notes.push({ lv: 'er', t: 'Tidak ada baris yang terbaca.' }); out.block = true; }
@@ -137,6 +152,8 @@ D.checkAgainst = (kind, parsed, data) => {
 D.dosv = (s, p, t) => t > 0 ? (s + p) / (t / 30) : 0;
 D.isRed = (s, p, t) => (s + p) > 0 && (t === 0 || D.dosv(s, p, t) > 60);
 const dtxt = (s, p, t) => t > 0 ? fmt(D.dosv(s, p, t)) : '-';
+/* Gudang transit tidak dihitung (Bro Ary, 26 Des 2026): nama gudang memuat TRANSIT/TRANSIS, atau kode #HPM bila belum ada di master. */
+D.isTransit = (kode, nama) => /\bTRANSI[TS]\b/.test(U(nama)) || /^#HPM/.test(U(kode));
 /* data: {cur:{stok,po,st}, masters, settings}. Hasil: records per brand|type|kat|warna|gudang. */
 D.build = data => {
   const M = data.masters || {}, items = new Map(), guds = new Map(), harga = new Map();
@@ -144,12 +161,14 @@ D.build = data => {
   ((M.gudang || {}).rows || []).forEach(r => guds.set(U(r[0]), { nama: r[1], region: r[2], company: U(r[3]), dev: U(r[4]) }));
   ((M.harga || {}).rows || []).forEach(r => harga.set(U(r[0]) + '|' + U(r[1]), +r[2] || 0));
   const recs = new Map(), miss = { kode: new Map(), gudang: new Map(), harga: new Map() };
+  const transit = { s: 0, p: 0, t: 0, gud: new Set() }, show = (data.settings && data.settings.allowed) || [];
   const note = (m, key, src) => { const e = m.get(key) || {}; e[src] = 1; m.set(key, e); };
   ['stok', 'po', 'st'].forEach(kind => {
     const f = kind === 'stok' ? 's' : kind === 'po' ? 'p' : 't', c = (data.cur || {})[kind];
     if (!c) return;
     c.rows.forEach(([g, k, q]) => {
       g = U(g); k = U(k); const it = items.get(k), gd = guds.get(g);
+      if (D.isTransit(g, gd && gd.nama)) { if (!show.length || (it && show.includes(it.group))) { transit[f] += q; transit.gud.add(g); } return; }
       if (!it) note(miss.kode, k, kind); if (!gd) note(miss.gudang, g, kind);
       const brand = it ? it.brand || D.MISSING : D.MISSING, type = it ? it.type || k : k, kat = it ? it.kat : '', warna = it ? it.warna : '';
       const key = brand + '\t' + type + '\t' + kat + '\t' + warna + '\t' + g;
@@ -158,10 +177,9 @@ D.build = data => {
       r[f] += q;
     });
   });
-  const list = [...recs.values()];
-  list.forEach(r => { if (r.brand !== D.MISSING && !harga.has(r.brand + '|' + r.type)) note(miss.harga, r.brand + '|' + r.type, 'item'); r.h = harga.get(r.brand + '|' + r.type) || 0; });
-  const allowed = (data.settings && data.settings.allowed) || [];
-  return { recs: list, miss, harga, allowed, groups: [...new Set(list.map(r => r.grp).filter(Boolean))].sort(), brands: [...new Set(list.map(r => r.brand))].sort((a, b) => a === D.MISSING ? 1 : b === D.MISSING ? -1 : a.localeCompare(b)), companies: [...new Set(list.map(r => r.company).filter(Boolean))].sort() };
+  const list = [...recs.values()], allowed = (data.settings && data.settings.allowed) || [];
+  list.forEach(r => { r.h = harga.get(r.brand + '|' + r.type) || 0; if (!r.miss && !r.h && (r.s || r.p) && (!allowed.length || allowed.includes(r.grp))) note(miss.harga, r.brand + '|' + r.type, 'item'); });
+  return { recs: list, transit, miss, harga, allowed, groups: [...new Set(list.map(r => r.grp).filter(Boolean))].sort(), brands: [...new Set(list.map(r => r.brand))].sort((a, b) => a === D.MISSING ? 1 : b === D.MISSING ? -1 : a.localeCompare(b)), companies: [...new Set(list.map(r => r.company).filter(Boolean))].sort() };
 };
 /* filter: {brand, q, company, groups:[]} */
 D.pick = (B, f) => B.recs.filter(r => (r.miss || !B.allowed.length || B.allowed.includes(r.grp)) && (r.miss || !f.groups || !f.groups.length || f.groups.includes(r.grp)) && (!f.brand || r.brand === f.brand) && (!f.q || r.type.toLowerCase().indexOf(f.q.toLowerCase()) >= 0) && (!f.company || r.company === f.company));
