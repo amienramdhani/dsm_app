@@ -51,7 +51,8 @@ function apiContactRequests($token, $status = null) {
         $c = $db['meta']['customers'][$r['dealer']] ?? null;
         if (!(contactCanReview_($db, $u, $c) && (!truthy($status) || $status === 'ALL' || $r['status'] === $status))) continue;
         $stale = !$c || $r['owner'] !== $c['nik'] || $r['region'] !== contactRegion_($db, $c) || !contactSame_($r['before'], contactValues_($c));
-        $out[] = array_merge($r, ['stale' => $r['status'] === 'PENDING' && $stale, 'current' => contactValues_($c ?? [])]);
+        $op = $c ? js_find($db['meta']['people'], fn($p) => $p['nik'] === $c['nik']) : null;
+        $out[] = array_merge($r, ['sub' => js_str(js_or($op['portfolio'] ?? null, js_or($op['region'] ?? null, ''))), 'stale' => $r['status'] === 'PENDING' && $stale, 'current' => contactValues_($c ?? [])]);
     }
     return array_reverse($out);
 }

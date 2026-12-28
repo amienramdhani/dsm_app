@@ -1,0 +1,17 @@
+/* HEADER DAN KEPALA KARTU DI DESKTOP (27 Des 2026), disamakan dengan HP (assets/kepala_hp.css).
+   Hanya warna kepala dan panel judul; isi, tabel, kartu angka, dan panel STATUS DEALER tidak disentuh. */
+@media(min-width:821px){
+html body:not(#_#_#_#_#_#_#_) .phBan .v6c,html body:not(#_#_#_#_#_#_#_) .phBan .phLock,html body:not(#_#_#_#_#_#_#_) .phBan .phR .psub>*:not(.v6cmp){border-radius:6px!important}
+html body:not(#_#_#_#_#_#_#_) .phBan .ptitle .tm-role-tg.tpSrc{display:none!important}
+html body:not(#_#_#_#_#_#_#_) #view .panel>.ph,html body:not(#_#_#_#_#_#_#_) #view .infPnl>.infPh,html body:not(#_#_#_#_#_#_#_) #view .tt-kt>header,html body:not(#_#_#_#_#_#_#_) #view details.foldPanel>summary,html body:not(#_#_#_#_#_#_#_) #view .rkCard>.rkPh,html body:not(#_#_#_#_#_#_#_) #view .tvCard>.tvPh,html body:not(#_#_#_#_#_#_#_) #view .tvCard>.tvDh{background:#E6EBF1!important;border-bottom:1px solid #D3DCE6!important}
+html body:not(#_#_#_#_#_#_#_) #view .txcHero,html body:not(#_#_#_#_#_#_#_) #view .dtgHero{display:none!important}
+html body:not(#_#_#_#_#_#_#_) #view .dtdBand{background:#0B5CAD!important}
+html body:not(#_#_#_#_#_#_#_) #main .pgHero{background:#0B5CAD!important}
+html body:not(#_#_#_#_#_#_#_) #main .pgHero::after{display:none!important}
+html body:not(#_#_#_#_#_#_#_) #main .pgTabs button{border-radius:6px!important}
+html body:not(#_#_#_#_#_#_#_) #main .pgTabs button.on{background:#0B5CAD!important;color:#fff!important}
+html body:not(#_#_#_#_#_#_#_) #main .pgHelp{background:#0B5CAD!important}
+html body:not(#_#_#_#_#_#_#_) #view .tgBtn:not(.s):not(.g){background:#0B5CAD!important;box-shadow:none!important;border-radius:8px!important}
+html body:not(#_#_#_#_#_#_#_) #view .tvCard.tvDt{overflow:clip!important}
+html body:not(#_#_#_#_#_#_#_) #view .tvCard.tvDt>.tvDh{margin:calc(var(--tvP,14px)*-1) calc(var(--tvQ,16px)*-1) 10px!important;padding:9px var(--tvQ,16px)!important;border-radius:0!important}
+}

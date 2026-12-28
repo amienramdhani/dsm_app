@@ -281,15 +281,16 @@ function stockMovesUnscoped_(array $db, ?string $from, ?string $to, array $o = [
  * Ringkasan mutasi per dealer × SKU sampai tanggal $asof (untuk DOS), urutan = kemunculan pertama.
  * Hasil: [customer, sku, stock(sejak BASE), out(sejak BASE), sellout(>= $from), early(bool), st(sejak BASE), n(jumlah mutasi sejak BASE)].
  */
-function stockBalance_(array $db, string $asof, string $from): array {
-    $rows = stockBalanceUnscoped_($db, $asof, $from);
+function stockBalance_(array $db, string $asof, string $from, ?string $cust = null): array {
+    $rows = stockBalanceUnscoped_($db, $asof, $from, $cust);
     return function_exists('tmFilterRows_') ? tmFilterRows_($rows) : $rows;
 }
-function stockBalanceUnscoped_(array $db, string $asof, string $from): array {
+function stockBalanceUnscoped_(array $db, string $asof, string $from, ?string $cust = null): array {
     $snap = movesSnap_($db); $base = StockCore::BASE; $out = [];
     $m0 = max(substr($asof, 0, 8) . '01', $base); // 24 Des 2026: stM / outM = ST dan SO bulan berjalan (tanggal 1 s.d. $asof)
     if ($snap === null) {
         foreach ($db['stock']['moves'] ?? [] as $t) {
+            if ($cust !== null && (string) $t['customer'] !== $cust) continue;
             if (strcmp($t['date'], $asof) > 0 || !movesRegionOk_($db, $t['region'] ?? '')) continue;
             $k = $t['customer'] . "\x1f" . $t['sku'];
             if (!isset($out[$k])) $out[$k] = ['customer' => $t['customer'], 'sku' => $t['sku'], 'stock' => 0, 'out' => 0, 'sellout' => 0, 'early' => false, 'st' => 0, 'n' => 0, 'stM' => 0, 'outM' => 0];
@@ -301,30 +302,34 @@ function stockBalanceUnscoped_(array $db, string $asof, string $from): array {
         return array_values($out);
     }
     $sel = $db['stock']['_sel'] ?? null;
-    $key = $snap . '|' . $asof . '|' . $from . '|' . ($sel === null ? '*' : md5(implode("\x1f", array_keys($sel))));
-    return PortalCore::memo('mvbal', $key, function () use ($snap, $asof, $from, $base, $sel, $m0) {
+    $key = $snap . '|' . $asof . '|' . $from . '|' . ($sel === null ? '*' : md5(implode("\x1f", array_keys($sel)))) . '|' . ($cust ?? "\x00");
+    return PortalCore::memo('mvbal', $key, function () use ($snap, $asof, $from, $base, $sel, $m0, $cust) {
         store_schema_();
-        $w = 'snap = ? AND tanggal <= ?';
+        /* 27 Des 2026: rekap dihitung sambil membaca baris, bukan GROUP BY. Dengan ratusan ribu mutasi, GROUP BY memakai tabel
+           sementara di disk (6-7 detik); cara ini di bawah 1 detik dengan hasil dan urutan (kemunculan pertama) yang sama. $cust = satu dealer saja (popup STOK). */
+        $w = 'snap = ? AND tanggal <= ?'; $args = [$snap, $asof];
+        if ($cust !== null) { $w .= ' AND kode_customer = ?'; $args[] = $cust; }
         if ($sel !== null) {
             $regs = array_map('strval', array_keys($sel));
             $w .= " AND (region = ''" . ($regs ? ' OR region IN (' . implode(',', array_fill(0, count($regs), '?')) . ')' : '') . ')';
+            foreach ($regs as $r) $args[] = $r;
         }
-        $sql = 'SELECT kode_customer, kode_produk, MIN(seq) s,
-                SUM(CASE WHEN tanggal >= ? THEN in_qty - out_qty ELSE 0 END) stok,
-                SUM(CASE WHEN tanggal >= ? THEN out_qty ELSE 0 END) keluar,
-                SUM(CASE WHEN tanggal >= ? THEN in_qty ELSE 0 END) masuk,
-                MAX(CASE WHEN tanggal < ? AND out_qty <> 0 THEN 1 ELSE 0 END) awal,
-                SUM(CASE WHEN tanggal >= ? AND tanggal >= ? THEN out_qty ELSE 0 END) jual,
-                SUM(CASE WHEN tanggal >= ? THEN 1 ELSE 0 END) jumlah,
-                SUM(CASE WHEN tanggal >= ? THEN in_qty ELSE 0 END) masuk_bulan,
-                SUM(CASE WHEN tanggal >= ? THEN out_qty ELSE 0 END) keluar_bulan
-                FROM dsm_move WHERE ' . $w . ' GROUP BY kode_customer, kode_produk ORDER BY s';
-        // urutan placeholder mengikuti posisi "?" di SQL
-        $args = [$base, $base, $base, $base, $from, $base, $base, $m0, $m0, $snap, $asof];
-        if ($sel !== null) foreach (array_keys($sel) as $r) $args[] = (string) $r;
-        $q = db_()->prepare($sql); $q->execute($args); $out = [];
-        while ($r = $q->fetch(PDO::FETCH_NUM)) $out[] = ['customer' => $r[0], 'sku' => $r[1], 'stock' => (int) $r[3], 'out' => (int) $r[4], 'st' => (int) $r[5], 'early' => (int) $r[6] === 1, 'sellout' => (int) $r[7], 'n' => (int) $r[8], 'stM' => (int) $r[9], 'outM' => (int) $r[10]];
-        return $out;
+        $pdo = db_(); $buf = defined('PDO::MYSQL_ATTR_USE_BUFFERED_QUERY') && $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql'; $out = []; $q = null;
+        if ($buf) $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false); // dibaca mengalir supaya memori tidak menampung seluruh mutasi
+        try {
+            $q = $pdo->prepare('SELECT kode_customer, kode_produk, tanggal, in_qty, out_qty FROM dsm_move WHERE ' . $w . ' ORDER BY seq'); $q->execute($args);
+            while ($r = $q->fetch(PDO::FETCH_NUM)) {
+                $k = $r[0] . "\x1f" . $r[1]; $d = (string) $r[2]; $in = (int) $r[3]; $o = (int) $r[4];
+                if (!isset($out[$k])) $out[$k] = ['customer' => $r[0], 'sku' => $r[1], 'stock' => 0, 'out' => 0, 'st' => 0, 'early' => false, 'sellout' => 0, 'n' => 0, 'stM' => 0, 'outM' => 0];
+                $x = &$out[$k];
+                if (strcmp($d, $base) < 0) { if ($o !== 0) $x['early'] = true; unset($x); continue; }
+                $x['stock'] += $in - $o; $x['out'] += $o; $x['st'] += $in; $x['n']++;
+                if (strcmp($d, $from) >= 0) $x['sellout'] += $o;
+                if (strcmp($d, $m0) >= 0) { $x['stM'] += $in; $x['outM'] += $o; }
+                unset($x);
+            }
+        } finally { if ($q) $q->closeCursor(); if ($buf) $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, true); }
+        return array_values($out);
     });
 }
 

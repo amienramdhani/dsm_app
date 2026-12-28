@@ -80,7 +80,8 @@ function dtdReqList_(array $u, array $db): array {
     }
     $rows = $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
     $people = [];
-    foreach ($db['meta']['people'] ?? [] as $p) $people[(string)$p['nik']] = text_($p['nama'] ?? null);
+    $wil = [];
+    foreach ($db['meta']['people'] ?? [] as $p) { $people[(string)$p['nik']] = text_($p['nama'] ?? null); $wil[(string)$p['nik']] = [text_($p['wilayah'] ?? null), text_(js_or($p['portfolio'] ?? null, $p['region'] ?? null))]; }
     $out = [];
     foreach ($rows as $r) {
         $pv = json_decode((string)($r['preview_json'] ?? '[]'), true); if (!is_array($pv)) $pv = [];
@@ -92,7 +93,7 @@ function dtdReqList_(array $u, array $db): array {
             'requesterNik'=>(string)$r['requester_nik'], 'requester'=>$people[(string)$r['requester_nik']] ?? (string)$r['requester_nik'], 'requesterRole'=>(string)$r['requester_role'],
             'sourceNik'=>(string)$r['source_nik'], 'source'=>$people[(string)$r['source_nik']] ?? (string)$r['source_nik'],
             'destNik'=>(string)$r['dest_nik'], 'dest'=>$people[(string)$r['dest_nik']] ?? (string)$r['dest_nik'],
-            'date'=>(string)$r['effective_date'], 'reason'=>(string)$r['reason'], 'dealers'=>count($items), 'sample'=>$sample,
+            'date'=>(string)$r['effective_date'], 'reason'=>(string)$r['reason'], 'dealers'=>count($items), 'sample'=>$sample, 'region'=>$wil[(string)$r['source_nik']][0] ?? '', 'sub'=>$wil[(string)$r['source_nik']][1] ?? '',
             'reviewedBy'=>(string)$r['reviewed_by'], 'reviewedMs'=>(int)$r['reviewed_ms'], 'reviewNote'=>(string)$r['review_note'],
         ];
     }

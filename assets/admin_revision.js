@@ -125,7 +125,7 @@ function enhanceAdminGroups(wrap){
   const h=document.createElement('div');h.className='dsmSecHd';h.dataset.dsmGroup=g[0];h.textContent=sec[0];const a=document.createElement('button');a.type='button';a.className='dsmLink';a.dataset.dsmGroup=g[0];a.innerHTML=`<span><b>${esc(t.label)}</b><small>${esc(t.sub)}</small></span><i>›</i>`;a.onclick=()=>{goPanel(target);if(t.pick&&target._sub)target._sub(t.pick)};
   const lastOfG=[...list.children].filter(x=>x.dataset.dsmGroup===g[0]).pop();(lastOfG||list.lastChild).after(h);h.after(a);heads.push(h,a)})));
  /* 26 Des 2026: tampilan baru (assets/admin_baru.js). Kode di bawah ini adalah tampilan lama dan sengaja dibiarkan utuh supaya bisa dipakai lagi lewat Sistem › Tampilan Admin. */
- if(window.dsmAdminBaru&&(window.V6ADMIN||{}).tampilan!=='lama'){try{window.dsmAdminBaru.pasang({wrap,list,nav,finder,items:sorted,GROUPS,UI,saveUi,iconOf,svg,P,esc});return}catch(e){console.error('[DSM] tampilan Admin baru',e);wrap.classList.remove('admB');wrap.classList.add('dsmAdm8')}}
+ if(window.dsmAdminBaru&&(window.V6ADMIN||{}).tampilan!=='lama'){try{window.dsmAdminBaru.pasang({wrap,list,nav,finder,items:sorted,GROUPS,UI,saveUi,iconOf,svg,P,esc});return}catch(e){console.error('[DSM] tampilan Admin baru',e);window.dsmIsiMati=true;wrap.classList.remove('admB');wrap.classList.add('dsmAdm8')}}
  const home=document.createElement('div');home.className='dsmHome';list.prepend(home);
  const newNav=nav.cloneNode(false);nav.replaceWith(newNav);const newFinder=finder.cloneNode(true);finder.replaceWith(newFinder);newFinder.placeholder='Cari panel… brand, target, kontak';const countEl=wrap.querySelector('#adminFeatureCount');
  let cur=(()=>{try{return sessionStorage.getItem('dsm-adm-tab')||'home'}catch(e){return'home'}})(),q='';

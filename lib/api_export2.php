@@ -609,6 +609,13 @@ function apiKPIExportData($token, $period = null, $selection = null) {
 }
 
 // ---------------- DOS (menu) ----------------
+/* 27 Des 2026: layar DOS hanya menjumlahkan daftar dealer x brand per brand, jadi yang dikirim cukup jumlahnya (baris bersih dan baris perlu cek
+   dipisah, urutan brand = kemunculan pertama). Daftar penuh (ribuan baris, sekitar 3 MB) tetap dikirim bila tidak diminta ringkas. */
+function dosBrandsRingkas_(array $list): array {
+    $o = [];
+    foreach ($list as $t) { $k = $t['brand'] . '|' . ($t['bad'] ? 1 : 0); if (!isset($o[$k])) $o[$k] = ['brand' => $t['brand'], 'stock' => 0, 'sellout' => 0, 'bad' => 0]; $o[$k]['stock'] += $t['stock']; $o[$k]['sellout'] += $t['sellout']; $o[$k]['bad'] += $t['bad']; }
+    return array_values($o);
+}
 function aggregateBigDOS_(array $r): array {
     $groups = []; foreach ($r['rows'] ?? [] as $x) $groups['k' . $x['big']][] = $x;
     $keys = array_keys($groups); usort($keys, fn($a, $b) => strcmp(substr($a, 1), substr($b, 1))); $out = [];
@@ -631,6 +638,7 @@ function apiDOS($token, $period = null, $selection = null, $filter = null, $page
     $r = StockCore::calculate($db, $period, $ids, $f); $r['regionStatus'] = $db['regionStatus'] ?? [];
     if ($top && truthy($r['ready'] ?? null)) $r['regions'] = aggregateBigDOS_($r);
     if (!truthy($r['ready'] ?? null)) return $r;
+    if (truthy($f['ringkas'] ?? null) && ($f['view'] ?? null) !== 'BRAND') $r['brands'] = dosBrandsRingkas_($r['brands']);
     /* 2026-12-01 DOS format lebar (mockup dsm-dos-per-brand-lebar.html): 1 baris per dealer, per brand ST/SO kumulatif sejak BASE, Est. Stock, SO basis, DOS hari. Ikut semua filter & basis. */
     if (($f['view'] ?? null) === 'WIDE') {
         $soD = max(1, (int) ($r['soDays'] ?? 30)); $wr = truthy($r['windowReady'] ?? null); $cov = truthy($r['covered'] ?? null);

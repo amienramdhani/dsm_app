@@ -1,8 +1,37 @@
 # DSM CURRENT HANDOFF
 
-Last updated: 2026-10-20
+Last updated: 2026-12-27
 
-**PATOKAN AMIEN TERBARU: Update 26 Des 15.05 = 858ee35 (8 file). Kiriman berikutnya dihitung dari sini.**
+**PATOKAN AMIEN TERBARU: Update 26 Des 17.00 = 752853f (22 file). Kiriman berikutnya dihitung dari sini.**
+
+## Robot AI, PERINGKAT, KPI RGM di HP (27 Des 2026) · SELESAI dikoding sesuai v2, belum dikirim ke Amien
+File: doc/mockup/2026-12-27/dsm-hp-robot-peringkat-kpirgm-v1.html. Rekomendasi: robot opsi C (di header). BOBOT dan POIN KPI tetap terpisah, kartu Peringkat tetap gaya lama. 
+
+## Header desktop & kalender TREN (27 Des 2026) · SELESAI, belum dikirim ke Amien
+Patokan kiriman terakhir: Update 26 Des 17.00 (752853f). Kartu di Beranda dan panel STATUS DEALER: JANGAN diubah. Isi/data halaman lain ditahan, perlu mockup.
+
+## MULAI SESI BARU DARI SINI (27 Des 2026)
+- Admin tahap 2 (isi APPROVAL, DATA HARIAN, DEALER) SELESAI di lab 27 Des, BELUM dikirim ke Amien. Rincian di CHANGELOG.
+- BERIKUTNYA: tahap 3 KPI & TARGET, PENGGUNA & AKSES. Tahap 4 BRAND & PRODUK, WILAYAH, SISTEM, HATI-HATI. Acuan doc/mockup/2026-12-26/dsm-admin-redesign-v4.html. Tambahkan panel ke SUSUN di assets/admin_isi.js, gaya di tools/lab/mkai.py. Tampilan lama harus tetap sama (uji dengan tools/lab/lama.py).
+- Perlu dicek setelah deploy: Approval massal di data asli, unggah Data Dealer dan Dealer Tutup, tampilan panel di HP asli.
+- Belum dikonfirmasi setelah deploy Update 26 Des 17.00: ukuran HP di HP asli (Android, iPhone, Chrome yang masih 80%), tidak loncat di DOS dan Growth, tombol Tampilan Admin, unggah DOS Internal, waktu buka TIM & KPI, popup dealer.
+- Uji loncat belum lengkap: isi panel Admin, KPI, Target SO, Form Order, Program, Transfer (juga uji Tab).
+- Menunggu Bro Ary: laporan DOS lama 21 Des untuk pembanding; apakah keyboard folio MOTOPAD ZG38C07097 (1.316 unit) dihitung; isi KATEGORI dari SCM; cek MOTOROLA ST 152 / DOS 580; contoh kode dealer yang tidak kebawa di DOWNLOAD DATA DEALER; tombol RAPIKAN KODE DOBEL; baris foto yang tidak bisa diganti; baris LAINNYA JABODETABEK (target 259, LMTD 3.358).
+- Mockup menunggu "gas": doc/mockup/2026-12-24/dsm-brand-omzet-type-v1.html.
+- Lab uji: tools/lab/README.md (tidak dikirim ke Amien).
+
+## HP senada (27 Des 2026): HEADER DAN KARTU SUDAH DIKODING (lab), ISI DATA DITAHAN Bro Ary
+- Keputusan akhir: kepala kartu ABU, kartu angka BIRU TANPA GARIS, memuat KERANGKA. Isi data (KPI RGM dipadatkan, paragraf Peringkat, keterangan DOS) jangan dikoding dulu; kalau mau usul, mockup dulu.
+- Catatan di bawah ini riwayatnya.
+- Dari rekaman layar HP Bro Ary 27 Des. Mockup: doc/mockup/2026-12-27/dsm-hp-senada-v1.html (khusus HP).
+- 1) BRAND, TRANSAKSI, DOS, KPI, PERINGKAT: panel judul biru menyatu dengan tab, kepala kartu abu, kartu angka (PUTIH bergaris atau MINT, tunggu pilihan), FILTER seragam. 2) Daftar Dealer dipadatkan, KPI RGM muat tanpa geser (POIN | BOBOT digabung), Peringkat: keterangan pindah ke CARA HITUNG. 3) Pindah menu: judul dan tab halaman baru langsung tampil + Memuat.
+- v2 (yang berlaku): doc/mockup/2026-12-27/dsm-hp-senada-v2.html. Keputusan Bro Ary 27 Des: Daftar Dealer dan kartu Peringkat tetap gaya lama (paragraf Peringkat dibuang), KPI RGM BOBOT dan POIN KPI tetap dua kolom dan dipadatkan, transisi pindah menu tetap ada. Fokus dulu: kepala kartu + FILTER. DIPILIH: kepala kartu ABU, memuat KERANGKA. Kartu angka condong BIRU LEMBUT, tunggu pilihan BIRU LEMBUT (garis warna indikator) atau BIRU TANPA GARIS, lalu "gas".
+- Temuan lain, belum masuk mockup: tab popup dealer pudar saat diketuk; tombol robot AI menutupi angka kanan; font Inter tidak dibundel sehingga tiap HP bisa beda; DOS dimuat sekitar 11 detik, STOK popup sekitar 10 detik, TRANSAKSI sekitar 6 detik.
+
+## Ditunda Bro Ary (26 Des 2026, "nanti lagi")
+- Menu KLAIM ikut ukuran tampilan HP 80%.
+- TIM > Early Warning: rincian terbuka di bawah nama yang diklik (perlu mockup).
+- Admin tahap 3 dan 4 (isi panel).
 
 ## Ukuran tampilan HP (26 Des 2026): SELESAI (lab), PERLU DICEK DI HP ASLI (Android, iPhone, HP yang zoom Chrome-nya 80%)
 - Bro Ary: zoom 100% di HP terlalu besar, ingin 100% terasa seperti 80%, khusus HP. Mockup: doc/mockup/2026-12-26/dsm-ukuran-tampilan-hp-v1.html (100/90/85/80, dari layar asli).

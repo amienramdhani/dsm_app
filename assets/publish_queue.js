@@ -112,6 +112,7 @@
   function adm() {
     const box = document.getElementById('pqAdm'); if (!box || !PQ) return;
     const run = PQ.status === 'run', pend = PQ.queue.length, sa = isSA();
+    if (window.dsmIsi && dsmIsi.on()) { dsmIsi.publikasi(box, { PQ, run, pend, sa, e, jam, dur, pct, timing: timingCard }); return; }
     const hist = (PQ.hist || []).map(h => `<div class="pqHi"><i style="background:${h.ok ? '#12866A' : '#B4332E'}"></i><div>${e(h.label)}${h.ok ? '' : ' <b style="color:#B4332E">(gagal, data lama tetap aktif)</b>'}<small>${e(h.by || '')} · ${jam(h.at)}${h.err ? ' · ' + e(h.err) : ''}</small></div><em>${dur(h.ms)}</em></div>`).join('') || '<div class="pqEmpty">Belum ada riwayat.</div>';
     box.innerHTML = `<div class="pqGrid"><div>
       <div class="pqCard"><div class="pqH">STATUS DATA <small>diperbarui otomatis</small></div><div class="pqSt">

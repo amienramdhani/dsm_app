@@ -136,7 +136,7 @@ html body #app #main#main .txcTbl tbody td.txcEff{color:#0B5CAD!important;font-w
 html body #app #main#main .txcTools .txcDt .dmp{width:100%!important;min-width:0!important;display:block!important}html body #app #main#main .txcTools .txcDt .dmpBox{border-radius:8px!important;border-color:#D9E0E8!important;box-shadow:0 1px 3px rgba(15,23,42,.1)!important}
 @media(max-width:760px){html body #app #main#main .txcTools:not([style*="none"]) .txcDt{width:100%!important;order:1}html body #app #main#main .txcTools .ss{order:0}html body #app #main#main .txcTools .ss:has(#txcSize){grid-column:auto!important;order:2}html body #app #main#main .txcTools #txcQ{order:3}html body #app #main#main .txcTools #txcGo{order:4}html body #app #main#main .txcTools:has(#txcGo) .txcDt{grid-column:1/-1}}
 /* HP: bar koreksi di atas menu bawah, tombol AI disembunyikan selama ada pilihan */
-@media(max-width:760px){html body #app #main#main .txcBulk{bottom:86px!important}html body:has(#txcBulk) #dsmAiFab{display:none!important}}
+@media(max-width:760px){html body #app #main#main .txcBulk{bottom:86px!important}}
 /* Koreksi lepas (mockup 2026-12-24/dsm-koreksi-lepas-v1.html) */
 html body #app #main#main .txo{background:#FFFAF0;border:1px solid #F1D9A5;border-left:4px solid #D98A00;border-radius:8px;overflow:hidden}
 html body #app #main#main .txoH{display:flex;align-items:center;gap:10px;padding:7px 10px}

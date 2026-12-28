@@ -72,7 +72,7 @@ function apiDealerStock($token, $period = null, $selection = null, $customer = n
     if (!StockCore::canSee($source, $ids, $customer)) fail_('Dealer di luar cakupan.');
     $db = coverageView_($source, $period, $ids, 'PAIR', $u);
     if (!empty($db['missingST']) || !empty($db['missingSO'])) return ['ready' => false, 'message' => 'Menunggu kelengkapan ST / SO.'];
-    $r = StockCore::calculate($db, $period, $ids, ['query' => $customer]);
+    $r = StockCore::calculate($db, $period, $ids, ['customer' => (string) $customer]);
     if (truthy($r['ready'] ?? false)) $r['rows'] = js_filter($r['rows'], fn($t) => js_or($t['customer'] ?? null, $t['id'] ?? null) === $customer);
     return ['ready' => $r['ready'] ?? null, 'message' => $r['message'] ?? null, 'asof' => $r['asof'] ?? null, 'stCut' => $r['stCut'] ?? null, 'soCut' => $r['soCut'] ?? null, 'rows' => $r['rows'] ?? []];
 }

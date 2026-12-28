@@ -1,9 +1,11 @@
-/* DSM · header halaman desktop (banner biru solid). Hanya memindahkan elemen judul/keterangan/chip yang sudah ada,
-   jadi isi dan fungsi halaman tidak berubah. HP tidak disentuh. */
+/* DSM · header halaman (banner biru solid). 27 Des 2026: dipakai di HP juga, gaya HP di assets/kepala_hp.css.
+   HP: Beranda, Dealer, Admin, DSM AI, dan Klaim punya header sendiri.
+   Hanya memindahkan elemen judul/keterangan/chip yang sudah ada,
+   jadi isi dan fungsi halaman tidak berubah. */
 (function () {
   'use strict';
   var mq = window.matchMedia('(min-width:821px)');
-  var SKIP = { admin: 1, klaim: 1 };
+  var SKIP = { admin: 1, klaim: 1 }, SKIPHP = { beranda: 1, customer: 1, ai: 1 };
   var SUB = {
     beranda: 'Ringkasan pencapaian sesuai hak akses Anda',
     customer: 'Daftar dan status dealer sesuai cakupan Anda',
@@ -14,8 +16,21 @@
     analisa: 'Analisa sell thru, sell out, dan peluang',
     transaksi: 'Rincian transaksi harian dan pola penjualan',
     peringkat: 'Papan peringkat KPI Sales dan ASM',
-    presentasi: 'Ringkasan untuk presentasi'
+    presentasi: 'Ringkasan untuk presentasi',
+    tmorder: 'Catat dan pantau order dealer',
+    tmactivity: 'Follow up dealer oleh tim Telemarketing'
   };
+  /* HP dan desktop: keterangan panel pembuka yang disembunyikan (KOREKSI, TARGET SO) dipindah ke bawah judul */
+  var SUBHP = {
+    koreksi: 'Hanya mengganti Sales penerima transaksi. Data ST mentah, kepemilikan dealer, dan target tidak berubah.',
+    targetso: 'Target SELL OUT per dealer dan brand untuk satu periode'
+  };
+  window.dsmPhSub = Object.assign({}, SUB, SUBHP, {
+    transfer: 'Pindahkan kepemilikan dealer ke Sales lain · sesuai kewenangan Anda',
+    program: 'Program dealer dengan target & periode sendiri · peringkat dealer peserta',
+    informasi: 'Informasi sesuai hak akses · tidak mengikuti periode penjualan',
+    panduan: 'Cara membaca setiap menu · sesuai jabatan Anda'
+  });
   var page = function () { try { return typeof PAGE !== 'undefined' ? PAGE : ''; } catch (e) { return ''; } };
   var $q = function (s, r) { return (r || document).querySelector(s); };
 
@@ -36,10 +51,9 @@
   }
 
   function run() {
-    if (!mq.matches) return;
     var main = document.getElementById('main'); if (!main) return;
     lockChip(main);
-    var pg = page(); if (!pg || SKIP[pg]) return;
+    var pg = page(); if (!pg || SKIP[pg] || (!mq.matches && SKIPHP[pg])) return;
     var t = $q(':scope>.ptitle', main), s = $q(':scope>.psub', main);
     if (!t || !s || t.closest('.phBan')) return;
     var ban = document.createElement('div'); ban.className = 'phBan'; ban.dataset.phPage = pg;
@@ -49,7 +63,7 @@
       var sub = document.createElement('div'); sub.className = 'phS'; sub.textContent = SUB[pg] || '';
       if (sub.textContent) l.appendChild(sub);
       r.appendChild(s); shortDates(s);
-    } else { s.classList.add('phS'); l.appendChild(s); }
+    } else { s.classList.add('phS'); if (SUBHP[pg]) s.textContent = SUBHP[pg]; l.appendChild(s); }
     document.dispatchEvent(new CustomEvent('dsm-pageheader'));
   }
 

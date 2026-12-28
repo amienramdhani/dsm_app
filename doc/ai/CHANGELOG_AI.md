@@ -6,6 +6,46 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 27 Des 2026 · HP: AI di header, PERINGKAT tanpa paragraf, KPI RGM muat satu layar
+- Mockup dsm-hp-robot-peringkat-kpirgm-v2.html (gas Bro Ary). Khusus HP, desktop tidak berubah.
+- `assets/ai_fab.js/.css`: tombol AI tetap di kanan header (di kiri tombol perbarui di Beranda, di kiri chip DEMO saat Mode Demo). Tidak bisa digeser lagi, tidak menutup data.
+- PERINGKAT: paragraf keterangan pindah ke tombol i, tanda 3 TERATAS / 3 TERBAWAH / KPI AKHIR >=90% satu baris kecil. Kartu tidak berubah.
+- KPI RGM: semua kolom muat, POIN KPI tanpa bar dan warnanya mengikuti % CAPAI, TOTAL KPI jadi baris tabel. BOBOT dan POIN KPI tetap terpisah.
+- Uji lab 360, 390, 450 px; SA, RGM, SALES, TM, Mode Demo.
+
+## 27 Des 2026 · Lebih cepat: DOS, popup STOK, Rincian Transaksi HP
+- `stockBalance_` (lib/store.php): rekap mutasi dibaca mengalir, bukan GROUP BY (tabel sementara di disk). `StockCore::calculate`: urutan memakai nomor urut, data dealer dihitung sekali per dealer, filter `customer`. Popup STOK (`apiDealerStock`) hanya membaca mutasi dealer itu.
+- `apiDOS` menerima `ringkas`: daftar dealer x brand dijumlahkan per brand di server (dipakai layar DOS, daftar penuh tetap untuk pemanggil lain).
+- Rincian Transaksi HP: baris dibuat saat tanggal dibuka. Bug lama diperbaiki: data lebih dari 5.000 baris membuat tanggal belakangan tidak tampil; sekarang judul semua tanggal tampil dan isinya diambil saat dibuka.
+- Uji data buatan 3.700 dealer, 250 ribu baris ST, 650 ribu baris SO (lab, tanpa cache): DOS 10,2 -> 2,2 detik, popup STOK 9,3 -> 0,5 detik. 180 jawaban di 5 akun identik dengan versi lama, juga TM di lab kecil. Belum diukur di server.
+- Mockup menunggu persetujuan: doc/mockup/2026-12-27/dsm-hp-robot-peringkat-kpirgm-v1.html.
+
+## 27 Des 2026 · Header desktop seragam + kalender TREN Beranda memakai kalender TRANSAKSI
+- Desktop (`assets/kepala_desktop.css`, baru): KPI & PERINGKAT pilihan SALES/TELEMARKETING jadi tab di panel judul (`tab_panel.js`), chip MTD/LMTD kotak, kepala kartu abu, panel TRANSFER & PANDUAN biru solid, penjelasan KOREKSI/TARGET SO pindah ke subjudul, BUAT KODE Telegram biru. Tabel, kartu angka, dan STATUS DEALER tidak disentuh.
+- HP: kartu di Beranda dikembalikan ke gaya asli (permintaan Bro Ary: jangan diotak-atik).
+- Kalender TREN Beranda dan rincian region/sales memakai `v7TrxCal`; klik tanggal memakai `v8DaySheet` (HP) / `v6DayPopup` (desktop). Region/sales yang sedang dibuka langsung terpilih. Akun yang kalendernya nasional tetapi rincian transaksinya cakupan sendiri (RGM): selisihnya tampil sebagai "DI LUAR CAKUPAN ANDA" tanpa nama sales, dealer, omzet (`v6DayMerge`).
+- Uji lab: SA, RGM, ASM, SALES di 450 dan 1366 px; TM header desktop saja. Belum dicek di data asli.
+
+## 2026-12-27 · HP: header, kepala kartu, kartu angka, FILTER, dan kerangka seragam di semua menu
+- Sesuai mockup dsm-hp-senada-v2.html (gas Bro Ary). Khusus lebar sampai 820px; desktop tidak berubah.
+- page_header.js dan tab_panel.js sekarang jalan di HP: judul + tab masuk panel biru di 19 menu, tab menempel saat digeser. Beranda, Dealer, Admin, DSM AI, Klaim memakai header sendiri. Gaya baru: assets/kepala_hp.css.
+- Kepala kartu abu, kartu angka biru lembut tanpa garis (termasuk BULAN INI di Dealer dan INDIKATOR LAIN di Beranda). Panel STATUS DEALER tidak disentuh (permintaan Bro Ary).
+- FILTER semua halaman: "FILTER N AKTIF". Panel gradasi: KOREKSI dan TARGET SO disembunyikan di HP, keterangannya di bawah judul; TRANSFER dan PANDUAN jadi biru solid. BUAT KODE di Telegram jadi biru.
+- Pindah menu (HP): data belum siap 0,18 detik setelah diketuk, transisi jalan duluan ke judul + tab + kerangka (dsmTr.kerangka di dsm.js, assets/kerangka_hp.js). DOS tetap memakai layar persen. Label tab diingat di perangkat, angka tidak disimpan.
+- Perbaikan: tab popup dealer tidak lagi memudar saat diketuk; label DES di kartu dealer tidak terpotong.
+- Isi data sengaja tidak diubah: tabel KPI RGM, paragraf Peringkat, keterangan DOS.
+- Tes lab: 23 menu, SA/RGM/SALES/TM, 360/390/450 px, server dilambatkan. Belum di HP asli.
+
+## 2026-12-27 · Admin tahap 2: isi panel APPROVAL, DATA HARIAN, DEALER
+- Sesuai mockup dsm-admin-redesign-v4.html (gas Bro Ary). Baru: assets/admin_isi.js/.css (CSS dibuat oleh tools/lab/mkai.py). Kode lama tetap menggambar panel, lalu admin_isi.js menata ulang; tabel Approval, Publikasi, Riwayat Transfer, dan Dealer Tutup digambar di admin_isi.js lewat kait `dsmIsi.on()`. RPC tidak berubah.
+- Approval: tiga jenis pengajuan jadi satu tabel, klik baris membuka rincian, centang + bar bawah untuk massal (kontak dan transfer sekarang juga bisa massal).
+- Beda dari mockup: Kepemilikan tetap punya TRANSAKSI TERAKHIR, Region Dealer tetap punya REGION MASTER dan SARAN, Riwayat Transfer punya JENIS dan ALASAN, DURASI PER TAHAP publikasi dilipat, upload Dealer Tutup langsung diperiksa tanpa tombol PERIKSA FILE.
+- Riwayat Transfer: kolom DARI dan KE diisi mulai transfer setelah versi ini (undoDariKe_). Riwayat lama tampil garis.
+- BUG: SUB REGION di Approval dan Dealer Tutup (termasuk filter dan download) berisi REGION. Sekarang sub region pemegang dealer. Berlaku juga di tampilan lama.
+- BUG: angka approval di menu tidak ikut turun bila diproses dari tab selain SEMUA (tampilan baru).
+- Tes lab: tampilan lama dibandingkan elemen per elemen dengan kode sebelumnya, 1366 dan 488: sama kecuali perbaikan SUB REGION. Tampilan baru di 1366, 488, 390 (Super Admin, Admin), proses dengan server dilambatkan 0,7 detik. Belum: server asli, HP asli, data ribuan baris.
+- Lab: r3.py yang belum masuk repo dibuat ulang; baru isi.py, proses.py, lama.py, dt.py, mkai.py.
+
 ## 2026-12-26 · Ukuran tampilan HP: bawaan setara 80%
 - Sesuai mockup dsm-ukuran-tampilan-hp-v1.html (gas Bro Ary). Baru: assets/ukuran_hp.js di <head> mengatur meta viewport khusus HP (lebar halaman = lebar HP / 0,8). Pilihan KECIL 80 / SEDANG 90 / BESAR 100 di LAINNYA (localStorage dsm-ukuran-hp). Mendatar dibatasi 760 px supaya tidak jadi tampilan desktop. Tablet dan desktop tidak berubah.
 - Popup saran zoom 80% (zoomSuggestOverlay) dihapus. HP yang zoom browsernya sudah kecil tidak dikecilkan lagi (dites dengan simulasi, belum di Chrome HP asli). Menu Klaim dan halaman DOS Internal belum ikut.

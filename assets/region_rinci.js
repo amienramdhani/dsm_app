@@ -73,7 +73,7 @@
   const cb=V6X.calB||'ALL',br=[['ALL','SEMUA']].concat(d.brands.map(b=>[b,b]));
   return `<div class="v6xwrap rr-w"><i class="v6xback" hidden></i>${kotak(atas()+ringkas())}<div class="v6xfsPanel rr-fs" id="v6xsubpanel">${sub()}</div>
   <div class="rk-duo rr-d1">${v6XProjPanel('PROYEKSI SELL THRU',v6XCum(d,k,'ALL',n),'v6xproj-detail')}${sebab()}</div>
-  <div class="rk-duo rr-d2"><div class="rr-tr" id="rr-tren">${kotak(pn('TREN BULANAN SELL THRU',V6X.brand==='ALL'?'Semua brand':'Brand '+E(V6X.brand),v6XHist(d,k,V6X.brand),fs('data-v6projfs','rr-tren')))}</div>${kotak(pn('KALENDER TRANSAKSI','Unit per hari · ketuk tanggal untuk rincian',`<div class="rr-ct">${seg('data-v6xcalb',br,cb)}</div>${v6XCal(d,k,cb,n,k)}`))}</div></div>`;}
+  <div class="rk-duo rr-d2"><div class="rr-tr" id="rr-tren">${kotak(pn('TREN BULANAN SELL THRU',V6X.brand==='ALL'?'Semua brand':'Brand '+E(V6X.brand),v6XHist(d,k,V6X.brand),fs('data-v6projfs','rr-tren')))}</div>${kotak(pn('KALENDER SELL THRU HARIAN','Unit per hari · klik tanggal untuk rincian per brand',`<div class="rr-ct">${seg('data-v6xcalb',br,cb)}</div>${v6XCal(d,k,cb,n,k)}`))}</div></div>`;}
  const ulang=()=>v6XKeep(v6ExecDraw);
  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.rr [data-rrv],.rr [data-rrl],.rr [data-rrm],.rr [data-rri],.rr [data-rrb],.rr [data-rr]');if(!t||!C||!V6X.drill)return;const q=t.dataset;let f='';
   if(q.rrv){S.v=q.rrv;if(S.v==='h'&&['st','da','noo'].includes(V6X.ind))V6X.heatMetric=V6X.ind;f=`[data-rrv="${q.rrv}"]`;}

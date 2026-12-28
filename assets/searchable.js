@@ -41,7 +41,7 @@ function dsmSearchable(sel,placeholder){
    .then(()=>load('assets/owner_history.js?v=20261222a','dsmOwnerHistoryJs'))
    .then(()=>load('assets/telegram_agent.js?v=20261116a','dsmTelegramAgentJs'))
    .then(()=>load('assets/aksi.js?v=20261226c','dsmAksiJs'))
-   .then(()=>load('assets/admin_revision.js?v=20261226c','dsmAdminRevisionJs'))
+   .then(()=>load('assets/admin_revision.js?v=20261227a','dsmAdminRevisionJs'))
    .then(()=>load('assets/admin_portfolio_guard.js?v=20261019a','dsmAdminPortfolioGuardJs'))
    .then(()=>load('assets/tampilan.js?v=20261226a','dsmTampilanJs'))
    .then(()=>load('assets/mobile_hero.js?v=20261226a','dsmMobileHeroJs'))

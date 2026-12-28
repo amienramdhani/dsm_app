@@ -34,7 +34,7 @@ function pasang(K){
  R.innerHTML=`<div class="ab-hd"><div class="ab-h1"><div><b>ADMIN</b><small></small></div><label class="ab-cr">${svg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-5-5')}<input type="search" placeholder="Cari panel, misal: reset pin, target, backup" aria-label="Cari panel Admin"></label></div><div class="ab-tb" role="tablist"></div></div><div class="ab-is"></div>`;
  /* wadah panel: di luar .ab supaya gaya kerangka tidak ikut menimpa isi panel */
  const M=document.createElement('div');M.className='ab-m';M.innerHTML='<nav class="ab-sm ab brg" data-nolabel></nav><div class="ab-pn"><div class="ab-kb ab brg" data-nolabel></div><section class="ab-kt"><div class="ab-ph ab brg" data-nolabel></div><div class="adminFeature dsmDetailHost"></div></section></div>';
- wrap.prepend(R,M);
+ wrap.prepend(R,M);if(window.dsmIsi)window.dsmIsi.pasang(L);
  const $=s=>R.querySelector(s),Q=$('.ab-cr input'),IS=$('.ab-is'),SM=M.querySelector('.ab-sm'),KB=M.querySelector('.ab-kb'),PH=M.querySelector('.ab-ph'),HOST=M.querySelector('.dsmDetailHost');
 
  /* ---- angka yang perlu dikerjakan ---- */

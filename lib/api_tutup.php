@@ -57,7 +57,7 @@ function apiDealerTutupList($token) {
     $pp = []; foreach ($meta['people'] as $p) $pp[(string) $p['nik']] = $p;
     $list = array_map(function ($x) use ($meta, $latest, $pp) {
         $cu = $meta['customers'][$x['id']] ?? []; $sp = $pp[(string) ($cu['nik'] ?? '')] ?? null; $bp = $pp[(string) $x['by']] ?? null;
-        return ['row' => $x['row'], 'id' => $x['id'], 'nama' => js_or($cu['nama'] ?? null, $x['id']), 'sub' => js_or($cu['region'] ?? null, ''), 'kota' => js_or($cu['kota'] ?? null, ''), 'date' => $x['date'], 'alasan' => $x['alasan'], 'status' => $x['status'], 'current' => $latest[$x['id']] === $x['row'],
+        return ['row' => $x['row'], 'id' => $x['id'], 'nama' => js_or($cu['nama'] ?? null, $x['id']), 'sub' => js_str(js_or($sp['portfolio'] ?? null, js_or($sp['region'] ?? null, js_or($cu['region'] ?? null, '')))) /* 27 Des 2026: dulu berisi REGION, bukan SUB REGION */, 'kota' => js_or($cu['kota'] ?? null, ''), 'date' => $x['date'], 'alasan' => $x['alasan'], 'status' => $x['status'], 'current' => $latest[$x['id']] === $x['row'],
             'region' => $sp ? js_upper(js_str(js_or($sp['wilayah'] ?? null, ''))) : '', 'byNama' => $bp ? js_str($bp['nama'] ?? null) : js_str($x['by']), 'byRole' => $bp ? js_str($bp['role'] ?? null) : '',
             'by' => $x['by'], 'byName' => dtName_($meta, $x['by']), 'at' => $x['at'], 'procBy' => $x['procBy'], 'procName' => truthy($x['procBy']) ? dtName_($meta, $x['procBy']) : '', 'procAt' => $x['procAt'], 'note' => $x['note']];
     }, $rows);

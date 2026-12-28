@@ -1,0 +1,7 @@
+exec(open('/tmp/lab/dm2.py').read().split("if __name__")[0])
+x=W('SA',1366,820);g=x.g;g.wait_for_timeout(2500);close(g);tick(x,'brand',2500)
+print(g.evaluate("()=>[...document.querySelectorAll('#main button')].filter(e=>e.offsetParent).slice(0,12).map(e=>e.innerText.trim()+'|'+e.className+'|'+JSON.stringify(e.dataset))"))
+g.evaluate("()=>[...document.querySelectorAll('#main button')].find(e=>e.offsetParent&&e.innerText.trim()==='GROWTH')?.click()");g.wait_for_timeout(4000);g.screenshot(path='n/gr0.png',full_page=True)
+print(g.evaluate("()=>[...document.querySelectorAll('#view select')].map(e=>[e.id,e.name,[...e.options].map(o=>o.value+'='+o.text).join(',').slice(0,150),!!e.offsetParent])"))
+g.evaluate("()=>{const s=[...document.querySelectorAll('#view select')].find(s=>[...s.options].some(o=>o.value==='STSO'));s.value='STSO';s.dispatchEvent(new Event('change',{bubbles:true}))}");g.wait_for_timeout(2500);g.screenshot(path='n/gr1.png',full_page=True)
+print(g.evaluate("()=>[...document.querySelectorAll('#view select')].map(e=>e.offsetParent&&[...e.options].map(o=>o.value+'='+o.text).join(',').slice(0,190)).filter(Boolean)"))

@@ -232,7 +232,7 @@ const kam=G.topics.find(t=>t.id==="kamus");if(kam)kam.tag="DIPERBARUI";
 const put=t=>{const i=G.topics.findIndex(x=>x.id===t.id);if(i>=0)G.topics[i]=t;else{const j=G.topics.findIndex(x=>x.id==="b-region");if(j>=0&&t.group==="beranda")G.topics.splice(j+1,0,t);else G.topics.push(t);}};
 put({id:"b-tab",group:"beranda",title:"Tab di Beranda",roles:"all",tag:"BARU",ik:"🗂️",sub:"Isi tiap tab: Ringkasan, Wilayah, Tren, Tim & KPI, Aksi",
  intro:"Beranda dibagi beberapa tab supaya tidak panjang. Tiap bagian punya tempat tetap. Tab WILAYAH hanya ada untuk ASM, RGM, dan Nasional (tidak untuk Sales).",
- baca:[["RINGKASAN","Angka utama bulan ini, kartu brand, Dealer saya (khusus Sales), dan Ringkasan analisa."],["WILAYAH","Perbandingan region dan sub region. Tidak tampil untuk Sales."],["TREN","Tren bulanan SELL THRU, rata-rata harian Sen–Sab, dan kalender transaksi."],["TIM & KPI","Status KPI (skor dan tiap indikator) dan posisi kamu di tim."],["AKSI","Prioritas tindakan, komitmen mingguan, dan tab DEALER."],["Dealer perlu dikunjungi","Ada di AKSI › DEALER. Sales melihat dealernya sendiri (maksimal 15). ASM melihat 2 dealer per sales."]],
+ baca:[["RINGKASAN","Angka utama bulan ini, kartu brand, Dealer saya (khusus Sales), dan Ringkasan analisa."],["WILAYAH","Perbandingan region dan sub region. Tidak tampil untuk Sales."],["TREN","Tren bulanan SELL THRU, rata-rata harian Sen–Sab, dan kalender SELL THRU harian (sama seperti di TRANSAKSI). Klik tanggal untuk rincian per region, sub region, ASM, atau sales."],["TIM & KPI","Status KPI (skor dan tiap indikator) dan posisi kamu di tim."],["AKSI","Prioritas tindakan, komitmen mingguan, dan tab DEALER."],["Dealer perlu dikunjungi","Ada di AKSI › DEALER. Sales melihat dealernya sendiri (maksimal 15). ASM melihat 2 dealer per sales."]],
  aksi:[["HP","Geser atau tap nama tab di bawah banner. Pilihan tab terakhir diingat."],["Desktop","Klik nama tab. Tab KOMITMEN muncul terpisah di desktop."]],
  kasus:"ASM mau menentukan kunjungan: buka AKSI › DEALER, lihat 2 dealer teratas tiap sales, lalu hubungi lewat tombol WhatsApp atau cek Riwayat order.",
  faq:[["Kenapa tab WILAYAH tidak ada?","Tab itu khusus ASM ke atas. Sales melihat dealer dan brand miliknya di RINGKASAN dan AKSI."],["Status KPI pindah ke mana?","Ke tab TIM & KPI."]]});
@@ -323,7 +323,7 @@ G.topics.push({id:'a-dos-internal',group:'admin',title:'DOS Internal (SCM)',role
 (function(){
 const G=window.DSM_GUIDE;if(!G||G.topics.some(t=>t.id==='a-batal-per-dealer'))return;
 G.topics.push({id:'a-batal-per-dealer',group:'admin',title:'Riwayat Transfer: batalkan per dealer',roles:['ADMIN','SUPER ADMIN'],ik:'↩',sub:'Kembalikan dealer yang salah dipindah tanpa membatalkan perubahan lain',tag:'BARU',
- intro:'Admin › Dealer › Kepemilikan Dealer › RIWAYAT TRANSFER. Tombol BATALKAN PER DEALER mengembalikan dealer milik satu entri ke pemilik sebelumnya, tanpa menyentuh entri lain yang lebih baru. Tombol BATALKAN PERUBAHAN INI yang lama (membatalkan seluruh entri, hanya yang paling baru) tetap ada.',
+ intro:'Admin › Dealer › Kepemilikan Dealer › RIWAYAT TRANSFER. Tombol BATALKAN PER DEALER (di tampilan Admin baru: PER DEALER) mengembalikan dealer milik satu entri ke pemilik sebelumnya, tanpa menyentuh entri lain yang lebih baru. Tombol BATALKAN PERUBAHAN INI (tampilan baru: BATALKAN) yang lama (membatalkan seluruh entri, hanya yang paling baru) tetap ada.',
  langkah:{
   'Mengembalikan dealer yang salah':['Buka Riwayat Transfer, cari entri yang salah (nama sales, jumlah dealer, tanggal efektif), lalu tekan BATALKAN PER DEALER.','Baca pratinjau: tiap dealer menampilkan PEMILIK SEKARANG dan KEMBALI KE.','Hilangkan centang dealer yang tidak ingin dikembalikan. Isi alasan (minimal 5 karakter), lalu tekan BATALKAN DEALER TERPILIH.','Tunggu sampai selesai; data dipublish ulang otomatis.']},
  baca:[
@@ -524,4 +524,12 @@ G.topics.push({id:'m-ukuran-hp',group:'mulai',title:'Ukuran Tampilan di HP',role
  intro:'Di HP, DSM tampil lebih ringkas supaya lebih banyak data terlihat tanpa digeser. Ukurannya bisa diganti sendiri.',
  langkah:{'Mengganti ukuran':['Ketuk LAINNYA di menu bawah, geser ke UKURAN TAMPILAN.','Pilih KECIL, SEDANG, atau BESAR. Tampilan langsung berubah.']},
  baca:[['Berlaku di mana','Hanya di HP dan browser yang dipakai saat itu. Laptop dan tablet tidak berubah.'],['Zoom browser','Tidak perlu lagi mengatur zoom Chrome. Kalau pernah diatur ke 80%, kembalikan ke 100%.']]});
+})();
+
+/* 27 Des 2026: Approval satu tabel (Admin tampilan baru) */
+(function(){const G=window.DSM_GUIDE;if(!G||G.topics.some(t=>t.id==='a-approval-satu'))return;
+G.topics.push({id:'a-approval-satu',group:'admin',title:'Approval: setujui atau tolak banyak sekaligus',roles:['ADMIN','SUPER ADMIN'],ik:'✓',sub:'Dealer tutup, kontak, dan transfer dalam satu tabel',tag:'BARU',
+ intro:'Admin › APPROVAL. Semua pengajuan yang menunggu ada di satu tabel, yang terbaru di atas.',
+ langkah:{'Memeriksa satu pengajuan':['Klik barisnya. Alasan, tanggal, dan data sebelum dan sesudah tampil di bawah baris itu.','Tekan SETUJUI atau TOLAK. Penolakan wajib diberi alasan minimal 5 karakter.'],'Memproses banyak sekaligus':['Centang barisnya, atau centang kotak di judul tabel untuk memilih semua.','Tekan SETUJUI TERPILIH atau TOLAK TERPILIH di bar bawah. Satu alasan berlaku untuk semua yang ditolak.']},
+ baca:[['PERLU DICEK ULANG','Data atau pemegang dealer sudah berubah sejak diajukan. Hanya bisa ditolak, lalu Sales mengajukan ulang.'],['TRANSFER','Begitu disetujui, transfernya langsung dijalankan.'],['Melihat riwayat','Ganti STATUS ke Semua / Riwayat.']]});
 })();

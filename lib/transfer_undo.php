@@ -27,6 +27,23 @@ function undoHash_(array $sheets, array $niks = [], string $period = ''): string
 }
 function undoIndex_(): array { $v = json_decode((string)prop_get_(UNDO_INDEX), true); return is_array($v) ? $v : []; }
 
+/** 27 Des 2026: ringkasan DARI dan KE untuk tabel Riwayat Transfer (pemegang aktif sebelum vs sesudah). Fungsi murni, NIK diganti nama lewat Master_Sales. */
+function undoDariKeNik_(array $before, array $after): array {
+    $own = function (array $grids): array {
+        $o = undoMasterNiks_($grids['Master_Customer'] ?? null); $out = []; foreach ($o as $d => $n) $out[$d . '|'] = $n;
+        foreach (['Dealer_Assignment_History', DBA_SHEET] as $s) foreach (undoGroup_($grids[$s] ?? null) as $d => $rows) foreach ($rows as $r)
+            if (trim($r['BERLAKU_SAMPAI'] ?? '') === '' && trim($r['NIK SALES'] ?? '') !== '') $out[$d . '|' . trim($r['BRAND'] ?? '')] = trim($r['NIK SALES']);
+        return $out;
+    };
+    $a = $own($before); $b = $own($after); $dari = []; $ke = []; $dl = [];
+    foreach ($b as $k => $n) { $old = $a[$k] ?? ($a[explode('|', $k)[0] . '|'] ?? ''); if ($old === $n) continue; if ($old !== '') $dari[$old] = 1; $ke[$n] = 1; $dl[explode('|', $k)[0]] = 1; }
+    return [array_map('strval', array_keys($dari)), array_map('strval', array_keys($ke)), count($dl)];
+}
+function undoDariKe_(array $before, array $after): array {
+    [$d, $k, $n] = undoDariKeNik_($before, $after); $nm = []; foreach (optionalTable_('Master_Sales') as $r) $nm[text_($r['NIK KARYAWAN'] ?? null)] = text_($r['SALES'] ?? null);
+    $f = function (array $x) use ($nm) { $y = array_values(array_unique(array_map(fn($i) => ($nm[$i] ?? '') !== '' ? $nm[$i] : $i, $x))); return implode(', ', array_slice($y, 0, 2)) . (count($y) > 2 ? ' +' . (count($y) - 2) : ''); };
+    return [$f($d), $f($k), $n];
+}
 /** Dipanggil SETELAH commit sukses (di dalam lock). Tidak boleh menggagalkan commit. */
 function undoRegister_(string $type, string $label, array $u, array $beforeGrids, array $opt = []): void {
     try {
@@ -38,8 +55,9 @@ function undoRegister_(string $type, string $label, array $u, array $beforeGrids
             'afterHash' => undoHash_($sheets, $niks, $period), 'published' => (bool)($opt['published'] ?? false), 'periods' => $opt['periods'] ?? [],
             'blocked' => (string)($opt['blocked'] ?? '')];
         prop_set_('TRANSFER_UNDO_' . $id, writeJson_('transfer-undo-' . $id, $entry));
+        $dk = ['', '', 0]; try { $after = []; foreach ($sheets as $s) $after[$s] = readGrid_($s); $dk = undoDariKe_($before, $after); } catch (Throwable $e) {}
         $idx = undoIndex_();
-        array_unshift($idx, ['id' => $id, 'type' => $type, 'label' => $label, 'actor' => $u['nik'], 'actorName' => $u['nama'] ?? $u['nik'], 'at' => now_ms(),
+        array_unshift($idx, ['dari' => $dk[0], 'ke' => $dk[1], 'dealers' => $dk[2], 'id' => $id, 'type' => $type, 'label' => $label, 'actor' => $u['nik'], 'actorName' => $u['nama'] ?? $u['nik'], 'at' => now_ms(),
             'date' => (string)($opt['date'] ?? ''), 'reason' => (string)($opt['reason'] ?? ''), 'undone' => false]);
         foreach (array_slice($idx, UNDO_KEEP) as $old) prop_delete_('TRANSFER_UNDO_' . $old['id']);
         prop_set_(UNDO_INDEX, json_encode(array_slice($idx, 0, UNDO_KEEP), JSON_UNESCAPED_UNICODE));

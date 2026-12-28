@@ -113,6 +113,20 @@ final class StockCore {
         return js_find($rules, fn($r) => $r['region'] === $region) ?? js_find($rules, fn($r) => $r['region'] === 'ALL') ?? ['min' => 7, 'max' => 45];
     }
 
+    /** Urut nama, brand, type (urutan lc() yang sama). Tiap teks unik dibandingkan sekali untuk mendapat nomor urut, lalu baris diurutkan memakai angka. */
+    private static function sortRows(array $rows): array {
+        $rank = [];
+        foreach (['nama', 'brand', 'type'] as $f) {
+            $u = []; foreach ($rows as $r) $u[js_str($r[$f])] = true;
+            $u = array_map('strval', array_keys($u)); usort($u, fn($a, $b) => lc($a, $b)); $n = 0; $m = [];
+            foreach ($u as $i => $v) { if ($i && lc($u[$i - 1], $v) !== 0) $n++; $m[$v] = $n; }
+            $rank[$f] = $m;
+        }
+        $key = []; foreach ($rows as $i => $r) $key[$i] = [$rank['nama'][js_str($r['nama'])], $rank['brand'][js_str($r['brand'])], $rank['type'][js_str($r['type'])]];
+        uksort($rows, function ($a, $b) use ($key) { $x = $key[$a]; $y = $key[$b]; return $x[0] <=> $y[0] ?: $x[1] <=> $y[1] ?: $x[2] <=> $y[2]; });
+        return array_values($rows);
+    }
+
     public static function calculate(array $db, string $period, array $ids, $filter = null): array {
         PortalCore::month($period);
         if (!isset($db['coverage'][$period])) fail_('Periode tidak tersedia.');
@@ -128,14 +142,18 @@ final class StockCore {
         $zeroAssumed = !(($db['historyComplete'] ?? null) !== false && self::complete($db['coverage'], self::BASE, $asof) && self::complete($st['coverage'], self::BASE, $asof)) || !self::complete($st['coverage'], $from, $asof);
         $covered = true;
         $windowReady = strcmp($from, self::BASE) >= 0;
-        $skus = []; $people = $db['meta']['people'];
+        $skus = []; $info = []; $people = $db['meta']['people'];
         // DSM v5: saldo per dealer × SKU dihitung MySQL (tidak memuat seluruh mutasi ke RAM).
-        foreach (stockBalance_($db, $asof, $from) as $t) {
-            if (!self::canSee($db, $ids, $t['customer'])) continue;
-            $k = jkey([$t['customer'], $t['sku']]); $p = $db['meta']['products'][$t['sku']]; $owner = $st['owners'][$t['customer']] ?? null;
-            $person = PortalCore::person($people, $owner); $customer = $db['meta']['customers'][$t['customer']] ?? null;
-            $region = js_or($person['portfolio'] ?? null, js_or($person['region'] ?? null, js_or($customer['region'] ?? null, 'Belum terpetakan')));
-            $big = js_or($person['wilayah'] ?? null, 'Belum terpetakan');
+        $one = is_array($filter) && truthy($filter['customer'] ?? null) ? (string) $filter['customer'] : null; // satu dealer (popup STOK): mutasi dealer lain tidak dibaca
+        foreach (stockBalance_($db, $asof, $from, $one) as $t) {
+            $c = (string) $t['customer'];
+            if (!isset($info[$c])) { // sekali per dealer, bukan per dealer x SKU
+                $owner = $st['owners'][$t['customer']] ?? null; $person = PortalCore::person($people, $owner); $customer = $db['meta']['customers'][$t['customer']] ?? null;
+                $info[$c] = [self::canSee($db, $ids, $t['customer']), $owner, $person, $customer,
+                    js_or($person['portfolio'] ?? null, js_or($person['region'] ?? null, js_or($customer['region'] ?? null, 'Belum terpetakan'))), js_or($person['wilayah'] ?? null, 'Belum terpetakan')];
+            }
+            [$see, $owner, $person, $customer, $region, $big] = $info[$c]; if (!$see) continue;
+            $k = jkey([$t['customer'], $t['sku']]); $p = $db['meta']['products'][$t['sku']];
             if (!isset($skus[$k])) $skus[$k] = ['customer' => $t['customer'], 'nama' => js_or($customer['nama'] ?? null, $t['customer'] . ' (belum di master)'), 'nik' => js_or($owner, ''), 'sales' => js_or($person['nama'] ?? null, 'Belum terpetakan'), 'region' => $region, 'big' => $big, 'brand' => $p['brand'], 'type' => js_or($p['type'] ?? '', js_or($p['nama'] ?? '', $t['sku'])), 'stock' => 0, 'sellout' => 0, 'early' => false];
             if ($t['early']) $skus[$k]['early'] = true;
             $skus[$k]['stock'] += $t['stock'];
@@ -168,7 +186,7 @@ final class StockCore {
         if (truthy($filter['hideHome'] ?? null) && function_exists('brandHidden_')) { $hh = array_flip(brandHidden_()); if ($hh) $rows = array_values(array_filter($rows, fn($r) => !isset($hh[js_upper((string) $r['brand'])]))); }
         $q = isset($filter['query']) && truthy($filter['query']) ? js_lower(js_str($filter['query'])) : null;
         $rows = js_filter($rows, fn($r) => (!truthy($filter['region'] ?? null) || $filter['region'] === 'ALL' || $r['big'] === $filter['region']) && (!truthy($filter['subRegion'] ?? null) || $filter['subRegion'] === 'ALL' || $r['region'] === $filter['subRegion']) && (!truthy($filter['brand'] ?? null) || $filter['brand'] === 'ALL' || $r['brand'] === $filter['brand']) && (!truthy($filter['type'] ?? null) || $filter['type'] === 'ALL' || $r['type'] === $filter['type']) && (!truthy($filter['status'] ?? null) || $filter['status'] === 'ALL' || $r['status'] === $filter['status']) && ($q === null || str_contains(js_lower($r['nama'] . ' ' . $r['customer'] . ' ' . $r['type'] . ' ' . $r['sales']), $q)));
-        $rows = js_sort($rows, fn($a, $b) => lc($a['nama'], $b['nama']) ?: lc($a['brand'], $b['brand']) ?: lc($a['type'], $b['type']));
+        $rows = self::sortRows($rows);
         $total = function (array $items) use ($windowReady, $covered, $soDays) {
             $stock = 0; $sellout = 0; $bad = false; $cust = []; $low = 0; $badN = 0; $okStock = 0; $okSell = 0;
             foreach ($items as $r) { $stock += $r['stock']; $sellout += $r['sellout']; if ($r['status'] === 'PERLU CEK DATA') { $bad = true; $badN++; } else { $okStock += $r['stock']; $okSell += $r['sellout']; } $cust[(string) $r['customer']] = true; if (in_array($r['status'], ['MENIPIS', 'HABIS'], true)) $low++; }
