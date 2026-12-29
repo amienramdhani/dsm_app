@@ -200,11 +200,17 @@ function historyBrandList_($value, array $brands, string $label): array {
     foreach ($l as $b) if (!in_array($b, $brands, true)) fail_($label . ' memuat brand yang tidak dikenal.');
     return $l;
 }
+/** 29 Des 2026: pilihan beberapa REGION / SUB REGION dari popup export. regions: daftar REGION; subPicks: {REGION: [SUB REGION, ...]}. null = tidak dibatasi. */
+function historyRegionPick_(array $filters): array {
+    $regs = []; foreach (is_array($filters['regions'] ?? null) ? $filters['regions'] : [] as $r) { $t = text_($r); if ($t !== '') $regs[$t] = true; }
+    $subs = null; if (is_array($filters['subPicks'] ?? null) && $filters['subPicks']) { $subs = []; foreach ($filters['subPicks'] as $r => $l) { $r = (string) $r; foreach (is_array($l) ? $l : [] as $x) { $t = text_($x); if ($t !== '') { $subs[$r][$t] = true; $regs[$r] = true; } } } if (!$subs) $subs = null; }
+    return ['regions' => $regs ?: null, 'subs' => $subs, 'ok' => fn($region, $sub) => (!$regs || isset($regs[(string) $region])) && ($subs === null || isset($subs[(string) $region][(string) $sub]))];
+}
 function historyIndicatorList_($value): array {
-    $allowed = ['ST', 'SO', 'OMZET']; $l = [];
+    $allowed = ['ST', 'SO', 'OMZET']; $known = [...$allowed, 'MOD']; $l = []; // MOD hanya diminta popup EXPORT DEALER PERFORM
     if (is_array($value) && array_is_list($value)) foreach ($value as $v) { $t = strtoupper(text_($v)); if ($t !== '') $l[] = $t; }
     $l = array_values(array_unique($l));
-    foreach ($l as $v) if (!in_array($v, $allowed, true)) fail_('Indikator histori tidak dikenal.');
+    foreach ($l as $v) if (!in_array($v, $known, true)) fail_('Indikator histori tidak dikenal.');
     return $l ?: $allowed;
 }
 /** Nama RGM di atas sales (naik lewat atasan sampai role RGM). */
@@ -303,6 +309,8 @@ function dealerHistoryData_($token, $selection, $brand, $from, $to, $query, $fil
     $subRegion = js_or(text_($filters['subRegion'] ?? null), 'ALL'); if ($subRegion !== 'ALL' && !in_array($subRegion, $allowedSubRegions, true)) fail_('Sub Region di luar cakupan.');
     $cvr = coverageView_($db, $to, $ids, 'ST', $u)['selectedRegions'] ?? null; $scopeRegions = truthy($cvr) ? $cvr : $allowedRegions;
     $selected = $region === 'ALL' ? array_values(js_filter($scopeRegions, fn($r) => in_array($r, $allowedRegions, true))) : [$region];
+    $pick = historyRegionPick_($filters); if ($pick['regions']) { $selected = array_values(array_filter($selected, fn($r) => isset($pick['regions'][(string) $r]))); if (!$selected) fail_('Region di luar cakupan.'); }
+    $withMod = in_array('MOD', $indicators, true); $modMin = (int) ($filters['modMin'] ?? 2) === 1 ? 1 : 2;
     $q = js_lower(js_slice(text_($query), 0, 100));
     $hasParts = isset($db['parts']) && truthy($db['parts']);
     // Region yang belum punya data ST/SO tidak lagi memblokir seluruh tabel (mode Semua Region): hitung dari region yang sudah ada & catat region yang belum.
@@ -358,17 +366,18 @@ function dealerHistoryData_($token, $selection, $brand, $from, $to, $query, $fil
         $calcMonths[] = ['period' => $p, 'stCut' => $stW['ready'] ? $stW['to'] : null, 'soCut' => $soW['ready'] ? $soW['to'] : null, 'stFrom' => $stW['ready'] ? $stW['from'] : null, 'soFrom' => $soW['ready'] ? $soW['from'] : null, 'stSourceCut' => $stSourceCut, 'soSourceCut' => $soSourceCut, 'previousPeriod' => PortalCore::prev($p)];
     }
     $months = array_slice($calcMonths, 1);
-    $allRows = array_values(js_filter(array_values($E), fn($c) => (!truthy($filters['customer'] ?? null) || $c['id'] === $filters['customer']) && str_contains(js_lower($c['id'] . ' ' . $c['nama']), $q) && ($region === 'ALL' || $c['region'] === $region) && ($subRegion === 'ALL' || $c['subregion'] === $subRegion)));
+    $allRows = array_values(js_filter(array_values($E), fn($c) => (!truthy($filters['customer'] ?? null) || $c['id'] === $filters['customer']) && str_contains(js_lower($c['id'] . ' ' . $c['nama']), $q) && ($region === 'ALL' || $c['region'] === $region) && ($subRegion === 'ALL' || $c['subregion'] === $subRegion) && $pick['ok']($c['region'], $c['subregion'])));
     $allRows = js_sort($allRows, fn($a, $b) => lc($a['nama'], $b['nama']) ?: lc($a['id'], $b['id']));
     foreach ($allRows as &$r) {
         foreach ($calcMonths as $i => $m) {
             if (!$m['stCut']) { $r['stCalc'][$i] = null; $r['omzetCalc'][$i] = null; foreach ($brands as $b) { $r['brandCalc'][$b]['st'][$i] = null; $r['brandCalc'][$b]['omzet'][$i] = null; } }
             if (!$m['soCut']) { $r['soCalc'][$i] = null; foreach ($brands as $b) $r['brandCalc'][$b]['so'][$i] = null; }
         }
+        if ($withMod) foreach ($brands as $b) $r['brandCalc'][$b]['mod'] = array_map(fn($v) => $v === null ? null : ($v >= $modMin ? 1 : 0), $r['brandCalc'][$b]['st']); // MOD: 1 = dealer order minimal N unit di bulan itu
         $r['st'] = array_slice($r['stCalc'], 1); $r['so'] = array_slice($r['soCalc'], 1); $r['omzet'] = array_slice($r['omzetCalc'], 1); $r['brandMetrics'] = []; $r['byBrand'] = [];
         foreach ($brands as $b) {
             $st = array_slice($r['brandCalc'][$b]['st'], 1); $so = array_slice($r['brandCalc'][$b]['so'], 1); $om = array_slice($r['brandCalc'][$b]['omzet'], 1);
-            $r['brandMetrics'][$b] = ['st' => $st, 'so' => $so, 'omzet' => $om, 'totalST' => historySum_($st), 'totalSO' => historySum_($so), 'totalOmzet' => historySum_($om)]; $r['byBrand'][$b] = $st;
+            $r['brandMetrics'][$b] = ['st' => $st, 'so' => $so, 'omzet' => $om, 'totalST' => historySum_($st), 'totalSO' => historySum_($so), 'totalOmzet' => historySum_($om)]; if ($withMod) { $md = array_slice($r['brandCalc'][$b]['mod'], 1); $r['brandMetrics'][$b] += ['mod' => $md, 'totalMOD' => historySum_($md)]; } $r['byBrand'][$b] = $st;
         }
         $r['totalST'] = historySum_($r['st']); $r['totalSO'] = historySum_($r['so']); $r['totalOmzet'] = historySum_($r['omzet']);
     }
@@ -381,14 +390,14 @@ function dealerHistoryData_($token, $selection, $brand, $from, $to, $query, $fil
         return $okOrder && $okNo;
     });
     $HX = historyAttrApply_($rows, $filters, $selectedBrands);
-    return ['db' => $db, 'u' => $u, 'periods' => $periods, 'calcPeriods' => $calcPeriods, 'months' => $months, 'calcMonths' => $calcMonths, 'brands' => $brands, 'brand' => $brand, 'displayBrands' => $displayBrands, 'selectedBrands' => $selectedBrands, 'indicators' => $indicators, 'from' => $from, 'to' => $to, 'basis' => $basis, 'dateMode' => $dateMode, 'region' => $region, 'subRegion' => $subRegion, 'regions' => $allowedRegions, 'subRegions' => $allowedSubRegions,
+    return ['db' => $db, 'u' => $u, 'periods' => $periods, 'calcPeriods' => $calcPeriods, 'months' => $months, 'calcMonths' => $calcMonths, 'brands' => $brands, 'brand' => $brand, 'displayBrands' => $displayBrands, 'selectedBrands' => $selectedBrands, 'indicators' => $indicators, 'modMin' => $withMod ? $modMin : null, 'from' => $from, 'to' => $to, 'basis' => $basis, 'dateMode' => $dateMode, 'region' => $region, 'subRegion' => $subRegion, 'regions' => $allowedRegions, 'subRegions' => $allowedSubRegions,
         'order' => $order, 'noOrder' => $noOrder, 'orderBrands' => $orderBrands, 'noOrderBrands' => $noOrderBrands, 'missingRegions' => ['ST' => array_keys($missingRegions['ST'] ?? []), 'SO' => array_keys($missingRegions['SO'] ?? [])], 'rows' => $HX['rows'], 'promBrand' => $HX['promBrand'], 'gradeOptions' => $HX['gradeOptions'], 'prom' => js_or(text_($filters['prom'] ?? null), 'ALL'), 'grade' => js_or(text_($filters['grade'] ?? null), 'ALL'), 'tutup' => js_or(js_upper(text_($filters['tutup'] ?? null)), 'ALL')];
 }
 function historyAggregateRows_(array $data, array $rows, bool $withGrowth) {
     $growth = fn($c, $p) => ($c === null || $p === null || $p == 0) ? null : ($c - $p) / $p * 100; $out = [];
     foreach ($data['selectedBrands'] as $b) {
-        $calc = ['st' => [], 'so' => [], 'omzet' => []];
-        foreach ($data['calcMonths'] as $i => $m) foreach (['st', 'so', 'omzet'] as $key) {
+        $calc = ['st' => [], 'so' => [], 'omzet' => []]; $keys = ['st', 'so', 'omzet']; if (!empty($data['modMin'])) { $calc['mod'] = []; $keys[] = 'mod'; }
+        foreach ($data['calcMonths'] as $i => $m) foreach ($keys as $key) {
             $ready = $key === 'so' ? $m['soCut'] : $m['stCut'];
             if (!$ready) { $calc[$key][$i] = null; continue; }
             $vals = array_map(fn($r) => $r['brandCalc'][$b][$key][$i], $rows); $anyNull = false; foreach ($vals as $v) if ($v === null) $anyNull = true;
@@ -398,6 +407,7 @@ function historyAggregateRows_(array $data, array $rows, bool $withGrowth) {
         $item = ['st' => array_slice($calc['st'], 1), 'so' => array_slice($calc['so'], 1), 'omzet' => array_slice($calc['omzet'], 1)];
         $item['totalST'] = historySum_($item['st']); $item['totalSO'] = historySum_($item['so']); $item['totalOmzet'] = historySum_($item['omzet']);
         if ($withGrowth) $item['growth'] = ['st' => array_map(fn($v, $i) => $growth($v, $calc['st'][$i]), $item['st'], array_keys($item['st'])), 'so' => array_map(fn($v, $i) => $growth($v, $calc['so'][$i]), $item['so'], array_keys($item['so'])), 'omzet' => array_map(fn($v, $i) => $growth($v, $calc['omzet'][$i]), $item['omzet'], array_keys($item['omzet']))];
+        if (isset($calc['mod'])) { $item['mod'] = array_slice($calc['mod'], 1); $item['totalMOD'] = historySum_($item['mod']); if ($withGrowth) $item['growth']['mod'] = array_map(fn($v, $i) => $growth($v, $calc['mod'][$i]), $item['mod'], array_keys($item['mod'])); }
         $out[$b] = $item;
     }
     return js_obj($out);
@@ -575,11 +585,11 @@ function apiExportDealerHistory($token, $selection = null, $brand = null, $from 
     $addToday = $data['dateMode'] !== 'TODAY';
     $todayData = $addToday ? dealerHistoryData_($token, $selection, $brand, $data['to'], $data['to'], $query, array_merge($filters, ['dateMode' => 'TODAY', 'order' => '', 'noOrder' => '', 'orderBrands' => [], 'noOrderBrands' => []])) : null;
     $todayRows = []; foreach ($todayData['rows'] ?? [] as $r) $todayRows[(string) $r['id']] = $r;
-    $todayByRows = function (array $srcRows) use ($exportBrands, $todayData, $todayRows) {
+    $todayByRows = function (array $srcRows) use ($data, $exportBrands, $todayData, $todayRows) {
         $o = [];
         foreach ($exportBrands as $b) {
             $k = [];
-            foreach (['st', 'so', 'omzet'] as $key) {
+            foreach (!empty($data['modMin']) ? ['st', 'so', 'omzet', 'mod'] : ['st', 'so', 'omzet'] as $key) {
                 $ready = $todayData['months'][0][$key === 'so' ? 'soCut' : 'stCut'] ?? null;
                 if (!$ready) { $k[$key] = null; continue; }
                 $v = 0; foreach ($srcRows as $r) { $x = $todayRows[(string) $r['id']]['brandMetrics'][$b][$key][0] ?? null; $v += $x ?? 0; }
@@ -609,5 +619,5 @@ function apiExportDealerHistory($token, $selection = null, $brand = null, $from 
     $regions = array_values(array_unique($rg)); sort($regions, SORT_STRING); $subRegions = array_values(array_unique($srg)); sort($subRegions, SORT_STRING);
     audit_($u['nik'], 'DEALER_HISTORY_XLSX_EXPORT', $from . '..' . $to . ' ' . count($rows) . ' dealer ' . implode('|', $exportBrands));
     return ['name' => 'History-Dealer-' . $from . '_sd_' . $to . '.xlsx', 'periods' => $data['periods'], 'months' => $data['months'], 'brands' => $exportBrands, 'indicators' => $data['indicators'], 'totals' => ['byBrand' => historyAggregateRows_($aggData, $data['rows'], true), 'todayByBrand' => $addToday ? $todayByRows($data['rows']) : null], 'summary' => $summary,
-        'filters' => ['from' => $data['from'], 'to' => $data['to'], 'dateMode' => $data['dateMode'], 'region' => $data['region'], 'subRegion' => $data['subRegion'], 'displayBrands' => $data['displayBrands'], 'indicators' => $data['indicators'], 'order' => $data['order'], 'noOrder' => $data['noOrder'], 'orderBrands' => $data['orderBrands'], 'noOrderBrands' => $data['noOrderBrands'], 'exportBrands' => $exportBrands, 'summaryLevel' => $summaryLevel, 'scope' => $scope, 'regions' => $regions, 'subRegions' => $subRegions, 'query' => text_($query), 'count' => count($rows), 'prom' => $data['prom'], 'grade' => $data['grade'], 'tutup' => $data['tutup'] ?? 'ALL', 'promBrand' => $data['promBrand']], 'rows' => $rows];
+        'filters' => ['modMin' => $data['modMin'], 'from' => $data['from'], 'to' => $data['to'], 'dateMode' => $data['dateMode'], 'region' => ($pk = historyRegionPick_($filters))['regions'] ? implode(', ', array_keys($pk['regions'])) : $data['region'], 'subRegion' => $pk['subs'] ? implode(', ', array_merge(...array_map('array_keys', array_values($pk['subs'])))) : $data['subRegion'], 'displayBrands' => $data['displayBrands'], 'indicators' => $data['indicators'], 'order' => $data['order'], 'noOrder' => $data['noOrder'], 'orderBrands' => $data['orderBrands'], 'noOrderBrands' => $data['noOrderBrands'], 'exportBrands' => $exportBrands, 'summaryLevel' => $summaryLevel, 'scope' => $scope, 'regions' => $regions, 'subRegions' => $subRegions, 'query' => text_($query), 'count' => count($rows), 'prom' => $data['prom'], 'grade' => $data['grade'], 'tutup' => $data['tutup'] ?? 'ALL', 'promBrand' => $data['promBrand']], 'rows' => $rows];
 }

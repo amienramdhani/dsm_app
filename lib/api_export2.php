@@ -551,7 +551,7 @@ function kpiExportInsentif_(array $db, array $people, string $period, string $bi
             $byName = []; foreach ($row['kpi']['groups'] ?? [] as $g) $byName[js_upper(js_str($g['name'] ?? ''))] = $g;
             $ids = $team ? PortalCore::scope($people, $row['nik']) : [$row['nik']]; $cells = []; $tot = 0.0; $omz = []; $omt = 0.0;
             foreach ($names as $k => $gn) {
-                $n = (float) ($nom[$gn] ?? 0); $g = $byName[$gn] ?? null; $sc = $g && $g['score'] !== null && !truthy($g['na'] ?? null) ? (float) $g['score'] : null;
+                $n = (float) ($ins['orang'][$jab][(string) $row['nik']][$gn] ?? $nom[$gn] ?? 0); /* 29 Des 2026: nominal khusus orang menang atas nominal region */ $g = $byName[$gn] ?? null; $sc = $g && $g['score'] !== null && !truthy($g['na'] ?? null) ? (float) $g['score'] : null;
                 $c = $n > 0 ? insCair_($sk, $n, $sc) : ['pct' => null, 'label' => '', 'rp' => null]; if ($c['rp'] !== null) $tot += $c['rp'];
                 $cells[] = ['nominal' => $n > 0 ? $n : null, 'pct' => $c['pct'], 'label' => $c['label'], 'rp' => $c['rp'], 'pending' => $g ? truthy($g['pending'] ?? null) : false];
                 $o = 0.0; foreach ($ids as $id) $o += (float) ($om[(string) $id][$brands[$k]] ?? 0); $omz[] = $o; $omt += $o;
@@ -594,9 +594,11 @@ function kpiExportNationalRows_(array $source, string $period, string $level, st
 }
 function apiKPIExportData($token, $period = null, $selection = null) {
     $source = snapshot_(); $u = kpiExportGuard_($token, $source); $period = PortalCore::month($period); $selection = is_array($selection) ? $selection : [];
+    /* 29 Des 2026: VALIDASI KPI beberapa sub region: diminta satu per satu supaya tiap permintaan tetap ringan */
+    if (truthy($selection['onlyVal'] ?? null)) { $av = kpiExportAdminValPack_($source, $u, $period, $selection); if (!$av) fail_('Validasi KPI tidak tersedia untuk akun ini.'); return ['admin' => $av]; }
     $groups = kpiExportGroups_($source, $period); $rankGroup = js_or(text_($selection['rankGroup'] ?? null), 'FINAL');
     if ($rankGroup !== 'FINAL' && !in_array($rankGroup, $groups, true)) fail_('Kelompok KPI untuk ranking tidak tersedia pada periode ini.');
-    $ins = null; if (truthy($selection['insentif'] ?? null) && in_array($u['role'], ['ADMIN', 'SUPER ADMIN'], true) && function_exists('insNominal_')) $ins = ['nominal' => insNominal_($period), 'skema' => insSkema_($period)];
+    $ins = null; if (truthy($selection['insentif'] ?? null) && in_array($u['role'], ['ADMIN', 'SUPER ADMIN'], true) && function_exists('insNominal_')) $ins = ['nominal' => insNominal_($period), 'skema' => insSkema_($period), 'orang' => insOrang_($period)];
     $detail = kpiExportDetailRegions_($source, $u); $sheets = array_values(array_filter(array_map(fn($r) => kpiExportRegionSheet_($source, $u, $period, $r, $ins), $detail), fn($x) => $x !== null));
     $ranking = kpiExportRankAllowed_($u); $rankingOnly = kpiExportIsTopTier_($u);
     if (!$rankingOnly && !$sheets) fail_('Tidak ada data KPI dalam hak akses untuk periode ini.');
@@ -877,7 +879,9 @@ function apiTransactionExportRaw($token,$period=null,$selection=null,$kind='BOTH
     $from=PortalCore::iso(js_or($from,$period.'-01'));$to=PortalCore::iso(js_or($to,$defaultCut));
     if($from>$to)fail_('Rentang tanggal tidak valid.');
     $months=txRawMonths_($from,$to);
-    $brand=js_upper(js_or(text_($brand),'ALL'));$customer=text_($customer);$picBig=js_upper(js_or(text_($picBig),'ALL'));
+    $brand=js_upper(js_or(text_($brand),'ALL'));$customer=text_($customer);
+    /* 29 Des 2026: REGION PIC boleh beberapa (daftar); kosong atau ALL = semua */
+    $picList=[];foreach(is_array($picBig)?$picBig:[$picBig] as $x){$t=js_upper(text_($x));if($t!==''&&$t!=='ALL')$picList[$t]=true;}$picBig=$picList?implode(', ',array_keys($picList)):'ALL';
     $ids=allowed_($db,$u,$selection);$idSet=js_set($ids);$prod=txRawProductMap_();$dba=dbaIndex_();
     $lineageReason=in_array($u['role']??'',['ADMIN','SUPER ADMIN'],true);
     $stRows=[];$soRows=[];$stQty=0;$stAmt=0;$soQty=0;$stPeriods=[];$soPeriods=[];
@@ -888,7 +892,7 @@ function apiTransactionExportRaw($token,$period=null,$selection=null,$kind='BOTH
             $stPeriods[]=$m;
             foreach(txEffRaw_($db['meta'],dataRows_((string)$db['raw'][$m]),true) as $t){
                 $date=text_($t['date']??null);if($date<$from||$date>$to||($stCut!==''&&$date>$stCut))continue;$nik=text_($t['nik']??null);if(!in_set($idSet,$nik))continue;$sku=text_($t['sku']??null);$main=txRawMainBrand_($db,$sku);if($brand!=='ALL'&&js_upper($main)!==$brand)continue;$cust=text_($t['customer']??null);if(!txRawQueryMatch_($db,$cust,$customer))continue;
-                $pic=dealerBrandOwner_($db,$cust,$main,$date,$dba);if($picBig!=='ALL'&&js_upper($pic['big'])!==$picBig)continue;$p=txRawPerson_($db,$nik);$mp=$prod[$sku]??[];$q=(float)($t['qty']??0);$amt=(float)($t['amount']??0);$stQty+=$q;$stAmt+=$amt;
+                $pic=dealerBrandOwner_($db,$cust,$main,$date,$dba);if($picList&&!isset($picList[js_upper($pic['big'])]))continue;$p=txRawPerson_($db,$nik);$mp=$prod[$sku]??[];$q=(float)($t['qty']??0);$amt=(float)($t['amount']??0);$stQty+=$q;$stAmt+=$amt;
                 $stRows[]=[$date,text_($t['company']??null),text_($t['doc']??null),text_($t['sj']??null),$cust,txRawDealerName_($db,$cust),txRawDealerParentCode_($db,$cust),txRawDealerParentName_($db,$cust),txRawDealerRegion_($db,$cust),text_($t['region']??null),$nik,text_($p['nama']??null),text_($p['wilayah']??null),$main,txRawSourceBrand_($db,$sku),$sku,text_($mp['NAMA BARANG']??null),text_($mp['KATEGORI PRODUK']??null),text_($mp['TYPE']??null),$q,$amt,text_($t['line']??null),text_($t['ref']??null),$pic['nik'],text_($pic['nama']),text_($pic['big']),text_($pic['region']),text_($pic['source']),text_($t['rawNik']??$nik),text_(txRawPerson_($db,text_($t['rawNik']??$nik))['nama']??null),text_($t['txMarker']??null),$lineageReason?text_($t['txReason']??null):''];
                 if(count($stRows)>150000)fail_('Hasil ST lebih dari 150.000 baris. Persempit tanggal/brand/dealer sebelum download.');
             }
@@ -896,7 +900,7 @@ function apiTransactionExportRaw($token,$period=null,$selection=null,$kind='BOTH
         if($kind!=='ST' && isset($db['so']['raw'][$m])){
             $soPeriods[]=$m;
             foreach(dataRows_((string)$db['so']['raw'][$m]) as $t){
-                $date=text_($t['date']??null);if($date<$from||$date>$to||($soCut!==''&&$date>$soCut))continue;$sku=text_($t['sku']??null);$main=txRawMainBrand_($db,$sku);if($brand!=='ALL'&&js_upper($main)!==$brand)continue;$cust=text_($t['customer']??null);if(!txRawQueryMatch_($db,$cust,$customer))continue;$pic=dealerBrandOwner_($db,$cust,$main,$date,$dba);if($pic['nik']===''||!in_set($idSet,$pic['nik']))continue;if($picBig!=='ALL'&&js_upper($pic['big'])!==$picBig)continue;$mp=$prod[$sku]??[];$q=(float)($t['qty']??0);$soQty+=$q;
+                $date=text_($t['date']??null);if($date<$from||$date>$to||($soCut!==''&&$date>$soCut))continue;$sku=text_($t['sku']??null);$main=txRawMainBrand_($db,$sku);if($brand!=='ALL'&&js_upper($main)!==$brand)continue;$cust=text_($t['customer']??null);if(!txRawQueryMatch_($db,$cust,$customer))continue;$pic=dealerBrandOwner_($db,$cust,$main,$date,$dba);if($pic['nik']===''||!in_set($idSet,$pic['nik']))continue;if($picList&&!isset($picList[js_upper($pic['big'])]))continue;$mp=$prod[$sku]??[];$q=(float)($t['qty']??0);$soQty+=$q;
                 $soRows[]=[$date,$cust,txRawDealerName_($db,$cust),txRawDealerParentCode_($db,$cust),txRawDealerParentName_($db,$cust),txRawDealerRegion_($db,$cust),text_($t['region']??null),$main,txRawSourceBrand_($db,$sku),$sku,text_($mp['NAMA BARANG']??null),text_($mp['KATEGORI PRODUK']??null),text_($mp['TYPE']??null),$q,$pic['nik'],text_($pic['nama']),text_($pic['big']),text_($pic['region']),text_($pic['source'])];
                 if(count($soRows)>150000)fail_('Hasil SO lebih dari 150.000 baris. Persempit tanggal/brand/dealer sebelum download.');
             }

@@ -39,13 +39,20 @@ const HB={b:1,fill:'B4C6E7',bl:'thin',br:'thin',bt:'thin',bb:'thin',h:'center'};
 const CELL={bl:'thin',br:'thin',bt:'thin',bb:'thin'};
 
 /* ---------- Tabel KPI per kelompok wilayah (Sales, ASM, Telemarketing) ---------- */
-function unionCols(list){const groups=[],gi={};list.forEach(p=>(p.kpi.groups||[]).forEach(g=>{let G=gi[g.name];if(!G){G=gi[g.name]={name:g.name,inds:[],map:{}};groups.push(G);}g.indicators.forEach(i=>{if(!G.map[i.label]){G.map[i.label]={label:i.label,weight:num(i.weight),cap:num(i.cap)||120};G.inds.push(G.map[i.label]);}});}));return groups;}
+/* 29 Des 2026: bobot, batas minimal, dan batas maksimal diambil dari kebijakan MASING-MASING orang (dulu ikut orang pertama di blok).
+   Indikator dengan nama sama di satu kelompok dibedakan urutannya supaya tidak saling menimpa. */
+const kunci=list=>{const n={};return list.map(i=>{n[i.label]=(n[i.label]||0)+1;return i.label+(n[i.label]>1?' #'+n[i.label]:'');});};
+const aturan=i=>({w:num(i.weight)/100,cap:(num(i.cap)||120)/100,min:num(i.min)/100});
+const rumusSkor=(t,h,A,w)=>`IF(${A.min>0?`AND(${t}>0,${h}>=${A.min})`:t+'>0'},MIN(${h},${A.cap})*${w??A.w},0)`;
+function unionCols(list){const groups=[],gi={};list.forEach(p=>(p.kpi.groups||[]).forEach(g=>{let G=gi[g.name];if(!G){G=gi[g.name]={name:g.name,extra:!!g.extra,inds:[],map:{}};groups.push(G);}const K=kunci(g.indicators);g.indicators.forEach((i,x)=>{let I=G.map[K[x]];if(!I){I=G.map[K[x]]={label:K[x],all:[]};G.inds.push(I);}I.all.push(aturan(i));});}));
+ groups.forEach(G=>G.inds.forEach(I=>{const sama=k=>I.all.every(a=>a[k]===I.all[0][k]),rata=k=>I.all.reduce((n,a)=>n+a[k],0)/I.all.length;I.beda=!sama('w');I.weight=sama('w')?I.all[0].w:rata('w');I.T={w:I.weight,cap:sama('cap')?I.all[0].cap:Math.max(...I.all.map(a=>a.cap)),min:sama('min')?I.all[0].min:0};}));
+ return groups.sort((a,b)=>a.extra-b.extra);}
 function kpiBlock(sh,r,first,rows,rowVals,label){
  const groups=unionCols(rows),nf=first.length,c0=2;
  if(label){sh.set(r,c0,label,{b:1,sz:12,color:'153D50'});r++;}
  let c=c0+nf;const layout=[];
  groups.forEach((G,gi)=>{const [col,tint]=PAL[gi%4];const start=c,gl=[];
-  G.inds.forEach(I=>{gl.push({I,c});sh.set(r+1,c,`${I.label}  (bobot ${Math.round(I.weight)}%)`,{b:1,color:'FFFFFF',fill:col,h:'centerContinuous',bl:'medium',bt:'thin',bb:'thin',br:'thin'});for(let k=1;k<4;k++)sh.set(r+1,c+k,null,{fill:col,h:'centerContinuous',bt:'thin',bb:'thin',br:'thin'});['TARGET','ACTUAL','% ACHV','SKOR'].forEach((h,k)=>sh.set(r+2,c+k,h,{b:1,color:col,fill:tint,h:'center',bl:k===0?'medium':'thin',br:'thin',bt:'thin',bb:'thin'}));c+=4;});
+  G.inds.forEach(I=>{gl.push({I,c});sh.set(r+1,c,`${I.label}  (${G.extra?'tambahan +':'bobot '}${I.beda?'beda per orang':Math.round(I.weight*1000)/10+'%'})`,{b:1,color:'FFFFFF',fill:col,h:'centerContinuous',bl:'medium',bt:'thin',bb:'thin',br:'thin'});for(let k=1;k<4;k++)sh.set(r+1,c+k,null,{fill:col,h:'centerContinuous',bt:'thin',bb:'thin',br:'thin'});['TARGET','ACTUAL','% ACHV','SKOR'].forEach((h,k)=>sh.set(r+2,c+k,h,{b:1,color:col,fill:tint,h:'center',bl:k===0?'medium':'thin',br:'thin',bt:'thin',bb:'thin'}));c+=4;});
   const tc=c;sh.set(r+2,tc,'TOTAL '+G.name.replace(/^KPI\s*/i,''),{b:1,fill:'FFD966',h:'center',bl:'medium',br:'thin',bt:'thin',bb:'thin',wrap:1});
   sh.set(r,start,G.name,{b:1,color:'FFFFFF',fill:col,h:'centerContinuous',bl:'medium',bt:'thin',bb:'thin',br:'thin'});for(let k=start+1;k<=tc;k++)sh.set(r,k,null,{fill:col,h:'centerContinuous',bt:'thin',bb:'thin',br:'thin'});
   c++;layout.push({G,gl,tc});});
@@ -55,16 +62,16 @@ function kpiBlock(sh,r,first,rows,rowVals,label){
  const writeRow=(rr,vals,person,isTotal)=>{
   rowVals(rr,vals,person,isTotal);
   layout.forEach(L=>{const sk=[],den=[];
-   L.gl.forEach(({I,c:ic})=>{const w=I.weight/100,cap=I.cap/100;let has=true;let ind=null;
-    if(!isTotal){ind=person&&(person.kpi.groups.find(g=>g.name===L.G.name)||{indicators:[]}).indicators.find(i=>i.label===I.label);has=!!ind;}
+   L.gl.forEach(({I,c:ic})=>{let has=true,ind=null,A=I.T;
+    if(!isTotal){const l=(person&&person.kpi.groups.find(g=>g.name===L.G.name)||{indicators:[]}).indicators;ind=l[kunci(l).indexOf(I.label)];has=!!ind;if(ind)A=aturan(ind);}
     if(has){if(!isTotal){sh.set(rr,ic,num(ind.target),CELL);sh.set(rr,ic+1,ind.actual==null?0:num(ind.actual),CELL);}
      sh.set(rr,ic+2,{f:`IFERROR(${ref(rr,ic+1)}/${ref(rr,ic)},0)`},Object.assign({fmt:'0.0%',h:'right'},CELL));
-     sh.set(rr,ic+3,{f:`IF(${ref(rr,ic)}>0,MIN(${ref(rr,ic+2)},${cap})*${w},0)`},Object.assign({fmt:'0.0%',h:'right'},CELL));
-     sk.push(ref(rr,ic+3));den.push(`IF(${ref(rr,ic)}>0,${w},0)`);}
+     sh.set(rr,ic+3,{f:rumusSkor(ref(rr,ic),ref(rr,ic+2),A)},Object.assign({fmt:'0.0%',h:'right'},CELL));
+     sk.push(ref(rr,ic+3));den.push(`IF(${ref(rr,ic)}>0,${A.w},0)`);}
     else for(let k=0;k<4;k++)sh.set(rr,ic+k,null,CELL);
     sh.style(rr,ic,{bl:'medium'});});
-   sh.set(rr,L.tc,sk.length?{f:`IFERROR((${sk.join('+')})/(${den.join('+')}),"")`}:null,Object.assign({fmt:'0.0%',fill:isTotal?'FFE699':'FFF2CC',h:'right',bl:'medium'},{br:'thin',bt:'thin',bb:'thin'}));});
-  sh.set(rr,fc,layout.length?{f:`IFERROR(AVERAGE(${layout.map(L=>ref(rr,L.tc)).join(',')}),0)`}:null,{fmt:'0.0%',b:1,fill:isTotal?'FFE699':'FFF2CC',h:'right',bl:'medium',br:'thin',bt:'thin',bb:'thin'});
+   sh.set(rr,L.tc,sk.length?{f:L.G.extra?sk.join('+'):`IFERROR((${sk.join('+')})/(${den.join('+')}),"")`}:null,Object.assign({fmt:'0.0%',fill:isTotal?'FFE699':'FFF2CC',h:'right',bl:'medium'},{br:'thin',bt:'thin',bb:'thin'}));});
+  sh.set(rr,fc,layout.length?{f:(m=>`IFERROR(AVERAGE(${m.map(L=>ref(rr,L.tc)).join(',')}),0)`)(layout.filter(L=>!L.G.extra))+layout.filter(L=>L.G.extra).map(L=>`+N(${ref(rr,L.tc)})`).join('')}:null,{fmt:'0.0%',b:1,fill:isTotal?'FFE699':'FFF2CC',h:'right',bl:'medium',br:'thin',bt:'thin',bb:'thin'});
  };
  rows.forEach(p=>{
   const reg=p.region;writeRow(rr,null,p,false);
@@ -129,8 +136,8 @@ function rgmSheet(sh,d,sub){
   ['INDIKATOR KPI','BOBOT','TARGET','AKTUAL','% ACHIEV','SKOR'].forEach((h,i)=>sh.set(r+1,2+i,h,Object.assign({},HB,{fill:'EEF4FF',color:'1E5FB8'})));
   r+=2;const gTot=[];skorCells[pi]={};if(!p.kpi.groups.length){sh.set(r,2,'Belum ada kebijakan KPI RGM untuk periode ini.',{color:'6B7C8D'});r++;}
   p.kpi.groups.forEach(g=>{const s0=r,sk=[],den=[];
-   g.indicators.forEach(i=>{const w=num(i.weight)/100,cap=(num(i.cap)||120)/100;sh.set(r,2,i.label,Object.assign({h:'left'},CELL));sh.set(r,3,w,Object.assign({fmt:'0%',h:'right'},CELL));sh.set(r,4,num(i.target),Object.assign({h:'right'},CELL));sh.set(r,5,i.actual==null?0:num(i.actual),Object.assign({h:'right'},CELL));
-    sh.set(r,6,{f:`IFERROR(E${r}/D${r},0)`},Object.assign({fmt:'0.0%',h:'right'},CELL));sh.set(r,7,{f:`IF(D${r}>0,MIN(F${r},${cap})*C${r},0)`},Object.assign({fmt:'0.0%',h:'right'},CELL));
+   g.indicators.forEach(i=>{const A=aturan(i),w=A.w;sh.set(r,2,i.label,Object.assign({h:'left'},CELL));sh.set(r,3,w,Object.assign({fmt:'0%',h:'right'},CELL));sh.set(r,4,num(i.target),Object.assign({h:'right'},CELL));sh.set(r,5,i.actual==null?0:num(i.actual),Object.assign({h:'right'},CELL));
+    sh.set(r,6,{f:`IFERROR(E${r}/D${r},0)`},Object.assign({fmt:'0.0%',h:'right'},CELL));sh.set(r,7,{f:rumusSkor('D'+r,'F'+r,A,'C'+r)},Object.assign({fmt:'0.0%',h:'right'},CELL));
     sk.push('G'+r);den.push(`IF(D${r}>0,C${r},0)`);if(i.brand&&i.brand!=='ALL')(skorCells[pi][i.brand]=skorCells[pi][i.brand]||[]).push('G'+r);r++;});
    sh.set(r,2,'Total '+g.name,Object.assign({},CELL,{b:1,fill:'FFF2CC',h:'left'}));sh.set(r,3,{f:`SUM(C${s0}:C${r-1})`},Object.assign({fmt:'0%',b:1,fill:'FFF2CC',h:'right'},CELL));for(let k=4;k<=6;k++)sh.set(r,k,null,Object.assign({fill:'FFF2CC'},CELL));
    sh.set(r,7,sk.length?{f:`IFERROR((${sk.join('+')})/(${den.join('+')}),"")`}:null,Object.assign({fmt:'0.0%',b:1,fill:'FFF2CC',h:'right'},CELL));gTot.push('G'+r);r++;});
@@ -161,8 +168,9 @@ function notesSheet(sh,d){
  sh.set(2,2,'Catatan aturan KPI',{b:1,sz:16,color:'153D50'});
  [`Periode ${d.period} · data s.d. ${d.cutoff} · LMTD s.d. ${d.prevCut}.`,
   'Kelompok dan indikator KPI mengikuti kebijakan yang berlaku pada periode ini, sehingga kolom bisa berbeda tiap bulan dan tiap wilayah.',
-  'SKOR indikator = MIN(capaian, batas) × bobot. Batas capaian mengikuti setelan KPI di aplikasi (umumnya 120%). Indikator dengan target 0 tidak diwajibkan dan tidak masuk penyebut.',
+  'SKOR indikator = MIN(capaian, batas) × bobot. Batas capaian mengikuti setelan KPI di aplikasi (umumnya 120%). Capaian di bawah BATAS MINIMAL indikator = skor 0. Bobot dan batas memakai setelan masing-masing orang. Indikator dengan target 0 tidak diwajibkan dan tidak masuk penyebut.',
   'TOTAL kelompok = jumlah skor ÷ jumlah bobot indikator yang berlaku. KPI AKHIR = rata-rata total kelompok yang berlaku.',
+  'INDIKATOR TAMBAHAN Telemarketing: skor × bobot dijumlahkan ke KPI AKHIR, di luar bobot 100% utama, sehingga KPI AKHIR bisa di atas batas indikator.',
   'MOD: dealer yang order minimal 2 unit pada brand terkait di periode berjalan (sesuai aturan aplikasi). NOO: dealer yang pertama kali order brand tersebut di periode ini.',
   'DA dengan promotor: ACC minimal jumlah promotor × batas per promotor; tanpa promotor memakai minimum unit indikator.',
   'ASM yang merangkap Sales muncul di sheet Sales (penjualan sendiri, nama merah) dan di sheet ASM (akumulasi tim).',

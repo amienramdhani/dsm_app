@@ -7,6 +7,8 @@
 @keyframes pqR{to{transform:rotate(360deg)}}
 .pqTW{position:relative;display:flex;align-items:center;flex:none}
 .pqTW.hp{margin-left:auto;margin-right:6px}
+/* 29 Des 2026: di Beranda HP tombol perbarui menempel di ujung kanan, jadi tombol publikasi berhenti di kirinya */
+html body.dsmHeroPage #app .topbar .pqTW.hp{margin-right:36px!important}
 .pqTop{display:inline-flex;align-items:center;gap:7px;border:0;background:#10394E;color:#fff;border-radius:9px;padding:6px 6px 6px 10px;font-size:10.5px;font-weight:800;letter-spacing:.3px;cursor:pointer;box-shadow:0 2px 8px rgba(16,57,78,.2);white-space:nowrap;font-family:inherit}
 .pqTop em{font-style:normal;background:#F0A400;color:#fff;border-radius:6px;padding:3px 7px}
 .pqTop.hold em{background:#8A5A00}.pqTop.err{background:#B4332E}.pqTop.err em{background:#fff;color:#B4332E}.pqTop.run{background:#1E5FB8}

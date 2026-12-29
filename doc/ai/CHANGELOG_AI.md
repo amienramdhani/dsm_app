@@ -6,6 +6,38 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 29 Des 2026 · Enam antrean: tambahan & penugasan TM, akses, Excel KPI, insentif orang, filter History
+- INDIKATOR TAMBAHAN (`extra`, `TM_EXTRA`): di luar bobot 100%, poin = skor x bobot ditambah ke skor akhir (`scoreMain`, `scoreExtra`), tidak menahan FINAL. Ikut peringkat, KPI TM, dan Excel.
+- PENUGASAN TM: `tmAssignmentEditor` baru (`tp*` di tm.css). Klien memecah per brand, server tetap. Uji acak 25 susunan: hasil kirim = penugasan asal.
+- Excel KPI LENGKAP (`kpi_export.js`): BATAS MINIMAL ikut rumus, bobot/batas per orang, indikator bernama sama tidak saling menimpa. Dihitung ulang LibreOffice: Sales 19, ASM 6, TM 1, RGM 2 orang, 0 selisih.
+- RIWAYAT AKSES: tabel `dsm_akses_hide`, RPC `apiAksesHide` (Admin/Super Admin). Selain Admin tidak menerima barisnya; hitungan Beranda Admin ikut.
+- INSENTIF: sheet `Insentif_Orang`, `insOrang_`, argumen ke-6 `apiInsentifSave`; dipakai di Export KPI, SALIN, template (kolom NIK, NAMA) dan UPLOAD.
+- FILTER HISTORY DEALER: `.v6hf` ditulis ulang di dsm.css, chip `historyChips` bisa dilepas, kelas `historyFilterCard` dilepas supaya strip "Filter aktif" ganda hilang.
+
+## 29 Des 2026 · Atur KPI Telemarketing + blok dealer Aktivitas Telemarketing
+- Mockup dsm-telemarketing-v3.html (gas Bro Ary). Kartu, tabel tim, dan panel kanan di AKTIVITAS tidak diubah.
+- Indikator TM baru: RETENTION, ACTIVATION, REACTIVATION, RECOVERY (`tmMoveStatus_`, sama dengan `PortalCore::dealerMove`, satu dealer dihitung sekali walau brand ALL). BATAS MINIMAL % (`min`) lewat `PortalCore::kpiScore`; KPI lama tanpa `min` = 0, `cap` lama tetap, indikator baru bawaan 120.
+- RPC baru: `apiTMKpiPreview` (aktual sebelum disimpan), `apiTMKpiStatus` (tanda di daftar nama).
+- UI: `tmKpiPanelDraw`, `tmKpiEditor`, `tmActBlok` di `assets/telemarketing/tm_update.js`, gaya awalan `tk` di `tm.css`. Panel dimuat sendiri tanpa tombol. Saringan aktivitas jalan di browser.
+- Uji lab: 9 metrik (aktual pratinjau = aktual tersimpan, skor layar = skor server), batas minimal, simpan; SA, ASM, TM; 1440, 1900, 1366, 390 px.
+
+## 29 Des 2026 · Tombol AI HP tidak menumpuk saat publikasi data
+- Super Admin di HP: tombol publikasi (persen) menutupi tombol AI, dan di Beranda juga tombol perbarui. `assets/ai_fab.js` menghindari `#pqTopWrap`, `assets/publish_queue.css` memberi jarak. Uji 495, 390, 360 px (proses, antrean, gagal).
+
+## 29 Des 2026 · Popup export seragam, REGION/SUB REGION ceklis, MOD 1/0, transisi desktop dicopot
+- Mockup dsm-popup-export-v1.html (gas Bro Ary) + tambahan: semua pilihan REGION/SUB REGION jadi ceklis. 7 popup (BRAND, KPI, DOS, DAFTAR DEALER, DEALER PERFORM, STATUS DEALER, RAW) memakai `xpSek/xpWil/xpPasang` di `assets/dsm.js` dan gaya `.xpF` di `assets/form_kit.css`.
+- DEALER PERFORM: DATA = SELL THRU, SELL OUT, OMZET, MOD (1/0, `modMin` 2 atau 1 unit). Server: `historyRegionPick_`, indikator MOD hanya untuk export.
+- RAW: REGION PIC boleh beberapa. KPI › VALIDASI KPI: beberapa sub region, diminta satu per satu (`onlyVal`) lalu digabung dalam satu sheet. Dasar ranking bawaan KPI Akhir.
+- PROGRAM ikut `dsmTunggu` (pesan "Menu Program belum termuat" bila satu file lain gagal dimuat).
+- Transisi KARTU BERURUTAN di desktop dicopot (HP tetap). Lab SA 1366 px, waktu sampai halaman tampil: Dealer 1.339 -> 89 ms, Brand 4.603 -> 774 ms.
+- Uji lab: unduh semua jenis sebagai SA, MOD dicocokkan ke ST (11.000 sel, 0 salah), ASM dan RGM, 390 px.
+
+## 29 Des 2026 · Bug export ASM
+- Export Brand/DOS region kosong: `regionLive_` membuang region yang tidak punya SALES aktif. Sekarang ASM/RGM yang ikut jualan dihitung aktif, dan bila seluruh daftar user tersaring habis daftar aslinya dipakai.
+- "dsmExportHub is not defined": file di `assets/searchable.js` dulu dimuat berantai (satu gagal, sisanya hilang). Sekarang paralel tetap berurutan, yang gagal dicoba ulang; EXPORT DATA, KOREKSI, TARGET SO, TELEGRAM menunggu filenya (`dsmTunggu`).
+- Label Export History Dealer: REGION (tadinya SUB REGION dua kali).
+- (Sudah dikoding, lihat atas) pilihan ST/SO/OMZET di Export History Dealer, doc/mockup/2026-12-29/dsm-export-history-pilih-data-v2.html (ditambah MOD 1/0, menunggu pilihan minimal 1 atau 2 unit; untuk ST SO OMZET server sudah menerima `indicators`, tinggal form).
+
 ## 27 Des 2026 · HP: AI di header, PERINGKAT tanpa paragraf, KPI RGM muat satu layar
 - Mockup dsm-hp-robot-peringkat-kpirgm-v2.html (gas Bro Ary). Khusus HP, desktop tidak berubah.
 - `assets/ai_fab.js/.css`: tombol AI tetap di kanan header (di kiri tombol perbarui di Beranda, di kiri chip DEMO saat Mode Demo). Tidak bisa digeser lagi, tidak menutup data.

@@ -1,8 +1,32 @@
 # DSM CURRENT HANDOFF
 
-Last updated: 2026-12-27
+Last updated: 2026-12-29
 
-**PATOKAN AMIEN TERBARU: Update 26 Des 17.00 = 752853f (22 file). Kiriman berikutnya dihitung dari sini.**
+**PATOKAN AMIEN TERBARU: Update 28 Des 08.20 = 8bbe54a. Kiriman berikutnya dihitung dari sini.**
+
+## INSENTIF nominal khusus per orang (29 Des 2026) · SELESAI dikoding
+File: doc/mockup/2026-12-29/dsm-insentif-khusus-orang-v1.html. Daftar TAMBAH ORANG (bisa diketik) tidak boleh terpotong tepi panel. Kosong = ikut nominal region, angka = khusus orang itu, 0 = tidak dapat. Skema tetap per jabatan. Terapkan di hitungan Export KPI (api_export2.php, $nom per orang), SALIN DARI PERIODE LALU, dan template Excel.
+
+## ANTREAN 29 Des 2026: KEENAMNYA SELESAI dikoding (gas 29 Des 16.04), belum dikirim ke Amien. Rincian di CHANGELOG.
+PENUGASAN TM v2 · INDIKATOR TAMBAHAN KPI TM · sembunyikan orang di RIWAYAT AKSES · bug Excel KPI LENGKAP (`assets/kpi_export.js`, `$kpiLite` di api_telemarketing.php): BATAS MINIMAL tidak ikut di rumus, bobot/cap memakai orang pertama per blok.
+
+## FILTER HISTORY DEALER (29 Des 2026) · SELESAI dikoding
+File: doc/mockup/2026-12-29/dsm-history-dealer-filter-v1.html. Desktop, form `#historyFilters` (.v6hf). Penyebab: kotak REGION/SUB REGION (searchable) lebih lebar dari kolomnya, PERIODE turun 2px, tiga gaya kotak. Usulan: semua kontrol satu gaya 32px, FILTER LAIN dan TAMPILKAN DATA di baris atas, chip hanya filter yang aktif (bisa dilepas), RESET/KOLOM/EXPORT di baris bawah. Isi filter dan hitungan tidak berubah; dropdown tetap bisa diketik.
+
+## RIWAYAT AKSES: sembunyikan orang (29 Des 2026) · SELESAI dikoding
+File: doc/mockup/2026-12-29/dsm-riwayat-akses-sembunyikan-v1.html. Ikon mata per baris; yang disembunyikan hilang dari tabel, angka kartu, SALIN GAMBAR, dan Excel. Usul: disimpan di server, hanya Admin/Super Admin yang mengatur, akun tidak dinonaktifkan. Kolom mata tidak ikut di gambar.
+
+## INDIKATOR TAMBAHAN KPI TM + PENUGASAN BEBERAPA BRAND (29 Des 2026) · SELESAI dikoding
+File: doc/mockup/2026-12-29/dsm-telemarketing-tambahan-penugasan-v1.html. Tambahan: bobot di luar 100% utama, poin = skor x bobot, hanya menambah, skor akhir bisa di atas 100. Target kosong pada tambahan tidak menahan status FINAL.
+Penugasan v2 (menggantikan bagian PENUGASAN di v1, v1 dinilai terlalu menyatu): doc/mockup/2026-12-29/dsm-telemarketing-penugasan-v2.html. Region ceklis di kiri, langkah BRAND, SALES, DEALER di kanan; yang tercentang di atas saat dibuka. Saat koding: penugasan lama dengan sales/dealer berbeda per brand di region yang sama tidak boleh digabung diam-diam (tampilkan sebagai kelompok terpisah).
+Penugasan: satu region bisa beberapa brand; klien memecah jadi kelompok per brand (server `apiTMAssignmentSave` tidak berubah). Dealer yang dipegang Sales berbeda per brand harus tetap ikut pemegang brand-nya.
+
+## AKTIVITAS & ATUR KPI TELEMARKETING (29 Des 2026) · SELESAI dikoding sesuai v3, belum dikirim ke Amien
+Lihat CHANGELOG. Setelah deploy: cek AKTUAL indikator status dealer di data asli dan kecepatan pratinjau.
+
+## Popup EXPORT DATA seragam + MOD (29 Des 2026) · SELESAI dikoding, belum dikirim ke Amien
+Lihat CHANGELOG 29 Des. Setelah deploy: cek laptop ASM yang gagal akses (EXPORT DATA, PROGRAM), waktu VALIDASI KPI beberapa sub region di data asli.
+Menunggu jawaban: HEAD TO HEAD (tab baru di PERINGKAT), POIN KPI RGM desktop masih pakai bar.
 
 ## Robot AI, PERINGKAT, KPI RGM di HP (27 Des 2026) · SELESAI dikoding sesuai v2, belum dikirim ke Amien
 File: doc/mockup/2026-12-27/dsm-hp-robot-peringkat-kpirgm-v1.html. Rekomendasi: robot opsi C (di header). BOBOT dan POIN KPI tetap terpisah, kartu Peringkat tetap gaya lama. 

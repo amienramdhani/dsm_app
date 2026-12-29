@@ -9,6 +9,7 @@ function aksesSchema_(): void {
     db_()->exec("CREATE TABLE IF NOT EXISTS dsm_pakai (nik VARCHAR(100) NOT NULL, tgl DATE NOT NULL, menu VARCHAR(40) NOT NULL, tab VARCHAR(60) NOT NULL DEFAULT '', opens INT NOT NULL DEFAULT 0, sec INT NOT NULL DEFAULT 0, aksi INT NOT NULL DEFAULT 0, PRIMARY KEY (nik, tgl, menu, tab)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     db_()->exec("CREATE TABLE IF NOT EXISTS dsm_pakai_log (id BIGINT NOT NULL AUTO_INCREMENT, nik VARCHAR(100) NOT NULL, tgl DATE NOT NULL, ms BIGINT NOT NULL, menu VARCHAR(40) NOT NULL, tab VARCHAR(60) NOT NULL DEFAULT '', sec INT NOT NULL DEFAULT 0, aksi INT NOT NULL DEFAULT 0, PRIMARY KEY (id), KEY k_nt (nik, tgl)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     db_()->exec("CREATE TABLE IF NOT EXISTS dsm_akses (nik VARCHAR(100) NOT NULL, tgl DATE NOT NULL, first_ms BIGINT NOT NULL, last_ms BIGINT NOT NULL, hits INT NOT NULL DEFAULT 1, PRIMARY KEY (nik, tgl)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    db_()->exec("CREATE TABLE IF NOT EXISTS dsm_akses_hide (nik VARCHAR(100) NOT NULL PRIMARY KEY, actor VARCHAR(100) NOT NULL, at DATETIME NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     // 22 Des 2026: diagnosis - perangkat terakhir & kapan data menu terakhir diterima
     foreach (['ua VARCHAR(200) NULL', 'pk_ms BIGINT NULL', 'pk_err VARCHAR(200) NULL'] as $col) { try { db_()->exec('ALTER TABLE dsm_akses ADD COLUMN ' . $col); } catch (Throwable $e) {} }
 }
@@ -77,14 +78,24 @@ function aksesTampil_(array $db): callable {
         return $role !== 'SALES' || isset($held[$nik]);
     };
 }
+/** 29 Des 2026 (mockup dsm-riwayat-akses-sembunyikan-v1): orang yang disembunyikan Admin dari RIWAYAT AKSES (mis. sudah resign, akun belum dinonaktifkan).
+    Hanya tampilan riwayat akses: akun, login, jualan, dan KPI tidak berubah. */
+function aksesHide_(): array { aksesSchema_(); return array_fill_keys(array_map('strval', db_()->query('SELECT nik FROM dsm_akses_hide')->fetchAll(PDO::FETCH_COLUMN)), 1); }
+function apiAksesHide($token, $nik = null, $on = null) {
+    demoAssertWritable_($token); $db = snapshot_(); $u = adminGuard_($token, $db); $nik = text_($nik); $p = person_($db, $nik); if (!$p) fail_('Pengguna tidak ditemukan.'); aksesSchema_();
+    if (truthy($on)) db_()->prepare('INSERT IGNORE INTO dsm_akses_hide (nik,actor,at) VALUES (?,?,?)')->execute([(string) $p['nik'], (string) $u['nik'], jkt_date('Y-m-d H:i:s')]);
+    else db_()->prepare('DELETE FROM dsm_akses_hide WHERE nik=?')->execute([(string) $p['nik']]);
+    audit_((string) $u['nik'], truthy($on) ? 'AKSES_SEMBUNYIKAN' : 'AKSES_TAMPILKAN', (string) $p['nik'] . ' ' . (string) ($p['nama'] ?? ''));
+    return ['hide' => truthy($on)];
+}
 /** Jumlah pengguna aktif yang tidak membuka DSM >= $n hari (untuk Beranda Admin). null = pencatatan belum sepanjang itu. */
 function aksesDiam_(int $n): ?array {
     $today = jkt_date('Y-m-d'); $from = date('Y-m-d', strtotime($today . ' -' . ($n - 1) . ' day'));
     if (strcmp(AKSES_START, $from) > 0) return null;
     aksesSchema_(); $q = db_()->prepare('SELECT DISTINCT nik FROM dsm_akses WHERE tgl >= ?'); $q->execute([$from]); $on = array_flip(array_map('strval', $q->fetchAll(PDO::FETCH_COLUMN)));
-    $c = 0; $db = snapshot_(); $show = aksesTampil_($db);
+    $c = 0; $db = snapshot_(); $show = aksesTampil_($db); $off = aksesHide_();
     foreach ($db['meta']['people'] ?? [] as $p) {
-        if (isset($on[(string) $p['nik']]) || !$show($p)) continue; $c++;
+        if (isset($on[(string) $p['nik']]) || isset($off[(string) $p['nik']]) || !$show($p)) continue; $c++;
     }
     return ['n' => $c, 'hari' => $n];
 }
@@ -102,13 +113,13 @@ function apiAksesRiwayat($token, $days = 14) {
     $ps = db_()->query('SELECT MIN(tgl) FROM dsm_pakai')->fetchColumn();
     $people = $db['meta']['people'] ?? []; $by = []; foreach ($people as $p) $by[(string) $p['nik']] = $p;
     $up = function (string $nik, string $role) use ($by) { $seen = []; $p = $by[$nik] ?? null; while ($p && !isset($seen[$p['nik']])) { $seen[$p['nik']] = 1; if (js_upper((string) ($p['role'] ?? '')) === $role) return $p; $p = $by[(string) ($p['atasan'] ?? '')] ?? null; } return null; };
-    $show = aksesTampil_($db); $rows = [];
+    $show = aksesTampil_($db); $off = aksesHide_(); $rows = [];
     foreach ($people as $p) { $nik = (string) $p['nik']; $role = js_upper((string) ($p['role'] ?? '')); if (!$show($p)) continue;
-        if ($ok !== null && !isset($ok[$nik])) continue;
+        if ($ok !== null && (!isset($ok[$nik]) || isset($off[$nik]))) continue; // selain Admin: yang disembunyikan tidak dikirim sama sekali
         $asm = $up($nik, 'ASM'); $rgm = $up($nik, 'RGM');
-        $rows[] = ['nik' => $nik, 'nama' => (string) ($p['nama'] ?? $nik), 'role' => $role, 'region' => (string) ($p['wilayah'] ?? ''), 'sub' => (string) js_or($p['portfolio'] ?? null, js_or($p['region'] ?? null, '')),
+        $rows[] = (isset($off[$nik]) ? ['hide' => 1] : []) + ['nik' => $nik, 'nama' => (string) ($p['nama'] ?? $nik), 'role' => $role, 'region' => (string) ($p['wilayah'] ?? ''), 'sub' => (string) js_or($p['portfolio'] ?? null, js_or($p['region'] ?? null, '')),
             'asm' => $asm ? (string) $asm['nama'] : '', 'atasan' => (string) (($by[(string) ($p['atasan'] ?? '')]['nama'] ?? '') ?: ''), 'rgm' => $rgm ? (string) $rgm['nama'] : '',
             'd' => array_map(fn($d) => isset($acc[$nik][$d]) ? 1 : 0, $list), 'last' => $last[$nik] ?? null,
             'sec' => array_map(fn($d) => (int) ($pk[$nik]['d'][$d] ?? 0), $list), 'menu' => js_obj($pk[$nik]['m'] ?? []), 'aksi' => js_obj($pk[$nik]['a'] ?? [])]; }
-    return ['days' => $list, 'start' => AKSES_START, 'pakaiStart' => $ps ?: null, 'menus' => PAKAI_MENU, 'scope' => $ok === null ? 'ALL' : 'TEAM', 'me' => (string) $u['nama'], 'rows' => $rows];
+    return ['days' => $list, 'start' => AKSES_START, 'pakaiStart' => $ps ?: null, 'menus' => PAKAI_MENU, 'scope' => $ok === null ? 'ALL' : 'TEAM', 'canHide' => $ok === null && empty(authSession_($token)['s']['demoNik']), 'me' => (string) $u['nama'], 'rows' => $rows];
 }

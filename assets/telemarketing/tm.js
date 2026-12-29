@@ -41,7 +41,8 @@ async function tmRenderPage(v,seq){
 }
 async function tmEnsureBoot(){if(!tmState.boot)tmState.boot=await rpc(tmIsMe()?'apiTMBoot':'apiOrderBoot',TOKEN);return tmState.boot;}
 async function tmActivityPage(v,seq,home){
- v.innerHTML='<p class="v6load">Memuat aktivitas Telemarketing…</p>';const r=await rpc('apiTMActivity',TOKEN,REPORT.period,tmIsMe()?BOOT.user.nik:tmState.person,tmState.filters);if(seq!==SEQUENCE)return;tmState.activity=r;tmState.person=r.nik;
+ v.innerHTML='<p class="v6load">Memuat aktivitas Telemarketing…</p>';const r=await rpc('apiTMActivity',TOKEN,REPORT.period,tmIsMe()?BOOT.user.nik:tmState.person,home?tmState.filters:{});if(seq!==SEQUENCE)return;tmState.activity=r;tmState.person=r.nik;
+ if(!home){v.innerHTML=(!tmIsMe()?`<div class="toolbar"><label>Telemarketing<select class="fi" id="tmPerson">${tmOptions(r.people.map(p=>({value:p.nik,label:p.nama})),r.nik)}</select></label></div>`:'')+'<div class="tkBlok"></div>';tmActBlok(v.querySelector('.tkBlok'),r);return;}
  const labels={ALL:'Semua status FU',NEVER:'Belum pernah FU',STALE:'Lama tidak FU',OVERDUE:'Jadwal lewat',TODAY:'FU hari ini',OK:'Terpantau'};
  const allPairs=tmIsMe()?(await tmEnsureBoot()).pairs:r.dealers;const brands=sortedUnique(allPairs.map(x=>x.brand));
  const regionSource=tmIsMe()?(tmState.boot.dealers.map(d=>({big:d.bigRegion,region:d.subRegion}))):r.dealers;
@@ -140,21 +141,14 @@ function tmPreviewOrder(o){if(!o)return;const snapshot=structuredClone(o),pages=
 async function tmAdminLoad(){tmState.admin=await rpc('apiTMAdmin',TOKEN);return tmState.admin;}
 function tmAdminPanel(v){
  v.insertAdjacentHTML('beforeend',panel('Penugasan Telemarketing',`<div class="toolbar"><button class="chip primary" id="tmAdminLoad">Kelola Penugasan</button></div><div id="tmAdminBox"></div>`,'Admin PIC lintas region, penugasan dealer–brand, batas FU'));
- v.insertAdjacentHTML('beforeend',panel('KPI Telemarketing',`<div class="toolbar"><button class="chip primary" id="tmKpiLoad">Atur KPI Telemarketing</button></div><div id="tmKpiBox"></div>`,'Indikator, target, dan aktual per Telemarketing · terpisah dari KPI Sales'));
+ v.insertAdjacentHTML('beforeend',panel('KPI Telemarketing',`<div id="tmKpiBox"><p class="v6load">Memuat KPI Telemarketing…</p></div>`,'Indikator, target, dan aktual per Telemarketing · terpisah dari KPI Sales'));
  v.insertAdjacentHTML('beforeend',panel('Badan usaha Form Order',`<div class="toolbar"><button class="chip" id="tmBusinessLoad">Muat badan usaha</button><button class="chip primary" id="tmBusinessAdd">+ Tambah badan usaha</button></div><div id="tmBusinessBox"></div>`,'Nama dan logo untuk Form Order / PDF'));
  $('tmAdminLoad').onclick=async()=>{try{const a=await tmAdminLoad();tmAdminDraw(a);}catch(e){$('tmAdminBox').textContent=e.message;}};
- $('tmKpiLoad').onclick=async()=>{try{const a=await tmAdminLoad();tmKpiPanelDraw(a);}catch(e){$('tmKpiBox').textContent=e.message;}};
+ /* 29 Des 2026: langsung dimuat begitu panelnya terlihat (tanpa tombol) */
+ {const bx=$('tmKpiBox');let on=false;const muat=async()=>{if(on||!bx.isConnected)return;on=true;try{tmKpiPanelDraw(await tmAdminLoad());}catch(e){on=false;bx.innerHTML='<p class="info">'+esc(e.message)+' <button type="button" class="chip" id="tmKpiUlang">COBA LAGI</button></p>';$('tmKpiUlang').onclick=muat;}};new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();muat();}}).observe(bx);}
  $('tmBusinessLoad').onclick=()=>tmBusinessLoad();$('tmBusinessAdd').onclick=()=>tmBusinessEditor();
 }
-function tmKpiPanelDraw(a){
- const people=a.people||[];if(!people.length){$('tmKpiBox').innerHTML='<p class="info">Belum ada Telemarketing dalam pengelolaan Anda.</p>';return;}
- const cur=people.find(p=>p.nik===tmState.adminPerson)||people[0];tmState.adminPerson=cur.nik;
- $('tmKpiBox').innerHTML=`<div class="tm-kpi-split"><aside class="tm-kpi-list"><input class="fi" id="tmKpiFind" placeholder="Cari Telemarketing…">${people.map(p=>`<button type="button" class="tm-kpi-person ${p.nik===cur.nik?'on':''}" data-tm-kpiperson="${esc(p.nik)}"><b>${esc(p.nama)}</b><small>${esc(p.nik)} · ${p.pairs.length} penugasan</small></button>`).join('')}</aside><div class="tm-kpi-main"><div class="toolbar"><label>Bulan KPI<input type="month" class="fi" id="tmAdminPeriod" value="${REPORT.period}"></label></div><div id="tmSettingsBox"></div></div></div>`;
- const open=()=>{const p=people.find(x=>x.nik===tmState.adminPerson);tmKpiEditor(p,$('tmAdminPeriod').value,a).catch(fail);};
- $('tmKpiBox').querySelectorAll('[data-tm-kpiperson]').forEach(b=>b.onclick=()=>{tmState.adminPerson=b.dataset.tmKpiperson;tmKpiPanelDraw(a);});
- $('tmKpiFind').oninput=e=>{const q=e.target.value.toLowerCase();$('tmKpiBox').querySelectorAll('[data-tm-kpiperson]').forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)?'':'none');};
- $('tmAdminPeriod').onchange=open;open();
-}
+/* tmKpiPanelDraw: di tm_update.js */
 function tmAdminDraw(a){
  const p=a.people.find(p=>p.nik===tmState.adminPerson)||a.people[0];tmState.adminPerson=p?.nik||'';
  $('tmAdminBox').innerHTML=(!a.people.length?'<p class="info">Belum ada Telemarketing dalam pengelolaan Anda. Super Admin menambahkan akun dengan jabatan TELEMARKETING dan memilih RGM sebagai Atasan Utama, lalu menetapkan Admin PIC.</p>':`<div class="toolbar"><label>Telemarketing<select class="fi" id="tmAdminPerson">${tmOptions(a.people.map(p=>({value:p.nik,label:p.nama+' · '+p.nik})),p.nik)}</select></label><button class="chip" id="tmProfileBtn">Admin PIC & batas FU</button><button class="chip" id="tmAssignmentBtn">Penugasan dealer–brand</button></div><p class="hint">${p.pairs.length} penugasan dealer–brand. Atasan utama: ${esc(p.atasan)}. Admin PIC: ${esc(p.profile.admin_pic||'belum ditetapkan')}.</p>`);

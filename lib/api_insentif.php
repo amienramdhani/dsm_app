@@ -9,6 +9,9 @@ const INS_NOM_SHEET = 'Insentif_Nominal';
 const INS_NOM_HEADS = ['PERIODE', 'JABATAN', 'REGION', 'KELOMPOK', 'NOMINAL', 'UPDATED_BY', 'UPDATED_AT'];
 const INS_SK_SHEET = 'Insentif_Skema';
 const INS_SK_HEADS = ['PERIODE', 'JABATAN', 'URUT', 'MULAI', 'CARA', 'NILAI', 'UPDATED_BY', 'UPDATED_AT'];
+/** 29 Des 2026 (mockup dsm-insentif-khusus-orang-v1): nominal yang beda dari region untuk orang tertentu. Hanya sel yang diisi yang disimpan; 0 = tidak dapat insentif kelompok itu. Skema tetap per jabatan. */
+const INS_OR_SHEET = 'Insentif_Orang';
+const INS_OR_HEADS = ['PERIODE', 'JABATAN', 'NIK', 'KELOMPOK', 'NOMINAL', 'UPDATED_BY', 'UPDATED_AT'];
 const INS_JABATAN = ['SALES', 'ASM'];
 const INS_CARA = ['SKOR', 'PERSEN', 'RUPIAH', 'PENALTY'];
 
@@ -21,6 +24,27 @@ function insNominal_(string $period): array {
         $n = insNum_($r['NOMINAL'] ?? 0); if ($n <= 0) continue;
         $out[js_upper(text_($r['JABATAN'] ?? null))][js_upper(text_($r['REGION'] ?? null))][js_upper(text_($r['KELOMPOK'] ?? null))] = $n;
     }
+    return $out;
+}
+/** Nominal khusus: [JABATAN][NIK][KELOMPOK] => rupiah (0 = tidak dapat) */
+function insOrang_(string $period): array {
+    $out = [];
+    foreach (optionalTable_(INS_OR_SHEET) as $r) {
+        if (text_($r['PERIODE'] ?? null) !== $period || text_($r['NOMINAL'] ?? null) === '') continue;
+        $out[js_upper(text_($r['JABATAN'] ?? null))][text_($r['NIK'] ?? null)][js_upper(text_($r['KELOMPOK'] ?? null))] = max(0.0, insNum_($r['NOMINAL'] ?? 0));
+    }
+    return $out;
+}
+/** Orang yang bisa diberi nominal khusus, per jabatan (nonaktif tidak ikut). */
+function insPeople_(array $db, array $regions): array {
+    $out = ['SALES' => [], 'ASM' => []];
+    foreach ($db['meta']['people'] ?? [] as $p) {
+        $nik = (string) ($p['nik'] ?? ''); $reg = js_upper(text_($p['wilayah'] ?? null)); if ($nik === '' || $nik === '-' || !in_array($reg, $regions, true) || (function_exists('isInactiveSales_') && isInactiveSales_($p))) continue;
+        $x = ['nik' => $nik, 'nama' => (string) ($p['nama'] ?? $nik), 'region' => $reg, 'sub' => (string) js_or($p['portfolio'] ?? null, js_or($p['region'] ?? null, ''))];
+        if (truthy($p['sales'] ?? null) || ($p['role'] ?? '') === 'SALES') $out['SALES'][] = $x;
+        if (($p['role'] ?? '') === 'ASM') $out['ASM'][] = $x;
+    }
+    foreach ($out as &$l) usort($l, fn($a, $b) => strcmp($a['nama'], $b['nama'])); unset($l);
     return $out;
 }
 /** Skema periode: [JABATAN] => [[mulai, cara, nilai], ...] urut skor tertinggi dulu */
@@ -52,7 +76,7 @@ function insRegionsFor_(array $db, array $u): array {
 }
 function insPeriods_(array $db, string $cur): array {
     $ps = function_exists('kpiExportPeriods_') ? kpiExportPeriods_($db) : [];
-    foreach ([optionalTable_(INS_NOM_SHEET), optionalTable_(INS_SK_SHEET)] as $t) foreach ($t as $r) { $p = text_($r['PERIODE'] ?? null); if (preg_match('/^\d{4}-\d{2}$/', $p)) $ps[] = $p; }
+    foreach ([optionalTable_(INS_NOM_SHEET), optionalTable_(INS_SK_SHEET), optionalTable_(INS_OR_SHEET)] as $t) foreach ($t as $r) { $p = text_($r['PERIODE'] ?? null); if (preg_match('/^\d{4}-\d{2}$/', $p)) $ps[] = $p; }
     if ($cur !== '') $ps[] = $cur; $ps = array_values(array_unique($ps)); rsort($ps, SORT_STRING); return $ps;
 }
 
@@ -62,12 +86,14 @@ function apiInsentifGet($token, $period = null) {
     $groups = array_values(array_unique(array_map('js_upper', function_exists('kpiExportGroups_') ? kpiExportGroups_($db, $period) : []))); // nama kelompok disimpan KAPITAL; samakan supaya nominal tersimpan tampil lagi
     foreach ($db['meta']['asmPolicies'] ?? [] as $x) if (($x['period'] ?? null) === $period) { $g = js_upper(text_($x['group'] ?? null)); if ($g !== '' && !in_array($g, $groups, true)) $groups[] = $g; } // 23 Des 2026: kelompok yang hanya ada di set KPI ASM ikut bisa diisi nominalnya
     $nom = insNominal_($period); foreach ($nom as $j => $byR) foreach ($byR as $r => $byG) foreach ($byG as $g => $_) if (!in_array($g, $groups, true)) $groups[] = $g; // kelompok lama yang sudah ada nominal tetap tampil
-    $prev = null; foreach (insPeriods_($db, '') as $p) if (strcmp($p, $period) < 0 && (insNominal_($p) || insSkema_($p))) { $prev = $p; break; }
+    $khusus = insOrang_($period); foreach ($khusus as $byN) foreach ($byN as $byG) foreach ($byG as $g => $_) if (!in_array($g, $groups, true)) $groups[] = $g;
+    $prev = null; foreach (insPeriods_($db, '') as $p) if (strcmp($p, $period) < 0 && (insNominal_($p) || insSkema_($p) || insOrang_($p))) { $prev = $p; break; }
     return ['period' => $period, 'periods' => insPeriods_($db, $period), 'groups' => array_values($groups), 'regions' => RegionCore::regions($db['meta']), 'editable' => insRegionsFor_($db, $u),
-        'nominal' => (object) $nom, 'skema' => (object) insSkema_($period), 'prev' => $prev, 'jabatan' => INS_JABATAN, 'cara' => INS_CARA, 'role' => $u['role']];
+        'nominal' => (object) $nom, 'orang' => js_obj(array_map('js_obj', $khusus)), 'people' => insPeople_($db, array_map('js_upper', RegionCore::regions($db['meta']))), 'skema' => (object) insSkema_($period), 'prev' => $prev, 'jabatan' => INS_JABATAN, 'cara' => INS_CARA, 'role' => $u['role']];
 }
-/** $nominal: [REGION => [KELOMPOK => rupiah]] untuk satu jabatan. $skema: [[mulai,cara,nilai],...]. */
-function apiInsentifSave($token, $period, $jabatan, $nominal, $skema) {
+/** $orang: [NIK => [KELOMPOK => rupiah]] nominal khusus; null = biarkan yang tersimpan.
+ * $nominal: [REGION => [KELOMPOK => rupiah]] untuk satu jabatan. $skema: [[mulai,cara,nilai],...]. */
+function apiInsentifSave($token, $period, $jabatan, $nominal, $skema, $orang = null) {
     $db = snapshot_(); $u = adminGuard_($token, $db); $period = text_($period); $jabatan = js_upper(text_($jabatan));
     if (!preg_match('/^\d{4}-\d{2}$/', $period)) fail_('Periode wajib YYYY-MM.');
     if (!in_array($jabatan, INS_JABATAN, true)) fail_('Jabatan tidak valid.');
@@ -82,7 +108,7 @@ function apiInsentifSave($token, $period, $jabatan, $nominal, $skema) {
     usort($clean, fn($a, $b) => $b[0] <=> $a[0]);
     for ($i = 1; $i < count($clean); $i++) if ($clean[$i][0] == $clean[$i - 1][0]) fail_('Skema: skor mulai ' . $clean[$i][0] . '% dobel.');
     $now = jkt_date('Y-m-d H:i:s'); $by = (string) ($u['nik'] ?? '');
-    return with_lock_named_('dsm_insentif', function () use ($period, $jabatan, $nominal, $clean, $edit, $now, $by, $u) {
+    return with_lock_named_('dsm_insentif', function () use ($db, $period, $jabatan, $nominal, $clean, $edit, $now, $by, $u, $orang) {
         $rows = []; $kept = 0;
         foreach (optionalTable_(INS_NOM_SHEET) as $r) {
             $same = text_($r['PERIODE'] ?? null) === $period && js_upper(text_($r['JABATAN'] ?? null)) === $jabatan;
@@ -98,7 +124,15 @@ function apiInsentifSave($token, $period, $jabatan, $nominal, $skema) {
         foreach (optionalTable_(INS_SK_SHEET) as $r) if (!(text_($r['PERIODE'] ?? null) === $period && js_upper(text_($r['JABATAN'] ?? null)) === $jabatan)) $sk[] = array_map(fn($h) => $r[$h] ?? '', INS_SK_HEADS);
         foreach ($clean as $i => $c) $sk[] = [$period, $jabatan, $i + 1, $c[0], $c[1], $c[2], $by, $now];
         putTable_(INS_SK_SHEET, INS_SK_HEADS, $sk);
-        audit_($by, 'INSENTIF_SAVE', $period . ' ' . $jabatan . ' nominal=' . $kept . ' skema=' . count($clean));
-        return ['saved' => $kept, 'skema' => count($clean)];
+        $nk = 0;
+        if (is_array($orang)) {
+            $boleh = function (string $nik) use ($db, $edit, $u) { $p = person_($db, $nik); return $p ? isset($edit[js_upper(text_($p['wilayah'] ?? null))]) : $u['role'] === 'SUPER ADMIN'; };
+            $rows = []; $isi = [];
+            foreach ($orang as $nik => $byG) { $nik = text_($nik); if ($nik === '' || !person_($db, $nik) || !$boleh($nik)) continue; foreach ((array) $byG as $g => $n) { $g = js_upper(text_($g)); if ($g === '' || text_($n) === '') continue; $v = insNum_($n); if ($v < 0) fail_('Nominal khusus tidak boleh minus.'); $isi[] = [$period, $jabatan, $nik, $g, $v, $by, $now]; $nk++; } }
+            foreach (optionalTable_(INS_OR_SHEET) as $r) { if (text_($r['PERIODE'] ?? null) === $period && js_upper(text_($r['JABATAN'] ?? null)) === $jabatan && $boleh(text_($r['NIK'] ?? null))) continue; $rows[] = array_map(fn($h) => $r[$h] ?? '', INS_OR_HEADS); }
+            if ($isi || $rows || sheet_exists_(INS_OR_SHEET)) putTable_(INS_OR_SHEET, INS_OR_HEADS, array_merge($rows, $isi));
+        }
+        audit_($by, 'INSENTIF_SAVE', $period . ' ' . $jabatan . ' nominal=' . $kept . ' khusus=' . $nk . ' skema=' . count($clean));
+        return ['saved' => $kept, 'orang' => $nk, 'skema' => count($clean)];
     });
 }

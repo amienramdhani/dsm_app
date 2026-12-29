@@ -2,6 +2,7 @@
 #dsmAiFab{position:fixed;right:12px;top:7px;z-index:55;height:32px;border:0;border-radius:7px;background:#0B5CAD;color:#fff;display:flex;align-items:center;gap:5px;padding:0 9px 0 5px;margin:0;font:700 10.5px/1 Inter,"Segoe UI",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;view-transition-name:dsm-ai}
 #dsmAiFab[hidden]{display:none}
 #dsmAiFab svg{width:24px;height:24px;display:block}
+#dsmAiFab.kecil{padding:0 4px}#dsmAiFab.kecil span{display:none}
 #dsmAiFab:active{background:#084A8C}
 #dsmAiFab:focus-visible{outline:2px solid #FFC22E;outline-offset:2px}
 html:is(.trNext,.trPrev)::view-transition-group(dsm-ai){z-index:6}
