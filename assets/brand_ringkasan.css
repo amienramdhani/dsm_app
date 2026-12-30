@@ -148,3 +148,18 @@ html body:not(#_#_#_#_) .bk-dua .v6projFs:not(:fullscreen) .v6projAxis{font-size
 html body:not(#_#_#_#_) .bk-dua .v6projFs:not(:fullscreen) .v6projAnn{font-size:13px!important}
 html body:not(#_#_#_#_) .bk-dua .v6projFs:not(:fullscreen) .v6projSub{font-size:11px!important}
 }
+/* 30 Des 2026: batang bertumpuk, fokus satu type, arsir bulan kosong (mockup dsm-brand-tren-10type-v2, dsm-brand-tren-arsir-v1) */
+html body:not(#_#_#_#_) .bk-gr [data-bkk],html body:not(#_#_#_#_) .bk-t tr[data-bkk]{cursor:pointer!important}
+html body:not(#_#_#_#_) .bk-lg button{appearance:none!important;display:inline-flex!important;align-items:center!important;margin:0!important;min-height:0!important;height:22px!important;padding:0 5px!important;border:0!important;border-radius:4px!important;background:none!important;box-shadow:none!important;font-size:10.5px!important;font-weight:400!important;color:#14263B!important;cursor:pointer!important}
+html body:not(#_#_#_#_) .bk-lg button i{width:10px!important;height:10px!important;border-radius:3px!important;flex:none!important;vertical-align:0!important}
+html body:not(#_#_#_#_) .bk-lg button:hover{background:#F1F6FC!important}
+html body:not(#_#_#_#_) .bk-lg button.on{background:#E3EFFC!important;font-weight:600!important}
+html body:not(#_#_#_#_) .bk-rk{min-height:38px!important;line-height:1.5!important}
+html body:not(#_#_#_#_) .bk-kb{appearance:none!important;display:inline-block!important;height:22px!important;min-height:0!important;margin:0 0 0 6px!important;padding:0 8px!important;border:1px solid #C9D3DE!important;border-radius:6px!important;background:#fff!important;box-shadow:none!important;font-size:10px!important;font-weight:700!important;color:#14263B!important;cursor:pointer!important}
+html body:not(#_#_#_#_) .bk-br{background:#E2EDFB!important;color:#0B5CAD!important;font-weight:700!important;font-size:10px!important}
+html body:not(#_#_#_#_) .bk-rk .bk-br{padding:2px 5px!important;border-radius:4px!important}
+html body:not(#_#_#_#_) .bk-t tbody tr.on td,html body:not(#_#_#_#_) .bk-t tbody tr.on:hover td{background:#E3EFFC!important}
+html body:not(#_#_#_#_) .bk-t tbody tr td.bl,html body:not(#_#_#_#_) .bk-t tbody tr:hover td.bl,html body:not(#_#_#_#_) .bk-t tbody tr.on td.bl,html body:not(#_#_#_#_) .bk-nt i.bl{background:repeating-linear-gradient(135deg,#E3E9F0 0 1.5px,#F8FAFC 1.5px 7px)!important}
+html body:not(#_#_#_#_) .bk-t tbody tr td.st,html body:not(#_#_#_#_) .bk-t tbody tr:hover td.st,html body:not(#_#_#_#_) .bk-t tbody tr.on td.st,html body:not(#_#_#_#_) .bk-nt i.st{background:repeating-linear-gradient(135deg,#F3C6C2 0 1.5px,#FEF5F4 1.5px 7px)!important;color:#A3312B!important;font-weight:600!important}
+html body:not(#_#_#_#_) .bk-nt{display:flex!important;flex-wrap:wrap!important;gap:4px 16px!important}
+html body:not(#_#_#_#_) .bk-nt i{display:inline-block!important;width:26px!important;height:14px!important;border:1px solid #DDE5ED!important;border-radius:3px!important;margin-right:6px!important;vertical-align:-3px!important}

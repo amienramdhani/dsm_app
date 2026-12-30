@@ -6,6 +6,11 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 30 Des 2026 · Brand TREN: batang bertumpuk, fokus satu type, arsir bulan kosong
+- Mockup dsm-brand-tren-10type-v2 dan dsm-brand-tren-arsir-v1 (gas 30 Des 13.28). `assets/brand_ringkasan.js/.css`: LIHAT PER BRAND/TYPE/VARIAN = batang bertumpuk (10 warna + LAINNYA) menggantikan garis; warna sama di batang, pie, daftar, tabel. Klik satu type di mana saja (termasuk pie di mode TOTAL) = batang type itu dengan skala sendiri, garis tren, angka, GROWTH per bulan, tombol SEMUA TYPE. Pilihan garis maksimal 6 dihapus.
+- Tabel: arsir abu = belum ada penjualan dalam 12 bulan yang ditarik; arsir merah + 0 = sebelumnya ada (bulan berjalan hanya bila tanggal yang sama bulan lalu ada penjualan, atau bulan lalu sudah 0); BARU di GROWTH.
+- Uji lab dengan 14 type buatan dan data lab: 1366, 1905, 390; SA, ASM, Sales; tidak loncat, tanpa galat. Belum dicek di data server.
+
 ## 30 Des 2026 · Brand RINGKASAN: kartu di panel SELL THRU, proyeksi lebih tinggi, KONTRIBUSI pie 3D
 - Mockup dsm-brand-ringkasan-v3 (gas 30 Des 11.23). MOD, NOO, SELL OUT, OMZET masuk panel SELL THRU; OMZET AKSESORI satu baris. PROYEKSI digambar setinggi panel di sebelahnya (`v6CumPanel(r, uk)`, uk = ukuran; Beranda tidak berubah), label aktual dan proyeksi tidak bertumpuk. TREN 2/3 + KONTRIBUSI 1/3 (pie 3D SVG + daftar: 10 warna, sisanya abu-abu; ikut NILAI, LIHAT PER, saringan, bulan). HP: pie di atas daftar.
 - Uji lab: 1905, 1366, 390; SA, ASM, Sales; tinggi sejajar, tidak loncat, porsi berjumlah 100%, layar penuh. Belum dicek di data server.
