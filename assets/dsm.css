@@ -3592,9 +3592,9 @@ html body :is(#app,.modal) :is(#main,#view,#mbody) table.rgT.v7rgNt thead th{ver
 #v6kBox .v6kDemoTotals>label{font-size:12px;color:#617287;display:flex;flex-direction:column;gap:5px}
 #v6kBox .v6kDemoTotals .v6kdComplete{flex-direction:row;align-items:center;grid-column:1/-1}
 #v6kBox #v6kdStatus{grid-column:1/-1}
-#view #v6tBox .v6tTable th{background:#f8fafd!important;color:#617287!important;border-bottom:1px solid #d7e4f1}
-#view #v6tBox .v6tTable th.v6tIddle,#view #v6tBox .v6tTable td.v6tIddle{background:#f0f6fe!important}
-#v6tBox .v6tIn{border:1px solid #d7e4f1;background:#fff;min-height:38px;font-size:14px;padding:8px;border-radius:7px}
+#view :is(#v6tBox,#ttBox) .v6tTable th{background:#f8fafd!important;color:#617287!important;border-bottom:1px solid #d7e4f1}
+#view :is(#v6tBox,#ttBox) .v6tTable th.v6tIddle,#view :is(#v6tBox,#ttBox) .v6tTable td.v6tIddle{background:#f0f6fe!important}
+:is(#v6tBox,#ttBox) .v6tIn{border:1px solid #d7e4f1;background:#fff;min-height:38px;font-size:14px;padding:8px;border-radius:7px}
 @media(max-width:650px){#v6kBox .v6kScope select{width:100%;flex-basis:100%;min-width:0}#v6kBox .v6kEditorHead>p{padding-right:0}#v6kBox .v6kDemo{margin:14px}#v6kBox .v6kDemoTotals{grid-template-columns:1fr 1fr}#v6kBox .v6kDemoTotals>div:nth-child(3){grid-column:1/-1}#v6kBox .v6kSaveArea label{min-width:0;width:100%;flex-basis:100%}#v6kBox #v6kSave{width:100%}#v6kBox .v6kEditorHead h4{padding-right:0}#v6kBox .v6kEditorHead>.v6kTag{position:static;margin-top:8px}}
 /* KPI settings: keep the region tree on the left; scroll only the editor table. */
 #v6kBox.v6kWrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;align-items:start;max-width:100%;min-width:0}
@@ -3605,7 +3605,7 @@ html body :is(#app,.modal) :is(#main,#view,#mbody) table.rgT.v7rgNt thead th{ver
 #v6kBox .v6kEditorScroll>.v6kRgmTable{min-width:1250px!important}
 @media(max-width:900px){#v6kBox.v6kWrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){#v6kBox .v6kEditorScroll{max-height:62dvh;scrollbar-width:auto}#v6kBox .v6kEditorScroll>.v6kTable{min-width:1000px!important}}
-@media(pointer:coarse){#v6kBox .v6kTable .fi,#v6kBox .v6kDemoTable input,#v6tBox .v6tIn{font-size:16px;min-height:44px}#v6kBox .v6kScope select{font-size:16px;min-height:44px}}
+@media(pointer:coarse){#v6kBox .v6kTable .fi,#v6kBox .v6kDemoTable input,:is(#v6tBox,#ttBox) .v6tIn{font-size:16px;min-height:44px}#v6kBox .v6kScope select{font-size:16px;min-height:44px}}
 
 .customerFilterCard{position:relative;z-index:40}.customerStatusMulti[open]{z-index:60}.customerStatusMulti .historyBrandChoices{z-index:60;min-width:300px;width:max-content;grid-template-columns:repeat(2,minmax(130px,1fr))}.customerStatusMulti .historyBrandChoices label{display:flex!important;flex-direction:row!important;align-items:center;gap:7px;font-size:12px!important;font-weight:500!important;text-transform:none!important;letter-spacing:0!important;white-space:nowrap;margin:0}.customerStatusMulti .historyBrandChoices input{width:auto;height:auto;margin:0}
 .bs-BULAN{background:#eef2f7;color:#62798b}.bs-b-BULAN{border-color:#9fb0c0}

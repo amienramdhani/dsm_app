@@ -74,6 +74,7 @@ document.addEventListener('submit',function(event){event.preventDefault();},true
 <script src="assets/telemarketing/tm.js?v=<?=@filemtime(__DIR__.'/assets/telemarketing/tm.js')?>"></script>
 <script src="assets/telemarketing/pdf.js?v=<?=@filemtime(__DIR__.'/assets/telemarketing/pdf.js')?>"></script>
 <script src="assets/telemarketing/tm_update.js?v=<?=@filemtime(__DIR__.'/assets/telemarketing/tm_update.js')?>"></script>
+<script src="assets/telemarketing/tm_target.js?v=<?=@filemtime(__DIR__.'/assets/telemarketing/tm_target.js')?>"></script>
 <script src="assets/kpikhusus.js?v=<?=@filemtime(__DIR__.'/assets/kpikhusus.js')?>"></script>
 <script src="assets/notif.js?v=<?=@filemtime(__DIR__.'/assets/notif.js')?>"></script>
 <link rel="stylesheet" href="assets/presentasi.css?v=<?=@filemtime(__DIR__.'/assets/presentasi.css')?>">

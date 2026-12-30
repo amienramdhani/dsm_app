@@ -550,17 +550,34 @@ function kpiValidationCompute_($source,$u,$actor,$period,$groupIndex,$indicatorI
     return $result;
 }
 
-/** Salin kebijakan KPI Telemarketing ke Telemarketing lain pada periode yang sama. */
-function apiTMKpiCopy($token,$fromNik,$period,$targets=null,$mode=null,$withTarget=null,$reason=null) {
+/** Kunci indikator yang sama antar orang/bulan (id bisa berbeda). Aturan hitung berbeda = indikator berbeda. */
+function tmIndKey_(array $i): string {
+    $t=array_values((array)($i['types']??[]));sort($t,SORT_STRING);$rq=array_map(function($r){$x=array_values((array)($r['types']??[]));sort($x,SORT_STRING);return [$r['brand']??'',$x,(float)($r['minQty']??1)];},(array)($i['requirements']??[]));
+    $unit=in_array($i['metric'],['DA','NOO'],true);
+    return implode('|',[empty($i['extra'])?'U':'T',$i['metric'],js_upper((string)$i['brand']),js_upper((string)$i['label']),$unit?(string)(float)($i['minQty']??1):'',$i['metric']==='DA'?($i['variant']??'BASIC'):'',$t||$rq?substr(md5(tmJson_([$t,$rq])),0,8):'']);
+}
+/** Baris KPI tujuan setelah disalin: utama dari sumber + tambahan milik tujuan (+ tambahan sumber bila diminta). */
+function tmCopyRows_(array $src, array $cur, bool $withTarget, bool $withExtra): array {
+    $have=[];foreach($cur as $c)$have[tmIndKey_($c)]??=$c;$out=[];$baru=[];
+    foreach($src as $r){if(!empty($r['extra'])&&!$withExtra)continue;$k=tmIndKey_($r);$baru[$k]=1;$old=$have[$k]??null;if(!$withTarget)$r['target']=$old['target']??null;if(($r['source']??'AUTO')==='MANUAL')$r['actual']=$old&&($old['source']??'')==='MANUAL'?$old['actual']:null;$out[]=$r;}
+    foreach($cur as $c)if(!empty($c['extra'])&&!isset($baru[tmIndKey_($c)]))$out[]=$c;
+    $ids=[];foreach($out as &$r){if(isset($ids[$r['id']]))$r['id']=uuid_();$ids[$r['id']]=1;}unset($r);
+    return $out;
+}
+
+/** Salin kebijakan KPI Telemarketing ke Telemarketing lain pada periode yang sama.
+ *  30 Des 2026: bawaan hanya indikator utama; indikator tambahan milik tujuan tidak pernah dihapus ($withExtra = salin tambahan sumber juga).
+ *  Target tujuan untuk indikator yang sama tetap dipakai, kecuali target ikut disalin. */
+function apiTMKpiCopy($token,$fromNik,$period,$targets=null,$mode=null,$withTarget=null,$reason=null,$withExtra=null) {
     $u=tmGuardManage_($token,$fromNik);PortalCore::month($period);assertPeriodOpen_($period);$reason=text_($reason);if(strlen($reason)<5)fail_('Isi alasan minimal 5 karakter.');
     $targets=array_values(array_unique(array_filter(array_map('text_',(array)$targets))));if(!$targets||count($targets)>100)fail_('Pilih 1–100 Telemarketing tujuan.');
     $mode=$mode==='OVERWRITE'?'OVERWRITE':'SKIP';
-    return with_lock_named_('dsm_tm', function()use($u,$fromNik,$period,$targets,$mode,$withTarget,$reason){
+    return with_lock_named_('dsm_tm', function()use($u,$fromNik,$period,$targets,$mode,$withTarget,$reason,$withExtra){
         $src=tmConfig_($fromNik,$period);if(!$src['indicators'])fail_('KPI sumber masih kosong.');$done=[];$skipped=[];
         foreach($targets as $nik){
             if($nik===$fromNik)continue;tmTarget_(snapshot_(),$nik);if(!tmCanManage_($u,$nik)){$skipped[]=['nik'=>$nik,'why'=>'Di luar kewenangan'];continue;}
             $cur=tmConfig_($nik,$period);if($cur['indicators']&&$mode==='SKIP'){$skipped[]=['nik'=>$nik,'why'=>'Sudah punya KPI'];continue;}
-            $rows=array_map(function($r)use($withTarget){if(empty($withTarget))$r['target']=null;if(($r['source']??'AUTO')==='MANUAL')$r['actual']=null;return $r;},$src['indicators']);
+            $rows=tmCopyRows_($src['indicators'],$cur['indicators'],!empty($withTarget),!empty($withExtra));
             tmExec_('INSERT INTO _tm_kpi (nik,period,data,revision,actor,updated_at) VALUES (?,?,?,1,?,?) ON DUPLICATE KEY UPDATE data=VALUES(data),revision=revision+1,actor=VALUES(actor),updated_at=VALUES(updated_at)',[$nik,$period,tmJson_($rows),$u['nik'],iso_now()]);
             audit_($u['nik'],'TM_KPI_COPY',$fromNik.' -> '.$nik.' '.$period.' '.$reason);$done[]=$nik;
         }

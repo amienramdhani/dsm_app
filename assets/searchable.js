@@ -53,7 +53,7 @@ function dsmSearchable(sel,placeholder){
   ['assets/summary_split.js?v=20261019a','dsmSummarySplitJs'],
   ['assets/cell_inline.js?v=20261019c','dsmCellInlineJs'],
   ['assets/kpikhusus_period.js?v=20261017i','dsmKpiKhususPeriodJs'],
-  ['assets/export_hub.js?v=20261226a','dsmExportHubJs'],
+  ['assets/export_hub.js?v=20261230b','dsmExportHubJs'],
   ['assets/program.js?v=20261224b','dsmProgramJs']
  ].forEach(x=>load(x[0],x[1]));
 })();

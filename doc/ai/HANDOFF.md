@@ -2,9 +2,13 @@
 
 Last updated: 2026-12-30
 
-**PATOKAN AMIEN TERBARU: Update 30 Des 13.10 = b4e9389 (4 file). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 30 Des 11.00 = 83a81c8. Menunggu cek user: daftar KONTRIBUSI per varian, panel SELL THRU dan PROYEKSI sejajar, pie di HP, nama varian asli di Brand LIHAT PER VARIAN, kecepatan tren per type saat pertama dibuka, HP diputar di menu Brand, peta goyang dan garis label 11 region, TOTAL tabel lengkap per brand = Beranda, label MTD Apr 26 hilang, rincian brand di HP, 11 region di peta, STATUS KPI ASM = POSISI SAYA, target tren nasional = tabel, latar akun, jumlah penugasan TM sebelum SIMPAN, insentif khusus di Export KPI.**
+**PATOKAN AMIEN TERBARU: Update 30 Des 13.40 = 0ebf14b (3 file). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 30 Des 13.10 = b4e9389. Menunggu cek user: arsir dan BARU di MOTOPAD per varian, growth saat satu type diklik, ITEL per varian di HP, daftar KONTRIBUSI per varian, panel SELL THRU dan PROYEKSI sejajar, pie di HP, nama varian asli di Brand LIHAT PER VARIAN, kecepatan tren per type saat pertama dibuka, HP diputar di menu Brand, peta goyang dan garis label 11 region, TOTAL tabel lengkap per brand = Beranda, label MTD Apr 26 hilang, rincian brand di HP, 11 region di peta, STATUS KPI ASM = POSISI SAYA, target tren nasional = tabel, latar akun, jumlah penugasan TM sebelum SIMPAN, insentif khusus di Export KPI.**
 
-## Tanda bulan kosong di TREN Brand (30 Des 2026) · SELESAI dikoding bersama grafik, belum dikirim ke Amien
+## ANTREAN 30 Des 2026 siang · SELESAI dikoding, BELUM dikirim ke Amien
+Export DAFTAR DEALER (data dealer + SERTAKAN KONTAK), target Telemarketing di EDIT TARGET (tabel sama persis dengan Sales), SALIN KPI tanpa menghapus tambahan, STATUS DEALER di export DEALER PERFORM. Rincian di CHANGELOG.
+Cek setelah deploy: EDIT TARGET › TELEMARKETING dengan data asli, sel kuning di target Sales, SIMPAN target di HP, file DAFTAR DEALER dengan dan tanpa kontak.
+
+## Tanda bulan kosong di TREN Brand (30 Des 2026) · SELESAI bersama grafik, sudah dikirim (Update 30 Des 13.40)
 - Grafik atasnya: `doc/mockup/2026-12-30/dsm-brand-tren-grafik-opsi-v1.html` (1 batang bertumpuk = usulan, 2 garis halus + label, 3 kotak per type). Simulasi susunan lengkap 4 sampai 20 type: `dsm-brand-tren-10type-v1.html` (usulan: 10 warna + LAINNYA, sorot tersambung antara batang, pie, daftar, dan tabel). Saat satu type diklik (v2: `dsm-brand-tren-10type-v2.html`): FOKUS SATU TYPE = batang type itu saja dengan skala sendiri, garis tren, angka, dan GROWTH tiap bulan, tombol SEMUA TYPE untuk kembali. Sudah dikoding.
 - `doc/mockup/2026-12-30/dsm-brand-tren-arsir-v1.html`: arsir abu tanpa angka = belum ada penjualan, arsir merah + 0 = berhenti, chip BARU di GROWTH bila mulai terjual bulan ini, garis grafik mulai dari bulan pertama terjual dan berakhir tanda silang.
 

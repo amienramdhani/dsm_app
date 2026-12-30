@@ -505,7 +505,9 @@ function apiExportDealerExcel($token, $selection = null, $from = null, $to = nul
     if ($from > $to) fail_('Bulan awal harus sebelum/sama dengan bulan akhir.');
     $periods = monthSequence_($from, $to); if (count($periods) > 24) fail_('Pilih maksimal 24 bulan.');
     $bs = []; foreach ($source['meta']['products'] as $p) if (truthy($p['device'] ?? null)) $bs[] = $p['brand']; $allBrands = array_values(array_unique($bs)); sort($allBrands, SORT_STRING);
-    $f = is_array($filter) ? $filter : []; $brands = historyBrandList_($f['brands'] ?? null, $allBrands, 'Filter brand'); if (!$brands) $brands = $allBrands; if (!$brands) fail_('Brand perangkat belum tersedia.');
+    // 30 Des 2026: file = data profil dealer. Sales/ASM/REGION = PEMILIK dealer (sama dengan DEALER PERFORM). Kontak hanya Admin (region miliknya) & Super Admin.
+    $f = is_array($filter) ? $filter : []; $kontak = !empty($f['contact']); if ($kontak && !in_array($u['role'], ['ADMIN', 'SUPER ADMIN'], true)) fail_('Kontak dealer hanya bisa diunduh Admin dan Super Admin.');
+    $brands = historyBrandList_($f['brands'] ?? null, $allBrands, 'Filter brand'); if (!$brands) $brands = $allBrands; if (!$brands) fail_('Brand perangkat belum tersedia.');
     $endDb = coverageView_($source, $to, $ids, 'ST', $u);
     if (truthy($endDb['selectedRegions'] ?? null)) $selected = $endDb['selectedRegions']; else { $sr = []; foreach ($source['meta']['people'] as $p) if (in_set($set, $p['nik']) && truthy($p['sales'] ?? null) && truthy($p['wilayah'] ?? null)) $sr[] = $p['wilayah']; $selected = array_values(array_unique($sr)); }
     $endReport = PortalCore::report($endDb, $to, $ids, null); $statusById = []; foreach ($endReport['customers'] as $c) $statusById[(string) $c['id']] = $c;
@@ -553,12 +555,10 @@ function apiExportDealerExcel($token, $selection = null, $from = null, $to = nul
     else { $rows = js_filter(array_values($E), fn($r) => str_contains(js_lower($r['id'] . ' ' . $r['nama']), $q) && (!$statuses || in_array($r['status'], $statuses, true)) && ($city === 'ALL' || $r['kota'] === $city) && ($region === 'ALL' || $r['ownerRegion'] === $region) && ($subRegion === 'ALL' || $r['ownerSubRegion'] === $subRegion)
         && ($order === 'ALL' || ($order === 'YES' && $sum($r, 'st') > 0) || ($order === 'NO' && $sum($r, 'st') <= 0) || ($order === 'NEW' && $isNew($r))));
     $ATX = attrExportApply_($rows, $f); $rows = $ATX['rows']; }
-    $uniq = function (array $a) { $x = array_values(array_unique(array_filter($a, fn($v) => truthy($v)))); sort($x, SORT_STRING); return implode(', ', $x); };
     foreach ($rows as &$r) {
-        if (!$r['salesIds'] && truthy($r['masterNik'])) $r['salesIds'][] = $r['masterNik'];
-        $owners = array_map(fn($id) => dealerSalesOwner_($source, $id), $r['salesIds']);
-        $r['sales'] = $uniq(array_map(fn($x) => $x['sales'], $owners)); $r['asm'] = $uniq(array_map(fn($x) => $x['asm'], $owners));
-        $r['region'] = js_or($uniq(array_map(fn($x) => $x['region'], $owners)), $r['ownerRegion']); $r['subregion'] = js_or($uniq(array_map(fn($x) => $x['subregion'], $owners)), js_or($r['ownerSubRegion'], $r['masterRegion']));
+        $own = dealerOwner_($source, $r['id'], $r['salesIds'][0] ?? null);
+        $r['sales'] = $own['sales']; $r['asm'] = $own['asm']; $r['region'] = $own['region']; $r['subregion'] = js_or($own['subregion'], $r['masterRegion']);
+        if ($kontak) { $c = $source['meta']['customers'][$r['id']] ?? null; $ok = contactCanReview_($source, $u, $c); $r['pic'] = $ok ? js_str(js_or($c['pic'] ?? null, '')) : ''; $r['hp'] = $ok ? js_str(js_or($c['hp'] ?? null, '')) : ''; $r['alamat'] = $ok ? js_str(js_or($c['alamat'] ?? null, '')) : ''; }
         $r['totalST'] = $stComplete ? $sum($r, 'st') : null; $r['totalSO'] = $soComplete ? $sum($r, 'so') : null; $r['totalOmzet'] = $stComplete ? $sum($r, 'omzet') : null;
         if (!$stComplete) foreach ($brands as $b) { $r['metrics'][$b]['st'] = null; $r['metrics'][$b]['omzet'] = null; }
         if (!$soComplete) foreach ($brands as $b) $r['metrics'][$b]['so'] = null;
@@ -572,8 +572,8 @@ function apiExportDealerExcel($token, $selection = null, $from = null, $to = nul
     $rg = []; $srg = [];
     foreach ($rows as $r) { foreach (explode(', ', js_str($r['region'])) as $x) if ($x !== '') $rg[] = $x; foreach (explode(', ', js_str($r['subregion'])) as $x) if ($x !== '') $srg[] = $x; }
     $regions = array_values(array_unique($rg)); sort($regions, SORT_STRING); $subRegions = array_values(array_unique($srg)); sort($subRegions, SORT_STRING);
-    audit_($u['nik'], 'DEALER_XLSX_EXPORT', $from . '..' . $to . ' ' . count($rows) . ' dealer ' . implode('|', $brands));
-    return ['name' => 'Daftar-Dealer-' . $from . '_sd_' . $to . '.xlsx', 'periods' => $periods, 'months' => $monthInfo, 'brands' => $brands, 'filters' => ['from' => $from, 'to' => $to, 'scope' => $scope, 'regions' => $regions, 'subRegions' => $subRegions, 'region' => $region, 'subRegion' => $subRegion, 'query' => text_($f['query'] ?? null), 'statuses' => $statuses, 'order' => $order, 'city' => $city, 'brands' => $brands, 'count' => count($rows), 'stComplete' => $stComplete, 'soComplete' => $soComplete, 'prom' => js_or(text_($f['prom'] ?? null), 'ALL'), 'promBrand' => js_or(text_($f['brand'] ?? null), 'ALL'), 'grade' => js_or(text_($f['grade'] ?? null), 'ALL')], 'gradeBrands' => $ATX['gradeBrands'], 'rows' => $rows];
+    audit_($u['nik'], 'DEALER_XLSX_EXPORT', $from . '..' . $to . ' ' . count($rows) . ' dealer ' . ($kontak ? 'DENGAN KONTAK ' : '') . implode('|', $brands));
+    return ['contact' => $kontak, 'allBrands' => count($brands) === count($allBrands), 'name' => 'Daftar-Dealer-' . $from . '_sd_' . $to . '.xlsx', 'periods' => $periods, 'months' => $monthInfo, 'brands' => $brands, 'filters' => ['from' => $from, 'to' => $to, 'scope' => $scope, 'regions' => $regions, 'subRegions' => $subRegions, 'region' => $region, 'subRegion' => $subRegion, 'query' => text_($f['query'] ?? null), 'statuses' => $statuses, 'order' => $order, 'city' => $city, 'brands' => $brands, 'count' => count($rows), 'stComplete' => $stComplete, 'soComplete' => $soComplete, 'prom' => js_or(text_($f['prom'] ?? null), 'ALL'), 'promBrand' => js_or(text_($f['brand'] ?? null), 'ALL'), 'grade' => js_or(text_($f['grade'] ?? null), 'ALL')], 'gradeBrands' => $ATX['gradeBrands'], 'rows' => $rows];
 }
 function apiExportDealerHistory($token, $selection = null, $brand = null, $from = null, $to = null, $query = null, $filters = null) {
     $source = snapshot_(); $u = dealerExportGuard_($token, $source); $ids = allowed_($source, $u, $selection); $filters = is_array($filters) ? $filters : [];

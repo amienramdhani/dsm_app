@@ -141,7 +141,7 @@ function tmPreviewOrder(o){if(!o)return;const snapshot=structuredClone(o),pages=
 async function tmAdminLoad(){tmState.admin=await rpc('apiTMAdmin',TOKEN);return tmState.admin;}
 function tmAdminPanel(v){
  v.insertAdjacentHTML('beforeend',panel('Penugasan Telemarketing',`<div class="toolbar"><button class="chip primary" id="tmAdminLoad">Kelola Penugasan</button></div><div id="tmAdminBox"></div>`,'Admin PIC lintas region, penugasan dealer–brand, batas FU'));
- v.insertAdjacentHTML('beforeend',panel('KPI Telemarketing',`<div id="tmKpiBox"><p class="v6load">Memuat KPI Telemarketing…</p></div>`,'Indikator, target, dan aktual per Telemarketing · terpisah dari KPI Sales'));
+ v.insertAdjacentHTML('beforeend',panel('KPI Telemarketing',`<div id="tmKpiBox"><p class="v6load">Memuat KPI Telemarketing…</p></div>`,'Indikator dan bobot per Telemarketing, terpisah dari KPI Sales. Target diisi di EDIT TARGET'));
  v.insertAdjacentHTML('beforeend',panel('Badan usaha Form Order',`<div class="toolbar"><button class="chip" id="tmBusinessLoad">Muat badan usaha</button><button class="chip primary" id="tmBusinessAdd">+ Tambah badan usaha</button></div><div id="tmBusinessBox"></div>`,'Nama dan logo untuk Form Order / PDF'));
  $('tmAdminLoad').onclick=async()=>{try{const a=await tmAdminLoad();tmAdminDraw(a);}catch(e){$('tmAdminBox').textContent=e.message;}};
  /* 29 Des 2026: langsung dimuat begitu panelnya terlihat (tanpa tombol) */

@@ -15,8 +15,8 @@
   {id:'brand',t:'BRAND',d:'Summary brand dan per type (ST/SO per minggu), pilih brand dan wilayah.',hak:'BRAND',btn:'PILIH & DOWNLOAD'},
   {id:'kpi',t:'KPI',d:'Hasil KPI per periode, plus ranking sesuai jabatan.',hak:'KPI',btn:'PILIH & DOWNLOAD'},
   {id:'dos',t:'DOS',d:'Stok dan hari cukup per dealer, type, atau brand.',hak:'DOS',btn:'PILIH & DOWNLOAD'},
-  {id:'dealer',t:'DAFTAR DEALER',d:'Daftar dealer dengan ST per bulan, pilih rentang bulan dan brand.',hak:'DEALER',btn:'PILIH & DOWNLOAD'},
-  {id:'perform',t:'DEALER PERFORM',d:'Perform dealer per brand per bulan (sebelumnya HISTORY DEALER).',hak:'DEALER',btn:'PILIH & DOWNLOAD'},
+  {id:'dealer',t:'DAFTAR DEALER',d:'Data dealer: wilayah, sales pemilik, status, terakhir order, grade, promotor, dan total penjualan.',hak:'DEALER',btn:'PILIH & DOWNLOAD'},
+  {id:'perform',t:'DEALER PERFORM',d:'Penjualan dealer per brand per bulan, lengkap dengan MOD (sebelumnya HISTORY DEALER).',hak:'DEALER',btn:'PILIH & DOWNLOAD'},
   {id:'status',t:'STATUS DEALER',d:'Status dealer per cut off dan perpindahan status bulan berjalan.',hak:'STATUS',btn:'PILIH & DOWNLOAD'}
  ];
  /* Kartu KHUSUS ADMIN: Raw Transaksi langsung dari sini; sisanya membuka menu Admin di panel yang dimaksud. */

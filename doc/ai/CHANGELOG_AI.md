@@ -6,6 +6,20 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-30 · Target Telemarketing di EDIT TARGET + export DAFTAR DEALER jadi data dealer
+- EDIT TARGET punya tab SALES | TELEMARKETING. Baru: `lib/api_tm_target.php` (apiTMTargetGet/Save/Export/ImportCheck), `assets/telemarketing/tm_target.js`. Permintaan terakhir user (menggantikan tabel di mockup v3): tabel sama persis dengan target Sales, jadi memakai kelas `v6tTable` dan gaya `:is(#v6tBox,#ttBox)`. Satu kolom satu kotak; indikator manual punya kolom AKTUAL; indikator tambahan bertanda TAMBAHAN.
+- Data tetap di `_tm_kpi` (tidak ada migrasi). Simpan memakai nomor revisi per orang, semua diperiksa dulu baru ditulis; aktual manual tercatat di `_tm_kpi_actual_log`.
+- ATUR KPI Telemarketing: TARGET dan AKTUAL manual hanya tampil, tombol ISI TARGET DI EDIT TARGET. Ganti indikator/brand mengosongkan targetnya.
+- `apiTMKpiCopy`: bawaan hanya KPI utama, tambahan milik tujuan tidak pernah dihapus, target tujuan untuk indikator yang sama tetap; argumen baru `withExtra`. `tmIndKey_` = kunci indikator yang sama antar orang/bulan.
+- DAFTAR DEALER (`apiExportDealerExcel`, `downloadDealerExcelXlsx`): kelompok IDENTITAS, KONTAK (opsional), WILAYAH, KONDISI DEALER, TOTAL. Sales/ASM/region = pemilik dealer. SERTAKAN KONTAK hanya Admin (region miliknya) & Super Admin, ditolak server untuk jabatan lain, tercatat di audit.
+- Bug lama dibetulkan: baris SIMPAN di HP tersembunyi di balik tombol FILTER (termasuk target Sales); sel kuning/biru di tabel target tertimpa gaya kotak isian.
+- Uji lab: 5 Telemarketing contoh, desktop 1366 & HP 488, skor layar ATUR KPI = server, import/tempel/salin bulan/bentrok revisi/hak akses; DAFTAR DEALER 290 dealer cocok dengan DEALER PERFORM. Belum: data server, Excel asli, HP asli.
+
+## 2026-12-30 · Export DEALER PERFORM: kolom STATUS DEALER selalu AKTIF (bug)
+- `downloadDealerHistoryXlsx` (`assets/dsm.js`) menulis 'AKTIF' untuk semua dealer yang tidak tutup; status dari server sudah benar tapi tidak dipakai. Sekarang TUTUP atau status asli bulan akhir (ACTIVE/PASSIVE/IDLE/INACTIVE/PROSPECT/NOO), sama dengan DAFTAR DEALER (lab: 290 dealer cocok semua).
+- Kartu DAFTAR DEALER di EXPORT DATA (`assets/export_hub.js`): keterangan "ST per bulan" salah, isinya total per brand. Versi aset di `searchable.js` naik.
+- Belum diubah: DAFTAR DEALER memakai sales yang BERJUALAN di periode, DEALER PERFORM memakai PEMILIK dealer (9 dari 290 beda di lab). Menunggu keputusan Bro Ary, juga usulan isi DAFTAR DEALER.
+
 ## 30 Des 2026 · Brand TREN: batang bertumpuk, fokus satu type, arsir bulan kosong
 - Mockup dsm-brand-tren-10type-v2 dan dsm-brand-tren-arsir-v1 (gas 30 Des 13.28). `assets/brand_ringkasan.js/.css`: LIHAT PER BRAND/TYPE/VARIAN = batang bertumpuk (10 warna + LAINNYA) menggantikan garis; warna sama di batang, pie, daftar, tabel. Klik satu type di mana saja (termasuk pie di mode TOTAL) = batang type itu dengan skala sendiri, garis tren, angka, GROWTH per bulan, tombol SEMUA TYPE. Pilihan garis maksimal 6 dihapus.
 - Tabel: arsir abu = belum ada penjualan dalam 12 bulan yang ditarik; arsir merah + 0 = sebelumnya ada (bulan berjalan hanya bila tanggal yang sama bulan lalu ada penjualan, atau bulan lalu sudah 0); BARU di GROWTH.
