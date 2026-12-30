@@ -6,6 +6,13 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 30 Des 2026 · Brand RINGKASAN: kartu di panel SELL THRU, proyeksi lebih tinggi, KONTRIBUSI pie 3D
+- Mockup dsm-brand-ringkasan-v3 (gas 30 Des 11.23). MOD, NOO, SELL OUT, OMZET masuk panel SELL THRU; OMZET AKSESORI satu baris. PROYEKSI digambar setinggi panel di sebelahnya (`v6CumPanel(r, uk)`, uk = ukuran; Beranda tidak berubah), label aktual dan proyeksi tidak bertumpuk. TREN 2/3 + KONTRIBUSI 1/3 (pie 3D SVG + daftar: 10 warna, sisanya abu-abu; ikut NILAI, LIHAT PER, saringan, bulan). HP: pie di atas daftar.
+- Uji lab: 1905, 1366, 390; SA, ASM, Sales; tinggi sejajar, tidak loncat, porsi berjumlah 100%, layar penuh. Belum dicek di data server.
+
+## 30 Des 2026 · Huruf grafik TREN Brand ikut membesar di layar lebar
+- Grafik di `assets/brand_ringkasan.js` digambar untuk lebar 1.290px lalu diregangkan. Sekarang digambar sesuai lebar panel (skala 1:1), tinggi 250 sampai 330px, dan digambar ulang bila jendela diubah. Uji lab 1905, 1500, 1366, 390.
+
 ## 30 Des 2026 · Peta 3D berputar otomatis
 - Bawaan PUTAR OTOMATIS = goyang pelan kanan-kiri (sekitar 11 derajat, satu bolak-balik 28 detik), sekarang juga jalan bila animasi Windows dimatikan (dulu diam). Putaran penuh ditolak user (terlalu ekstrem). Berhenti saat region dipilih, TUR, atau 3,5 detik setelah digeser. Pilihan mematikan diingat per perangkat (dsm-peta-putar). Label dari samping/belakang disusun lajur kiri-kanan supaya garis tidak bersilangan.
 

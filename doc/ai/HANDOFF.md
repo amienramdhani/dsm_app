@@ -2,9 +2,16 @@
 
 Last updated: 2026-12-30
 
-**PATOKAN AMIEN TERBARU: Update 30 Des 10.30 = 8c332e6 (7 file). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 30 Des 10.00 = 8e5c233. Menunggu cek user: TOTAL tabel lengkap per brand = Beranda, label MTD Apr 26 hilang, rincian brand di HP, 11 region di peta, STATUS KPI ASM = POSISI SAYA, target tren nasional = tabel, latar akun, jumlah penugasan TM sebelum SIMPAN, insentif khusus di Export KPI.**
+**PATOKAN AMIEN TERBARU: Update 30 Des 11.00 = 83a81c8 (11 file). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 30 Des 10.30 = 8c332e6. Menunggu cek user: nama varian asli di Brand LIHAT PER VARIAN, kecepatan tren per type saat pertama dibuka, HP diputar di menu Brand, peta goyang dan garis label 11 region, TOTAL tabel lengkap per brand = Beranda, label MTD Apr 26 hilang, rincian brand di HP, 11 region di peta, STATUS KPI ASM = POSISI SAYA, target tren nasional = tabel, latar akun, jumlah penugasan TM sebelum SIMPAN, insentif khusus di Export KPI.**
 
-## BRAND RINGKASAN redesign + TREN per type/varian (30 Des 2026) · SELESAI dikoding, belum dikirim ke Amien
+## KONTRIBUSI di kanan grafik TREN Brand (30 Des 2026) · SELESAI dikoding, belum dikirim ke Amien
+- `doc/mockup/2026-12-30/dsm-brand-ringkasan-v3.html` (sudah termasuk isi v2: kartu di panel SELL THRU + proyeksi ditinggikan). Tren 2/3, kontribusi 1/3 berupa batang; ikut NILAI, LIHAT PER, saringan, dan bulan yang diklik; perubahan porsi dalam poin; maksimal 6 sampai 7 baris, sisanya LAINNYA. Bentuk DIPUTUSKAN user 30 Des: PIE 3D + DAFTAR di kanannya (10 warna, sisanya abu-abu, daftar digulir, klik irisan atau baris menyorot; HP pie di atas daftar). DONAT, BERTINGKAT, BATANG tidak dipakai. Tabel tetap selebar panel. HP: di bawah grafik.
+
+## Kartu MOD, NOO, SELL OUT, OMZET masuk ke panel SELL THRU (30 Des 2026) · SELESAI dikoding, belum dikirim ke Amien
+- `doc/mockup/2026-12-30/dsm-brand-ringkasan-v2.html`. OMZET AKSESORI jadi satu baris kecil di bawah kartu. Grafik PROYEKSI ditinggikan sampai sejajar panel SELL THRU. User: susunan kartu sudah cocok.
+- Sudah dikoding, belum dikirim ke Amien: huruf grafik TREN (`assets/brand_ringkasan.js`).
+
+## BRAND RINGKASAN redesign + TREN per type/varian (30 Des 2026) · SELESAI, sudah dikirim (Update 30 Des 11.00)
 - `doc/mockup/2026-12-30/dsm-brand-ringkasan-v1.html`: panel SELL THRU gaya Beranda, PROYEKSI di sampingnya (isi grafik asli jangan diubah), 5 kartu ikut brand yang dipilih, TREN dengan NILAI (SELL THRU / SELL OUT / OMZET), LIHAT PER (TOTAL / BRAND / TYPE / VARIAN), filter TYPE dan VARIAN, 6/12 bulan. OMZET = omzet Sell Thru; Sell Out tidak punya rupiah di data. Menggantikan bagian TREN di dsm-brand-omzet-type-v1.
 
 ## BRAND: TABEL LENGKAP + LABEL MTD (30 Des 2026) · SELESAI, sudah dikirim (Update 30 Des 10.30)
