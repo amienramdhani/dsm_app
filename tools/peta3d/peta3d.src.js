@@ -7,7 +7,7 @@ import GEO from './peta3.json';import TG0 from './tinggi.json';
 const PIN={'SUMATERA BAG. UTARA':[98.7,3.1,125,-38],'SUMATERA BAG. TENGAH':[101.7,.6,150,-52],'SUMATERA BAG. SELATAN':[104.2,-3.2,-190,70],JABODETABEK:[106.6,-6.35,-150,62],'JAWA BARAT':[107.9,-6.95,-34,98],'JAWA TENGAH':[110.2,-7.2,-15,-92],'JAWA TIMUR':[112.4,-7.65,40,98],KALIMANTAN:[113.4,-1,-45,-125],'SULAWESI UTARA':[124.3,.85,60,-62],'SULAWESI TENGAH':[120.4,-1.2,196,4],'SULAWESI SELATAN':[120,-3.9,175,66]};
 const p=v=>v==null||!isFinite(v)?'—':v.toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%',E=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 function buat(root,opsi={}){
- const $=k=>root.querySelector(`[data-pt="${k}"]`),diam=matchMedia('(prefers-reduced-motion:reduce)').matches,S={sel:null,gs:true,put:!diam,tur:false};
+ const $=k=>root.querySelector(`[data-pt="${k}"]`),diam=matchMedia('(prefers-reduced-motion:reduce)').matches,ingat=v=>{try{if(v===undefined)return localStorage.getItem('dsm-peta-putar');localStorage.setItem('dsm-peta-putar',v);}catch(e){}return null;},S={sel:null,gs:true,put:ingat()!=='0',tur:false};/* putar otomatis = bawaan (permintaan Bro Ary 30 Des), pilihan mematikan diingat per perangkat */
  let W=1,H=1;let M={T:false,noo:false,L:'',tg:0,F:v=>String(v),gr:()=>'',rows:[],tot:{m:0,df:0}},L=[],TT=M.tot;
 /* ---------- panggung ---------- */
 const box=$('pt'),dasar=opsi.dasar||'assets/peta/',scene=new Scene(),cam=new PerspectiveCamera(30,1,1,300);let ren=null;try{ren=new WebGLRenderer({antialias:true,alpha:true});}catch(e){}
@@ -30,7 +30,7 @@ const RG=[0,1,2].map(()=>{const m=new Mesh(new RingGeometry(.84,1,48),new MeshBa
 
 /* ---------- kamera ---------- */
 const lb=()=>Math.max(1,2.5*H/W),home=()=>({x:6.4,z:.4,r:38.5*lb(),po:.52}),C={x:0,z:0,r:70,po:.12,az:-.7},G={...home(),az:0};let az0=0,tDrag=-1e9,mulai=0;
-const pulang=()=>{Object.assign(G,home());G.az=Math.round(G.az/(2*Math.PI))*2*Math.PI;az0=G.az;};
+const pulang=()=>{Object.assign(G,home());G.az=Math.round(G.az/(2*Math.PI))*2*Math.PI;az0=G.az;tDrag=performance.now();};
 let mu=1;function kamera(){mu+=((S.sel?1:1+.85*Math.sin(C.az)**2)-mu)*(diam?1:.12);const q=C.r*mu;cam.position.set(C.x+q*Math.sin(C.po)*Math.sin(C.az),q*Math.cos(C.po),C.z+q*Math.sin(C.po)*Math.cos(C.az));cam.lookAt(C.x,.3,C.z);cam.updateMatrixWorld();}
 function ukur(){W=box.clientWidth;H=box.clientHeight;if(ren){ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.setSize(W,H,false);}cam.aspect=W/H||1;geser();ukurLb();if(!S.sel&&performance.now()-tDrag>1e5)G.r=home().r;}
 let gs=0;function geser(){const w=S.sel?165:0;gs+=(w-gs)*(diam?1:.12);cam.setViewOffset(W,H,gs,0,W,H);cam.updateProjectionMatrix();}
@@ -39,11 +39,15 @@ let gs=0;function geser(){const w=S.sel?165:0;gs+=(w-gs)*(diam?1:.12);cam.setVie
 const LB={},lbs=$('lbs'),grs=$('grs'),NS='http://www.w3.org/2000/svg';
 const LRO=new ResizeObserver(()=>ukurLb());Object.keys(PIN).forEach((k,i)=>{const e=document.createElement('button');e.className='pl0';e.dataset.r=k;lbs.append(e);const l=document.createElementNS(NS,'polyline');grs.append(l);const o=document.createElement('button');o.className='pin';o.dataset.r=k;o.tabIndex=-1;o.setAttribute('aria-label',k);o.innerHTML='<svg width="24" height="32" viewBox="0 0 24 32"><path d="M12 31C10 24 1.5 19 1.5 11.5a10.5 10.5 0 0121 0C22.500 19 14 24 12 31z" fill="#E03A36" stroke="#fff" stroke-width="1.3"/><circle cx="12" cy="11.500" r="4.600" fill="#fff"/></svg>';o.style.setProperty('--d',(700+i*90)+'ms');lbs.append(o);LRO.observe(e);LB[k]={e,l,o,off:true,x:0,y:0,w:90,h:40,i};});
 const V=new Vector3();
+/* Peta terputar jauh dari depan: label dibagi ke lajur kiri dan kanan, urut dari atas ke bawah sesuai titiknya, supaya garisnya tidak bersilangan. */
+let lajur=false;function susun(a){const c=Math.cos(C.az);lajur=!S.sel&&a.length>1&&(lajur?c<.985:c<.97);if(!lajur){a.forEach(([,b])=>{b.sisi=0;b.kx=null;});return;}
+ const u=[...a].sort((m,o)=>(m[1].ax+(m[1].sisi||0)*14)-(o[1].ax+(o[1].sisi||0)*14)),n=Math.ceil(u.length/2),x0=Math.min(...a.map(q=>q[1].ax)),x1=Math.max(...a.map(q=>q[1].ax));
+ [[u.slice(0,n),-1],[u.slice(n),1]].forEach(([L,sd])=>{L.sort((m,o)=>m[1].ay-o[1].ay);const at=118,bw=H-56;let y=at;L.forEach(([,b])=>{b.sisi=sd;b.kx=sd<0?x0-b.w/2-52:x1+b.w/2+52;b.ky=Math.max(y,b.ay-b.h+10);y=b.ky+b.h+7;});let ls=bw;for(let i=L.length-1;i>=0;i--){const b=L[i][1];b.ky=Math.max(at,Math.min(b.ky,ls-b.h));ls=b.ky-7;}});}
 function label(kk){const a=[];for(const k in LB){const b=LB[k],q=REG[k];V.set(q.x,q.top0+q.y,q.z).project(cam);b.ax=(V.x+1)/2*W;b.ay=(1-V.y)/2*H;b.o.style.transform=`translate(${(b.ax-12).toFixed(1)}px,${(b.ay-31).toFixed(1)}px)`;const luar=b.off||b.ax<-6||b.ax>W+6||b.ay<34||b.ay>H+20;b.e.classList.toggle('lr',luar);b.o.classList.toggle('lr',luar);b.l.classList.toggle('lr',luar);if(!luar)a.push([k,b]);}
- const ps=Math.min(1,W/1180),done=a.map(([k,b])=>({x:b.ax,y:b.ay-30,w:18,h:28,pin:1,k}));done.push({x:W-26,y:0,w:52,h:118},{x:185,y:H-48,w:380,h:48});
+ susun(a);const ps=Math.min(1,W/1180),done=a.map(([k,b])=>({x:b.ax,y:b.ay-30,w:18,h:28,pin:1,k}));done.push({x:W-26,y:0,w:52,h:118},{x:185,y:H-48,w:380,h:48});
  a.sort((m,o)=>(o[0]===S.sel)-(m[0]===S.sel)||m[1].i-o[1].i);
- for(const [k,b] of a){const z=PIN[k],hw=b.w/2,cx=v=>Math.min(W-hw-4,Math.max(hw+4,v)),cy=v=>Math.min(H-b.h-4,Math.max(4,v)),sl=S.sel===k,X=cx(sl?b.ax:b.ax+z[2]*ps),Y=cy(sl?b.ay-b.h-42:b.ay+z[3]*ps-b.h/2);let best=null,bc=1e9;
-  for(let s=0;s<26;s++){const rr=s*9;if(rr>bc)break;for(let u=0;u<(s?14:1);u++){const t=u/14*6.283,xx=cx(X+Math.cos(t)*rr),yy=cy(Y+Math.sin(t)*rr);const d=done.some(d=>Math.abs(d.x-xx)<(d.w+b.w)/2+3&&yy<d.y+d.h+2&&yy+b.h+2>d.y);if(d)continue;const co=Math.hypot(xx-X,yy-Y)+Math.hypot(xx-(b.tx??xx),yy-(b.ty??yy))*.3;if(co<bc){bc=co;best=[xx,yy];}}}
+ for(const [k,b] of a){const z=PIN[k],hw=b.w/2,cx=v=>Math.min(W-hw-4,Math.max(hw+4,v)),cy=v=>Math.min(H-b.h-4,Math.max(4,v)),sl=S.sel===k,kj=lajur&&b.kx!=null,X=cx(kj?b.kx:sl?b.ax:b.ax+z[2]*ps),Y=cy(kj?b.ky:sl?b.ay-b.h-42:b.ay+z[3]*ps-b.h/2);let best=kj?[X,Y]:null,bc=1e9;
+  if(!kj)for(let s=0;s<26;s++){const rr=s*9;if(rr>bc)break;for(let u=0;u<(s?14:1);u++){const t=u/14*6.283,xx=cx(X+Math.cos(t)*rr),yy=cy(Y+Math.sin(t)*rr);const d=done.some(d=>Math.abs(d.x-xx)<(d.w+b.w)/2+3&&yy<d.y+d.h+2&&yy+b.h+2>d.y);if(d)continue;const co=Math.hypot(xx-X,yy-Y)+Math.hypot(xx-(b.tx??xx),yy-(b.ty??yy))*.3;if(co<bc){bc=co;best=[xx,yy];}}}
   best=best||[X,Y];b.tx=best[0];b.ty=best[1];done.push({x:best[0],y:best[1],w:b.w,h:b.h});b.x+=(best[0]-b.x)*kk;b.y+=(best[1]-b.y)*kk;b.e.style.transform=`translate(${(b.x-hw).toFixed(1)}px,${b.y.toFixed(1)}px)`;
   const pw=(b.pw||b.w)/2,py=b.y+b.h-(b.ph||26)/2,ki=b.ax<b.x-pw-6,ka=b.ax>b.x+pw+6,at=b.ay<b.y,ex=ki?b.x-pw:ka?b.x+pw:b.x,ey=ki||ka?py:at?b.y:b.y+b.h,mx=ki?ex-12:ka?ex+12:ex;b.l.setAttribute('points',`${ex.toFixed(1)},${ey.toFixed(1)} ${mx.toFixed(1)},${ey.toFixed(1)} ${b.ax.toFixed(1)},${b.ay.toFixed(1)}`);b.l.style.opacity=S.sel&&!sl?0:1;}}
 const ukurLb=()=>{for(const k in LB){const b=LB[k];b.w=b.e.offsetWidth||90;b.h=b.e.offsetHeight||44;const q=b.e.querySelector('b');b.pw=q&&q.offsetWidth;b.ph=q&&q.offsetHeight;}};
@@ -52,7 +56,7 @@ const ukurLb=()=>{for(const k in LB){const b=LB[k];b.w=b.e.offsetWidth||90;b.h=b
 let tampil=true,lama=0,capN=0,projN=0,mN=0;let jalan=false;const mulaiGerak=()=>{if(!jalan&&tampil&&siap&&ren){jalan=true;lama=performance.now();requestAnimationFrame(frame);}};
  tampil=false;new IntersectionObserver(e=>{const q=e[e.length-1];tampil=mulai?q.isIntersecting:q.intersectionRatio>.35;mulaiGerak();},{threshold:[0,.4]}).observe(box);
 function frame(t){if(!tampil||!root.isConnected){jalan=false;return;}requestAnimationFrame(frame);if(!mulai){mulai=t;box.classList.add('siap');}const ds=Math.max(0,t-lama)/1000,dt=Math.min(.05,ds);lama=t;
- if(S.put&&!drag&&t-tDrag>3500&&!S.sel)G.az+=((az0+Math.sin((t-mulai)/4500)*.32)-G.az)*Math.min(1,dt*1.2);
+ if(S.put&&!drag&&t-tDrag>3500&&!S.sel&&!S.tur)G.az+=((az0+Math.sin((t-mulai)/4500)*.2)-G.az)*Math.min(1,dt*1.2);/* goyang pelan kanan-kiri sekitar 11 derajat, penanda peta bisa digerakkan */
  const k=diam?1:1-Math.exp(-dt*3.4);for(const q in C)C[q]+=(G[q]-C[q])*k;
  ALL.forEach((q,i)=>{const u=diam?1:Math.min(1,Math.max(0,(t-mulai-i*70)/900)),ms=(1-Math.pow(1-u,3));q.y+=(q.yt-q.y)*k*1.3;q.v.value+=(q.vt-q.v.value)*k*1.3;q.g.position.y=q.y-(1-ms)*2.2;q.g.scale.y=Math.max(.02,ms);});
  RG.forEach((m,i)=>{const q=m.userData.q;m.visible=!!q&&t-mulai>1700&&(!S.sel||S.sel===q.k);if(!m.visible)return;const u=diam?.5:((t/1900+i*.33)%1);m.position.set(q.x,q.top0+q.y+.05,q.z);m.scale.setScalar(.2+u*1.15);m.material.opacity=(1-u)*.95;});
@@ -80,7 +84,7 @@ let tm=0;function tur(on){S.tur=on;clearTimeout(tm);if(!$('tur'))return;$('tur')
  function warna(){L.forEach(x=>{const b=LB[x.a];if(b)b.e.innerHTML=`<span>${E(x.a)}</span><b>${M.F(x.m)}<i></i>${M.T?x.cap==null?'—':p(x.cap):M.gr(x)}</b>`;});const low=M.T?urut().filter(x=>x.proj!=null&&x.proj<100).slice(0,3):[];RG.forEach((m,i)=>m.userData.q=low[i]?REG[low[i].a]:null);sorot();}
  function isi(){root.classList.toggle('ada',!!S.sel);if(opsi.pilih)opsi.pilih(S.sel);}
  root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!root.contains(b))return;const a=b.dataset.pt;
-  if(a==='put'){S.put=!S.put;b.classList.toggle('on',S.put);tDrag=-1e9;}else if(a==='tur')tur(!S.tur);else if(a==='gsr'){S.gs=!S.gs;b.classList.toggle('on',!S.gs);box.classList.toggle('gs',S.gs);}
+  if(a==='put'){S.put=!S.put;ingat(S.put?'1':'0');b.classList.toggle('on',S.put);tDrag=-1e9;}else if(a==='tur')tur(!S.tur);else if(a==='gsr'){S.gs=!S.gs;b.classList.toggle('on',!S.gs);box.classList.toggle('gs',S.gs);}
   else if(a==='z+')zoom(G.r*.8);else if(a==='z-')zoom(G.r*1.25);else if(a==='z0'||a==='tutup'){tur(false);pilih(null);}
   else if(b.dataset.r){tur(false);pilih(b.dataset.r===S.sel?null:b.dataset.r);}});
  document.addEventListener('keydown',e=>{if(!root.isConnected||!tampil)return;const pn=root.classList.contains('penuh'),ar={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];

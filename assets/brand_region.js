@@ -85,7 +85,7 @@
   else if(a==='detail'){tutup();const b=document.createElement('i');b.dataset.v6xd=k;b.hidden=true;document.body.append(b);b.click();b.remove();window.scrollTo(0,0);}
   else if(a==='sort'){const T=X&&X.T?1:0,c=X&&X.s||{};S.sort={t:T,k:t.dataset.s,d:c.k===t.dataset.s?-c.d:['a','proj','cap','g','df'].includes(t.dataset.s)?1:-1};const w=document.querySelector('.brg .b-tw'),sl=w?w.scrollLeft:0;v6XKeep(v6ExecDraw);const w2=document.querySelector('.brg .b-tw');if(w2)w2.scrollLeft=sl;}});
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.brg [tabindex]')){e.preventDefault();e.target.click();}});
- try{mobileViewport.addEventListener('change',()=>{tutup();if(document.querySelector('.brg')&&V6X.data&&!V6X.drill)v6XKeep(v6ExecDraw);});}catch(e){}
+ try{mobileViewport.addEventListener('change',()=>{tutup();if(PAGE==='beranda'&&document.querySelector('.brg')&&V6X.data&&!V6X.drill)v6XKeep(v6ExecDraw);});}catch(e){}
 
  /* ---- Admin › Sistem › Warna & Urutan Region ---- */
  function admin(v){const s=document.createElement('section');s.className='panel';s.dataset.nolabel='';s.innerHTML='<div class="ph v6tph"><h3>Warna & Urutan Region</h3><span class="hint">Tabel Brand per Region di Beranda</span></div><div class="pb"><div class="brgA"><p class="v6load">Memuat setelan…</p></div></div>';v.appendChild(s);const box=s.querySelector('.brgA');let R=[],G=[],M={},U='PULAU',rev=0,sibuk=false,pesan=null;

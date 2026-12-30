@@ -79,7 +79,7 @@ function tmBeginRequest_(string $fn, array $args): void {
     $auth = session_get_('SESSION_' . hash_($args[0])); if (!$auth) return;
     $u = guard_($args[0],false,in_array($fn,['apiChangePin','apiBootstrap'],true));
     if ($u['role'] !== 'TELEMARKETING') return;
-    $allowed=['apiNotifPopups','apiNotifPopupRead','apiBootstrap','apiDashboard','apiV6Boot','apiTransactions','apiTransactionGroups','apiDealerDetail','apiDealerP12','apiDealerHistory','apiDealerHistorySummary','apiDealerStock','apiDOS','apiAnalisa','apiEarlyWarning','apiPotensi','apiWeeklyAnalysis','apiCompare','apiGrowthType','apiHariLibur','apiExec','apiDealerTutupList','apiDealerTutupAjukan','apiDealerContact','apiSubmitDealerContact','apiInfo','apiDownloadInfo','apiMyDevices','apiRenameDevice','apiRemoveDevice','apiChangePin','apiStopDemo'];
+    $allowed=['apiNotifPopups','apiNotifPopupRead','apiBootstrap','apiDashboard','apiV6Boot','apiTransactions','apiTransactionGroups','apiDealerDetail','apiDealerP12','apiDealerHistory','apiDealerHistorySummary','apiDealerStock','apiDOS','apiAnalisa','apiEarlyWarning','apiPotensi','apiWeeklyAnalysis','apiCompare','apiGrowthType','apiBrandTren','apiHariLibur','apiExec','apiDealerTutupList','apiDealerTutupAjukan','apiDealerContact','apiSubmitDealerContact','apiInfo','apiDownloadInfo','apiMyDevices','apiRenameDevice','apiRemoveDevice','apiChangePin','apiStopDemo'];
     if (!in_array($fn,$allowed,true)) fail_('Menu ini tidak tersedia untuk Telemarketing.');
     $db = snapshot_(); $pairs = tmLivePairs_($u['nik']);
     $GLOBALS['DSM_TM_CONTEXT']=['nik'=>$u['nik'],'pairs'=>$pairs,'set'=>tmPairSet_($pairs),'products'=>$db['meta']['products'],'resolve'=>custMap_($db['meta'])];

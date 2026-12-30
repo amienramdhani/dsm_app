@@ -2,11 +2,14 @@
 
 Last updated: 2026-12-30
 
-**PATOKAN AMIEN TERBARU: Update 30 Des 10.00 = 8e5c233 (15 file). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 29 Des 16.37 = 9d6aa35. Menunggu cek user: 11 region di peta, STATUS KPI ASM = POSISI SAYA, target tren nasional = tabel, latar akun, jumlah penugasan TM sebelum SIMPAN, insentif khusus di Export KPI.**
+**PATOKAN AMIEN TERBARU: Update 30 Des 10.30 = 8c332e6 (7 file). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 30 Des 10.00 = 8e5c233. Menunggu cek user: TOTAL tabel lengkap per brand = Beranda, label MTD Apr 26 hilang, rincian brand di HP, 11 region di peta, STATUS KPI ASM = POSISI SAYA, target tren nasional = tabel, latar akun, jumlah penugasan TM sebelum SIMPAN, insentif khusus di Export KPI.**
 
-## Setelah Update 30 Des 10.00 (patokan 8e5c233)
-- Belum dikirim ke Amien: `lib/core.php`, `lib/api_main.php` (label MTD bulan lalu di grafik Tren SELL THRU Brand).
-- TABEL LENGKAP PER BRAND (mockup v3) SELESAI dikoding, belum dikirim: `index.php`, `panduan-content.js`, `assets/dsm.js`, `assets/brand_lengkap.js` (baru), `assets/brand_lengkap.css` (baru).
+## BRAND RINGKASAN redesign + TREN per type/varian (30 Des 2026) · SELESAI dikoding, belum dikirim ke Amien
+- `doc/mockup/2026-12-30/dsm-brand-ringkasan-v1.html`: panel SELL THRU gaya Beranda, PROYEKSI di sampingnya (isi grafik asli jangan diubah), 5 kartu ikut brand yang dipilih, TREN dengan NILAI (SELL THRU / SELL OUT / OMZET), LIHAT PER (TOTAL / BRAND / TYPE / VARIAN), filter TYPE dan VARIAN, 6/12 bulan. OMZET = omzet Sell Thru; Sell Out tidak punya rupiah di data. Menggantikan bagian TREN di dsm-brand-omzet-type-v1.
+
+## BRAND: TABEL LENGKAP + LABEL MTD (30 Des 2026) · SELESAI, sudah dikirim (Update 30 Des 10.30)
+- Label MTD: `lib/core.php`, `lib/api_main.php` (label MTD bulan lalu di grafik Tren SELL THRU Brand).
+- TABEL LENGKAP PER BRAND (mockup v3) SELESAI dikoding, sudah dikirim: `index.php`, `panduan-content.js`, `assets/dsm.js`, `assets/brand_lengkap.js` (baru), `assets/brand_lengkap.css` (baru).
 
 ## BERANDA ASM & SALES (30 Des 2026) · SELESAI, sudah dikirim (Update 30 Des 10.00)
 Rincian di CHANGELOG. Cek setelah deploy: skor STATUS KPI ASM = POSISI SAYA (contoh NIKO), garis target tren nasional = TARGET di BRAND PER REGION, akun berlatar biru tua jadi Abu Polos, waktu muat KPI SALES.

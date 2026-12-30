@@ -6,6 +6,14 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 30 Des 2026 · Peta 3D berputar otomatis
+- Bawaan PUTAR OTOMATIS = goyang pelan kanan-kiri (sekitar 11 derajat, satu bolak-balik 28 detik), sekarang juga jalan bila animasi Windows dimatikan (dulu diam). Putaran penuh ditolak user (terlalu ekstrem). Berhenti saat region dipilih, TUR, atau 3,5 detik setelah digeser. Pilihan mematikan diingat per perangkat (dsm-peta-putar). Label dari samping/belakang disusun lajur kiri-kanan supaya garis tidak bersilangan.
+
+## 30 Des 2026 · Brand › RINGKASAN baru + TREN per type dan varian
+- Mockup dsm-brand-ringkasan-v1 (gas 30 Des 10.40). `lib/api_brand_tren.php` (apiBrandTren: 12 bulan ST, SO, OMZET + pembandingnya per brand/type/varian; di-cache; boleh untuk Telemarketing) dan `assets/brand_ringkasan.js/.css`. PROYEKSI tetap v6CumPanel. Kartu mint total semua brand disembunyikan hanya di RINGKASAN. v6Hero dan qtyTrend masih ada sebagai cadangan.
+- Bug: sejak Update 30 Des 10.30, bila lebar layar melewati 760px (HP diputar) saat di menu Brand, isinya tertimpa Beranda, karena brand_region.js mengenali kelas .brg. Sekarang hanya jalan di Beranda.
+- Uji lab: jumlah per type = grafik tren dan sell out lama (selisih 0, SA/ASM/Sales); 1366, 390, 360; bulan tertutup; tidak loncat; galat server tampil sebagai pesan. Belum diuji: data server (kecepatan 12 bulan, nama varian asli), Telemarketing dengan penugasan.
+
 ## 30 Des 2026 · TABEL LENGKAP PER BRAND baru (Brand › RINGKASAN)
 - Mockup dsm-brand-tabel-lengkap-v3 (gas 30 Des 10.23). Modul baru `assets/brand_lengkap.js/.css`, dipanggil v6BrSummary dan v6BrBind; angka tetap dari v6BrRows. Tampilan lama (v6BrTbl, v6BrCards) masih ada sebagai cadangan. Panel tidak dilipat lagi di HP.
 - Lingkaran % capai SELL THRU di samping brand, warna chip di % CAPAI terhadap waktu berjalan (80% / 100%), GROWTH berwarna, klik judul untuk urut. HP: satu indikator per layar, ketuk brand membuka rincian. Panduan br-lengkap.
