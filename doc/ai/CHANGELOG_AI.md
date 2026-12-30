@@ -6,11 +6,16 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-30 · KPI Telemarketing: BRAND bisa diceklis beberapa
+- Kolom BRAND jadi kotak ceklis (`pilihBrand` di `tm_update.js`). Beberapa brand tersimpan sebagai brand ALL + kelompok penugasan brand itu (server tidak berubah); `banyak(r)` membaca balik daftar brand. Brand yang belum ada di Penugasan bulan itu tidak bisa digabung. CAKUPAN mengikuti brand yang dicentang (SEMUA REGION = semua region brand itu).
+- Uji lab: ITEL 43 + TECNO 27 = 70; ITEL 43 + VILLAON 90 = 133; tersimpan dan terbuka lagi sama.
+
 ## 2026-12-30 · CAKUPAN KPI Telemarketing per kelompok penugasan
 - Mockup dsm-telemarketing-kelompok-v1 (gas 30 Des 15.23). scopeMode baru `GROUPS` + `scopeGroups` ['REGION|BRAND'] per indikator; `tmScopeGroups_`, `tmGroupPairs_` di `lib/api_telemarketing.php`. Bawaan tetap SEMUA PENUGASAN, KPI lama tidak berubah.
 - Kolom CAKUPAN pindah ke samping BRAND; SEMUA DEALER SALES dan DEALER TERTENTU tetap ada di kotak yang sama. Baris kuning bila tambahan dan utama berindikator sama menghitung kelompok yang sama, tombol KELUARKAN DARI KPI UTAMA (berlaku ke semua indikator utama).
 - Server menolak kelompok yang tidak ada di penugasan bulan itu. SALIN KPI: kelompok milik orang tujuan dipertahankan, kelompok sumber hanya ikut bila orang tujuan punya kelompok itu. Rincian validasi tetap disaring sesuai hak lihat.
 - Region kelompok dibaca dari pemegang dealer-brand pada akhir periode (`tmPairGroup_`), bukan sales saat penugasan disimpan; sales resign/VACANT/mutasi tidak menggeser kelompok (uji: 27 pasangan sales lama pindah region, angka tetap).
+- Indikator tambahan lebih dari satu brand: BRAND ALL + centang kelompoknya; nama otomatis menyebut brand dan region (`tmKelompokNama`), mis. SELL THRU MOTOROLA JABODETABEK + MOTOPAD JAWA BARAT.
 - Uji lab: SELL THRU 299 dikurangi kelompok 34 = 265, MOD 54 jadi 47, skor layar = server (95,3).
 
 ## 2026-12-30 · ATUR KPI Telemarketing: dropdown tertimpa + ATURAN MOD sama dengan Sales

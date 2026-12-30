@@ -9,8 +9,9 @@ const nilai=(p,i,f)=>{const k=kc(p,i,f);if(k in CH)return CH[k]===''?null:+CH[k]
 const isiSel=(p,i,f)=>f==='target'?target(p,i):nilai(p,i,'actual'),wajib=(p,i,f)=>!i.extra&&(f==='target'||target(p,i)!==0);
 /* satu kolom = satu kotak, urutan dan nama seperti tabel Sales; indikator manual punya kolom AKTUAL di sebelahnya */
 const NM={QTY:'ST',DA:'MOD',NOO:'NOO',IDDLE:'Dealer IDDLE',OMZET:'OMZET',RECOVERY:'Dealer Recovery',REACTIVATION:'Dealer Reactivation',ACTIVATION:'Dealer Activation',RETENTION:'Dealer Retention'};
-const nama=i=>i.metric==='MANUAL'?i.label:(NM[i.metric]||i.metric)+(i.brand==='ALL'?'':' '+i.brand);
-const rinci=i=>[i.extra?'tambahan':'',i.extra&&i.groups.length?tmKelompokNama(i.brand,i.groups.map(g=>g.replace(' · ','|'))):'',i.metric==='DA'&&+i.minQty!==2||i.metric==='NOO'&&+i.minQty>1?'min '+num(i.minQty)+' unit':'',i.types.length?i.types[0]+(i.types.length>1?' +'+(i.types.length-1):''):''].filter(Boolean).join(' · ');
+const sisa=i=>{const n=(TK_M.find(x=>x[0]===i.metric)||[])[1]||'',l=i.label.toUpperCase();return n&&l.startsWith(n+' ')?l.slice(n.length):'';};/* beberapa brand: brand-nya dibaca dari nama indikator */
+const nama=i=>i.metric==='MANUAL'?i.label:(NM[i.metric]||i.metric)+(i.brand!=='ALL'?' '+i.brand:i.groups.length?sisa(i):'');
+const rinci=i=>[i.extra?'tambahan':'',i.extra&&i.groups.length&&i.brand!=='ALL'?tmKelompokNama(i.brand,i.groups.map(g=>g.replace(' · ','|'))):'',i.metric==='DA'&&+i.minQty!==2||i.metric==='NOO'&&+i.minQty>1?'min '+num(i.minQty)+' unit':'',i.types.length?i.types[0]+(i.types.length>1?' +'+(i.types.length-1):''):''].filter(Boolean).join(' · ');
 const kolom=()=>{const K=new Map(),u=Object.keys(NM);T.people.forEach(p=>p.ind.forEach(i=>{const k=K.get(i.key)||{key:i.key,i,man:false};k.man||=i.manual;K.set(i.key,k);}));return [...K.values()].sort((a,b)=>a.i.extra-b.i.extra||(u.indexOf(a.i.metric)+99)%99-(u.indexOf(b.i.metric)+99)%99||nama(a.i).localeCompare(nama(b.i))).flatMap(k=>[{...k,f:'target'},...(k.man?[{...k,f:'actual'}]:[])]);};
 const punya=(p,c)=>{const i=p.ind.find(z=>z.key===c.key);return i&&(c.f==='target'||i.manual)?i:null;};
 const orang=()=>{const q=cari.trim().toLowerCase();return T.people.filter(p=>!q||(p.nama+' '+p.nik).toLowerCase().includes(q));};
