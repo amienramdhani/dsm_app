@@ -386,9 +386,10 @@ final class PortalCore {
     // Periode pembanding & laporan
     // --------------------------------------------------------------
 
-    public static function comparisonPeriod(array $db, string $p): array {
+    /** $penuh: paksa dibandingkan satu bulan penuh (dipakai grafik tren untuk bulan lalu yang datanya sampai akhir bulan). */
+    public static function comparisonPeriod(array $db, string $p, bool $penuh = false): array {
         $info = $db['coverage'][$p]; $prior = self::prev($p);
-        $cutoff = truthy($info['closed'] ?? false) ? self::end($prior) : $prior . '-' . js_pad2(min((int) substr($info['cutoff'], 8), (int) substr(self::end($prior), 8)));
+        $cutoff = $penuh || truthy($info['closed'] ?? false) ? self::end($prior) : $prior . '-' . js_pad2(min((int) substr($info['cutoff'], 8), (int) substr(self::end($prior), 8)));
         $pc = $db['coverage'][$prior] ?? null;
         return ['period' => $prior, 'cutoff' => $cutoff, 'available' => (bool) $pc && strcmp($pc['cutoff'], $cutoff) >= 0];
     }
@@ -454,10 +455,12 @@ final class PortalCore {
         $cks = js_keys($db['coverage']); $cks = js_filter($cks, fn($p) => strcmp($p, $period) <= 0); sort($cks, SORT_STRING); $cks = array_slice($cks, -12);
         $trend = [];
         foreach ($cks as $p) {
-            $info = $db['coverage'][$p]; $cmp = self::comparisonPeriod($db, $p);
+            $info = $db['coverage'][$p];
+            // 30 Des 2026: bulan lalu yang datanya sampai akhir bulan = bulan penuh, walau ada region yang memang tidak punya data di bulan itu (dulu tertulis MTD dan growth-nya beda dengan Beranda)
+            $full = truthy($info['closed'] ?? false) || (strcmp($p, $period) < 0 && $info['cutoff'] === self::end($p)); $cmp = self::comparisonPeriod($db, $p, $full);
             $now = self::metrics($p === $period ? self::slice($db, $p, $ids) : self::sliceCmp($db, $p, $ids, null, $period), $db, $p);
             $before = self::metrics(self::sliceCmp($db, $cmp['period'], $ids, $cmp['cutoff'], $period), $db, $cmp['period']);
-            $trend[] = ['period' => $p, 'qty' => $now['qty'], 'omzet' => $now['omzet'], 'previousQty' => $cmp['available'] ? $before['qty'] : null, 'growth' => $cmp['available'] && $before['qty'] != 0 ? ($now['qty'] - $before['qty']) / $before['qty'] * 100 : null, 'previousPeriod' => $cmp['period'], 'previousCutoff' => $cmp['cutoff'], 'closed' => $info['closed'] ?? false, 'cutoff' => $info['cutoff']];
+            $trend[] = ['period' => $p, 'qty' => $now['qty'], 'omzet' => $now['omzet'], 'previousQty' => $cmp['available'] ? $before['qty'] : null, 'growth' => $cmp['available'] && $before['qty'] != 0 ? ($now['qty'] - $before['qty']) / $before['qty'] * 100 : null, 'previousPeriod' => $cmp['period'], 'previousCutoff' => $cmp['cutoff'], 'closed' => $full, 'cutoff' => $info['cutoff']];
         }
         return ['period' => $period, 'coverage' => $coverage, 'previousPeriod' => $pp, 'previousCutoff' => $cut, 'previousAvailable' => self::comparisonPeriod($db, $period)['available'], 'total' => $total, 'previous' => self::metrics($previous, $db, $pp), 'brands' => $brandRows, 'daily' => $daily, 'weekly' => $weekly, 'customers' => $customers, 'types' => array_values($types), 'kpi' => truthy($region) ? self::kpi($db, $period, $ids, $region) : null, 'trend' => $trend, 'statusInfo' => function_exists('dsLocked_') ? (function () use ($db, $period) { $L = dsLocked_($db, $period); $cfg = dsConfig_(); return ['locked' => $L['locked'], 'at' => $L['at'] ?? null, 'months' => $L['months'], 'statuses' => dsStatuses_($cfg), 'rule' => ['win' => $cfg['win'], 'act' => $cfg['act'], 'inact' => $cfg['inact'], 'since' => $cfg['since']]]; })() : null];
     }

@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · Tabel Lengkap Per Brand v3</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#F4F6F9;color:#14263B;font-size:11.5px;font-variant-numeric:tabular-nums}
+.mkbar{background:#fff;border-bottom:1px solid #DCE3EB;padding:8px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.mkbar b{font-size:11px}.sg{display:inline-flex;border:1px solid #C9D3DE;border-radius:6px;overflow:hidden}
+.sg button{border:0;background:#fff;padding:0 12px;height:32px;font-size:11px;font-weight:600;color:#334155;cursor:pointer;border-left:1px solid #C9D3DE}.sg button:first-child{border-left:0}.sg button.on{background:#0B5CAD;color:#fff}
+#pg{max-width:1338px;margin:14px auto;padding:0 14px}#pg.hp{max-width:450px;padding:0 8px}
+.pn{background:#fff;border:1px solid #E1E7EE;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(16,41,74,.05)}
+.pk{background:#E6EBF1;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pk h3{margin:0;font-size:12px;letter-spacing:.2px}.pk p{margin:2px 0 0;font-size:10.5px;color:#475569}
+.pk .sg button{height:28px;padding:0 10px;font-size:10.5px}
+.up{color:#0B7A4B}.dn{color:#C0322C}.nt{color:#64748B}
+/* A */
+.tw{overflow:auto;max-height:480px}
+table.tl{border-collapse:separate;border-spacing:0;width:100%}
+.tl th,.tl td{padding:0 8px;height:34px;text-align:right;white-space:nowrap;border-bottom:1px solid #EAEEF3;font-weight:400}
+.tl thead th{position:sticky;top:0;height:26px;background:var(--h,#E6EBF1);font-weight:700;font-size:10px;color:#14263B;z-index:2;cursor:pointer}
+.tl thead tr:nth-child(2) th{top:26px;border-bottom:2px solid #15303F}
+.tl thead tr:first-child th{text-align:center;font-size:10.5px;cursor:default}
+.tl .n{text-align:left;position:sticky;left:0;background:#fff;z-index:1;min-width:112px}.tl thead .n{z-index:4;text-align:left!important;background:#E6EBF1;border-bottom:2px solid #15303F;cursor:pointer}
+.tl .n i{display:inline-block;width:4px;height:18px;border-radius:2px;margin-right:8px;vertical-align:middle;background:var(--c)}
+.tl .g{border-left:2px solid #B9C5D2}
+.tl tbody tr:hover td{background:#F5F9FE}
+.tl tfoot td{position:sticky;bottom:0;background:var(--h,#E6EBF1);font-weight:700;border-top:2px solid #15303F;border-bottom:0;z-index:2}.tl tfoot .n{z-index:3;background:#E6EBF1}
+.g1{--h:#DCE8F7}.g2{--h:#D8EFEA}.g3{--h:#E8DFFB}.g4{--h:#FBE6D6}.g5{--h:#F5E9CF}
+.bc{display:inline-flex;align-items:center;gap:7px;justify-content:flex-end}
+.bt{position:relative;display:inline-block;width:86px;height:13px;background:#E8EDF3;border-radius:3px}
+.bt i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}.bt em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#14263B}
+.bc span:last-child{min-width:38px}
+.gw{display:inline-flex;gap:6px;align-items:center;justify-content:flex-end}.gw b{font-weight:600;padding:2px 5px;border-radius:4px;min-width:54px}.gw b.up{background:#DDF3E8}.gw b.dn{background:#FBE3E1}.gw small{font-size:10px;color:#475569;min-width:44px;text-align:right}
+.lg{padding:7px 12px;font-size:10.5px;color:#475569;border-top:1px solid #EAEEF3;display:flex;gap:14px;flex-wrap:wrap}.lg i{display:inline-block;width:2px;height:12px;background:#14263B;vertical-align:-2px;margin-right:5px}
+/* B */
+.ko{padding:12px;border-bottom:1px solid #EAEEF3}.ko h4{margin:0 0 8px;font-size:11px}
+.kr{display:grid;grid-template-columns:92px 1fr 84px;gap:10px;align-items:center;margin-bottom:6px}.kr>b{font-size:10.5px}.kr>span:last-child{text-align:right;font-weight:600}
+.ks{display:flex;height:26px;border-radius:5px;overflow:hidden;gap:1px}.ks button{border:0;padding:0;color:#fff;font-size:10.5px;font-weight:600;cursor:pointer;overflow:hidden;white-space:nowrap;transition:opacity .15s;min-width:0}
+.kl{display:flex;gap:14px;flex-wrap:wrap;padding-left:102px;font-size:10.5px}.kl span{display:inline-flex;align-items:center;gap:5px;cursor:pointer}.kl i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.gd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;background:#F8FAFC}
+.kb{background:#fff;border:1px solid #E1E7EE;border-top:4px solid var(--c);border-radius:9px;padding:10px 12px;transition:opacity .15s;cursor:pointer}
+.rd .kb:not(.on){opacity:.35}.rd .ks button:not(.on){opacity:.3}
+.k1{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:center}
+.k1 svg{display:block}.k1 h5{margin:0 0 5px;font-size:13px;color:var(--c)}
+.k3{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px}.k3 small,.k4 small{display:block;font-size:10px;color:#475569}.k3 span{font-size:13px;font-weight:600}
+.pb{margin:9px 0;display:grid;gap:4px}.pb div{display:grid;grid-template-columns:36px 1fr 44px;gap:7px;align-items:center;font-size:10.5px}.pb u{display:block;height:10px;border-radius:3px;text-decoration:none}.pb div>span:last-child{text-align:right}
+.k4{display:grid;grid-template-columns:1.25fr .6fr 1fr 1.1fr;gap:8px;border-top:1px solid #EAEEF3;padding-top:8px}.k4 span{display:block;font-weight:600;font-size:12px;white-space:nowrap;margin:1px 0}.k4 em{font-style:normal;font-size:10.5px;white-space:nowrap}
+.kt{--c:#14263B;background:#EEF3F9}
+/* HP */
+.ch{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px}.ch button{height:32px;border:1px solid #C9D3DE;border-radius:6px;background:#fff;font-size:10.5px;font-weight:600;color:#334155;padding:0}.ch button.on{background:#0B5CAD;color:#fff;border-color:#0B5CAD}
+.hp .tl th,.hp .tl td{padding:0 7px;font-size:11px}.hp .tl thead th{font-size:10px}.hp .bt{width:58px}.hp .tl .n{min-width:92px}.hp .gd{grid-template-columns:1fr;padding:8px}.hp .kl{padding-left:0;gap:10px}.hp .kr{grid-template-columns:72px 1fr 66px;gap:7px}.hp .ks button{font-size:10px}
+.sh{position:fixed;inset:0;background:rgba(16,41,74,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}.sh.on{display:flex}.sh>div{background:#fff;width:100%;max-width:450px;border-radius:14px 14px 0 0;padding:14px}.sh .kb{border:0;padding:0;cursor:default}.sh .tp{width:100%;height:38px;margin-top:12px;border:1px solid #C9D3DE;border-radius:6px;background:#fff;font-weight:700;font-size:11.5px}
+.tl th,.tl td{padding:0 6px}.tl tbody td,.tl tfoot td{height:40px}.bt{width:58px}
+.gw{display:inline-block}.gw b{display:inline-block;text-align:right}.gw small{display:block;margin-top:1px}
+.hp .bc{display:inline-block}.hp .bc .bt{display:block;height:9px;width:48px;margin:0 0 5px auto}.hp .bc span:last-child{display:block}
+.hp .tl th,.hp .tl td{padding:0 4px}.hp .tl .n{min-width:84px;padding-left:6px}.hp .tl .n i{margin-right:5px}.hp .gw b{padding:2px 3px;min-width:0}
+.kr>span:last-child{white-space:nowrap}.hp .kr{grid-template-columns:64px 1fr 74px}
+#pg:not(.hp) .kt{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:center}#pg:not(.hp) .kt .k4{border-top:0;padding-top:0}#pg:not(.hp) .kt .pb{margin:0}
+.nw{display:flex;align-items:center;gap:10px}.lkr{width:38px;height:38px;flex:none;display:block}.nw b{font-size:12.5px;font-weight:700}
+.tl tbody td,.tl tfoot td{height:52px}.tl .n{min-width:150px}.tl thead .n.h1{border-bottom:1px solid #D3DCE6}.tl thead th.n{text-align:left!important;font-size:10px}
+.tl tbody tr:last-child td{border-bottom:0}.k1 h5{color:#14263B!important}.kb{--c:#0B5CAD!important}.tw{max-height:560px}
+.hp .nw{gap:5px}.hp .nw b{font-size:10.5px}.hp .lkr{width:34px;height:34px}.hp .nw{gap:4px}.hp .tl th,.hp .tl td{padding:0 3px}.hp .tl .gw b{padding:2px 2px;font-size:10.5px}.hp .bc .bt{width:42px}.hp .tl .n{min-width:0;padding-left:5px}.hp .tl thead .n{white-space:normal;line-height:1.15}
+/* v3: gaya tabel PENCAPAIAN PER BRAND */
+.pn{border-color:#D5DEE8}.tl thead th{height:28px;border-bottom:0!important;font-size:10px;padding:0 8px;background:var(--h,#E6EBF1)}
+.tl thead tr:nth-child(2) th{border-bottom:1px solid #C6D1DD!important;top:28px}.tl thead .n.h1{border-bottom:0!important}
+.g1{--h:#DFE9F7;--b:#fff}.g2{--h:#DDEFEB;--b:#F5FBF9;--v:#9CCBC1}.g3{--h:#ECE6FA;--b:#FBFAFE;--v:#C9BCEB}.g4{--h:#FBEADD;--b:#FEFAF6;--v:#EBC8AC}.g5{--h:#F6EED9;--b:#FEFCF6;--v:#DECB98}
+.tl .g{border-left:2px solid var(--v,#B9C9DC)}
+.tl tbody td,.tl tfoot td{height:36px;padding:0 8px;border-bottom:1px solid #EAEEF3}.tl tbody td:not(.n){background:var(--b,#fff)}.tl tbody tr:hover td:not(.n),.tl tbody tr:hover .n{background:#F1F6FC}
+.tl tfoot td{height:38px;border-top:2px solid #C6D1DD;border-bottom:0}
+.lkr{width:30px;height:30px}.nw{gap:9px}.nw b{font-size:11.5px}.tl .n{min-width:124px}
+.pj{display:inline-block;min-width:50px;text-align:center;padding:3px 5px;border-radius:4px}.pj.r{background:#FBDEDC;color:#A3312B}.pj.y{background:#FFECBE;color:#7A5600}.pj.h{background:#D9F1E5;color:#0B6B43}
+.gb{display:inline-block;min-width:59px;text-align:center;padding:4px 5px;border-radius:4px;color:#14263B}
+.hp .lkr{width:30px;height:30px}.hp .tl tbody td,.hp .tl tfoot td{height:40px;padding:0 3px}.hp .tl thead th{padding:0 3px}.hp .tl .n{min-width:0;padding-left:5px}.hp .pj{min-width:0;padding:3px 4px}.hp .gb{min-width:0;padding:4px 4px}.hp .tl th,.hp .tl td{font-size:10.5px}.hp .tl thead tr:nth-child(2) th{font-size:9.6px;letter-spacing:-.2px}
+#pg:not(.hp) .tl th,#pg:not(.hp) .tl tbody td,#pg:not(.hp) .tl tfoot td{padding:0 5px}#pg:not(.hp) .tl .n{padding-left:10px!important}
+.tl thead .n.h1{border-bottom:1px solid #C6D1DD!important}.hp .tl thead tr:nth-child(2) th{font-size:9.2px;letter-spacing:-.3px}.hp .tl th,.hp .tl tbody td,.hp .tl tfoot td{padding:0 2px}.hp .tl thead tr:nth-child(2) th{padding:0 2px}.hp .nw b{font-size:10px;letter-spacing:-.2px}.hp .nw{gap:3px}.hp .pj,.hp .gb{padding:3px 2px}
+</style></head><body>
+<div class="mkbar"><b>MOCKUP</b><span class="sg" id="sD"><button data-v="0">DESKTOP</button><button data-v="1">HP</button></span></div>
+<div id="pg"></div><div class="sh" id="sh"><div></div></div>
+<script>
+// tg, ak, lm | mod tg, ak, lm | noo | so, lm | omzet jt, lm
+const D=[['ITEL','#0E6E64',30785,19214,25468,1064,817,914,37,25857,20870,30130,40550],['MOTOPAD','#B33D0B',3885,3172,2551,235,121,115,35,3221,2921,8150,6630],['MOTOROLA','#1E5FB8',881,143,138,27,16,17,0,320,334,448.7,495.3],['REALME','#2E7D32',14464,9237,8903,458,331,366,7,8252,7829,24220,23890],['TECNO','#B4204F',13591,9666,7855,545,397,377,19,9137,8461,35430,26790],['VILLAON','#455A64',11901,8477,9307,958,617,596,103,7551,8280,13780,14740]].map(o);
+const T=o(['TOTAL','#14263B',75507,49909,54222,3287,2299,2385,201,54338,48695,112160,113090]);
+function o(a){const [n,c,tg,ak,lm,mt,ma,ml,noo,so,sl,om,ol]=a;return {n,c,tg,ak,lm,mt,ma,ml,noo,so,sl,om,ol,p:ak/tg*100,pr:ak/tg*2600/23,mr:ma/mt*2600/23,mp:ma/mt*100,g:(ak-lm)/lm*100,mg:(ma-ml)/ml*100,sg:(so-sl)/sl*100,og:(om-ol)/ol*100};}
+const TG=88.5,f=n=>Math.round(n).toLocaleString('id-ID'),d=(n,k=1)=>n.toLocaleString('id-ID',{minimumFractionDigits:k,maximumFractionDigits:k}),rp=n=>Math.abs(n)>=1000?'Rp '+d(n/1000,2)+' M':'Rp '+d(n)+' jt';
+const cl=g=>g>=0?'up':'dn',ar=g=>(g>=0?'▲ ':'▼ ')+d(Math.abs(g))+'%',sl=(x,m=f)=>(x>=0?'+':'−')+m(Math.abs(x));
+let V='A',HP=innerWidth<700,S='ak',DIR=-1,G=0,ON=null;
+const GR=[['SELL THRU','g1',[['tg','TARGET'],['ak','AKTUAL'],['p','% CAPAI'],['pr','% PROYEKSI'],['lm','LMTD'],['g','GROWTH']]],['MOD','g2',[['mt','TARGET'],['ma','AKTUAL'],['mp','% CAPAI'],['mr','% PROYEKSI'],['ml','LMTD'],['mg','GROWTH']]],['NOO','g3',[['noo','AKTUAL']]],['SELL OUT','g4',[['so','AKTUAL'],['sl','LMTD'],['sg','GROWTH']]],['OMZET','g5',[['om','AKTUAL'],['ol','LMTD'],['og','GROWTH']]]];
+const heat=g=>{const a=Math.min(1,Math.abs(g)/30);return `background:rgba(${g>0?'18,134,106':'210,69,63'},${(.16+a*.62).toFixed(2)})${a>.72?';color:#fff':''}`;};
+const pj=(p,t)=>t?d(p)+'%':`<span class="pj ${p/TG<.8?'r':p/TG<1?'y':'h'}">${d(p)}%</span>`;
+const gb=(g,x,m,t)=>t?`<span class="${cl(g)}">${ar(g)}</span>`:`<span class="gb" style="${heat(g)}" title="selisih ${sl(x,m)}">${ar(g)}</span>`;
+const wr=(p,c)=>p<50?'#D2453F':c;
+function dn(p){const r=19,C=2*Math.PI*r;return `<svg class="lkr" viewBox="0 0 44 44"><circle cx="22" cy="22" r="${r}" fill="none" stroke="#E3E9F0" stroke-width="4.2"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="${wr(p,'#0B5CAD')}" stroke-width="4.2" stroke-dasharray="${C*Math.min(p,100)/100} ${C}" transform="rotate(-90 22 22)"/><line x1="22" y1="1" x2="22" y2="7" stroke="#14263B" stroke-width="1.8" transform="rotate(${TG*3.6} 22 22)"/><text x="22" y="27" text-anchor="middle" font-size="14.2" font-weight="700" fill="#14263B">${Math.round(p)}%</text><title>${d(p)}% dari target</title></svg>`;}
+function cel(b,k){const t=b===T;return k==='pr'||k==='mr'?d(b[k])+'%':k==='mp'||k==='p'?pj(b[k],t):k==='g'?gb(b.g,b.ak-b.lm,f,t):k==='mg'?gb(b.mg,b.ma-b.ml,f,t):k==='sg'?gb(b.sg,b.so-b.sl,f,t):k==='og'?gb(b.og,b.om-b.ol,rp,t):k==='om'||k==='ol'?rp(b[k]):f(b[k]);}
+const urut=()=>[...D].sort((a,b)=>S==='n'?a.n.localeCompare(b.n)*-DIR:(a[S]-b[S])*DIR);
+function tabel(){const gs=HP?[[...GR[G].slice(0,2),GR[G][2].filter(c=>!(G<2&&(c[0]==='lm'||c[0]==='ml')))]]:GR,tn=k=>S===k?(DIR<0?' ▼':' ▲'):'';
+ const row=(b,t)=>`<tr${t?'':` data-b="${b.n}"`}><td class="n" title="${d(b.p)}% dari target"><span class="nw">${dn(b.p)}<b>${b.n}</b></span></td>${gs.map(g=>g[2].map((c,i)=>`<td class="${g[1]} ${i?'':'g'}">${cel(b,c[0])}</td>`).join('')).join('')}</tr>`;
+ return (HP?`<div class="ch">${GR.map((g,i)=>`<button data-g="${i}" class="${i===G?'on':''}">${g[0]}</button>`).join('')}</div>`:'')+`<div class="tw"><table class="tl"><thead><tr><th class="n h1" rowspan="2" data-s="n">BRAND${tn('n')}</th>${gs.map(g=>`<th class="${g[1]} g" colspan="${g[2].length}">${g[0]}</th>`).join('')}</tr><tr>${gs.map(g=>g[2].map((c,i)=>`<th class="${g[1]} ${i?'':'g'}" data-s="${c[0]}">${c[1]}${tn(c[0])}</th>`).join('')).join('')}</tr></thead><tbody>${urut().map(b=>row(b)).join('')}</tbody><tfoot>${row(T,1)}</tfoot></table></div><div class="lg"><span><i></i>Garis di lingkaran = waktu berjalan 88,5% (23 dari 26 hari kerja)</span><span>Warna % CAPAI dinilai terhadap waktu berjalan: hijau sesuai, kuning sedikit tertinggal, merah tertinggal jauh</span><span>LMTD = 1 sampai 28 November</span><span>${HP?'Ketuk brand untuk rincian':'Klik judul kolom untuk mengurutkan'}</span></div>`;}
+function ring(b){const r=31,C=2*Math.PI*r,a=TG*3.6;return `<svg width="78" height="78" viewBox="0 0 78 78"><circle cx="39" cy="39" r="${r}" fill="none" stroke="#E8EDF3" stroke-width="10"/><circle cx="39" cy="39" r="${r}" fill="none" stroke="${wr(b.p,'#0B5CAD')}" stroke-width="10" stroke-dasharray="${C*b.p/100} ${C}" transform="rotate(-90 39 39)"/><line x1="39" y1="1" x2="39" y2="15" stroke="#14263B" stroke-width="2" transform="rotate(${a} 39 39)"/><text x="39" y="43.5" text-anchor="middle" font-size="13" font-weight="700" fill="#14263B">${d(b.p)}%</text></svg>`;}
+function kartu(b){const m=Math.max(b.ak,b.lm);return `<div class="kb ${b===T?'kt':''} ${ON===b.n?'on':''}" style="--c:${b.c}" ${b===T?'':`data-k="${b.n}"`}><div class="k1">${ring(b)}<div><h5>${b.n}</h5><div class="k3"><div><small>TARGET</small><span>${f(b.tg)}</span></div><div><small>AKTUAL</small><span>${f(b.ak)}</span></div><div><small>KURANG</small><span>${f(b.tg-b.ak)}</span></div></div></div></div>
+ <div class="pb"><div><span>MTD</span><u style="width:${b.ak/m*100}%;background:#0B5CAD"></u><span>${f(b.ak)}</span></div><div><span>LMTD</span><u style="width:${b.lm/m*100}%;background:#C3CDD8"></u><span>${f(b.lm)}</span></div><div style="grid-template-columns:1fr"><span class="${cl(b.g)}" style="text-align:left;font-weight:600">SELL THRU ${ar(b.g)} (${sl(b.ak-b.lm)} unit)</span></div></div>
+ <div class="k4"><div><small>MOD ${d(b.mp)}%</small><span>${f(b.mt)} | ${f(b.ma)}</span><em class="${cl(b.mg)}">${ar(b.mg)}</em><small>LMTD ${f(b.ml)}</small></div><div><small>NOO</small><span>${f(b.noo)}</span></div><div><small>SELL OUT</small><span>${f(b.so)}</span><em class="${cl(b.sg)}">${ar(b.sg)}</em><small>LMTD ${f(b.sl)}</small></div><div><small>OMZET</small><span>${rp(b.om)}</span><em class="${cl(b.og)}">${ar(b.og)}</em><small>LMTD ${rp(b.ol).slice(3)}</small></div></div></div>`;}
+function draw(){const y=scrollY,p=document.getElementById('pg');p.className=HP?'hp':'';
+ const sb=V==='B'?`<span class="sg">${[['ak','AKTUAL'],['p','% CAPAI'],['g','GROWTH']].map(s=>`<button data-u="${s[0]}" class="${S===s[0]?'on':''}">${s[1]}</button>`).join('')}</span>`:'';
+ p.innerHTML=`<div class="pn"><div class="pk"><div><h3>TABEL LENGKAP PER BRAND</h3><p>1 sampai 28 Desember 2026 · target bulan penuh</p></div>${sb}</div>${tabel()}</div>`;
+ document.querySelectorAll('#sD button').forEach(x=>x.className=(x.dataset.v==='1')===HP?'on':'');scrollTo(0,y);}
+document.addEventListener('click',e=>{const t=e.target,q=s=>t.closest(s);let x;const sh=document.getElementById('sh');
+ if(q('.tp')||t===sh){sh.classList.remove('on');return;}if(q('.sh'))return;
+ if(x=q('#sD button'))HP=x.dataset.v==='1';else if(x=q('[data-g]')){G=+x.dataset.g;S=GR[G][2][0][0]==='tg'?'ak':GR[G][2][0][0];DIR=-1;}
+ else if(x=q('[data-u]')){S=x.dataset.u;DIR=-1;}else if(x=q('[data-s]')){if(S===x.dataset.s)DIR*=-1;else{S=x.dataset.s;DIR=-1;}}
+ else if(x=q('[data-k]'))ON=ON===x.dataset.k?null:x.dataset.k;
+ else if(HP&&(x=q('[data-b]'))){sh.firstElementChild.innerHTML=kartu(D.find(b=>b.n===x.dataset.b))+'<button class="tp">TUTUP</button>';sh.classList.add('on');return;}else return;draw();});
+draw();
+</script></body></html>

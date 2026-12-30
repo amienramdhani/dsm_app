@@ -150,7 +150,7 @@ function apiDashboard($token, $period, $selection) {
     $bh = [];
     foreach ($result['brands'] as $b) {
         $bh[$b['brand']] = array_map(function ($pt) use ($db, $period, $ids, $b) {
-            $cmp = PortalCore::comparisonPeriod($db, $pt['period']);
+            $cmp = PortalCore::comparisonPeriod($db, $pt['period'], !empty($pt['closed']));
             $qty = PortalCore::metrics($pt['period'] === $period ? PortalCore::slice($db, $pt['period'], $ids) : PortalCore::sliceCmp($db, $pt['period'], $ids, null, $period), $db, $pt['period'], $b['brand'])['qty'];
             $previousQty = $cmp['available'] ? PortalCore::metrics(PortalCore::sliceCmp($db, $cmp['period'], $ids, $cmp['cutoff'], $period), $db, $cmp['period'], $b['brand'])['qty'] : null;
             return array_merge($pt, ['qty' => $qty, 'previousQty' => $previousQty, 'growth' => ($previousQty === null || $previousQty == 0) ? null : ($qty - $previousQty) / $previousQty * 100]);

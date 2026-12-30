@@ -6,6 +6,15 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 30 Des 2026 · TABEL LENGKAP PER BRAND baru (Brand › RINGKASAN)
+- Mockup dsm-brand-tabel-lengkap-v3 (gas 30 Des 10.23). Modul baru `assets/brand_lengkap.js/.css`, dipanggil v6BrSummary dan v6BrBind; angka tetap dari v6BrRows. Tampilan lama (v6BrTbl, v6BrCards) masih ada sebagai cadangan. Panel tidak dilipat lagi di HP.
+- Lingkaran % capai SELL THRU di samping brand, warna chip di % CAPAI terhadap waktu berjalan (80% / 100%), GROWTH berwarna, klik judul untuk urut. HP: satu indikator per layar, ketuk brand membuka rincian. Panduan br-lengkap.
+- Uji lab (SA, ASM, Sales; 1366, 390, 360, 360 ukuran BESAR; bulan berjalan dan November): muat, tidak loncat, tanpa galat. Belum dicek di server dan HP asli.
+
+## 30 Des 2026 · Label MTD di bulan lalu (Brand, grafik Tren SELL THRU)
+- Bug: bulan lalu yang datanya sudah sampai akhir bulan tetap ditulis MTD bila ada region yang memang tidak punya data di bulan itu. `PortalCore::report` (lib/core.php) kini menganggapnya bulan penuh dan membandingkannya dengan satu bulan penuh; `comparisonPeriod` punya parameter baru `$penuh`; riwayat per brand di lib/api_main.php ikut. Bulan berjalan dan bulan yang datanya berhenti sebelum akhir bulan tidak berubah.
+- Uji lab: April tanpa data satu region, dulu MTD, sekarang bulan penuh. Belum dicek di data server.
+
 ## 30 Des 2026 · PETA PENJUALAN 3D di Beranda › WILAYAH (desktop)
 - Mockup dsm-beranda-peta-3d-v3.html (gas Bro Ary). Di bawah BRAND PER REGION, tombol LIHAT PETA, LAYAR PENUH, TUR REGION.
 - Baru: `assets/peta_region.js/.css` (panel, kartu), `assets/peta/peta3d.js` (mesin, three.js dibundel) dan `assets/peta/tanah.jpg`. Sumber di tools/peta3d.

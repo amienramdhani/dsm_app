@@ -3404,8 +3404,8 @@ function v6BrSummary(r){const all=v6BrAll(),mob=isMobile();let open=!mob;try{con
  const gapT=all?(r.brandTotals?.target?.value||0):(b?.target?.value||0),trend=all?r.trend:(r.brandHistory?.[brandChoice]||[]);
  const rows=v6BrRows(r);
  return v6BrChips(r,true)+v6Hero(rep)+'<div class="row">'+panel('Tren SELL THRU · '+esc(name),qtyTrend({...r,trend,v6gapTarget:gapT}),'Histori bulanan · klik bulan untuk detail')+v6CumPanel(rep)+'</div>'
-  +`<section class="brFold ${open?'open':''}" id="brFold"><button type="button" class="h" id="brFoldH" aria-expanded="${open}"><span>${open?'▾':'▸'} TABEL LENGKAP PER BRAND<small>Target bulan penuh · SO ${soNote()}</small></span></button><div class="in">${mob?v6BrCards(rows):v6BrTbl(rows)}</div></section>`;}
-function v6BrBind(v){const rows=v6BrRows(REPORT);
+  +(window.dsmBrandLengkap?dsmBrandLengkap.html(rows):`<section class="brFold ${open?'open':''}" id="brFold"><button type="button" class="h" id="brFoldH" aria-expanded="${open}"><span>${open?'▾':'▸'} TABEL LENGKAP PER BRAND<small>Target bulan penuh · SO ${soNote()}</small></span></button><div class="in">${mob?v6BrCards(rows):v6BrTbl(rows)}</div></section>`);}
+function v6BrBind(v){const rows=v6BrRows(REPORT);window.dsmBrandLengkap?.bind(v);
  v.querySelectorAll('[data-v6brs]').forEach(el=>el.onclick=()=>{const k=el.dataset.v6brs;if(k==='*')v6BrSetAll(true);else{v6BrSetAll(false);brandChoice=k;brandDealerPage=0;}render();});
  const h=$('brFoldH');if(h)h.onclick=()=>{const f=$('brFold'),on=!f.classList.contains('open');f.classList.toggle('open',on);h.setAttribute('aria-expanded',on);h.firstChild.firstChild.textContent=(on?'▾':'▸')+' TABEL LENGKAP PER BRAND';if(isMobile())try{portalStorage.setItem('sp-brtbl',on?'1':'0');}catch(e){}};
  v.querySelectorAll('[data-brcp]').forEach(el=>{const go=()=>v6Sheet(v6BrSheet(rows[+el.dataset.brcp]));el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});}

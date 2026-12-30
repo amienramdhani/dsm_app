@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSM · Tabel Lengkap Per Brand v1</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#F4F6F9;color:#14263B;font-size:11.5px;font-variant-numeric:tabular-nums}
+.mkbar{background:#fff;border-bottom:1px solid #DCE3EB;padding:8px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.mkbar b{font-size:11px}.sg{display:inline-flex;border:1px solid #C9D3DE;border-radius:6px;overflow:hidden}
+.sg button{border:0;background:#fff;padding:0 12px;height:32px;font-size:11px;font-weight:600;color:#334155;cursor:pointer;border-left:1px solid #C9D3DE}.sg button:first-child{border-left:0}.sg button.on{background:#0B5CAD;color:#fff}
+#pg{max-width:1338px;margin:14px auto;padding:0 14px}#pg.hp{max-width:450px;padding:0 8px}
+.pn{background:#fff;border:1px solid #E1E7EE;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(16,41,74,.05)}
+.pk{background:#E6EBF1;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pk h3{margin:0;font-size:12px;letter-spacing:.2px}.pk p{margin:2px 0 0;font-size:10.5px;color:#475569}
+.pk .sg button{height:28px;padding:0 10px;font-size:10.5px}
+.up{color:#0B7A4B}.dn{color:#C0322C}.nt{color:#64748B}
+/* A */
+.tw{overflow:auto;max-height:480px}
+table.tl{border-collapse:separate;border-spacing:0;width:100%}
+.tl th,.tl td{padding:0 8px;height:34px;text-align:right;white-space:nowrap;border-bottom:1px solid #EAEEF3;font-weight:400}
+.tl thead th{position:sticky;top:0;height:26px;background:var(--h,#E6EBF1);font-weight:700;font-size:10px;color:#14263B;z-index:2;cursor:pointer}
+.tl thead tr:nth-child(2) th{top:26px;border-bottom:2px solid #15303F}
+.tl thead tr:first-child th{text-align:center;font-size:10.5px;cursor:default}
+.tl .n{text-align:left;position:sticky;left:0;background:#fff;z-index:1;min-width:112px}.tl thead .n{z-index:4;text-align:left!important;background:#E6EBF1;border-bottom:2px solid #15303F;cursor:pointer}
+.tl .n i{display:inline-block;width:4px;height:18px;border-radius:2px;margin-right:8px;vertical-align:middle;background:var(--c)}
+.tl .g{border-left:2px solid #B9C5D2}
+.tl tbody tr:hover td{background:#F5F9FE}
+.tl tfoot td{position:sticky;bottom:0;background:var(--h,#E6EBF1);font-weight:700;border-top:2px solid #15303F;border-bottom:0;z-index:2}.tl tfoot .n{z-index:3;background:#E6EBF1}
+.g1{--h:#DCE8F7}.g2{--h:#D8EFEA}.g3{--h:#E8DFFB}.g4{--h:#FBE6D6}.g5{--h:#F5E9CF}
+.bc{display:inline-flex;align-items:center;gap:7px;justify-content:flex-end}
+.bt{position:relative;display:inline-block;width:86px;height:13px;background:#E8EDF3;border-radius:3px}
+.bt i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}.bt em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#14263B}
+.bc span:last-child{min-width:38px}
+.gw{display:inline-flex;gap:6px;align-items:center;justify-content:flex-end}.gw b{font-weight:600;padding:2px 5px;border-radius:4px;min-width:54px}.gw b.up{background:#DDF3E8}.gw b.dn{background:#FBE3E1}.gw small{font-size:10px;color:#475569;min-width:44px;text-align:right}
+.lg{padding:7px 12px;font-size:10.5px;color:#475569;border-top:1px solid #EAEEF3;display:flex;gap:14px;flex-wrap:wrap}.lg i{display:inline-block;width:2px;height:12px;background:#14263B;vertical-align:-2px;margin-right:5px}
+/* B */
+.ko{padding:12px;border-bottom:1px solid #EAEEF3}.ko h4{margin:0 0 8px;font-size:11px}
+.kr{display:grid;grid-template-columns:92px 1fr 84px;gap:10px;align-items:center;margin-bottom:6px}.kr>b{font-size:10.5px}.kr>span:last-child{text-align:right;font-weight:600}
+.ks{display:flex;height:26px;border-radius:5px;overflow:hidden;gap:1px}.ks button{border:0;padding:0;color:#fff;font-size:10.5px;font-weight:600;cursor:pointer;overflow:hidden;white-space:nowrap;transition:opacity .15s;min-width:0}
+.kl{display:flex;gap:14px;flex-wrap:wrap;padding-left:102px;font-size:10.5px}.kl span{display:inline-flex;align-items:center;gap:5px;cursor:pointer}.kl i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.gd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;background:#F8FAFC}
+.kb{background:#fff;border:1px solid #E1E7EE;border-top:4px solid var(--c);border-radius:9px;padding:10px 12px;transition:opacity .15s;cursor:pointer}
+.rd .kb:not(.on){opacity:.35}.rd .ks button:not(.on){opacity:.3}
+.k1{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:center}
+.k1 svg{display:block}.k1 h5{margin:0 0 5px;font-size:13px;color:var(--c)}
+.k3{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px}.k3 small,.k4 small{display:block;font-size:10px;color:#475569}.k3 span{font-size:13px;font-weight:600}
+.pb{margin:9px 0;display:grid;gap:4px}.pb div{display:grid;grid-template-columns:36px 1fr 44px;gap:7px;align-items:center;font-size:10.5px}.pb u{display:block;height:10px;border-radius:3px;text-decoration:none}.pb div>span:last-child{text-align:right}
+.k4{display:grid;grid-template-columns:1.25fr .6fr 1fr 1.1fr;gap:8px;border-top:1px solid #EAEEF3;padding-top:8px}.k4 span{display:block;font-weight:600;font-size:12px;white-space:nowrap;margin:1px 0}.k4 em{font-style:normal;font-size:10.5px;white-space:nowrap}
+.kt{--c:#14263B;background:#EEF3F9}
+/* HP */
+.ch{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px}.ch button{height:32px;border:1px solid #C9D3DE;border-radius:6px;background:#fff;font-size:10.5px;font-weight:600;color:#334155;padding:0}.ch button.on{background:#0B5CAD;color:#fff;border-color:#0B5CAD}
+.hp .tl th,.hp .tl td{padding:0 7px;font-size:11px}.hp .tl thead th{font-size:10px}.hp .bt{width:58px}.hp .tl .n{min-width:92px}.hp .gd{grid-template-columns:1fr;padding:8px}.hp .kl{padding-left:0;gap:10px}.hp .kr{grid-template-columns:72px 1fr 66px;gap:7px}.hp .ks button{font-size:10px}
+.sh{position:fixed;inset:0;background:rgba(16,41,74,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}.sh.on{display:flex}.sh>div{background:#fff;width:100%;max-width:450px;border-radius:14px 14px 0 0;padding:14px}.sh .kb{border:0;padding:0;cursor:default}.sh .tp{width:100%;height:38px;margin-top:12px;border:1px solid #C9D3DE;border-radius:6px;background:#fff;font-weight:700;font-size:11.5px}
+.tl th,.tl td{padding:0 6px}.tl tbody td,.tl tfoot td{height:40px}.bt{width:58px}
+.gw{display:inline-block}.gw b{display:inline-block;text-align:right}.gw small{display:block;margin-top:1px}
+.hp .bc{display:inline-block}.hp .bc .bt{display:block;height:9px;width:48px;margin:0 0 5px auto}.hp .bc span:last-child{display:block}
+.hp .tl th,.hp .tl td{padding:0 4px}.hp .tl .n{min-width:84px;padding-left:6px}.hp .tl .n i{margin-right:5px}.hp .gw b{padding:2px 3px;min-width:0}
+.kr>span:last-child{white-space:nowrap}.hp .kr{grid-template-columns:64px 1fr 74px}
+#pg:not(.hp) .kt{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:center}#pg:not(.hp) .kt .k4{border-top:0;padding-top:0}#pg:not(.hp) .kt .pb{margin:0}
+/* C */
+.cg{display:grid;grid-template-columns:repeat(5,1fr)}.cp{border-left:1px solid #D5DEE7}.cp:first-child{border-left:0}.hp .cg{grid-template-columns:1fr}
+.cp h4{margin:0;padding:7px 10px;font-size:11px;background:var(--h);text-align:center}.ci{padding:7px 10px;border-bottom:1px solid #EAEEF3;cursor:pointer;transition:opacity .15s}.ci.t{background:var(--h);font-weight:700;border-top:2px solid #15303F;border-bottom:0;cursor:default}
+.cg.rd .ci:not(.on):not(.t){opacity:.3}
+.ci div{display:flex;justify-content:space-between;white-space:nowrap}.ci div:last-child{font-size:10px;color:#475569}.ci div:last-child em{font-style:normal;font-weight:600}
+.cb{position:relative;display:block;height:10px;margin:4px 0;background:none}.cb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}.cb em{position:absolute;top:-2px;bottom:-2px;width:2px;background:#14263B}
+/* D */
+.dm{border-collapse:separate;border-spacing:3px;width:100%;table-layout:fixed;padding:6px}.dm th{font-size:10.5px;height:30px;text-align:center;border-bottom:3px solid var(--c)}.dm .l{text-align:left;width:128px;font-size:10.5px;font-weight:700;padding:0 6px;border:0;cursor:pointer}
+.dm td{text-align:center;height:44px;border-radius:5px;background:#EEF2F6;white-space:nowrap;padding:0}.dm td b{display:block;font-size:13px;font-weight:600}.dm td small{font-size:10px;color:#334155}.dm .tt{box-shadow:inset 0 0 0 1.5px #15303F}
+.q4{background:#A9DFC2!important}.q3{background:#DDF3E8!important}.q2{background:#FFF1C4!important}.q1{background:#FBD9D5!important}.q0{background:#F2A9A2!important}
+.hp .dm{border-spacing:2px;padding:4px}.hp .dm .l{width:74px;padding:0 2px;font-size:10px}.hp .dm th{font-size:10px}.hp .dm td b{font-size:10.5px;letter-spacing:-.2px}.hp .dm .l{width:64px}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+/* E */
+.eg{display:grid;grid-template-columns:1fr 430px;gap:12px;padding:12px}.hp .eg{grid-template-columns:1fr;padding:8px}.eL svg{display:block;width:100%}.eL g{cursor:pointer}
+#pg:not(.hp) .eR .kt{display:block}#pg:not(.hp) .eR .kt .pb{margin:9px 0}#pg:not(.hp) .eR .kt .k4{border-top:1px solid #D5DEE7;padding-top:8px}
+.er{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px}.er button{height:30px;border:1px solid #C9D3DE;border-left:4px solid var(--c);border-radius:6px;background:#fff;font-size:10.5px;font-weight:600;color:#14263B;cursor:pointer}.er button.on{background:var(--c);color:#fff}
+</style></head><body>
+<div class="mkbar"><b>MOCKUP</b><span class="sg" id="sO"><button data-v="A">A</button><button data-v="B">B</button><button data-v="C">C</button><button data-v="D">D</button><button data-v="E">E</button></span><b id="nm"></b><span class="sg" id="sD"><button data-v="0">DESKTOP</button><button data-v="1">HP</button></span></div>
+<div id="pg"></div><div class="sh" id="sh"><div></div></div>
+<script>
+// tg, ak, lm | mod tg, ak, lm | noo | so, lm | omzet jt, lm
+const D=[['ITEL','#0E6E64',30785,19214,25468,1064,817,914,37,25857,20870,30130,40550],['MOTOPAD','#B33D0B',3885,3172,2551,235,121,115,35,3221,2921,8150,6630],['MOTOROLA','#1E5FB8',881,143,138,27,16,17,0,320,334,448.7,495.3],['REALME','#2E7D32',14464,9237,8903,458,331,366,7,8252,7829,24220,23890],['TECNO','#B4204F',13591,9666,7855,545,397,377,19,9137,8461,35430,26790],['VILLAON','#455A64',11901,8477,9307,958,617,596,103,7551,8280,13780,14740]].map(o);
+const T=o(['TOTAL','#14263B',75507,49909,54222,3287,2299,2385,201,54338,48695,112160,113090]);
+function o(a){const [n,c,tg,ak,lm,mt,ma,ml,noo,so,sl,om,ol]=a;return {n,c,tg,ak,lm,mt,ma,ml,noo,so,sl,om,ol,p:ak/tg*100,mp:ma/mt*100,g:(ak-lm)/lm*100,mg:(ma-ml)/ml*100,sg:(so-sl)/sl*100,og:(om-ol)/ol*100};}
+const TG=88.5,f=n=>Math.round(n).toLocaleString('id-ID'),d=(n,k=1)=>n.toLocaleString('id-ID',{minimumFractionDigits:k,maximumFractionDigits:k}),rp=n=>Math.abs(n)>=1000?'Rp '+d(n/1000,2)+' M':'Rp '+d(n)+' jt';
+const cl=g=>g>=0?'up':'dn',ar=g=>(g>=0?'▲ ':'▼ ')+d(Math.abs(g))+'%',sl=(x,m=f)=>(x>=0?'+':'−')+m(Math.abs(x));
+let V='A',HP=innerWidth<700,S='ak',DIR=-1,G=0,ON=null;
+const GR=[['SELL THRU','g1',[['tg','TARGET'],['ak','AKTUAL'],['p','% CAPAI'],['lm','LMTD'],['g','GROWTH']]],['MOD','g2',[['mt','TARGET'],['ma','AKTUAL'],['mp','% CAPAI'],['ml','LMTD'],['mg','GROWTH']]],['NOO','g3',[['noo','AKTUAL']]],['SELL OUT','g4',[['so','AKTUAL'],['sl','LMTD'],['sg','GROWTH']]],['OMZET','g5',[['om','AKTUAL'],['ol','LMTD'],['og','GROWTH']]]];
+const bar=(p,c)=>`<span class="bc"><span class="bt"><i style="width:${Math.min(100,p)}%;background:${c}"></i><em style="left:${TG}%"></em></span><span>${d(p)}%</span></span>`;
+const gw=(g,x,m)=>`<span class="gw"><b class="${cl(g)}">${ar(g)}</b><small>${sl(x,m)}</small></span>`;
+function cel(b,k){return k==='p'||k==='mp'?bar(b[k],b.c):k==='g'?gw(b.g,b.ak-b.lm):k==='mg'?gw(b.mg,b.ma-b.ml):k==='sg'?gw(b.sg,b.so-b.sl):k==='og'?gw(b.og,b.om-b.ol,n=>rp(n).slice(3)):k==='om'||k==='ol'?rp(b[k]):f(b[k]);}
+const urut=()=>[...D].sort((a,b)=>S==='n'?a.n.localeCompare(b.n)*-DIR:(a[S]-b[S])*DIR);
+function tabel(){const gs=HP?[GR[G]]:GR,tn=k=>S===k?(DIR<0?' ▼':' ▲'):'';
+ const row=(b,t)=>`<tr${t?'':` data-b="${b.n}"`}><td class="n" style="--c:${b.c}"><i></i>${b.n}</td>${gs.map(g=>g[2].map((c,i)=>`<td class="${t?g[1]:''} ${i?'':'g'}">${cel(b,c[0])}</td>`).join('')).join('')}</tr>`;
+ return (HP?`<div class="ch">${GR.map((g,i)=>`<button data-g="${i}" class="${i===G?'on':''}">${g[0]}</button>`).join('')}</div>`:'')+`<div class="tw"><table class="tl"><thead><tr><th class="n" rowspan="2" data-s="n">BRAND${tn('n')}</th>${gs.map(g=>`<th class="${g[1]} g" colspan="${g[2].length}">${g[0]}</th>`).join('')}</tr><tr>${gs.map(g=>g[2].map((c,i)=>`<th class="${g[1]} ${i?'':'g'}" data-s="${c[0]}">${c[1]}${tn(c[0])}</th>`).join('')).join('')}</tr></thead><tbody>${urut().map(b=>row(b)).join('')}</tbody><tfoot>${row(T,1)}</tfoot></table></div><div class="lg"><span><i></i>Garis = waktu berjalan 88,5% (23 dari 26 hari kerja)</span><span>LMTD = 1 sampai 28 November</span><span>${HP?'Ketuk brand untuk rincian':'Klik judul kolom untuk mengurutkan'}</span></div>`;}
+function ring(b){const r=31,C=2*Math.PI*r,a=TG*3.6;return `<svg width="78" height="78" viewBox="0 0 78 78"><circle cx="39" cy="39" r="${r}" fill="none" stroke="#E8EDF3" stroke-width="10"/><circle cx="39" cy="39" r="${r}" fill="none" stroke="${b.c}" stroke-width="10" stroke-dasharray="${C*b.p/100} ${C}" transform="rotate(-90 39 39)"/><line x1="39" y1="1" x2="39" y2="15" stroke="#14263B" stroke-width="2" transform="rotate(${a} 39 39)"/><text x="39" y="43.5" text-anchor="middle" font-size="13" font-weight="700" fill="#14263B">${d(b.p)}%</text></svg>`;}
+function kartu(b){const m=Math.max(b.ak,b.lm);return `<div class="kb ${b===T?'kt':''} ${ON===b.n?'on':''}" style="--c:${b.c}" ${b===T?'':`data-k="${b.n}"`}><div class="k1">${ring(b)}<div><h5>${b.n}</h5><div class="k3"><div><small>TARGET</small><span>${f(b.tg)}</span></div><div><small>AKTUAL</small><span>${f(b.ak)}</span></div><div><small>KURANG</small><span>${f(b.tg-b.ak)}</span></div></div></div></div>
+ <div class="pb"><div><span>MTD</span><u style="width:${b.ak/m*100}%;background:${b.c}"></u><span>${f(b.ak)}</span></div><div><span>LMTD</span><u style="width:${b.lm/m*100}%;background:#C3CDD8"></u><span>${f(b.lm)}</span></div><div style="grid-template-columns:1fr"><span class="${cl(b.g)}" style="text-align:left;font-weight:600">SELL THRU ${ar(b.g)} (${sl(b.ak-b.lm)} unit)</span></div></div>
+ <div class="k4"><div><small>MOD ${d(b.mp)}%</small><span>${f(b.mt)} | ${f(b.ma)}</span><em class="${cl(b.mg)}">${ar(b.mg)}</em></div><div><small>NOO</small><span>${f(b.noo)}</span></div><div><small>SELL OUT</small><span>${f(b.so)}</span><em class="${cl(b.sg)}">${ar(b.sg)}</em></div><div><small>OMZET</small><span>${rp(b.om)}</span><em class="${cl(b.og)}">${ar(b.og)}</em></div></div></div>`;}
+function info(){const L=urut();return `<div class="${ON?'rd':''}"><div class="ko"><h4>KONTRIBUSI PER BRAND</h4>${[['SELL THRU','ak',f],['SELL OUT','so',f],['OMZET','om',rp]].map(k=>`<div class="kr"><b>${k[0]}</b><div class="ks">${D.map(b=>{const p=b[k[1]]/T[k[1]]*100;return `<button data-k="${b.n}" class="${ON===b.n?'on':''}" title="${b.n} ${d(p)}%" style="width:${p}%;background:${b.c}">${p>=(HP?9:4)?d(p,HP?0:1)+'%':''}</button>`;}).join('')}</div><span>${k[2](T[k[1]])}</span></div>`).join('')}<div class="kl">${D.map(b=>`<span data-k="${b.n}"><i style="background:${b.c}"></i>${b.n}</span>`).join('')}</div></div><div class="gd">${L.map(kartu).join('')}</div><div class="gd" style="grid-template-columns:1fr;padding-top:0">${kartu(T)}</div></div><div class="lg"><span><i></i>Garis di lingkaran = waktu berjalan 88,5%</span><span>Klik brand untuk menyorot</span></div>`;}
+const M=[['SELL THRU','g1','ak','tg','p','lm','g',f],['MOD','g2','ma','mt','mp','ml','mg',f],['NOO','g3','noo',0,0,0,0,f],['SELL OUT','g4','so',0,0,'sl','sg',f],['OMZET','g5','om',0,0,'ol','og',rp]];
+function papan(){return (HP?`<div class="ch">${M.map((g,i)=>`<button data-g="${i}" class="${i===G?'on':''}">${g[0]}</button>`).join('')}</div>`:'')+`<div class="cg ${ON?'rd':''}">${(HP?[M[G]]:M).map(m=>{const L=[...D].sort((a,b)=>b[m[2]]-a[m[2]]),mx=l=>Math.max(...l.map(b=>Math.max(b[m[2]],b[m[3]]||0,b[m[5]]||0))),z=mx(D);
+ const it=(b,z,t)=>`<div class="ci ${t?'t':''} ${ON===b.n?'on':''}" ${t?'':`data-k="${b.n}"`}><div><span>${b.n}</span><span>${m[3]?f(b[m[3]])+' | ':''}<b>${m[7](b[m[2]])}</b></span></div><span class="cb">${m[3]?`<i style="width:${b[m[3]]/z*100}%;background:#DDE4EC"></i>`:''}<i style="width:${b[m[2]]/z*100}%;background:${b.c}"></i>${m[5]?`<em style="left:calc(${b[m[5]]/z*100}% - 2px)"></em>`:''}</span><div><span>${m[4]?d(b[m[4]])+'% · ':''}${m[5]?'LMTD '+m[7](b[m[5]]):d(b.noo/T.noo*100)+'% dari total'}</span>${m[6]?`<em class="${cl(b[m[6]])}">${ar(b[m[6]])}</em>`:''}</div></div>`;
+ return `<div class="cp ${m[1]}"><h4>${m[0]}</h4>${L.map(b=>it(b,z)).join('')}${it(T,mx([T]),1)}</div>`;}).join('')}</div><div class="lg"><span><i></i>Garis = posisi LMTD</span><span>Batang abu = target</span><span>Klik brand untuk menyorot di semua indikator</span></div>`;}
+const qc=p=>{const r=p/TG*100;return r>=100?'q4':r>=85?'q3':r>=70?'q2':r>=50?'q1':'q0';},qg=g=>g>=10?'q4':g>=0?'q3':g>=-5?'q2':g>=-15?'q1':'q0';
+const R=[['SELL THRU % CAPAI','p',b=>[qc(b.p),d(b.p)+'%',f(b.tg)+' | '+f(b.ak)]],['SELL THRU GROWTH','g',b=>[qg(b.g),ar(b.g),'LMTD '+f(b.lm)]],['MOD % CAPAI','mp',b=>[qc(b.mp),d(b.mp)+'%',f(b.mt)+' | '+f(b.ma)]],['MOD GROWTH','mg',b=>[qg(b.mg),ar(b.mg),'LMTD '+f(b.ml)]],['NOO','noo',b=>['',f(b.noo),d(b.noo/T.noo*100)+'% dari total']],['SELL OUT','sg',b=>[qg(b.sg),ar(b.sg),f(b.sl)+' → '+f(b.so)]],['OMZET','og',b=>[qg(b.og),ar(b.og),rp(b.ol).slice(3)+' → '+rp(b.om).slice(3)]]];
+function matriks(){const L=[...urut(),T];let h;
+ if(HP)h=`<table class="dm"><thead><tr><th class="l">BRAND</th>${[['SELL THRU','p'],['GROWTH','g'],['MOD','mp'],['SELL OUT','sg'],['OMZET','og']].map(x=>`<th style="--c:#B9C5D2">${x[0]}</th>`).join('')}</tr></thead><tbody>${L.map(b=>`<tr ${b===T?'':`data-b="${b.n}"`}><td class="l" style="background:none;color:${b.c}">${b.n}</td>${[[qc(b.p),d(b.p)+'%',f(b.ak)],[qg(b.g),ar(b.g),sl(b.ak-b.lm)],[qc(b.mp),d(b.mp)+'%',f(b.ma)],[qg(b.sg),ar(b.sg),f(b.so)],[qg(b.og),ar(b.og),rp(b.om).slice(3)]].map(c=>`<td class="${c[0]} ${b===T?'tt':''}"><b>${c[1]}</b><small>${c[2]}</small></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ else h=`<table class="dm"><thead><tr><th class="l">INDIKATOR</th>${L.map(b=>`<th style="--c:${b.c};color:${b.c}">${b.n}</th>`).join('')}</tr></thead><tbody>${R.map(x=>`<tr><td class="l" style="background:none" data-s="${x[1]}">${x[0]}${S===x[1]?(DIR<0?' ▼':' ▲'):''}</td>${L.map(b=>{const c=x[2](b);return `<td class="${c[0]} ${b===T?'tt':''}"><b>${c[1]}</b><small>${c[2]}</small></td>`;}).join('')}</tr>`).join('')}</tbody></table>`;
+ return h+`<div class="lg">${[['q4','Bagus'],['q3','Aman'],['q2','Waspada'],['q1','Kurang'],['q0','Jauh tertinggal']].map(x=>`<span><b class="sw ${x[0]}"></b>${x[1]}</span>`).join('')}<span>% capai dinilai terhadap waktu berjalan 88,5%</span><span>${HP?'Ketuk brand untuk rincian':'Klik nama indikator untuk mengurutkan brand'}</span></div>`;}
+function posisi(){const W=HP?356:840,H=HP?300:400,l=38,rr=10,t=12,bt=34,X=p=>l+p/100*(W-l-rr),Y=g=>t+(40-g)/80*(H-t-bt),k=(HP?20:38)/Math.sqrt(35430),sel=D.find(b=>b.n===ON)||T;
+ let v=`<svg viewBox="0 0 ${W} ${H}"><rect x="${l}" y="${t}" width="${W-l-rr}" height="${Y(0)-t}" fill="#F1FAF5"/><rect x="${l}" y="${Y(0)}" width="${W-l-rr}" height="${Y(-40)-Y(0)}" fill="#FDF4F3"/>`;
+ for(const g of [-40,-20,0,20,40])v+=`<line x1="${l}" x2="${W-rr}" y1="${Y(g)}" y2="${Y(g)}" stroke="${g?'#E1E7EE':'#15303F'}"/><text x="${l-5}" y="${Y(g)+4}" text-anchor="end" font-size="10" fill="#475569">${g>0?'+':''}${g}%</text>`;
+ for(const p of [0,20,40,60,80,100])v+=`<text x="${X(p)}" y="${H-19}" text-anchor="${p===100?'end':'middle'}" font-size="10" fill="#475569">${p}%</text>`;
+ v+=`<line x1="${X(TG)}" x2="${X(TG)}" y1="${t}" y2="${Y(-40)}" stroke="#E0A100" stroke-width="2" stroke-dasharray="5 4"/><text x="${X(TG)-5}" y="${Y(-40)-7}" text-anchor="end" font-size="10" fill="#8A6200">Waktu berjalan 88,5%</text><text x="${l+8}" y="${t+15}" font-size="10.5" font-weight="700" fill="#0B7A4B">NAIK DARI BULAN LALU</text><text x="${l+8}" y="${Y(-40)-7}" font-size="10.5" font-weight="700" fill="#C0322C">TURUN DARI BULAN LALU</text><text x="${(W+l)/2}" y="${H-4}" text-anchor="middle" font-size="10" font-weight="700" fill="#14263B">SELL THRU % CAPAI TARGET</text>`;
+ v+=[...D].sort((a,b)=>b.om-a.om).map(b=>{const r=Math.max(HP?5:8,Math.sqrt(b.om)*k),inn=r>(HP?19:28);return `<g data-k="${b.n}" opacity="${ON&&ON!==b.n?.3:1}"><circle cx="${X(b.p)}" cy="${Y(b.g)}" r="${r}" fill="${b.c}" stroke="#fff" stroke-width="2"/><text x="${X(b.p)}" y="${inn?Y(b.g)+4:b.g>=0?Y(b.g)-r-5:Y(b.g)+r+12}" text-anchor="middle" font-size="${HP?10:11}" font-weight="700" fill="${inn?'#fff':b.c}">${b.n}</text></g>`;}).join('')+'</svg>';
+ return `<div class="eg"><div class="eL">${v}</div><div class="eR"><div class="er">${D.map(b=>`<button data-k="${b.n}" class="${ON===b.n?'on':''}" style="--c:${b.c}">${b.n}</button>`).join('')}</div>${kartu(sel)}</div></div><div class="lg"><span>Makin ke kanan = makin dekat target</span><span>Makin ke atas = makin naik dari bulan lalu</span><span>Besar lingkaran = omzet</span><span>Klik brand untuk rincian, klik lagi untuk TOTAL</span></div>`;}
+const NM={A:'TABEL + GRAFIK',B:'INFOGRAFIS KARTU',C:'PAPAN PER INDIKATOR',D:'MATRIKS WARNA',E:'PETA POSISI BRAND'};
+function draw(){document.getElementById('nm').textContent=NM[V];const y=scrollY,p=document.getElementById('pg');p.className=HP?'hp':'';
+ const sb=V==='B'?`<span class="sg">${[['ak','AKTUAL'],['p','% CAPAI'],['g','GROWTH']].map(s=>`<button data-u="${s[0]}" class="${S===s[0]?'on':''}">${s[1]}</button>`).join('')}</span>`:'';
+ p.innerHTML=`<div class="pn"><div class="pk"><div><h3>TABEL LENGKAP PER BRAND</h3><p>1 sampai 28 Desember 2026 · target bulan penuh</p></div>${sb}</div>${{A:tabel,B:info,C:papan,D:matriks,E:posisi}[V]()}</div>`;
+ document.querySelectorAll('#sO button').forEach(x=>x.className=x.dataset.v===V?'on':'');document.querySelectorAll('#sD button').forEach(x=>x.className=(x.dataset.v==='1')===HP?'on':'');scrollTo(0,y);}
+document.addEventListener('click',e=>{const t=e.target,q=s=>t.closest(s);let x;const sh=document.getElementById('sh');
+ if(q('.tp')||t===sh){sh.classList.remove('on');return;}if(q('.sh'))return;
+ if(x=q('#sO button')){V=x.dataset.v;S='ak';DIR=-1;ON=null;}else if(x=q('#sD button'))HP=x.dataset.v==='1';else if(x=q('[data-g]')){G=+x.dataset.g;S=GR[G][2][0][0]==='tg'?'ak':GR[G][2][0][0];DIR=-1;}
+ else if(x=q('[data-u]')){S=x.dataset.u;DIR=-1;}else if(x=q('[data-s]')){if(S===x.dataset.s)DIR*=-1;else{S=x.dataset.s;DIR=-1;}}
+ else if(x=q('[data-k]'))ON=ON===x.dataset.k?null:x.dataset.k;
+ else if(HP&&(x=q('[data-b]'))){sh.firstElementChild.innerHTML=kartu(D.find(b=>b.n===x.dataset.b))+'<button class="tp">TUTUP</button>';sh.classList.add('on');return;}else return;draw();});
+draw();
+</script></body></html>
