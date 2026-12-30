@@ -729,8 +729,8 @@ function v6Hero(r){
 }
 function moneyShort(n){return 'Rp '+(Math.abs(n)>=1e9?(n/1e9).toLocaleString('id-ID',{maximumFractionDigits:2})+' M':Math.abs(n)>=1e6?(n/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt':num(n));}
 let V6PROJSEQ=0;
-function v6CumPanel(r){
- const pc=v6Pace(r),T=v6Totals(r),target=T.q.value,W=720,H=250,P={l:58,r:18,t:18,b:32},iw=W-P.l-P.r,ih=H-P.t-P.b;
+function v6CumPanel(r,uk){
+ const pc=v6Pace(r),T=v6Totals(r),target=T.q.value,W=uk?.w||720,H=uk?.h||250/* uk = ukuran panel sebenarnya, dipakai Brand RINGKASAN */,P={l:58,r:18,t:18,b:32},iw=W-P.l-P.r,ih=H-P.t-P.b;
  const byDay={};(r.daily||[]).forEach(d=>{byDay[+d.date.slice(8)]=(byDay[+d.date.slice(8)]||0)+(d.qty||0);});
  const cum=[];let s0=0;for(let d=1;d<=pc.calRun;d++){s0+=byDay[d]||0;cum.push(s0);}
  const rr=pc.run?s0/pc.run:0,proj=rr*pc.days,mx=Math.max(1,target,proj,s0)*1.10,X=d=>P.l+iw*((d-1)/Math.max(1,pc.cal-1)),Y=v=>P.t+ih*(1-v/mx),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -746,8 +746,8 @@ function v6CumPanel(r){
  if(pc.left>0&&cum.length)g+=`<path d="M${X(pc.calRun)},${Y(s0)}L${X(pc.cal)},${Y(proj)}" stroke="#7FB3E6" stroke-width="2.8" stroke-dasharray="6 5" stroke-linecap="round" fill="none"/>`;
  if(cum.length)g+=`<circle class="v6actualBlink" cx="${X(pc.calRun)}" cy="${Y(s0)}" r="6.2" fill="#F59A23" stroke="#FFF4DF" stroke-width="2.3"/>`;
  if(target){const ty=clamp(Y(target)-9,P.t+10,H-P.b-12);g+=`<text x="${W-P.r-2}" y="${ty}" class="v6projAnn" fill="#E5484D" text-anchor="end">Target ${num(target)}</text>`;}
- if(cum.length){const right=X(pc.calRun)>W*.72,ax=X(pc.calRun)+(right?-10:10),ay=clamp(Y(s0)-13,P.t+16,H-P.b-18);g+=`<text x="${ax}" y="${ay}" class="v6projAnn" fill="#D98210" text-anchor="${right?'end':'start'}">Aktual MTD ${num(s0)}</text><text x="${ax}" y="${ay+10}" class="v6projSub" text-anchor="${right?'end':'start'}">s.d. hari berjalan</text>`;}
- if(pc.left>0&&cum.length){let py=clamp(Y(proj)+18,P.t+24,H-P.b-18);if(target&&Math.abs(py-(Y(target)-9))<18)py=clamp(py+18,P.t+24,H-P.b-18);g+=`<text x="${W-P.r-2}" y="${py}" class="v6projAnn" fill="#567B9D" text-anchor="end">Proyeksi ${num(proj)}</text><text x="${W-P.r-2}" y="${py+10}" class="v6projSub" text-anchor="end">${target?pctLegacy(proj/target*100)+' dari target':'akhir bulan'}</text>`;}
+ if(cum.length){const right=X(pc.calRun)>W*(uk?.5:.72),ax=X(pc.calRun)+(right?-10:10),ay=clamp(Y(s0)-13,P.t+16,H-P.b-18);g+=`<text x="${ax}" y="${ay}" class="v6projAnn" fill="#D98210" text-anchor="${right?'end':'start'}">Aktual MTD ${num(s0)}</text><text x="${ax}" y="${ay+10}" class="v6projSub" text-anchor="${right?'end':'start'}">s.d. hari berjalan</text>`;}
+ if(pc.left>0&&cum.length){let py=clamp(uk?Math.max(Y(proj)+18,Y(s0)+22):Y(proj)+18,P.t+24,H-P.b-14);if(target&&Math.abs(py-(Y(target)-9))<18)py=clamp(py+18,P.t+24,H-P.b-18);g+=`<text x="${W-P.r-2}" y="${py}" class="v6projAnn" fill="#567B9D" text-anchor="end">Proyeksi ${num(proj)}</text><text x="${W-P.r-2}" y="${py+10}" class="v6projSub" text-anchor="end">${target?pctLegacy(proj/target*100)+' dari target':'akhir bulan'}</text>`;}
  const legend=`<div class="v6projLegend"><span><i class="target"></i>Target</span><span><i class="actual"></i>Aktual</span>${pc.left?'<span><i class="proj"></i>Proyeksi</span>':''}</div>`;
  const defs=`<defs><linearGradient id="v6prBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5D9FE0" stop-opacity=".42"/><stop offset=".42" stop-color="#77AFE5" stop-opacity=".25"/><stop offset="1" stop-color="#8FBEE9" stop-opacity="0"/></linearGradient><linearGradient id="v6prGrey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8C2CE" stop-opacity=".34"/><stop offset=".5" stop-color="#CCD4DC" stop-opacity=".17"/><stop offset="1" stop-color="#E5EAF0" stop-opacity="0"/></linearGradient><linearGradient id="v6prRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EC676F" stop-opacity=".30"/><stop offset=".45" stop-color="#EF7F86" stop-opacity=".15"/><stop offset="1" stop-color="#F3A2A7" stop-opacity="0"/></linearGradient></defs>`;
  const content=`<div class="v6projChart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="SELL THRU kumulatif harian dibanding target dan proyeksi">${defs}${g}</svg>${legend}</div>`;

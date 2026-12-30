@@ -100,3 +100,51 @@ html body:not(#_#_#_#_) .brPane[data-brpane=RINGKASAN]>.brChips{display:grid!imp
 html body:not(#_#_#_#_) .brPane[data-brpane=RINGKASAN]>.brChips .brChip{height:42px!important;min-width:0!important;padding:0 2px!important;font-size:10px!important;font-weight:600!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;display:block!important}
 html body:not(#_#_#_#_) .brPane[data-brpane=RINGKASAN]>.brChips .brChip small{display:block!important;margin:2px 0 0!important;font-size:10px!important;font-weight:400!important}
 }
+/* 30 Des 2026: kartu di dalam panel, kontribusi di kanan tren (mockup v3) */
+html body:not(#_#_#_#_) .bk-dua>.bk-p{display:flex!important;flex-direction:column!important}
+html body:not(#_#_#_#_) .bk-st{flex:1 1 auto!important;display:flex!important;flex-direction:column!important}
+html body:not(#_#_#_#_) .bk-g6{margin-bottom:12px!important}
+html body:not(#_#_#_#_) .bk-k5{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin:auto 0 0!important}
+html body:not(#_#_#_#_) .bk-k5>div{padding:8px 9px!important}
+html body:not(#_#_#_#_) .bk-k5 b{font-size:15px!important;white-space:nowrap!important}
+html body:not(#_#_#_#_) .bk-ak{margin-top:9px!important;font-size:10.5px!important;color:#14263B!important}
+html body:not(#_#_#_#_) .bk-ak b{font-size:10px!important;font-weight:700!important;color:#455A64!important}
+html body:not(#_#_#_#_) .bk-ak span{color:#475569!important;margin-left:5px!important}
+html body:not(#_#_#_#_) .bk-tk{display:grid!important;grid-template-columns:minmax(0,66fr) minmax(0,34fr)!important}
+html body:not(#_#_#_#_) .bk-tk>div{min-width:0!important}
+html body:not(#_#_#_#_) .bk-ko{border-left:1px solid #EAEEF3!important;padding:10px 14px!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:3px!important}
+html body:not(#_#_#_#_) .bk-kh b{display:block!important;font-size:11px!important;font-weight:700!important;color:#14263B!important}
+html body:not(#_#_#_#_) .bk-kh small{display:block!important;font-size:10.5px!important;font-weight:400!important;color:#475569!important}
+html body:not(#_#_#_#_) .bk-kd{display:grid!important;grid-template-columns:40% minmax(0,1fr)!important;gap:10px!important;align-items:center!important}
+html body:not(#_#_#_#_) .bk-kd svg{display:block!important;width:100%!important;height:auto!important;min-width:0!important;max-width:none!important}
+html body:not(#_#_#_#_) .bk-kd [data-bkk]{cursor:pointer!important}
+html body:not(#_#_#_#_) .bk-df{overflow:auto!important}
+html body:not(#_#_#_#_) .bk-rw{display:grid!important;grid-template-columns:10px minmax(0,1fr) auto 42px 44px!important;gap:7px!important;align-items:center!important;min-height:25px!important;padding:2px 5px!important;border-bottom:1px solid #EEF2F6!important;border-radius:4px!important;cursor:pointer!important;font-size:11px!important;color:#14263B!important;background:#fff!important}
+html body:not(#_#_#_#_) .bk-rw>span,html body:not(#_#_#_#_) .bk-rw>b{text-align:right!important;font-size:11px!important;font-weight:400!important}
+html body:not(#_#_#_#_) .bk-rw>b{font-weight:600!important}
+html body:not(#_#_#_#_) .bk-rw .nm{text-align:left!important;overflow-wrap:anywhere!important;line-height:1.15!important}
+html body:not(#_#_#_#_) .bk-rw i{width:10px!important;height:10px!important;border-radius:3px!important}
+html body:not(#_#_#_#_) .bk-rw:hover{background:#F1F6FC!important}
+html body:not(#_#_#_#_) .bk-rw.on{background:#E3EFFC!important}
+html body:not(#_#_#_#_) .bk-rw.h{min-height:22px!important;cursor:default!important;position:sticky!important;top:0!important;background:#fff!important;z-index:1!important}
+html body:not(#_#_#_#_) .bk-rw.h>span{font-size:10px!important;font-weight:700!important}
+html body:not(#_#_#_#_) .bk-rw .bk-up{color:#0B7A4B!important}
+html body:not(#_#_#_#_) .bk-rw .bk-dn{color:#C0322C!important}
+html body:not(#_#_#_#_) .bk-kf{display:flex!important;justify-content:space-between!important;border-top:2px solid #C6D1DD!important;padding-top:6px!important;font-weight:700!important;font-size:11.5px!important}
+html body:not(#_#_#_#_) .bk-dua .v6projFs .pb{padding:10px 12px!important}
+@media(max-width:760px){
+html body:not(#_#_#_#_) .bk-k5{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body:not(#_#_#_#_) .bk-k5>div:last-child{grid-column:auto!important}
+html body:not(#_#_#_#_) .bk-tk{grid-template-columns:minmax(0,1fr)!important}
+html body:not(#_#_#_#_) .bk-ko{border-left:0!important;border-top:1px solid #EAEEF3!important}
+html body:not(#_#_#_#_) .bk-kd{grid-template-columns:minmax(0,1fr)!important;gap:4px!important}
+html body:not(#_#_#_#_) .bk-df{max-height:280px!important}
+}
+html body:not(#_#_#_#_) .bk-dua .v6projFs:not(:fullscreen) .v6projAxis{font-size:10px!important}
+html body:not(#_#_#_#_) .bk-dua .v6projFs:not(:fullscreen) .v6projAnn{font-size:11px!important}
+html body:not(#_#_#_#_) .bk-dua .v6projFs:not(:fullscreen) .v6projSub{font-size:9px!important}
+@media(max-width:760px){
+html body:not(#_#_#_#_) .bk-dua .v6projFs:not(:fullscreen) .v6projAxis{font-size:12.5px!important}
+html body:not(#_#_#_#_) .bk-dua .v6projFs:not(:fullscreen) .v6projAnn{font-size:13px!important}
+html body:not(#_#_#_#_) .bk-dua .v6projFs:not(:fullscreen) .v6projSub{font-size:11px!important}
+}
