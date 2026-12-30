@@ -105,9 +105,11 @@ function tmKpiPanelDraw(a){
  window.tmKpiSegar=()=>{if(!$('tmKpiBox')?.contains(box.firstChild))return;tanda();if(!tkKotor)buka();};
  buka();tanda();
 }
+/* nama kelompok untuk indikator tambahan: brand ALL ikut menyebut brand-nya, mis. MOTOROLA JABODETABEK + MOTOPAD JAWA BARAT */
+function tmKelompokNama(brand,groups){const G=groups.map(g=>g.split('|')),uniq=x=>[...new Set(x)];if(brand&&brand!=='ALL')return uniq(G.map(g=>g[0])).join(' + ');const t=uniq(G.map(g=>g[1])).map(b=>b+' '+G.filter(g=>g[1]===b).map(g=>g[0]).join(' & ')).join(' + ');return t.length>90?uniq(G.map(g=>g[1])).join(' + ')+' ('+G.length+' KELOMPOK)':t;}
 tmKpiEditor=async function(p,period,a,tersimpan){
  let cfg=await rpc('apiTMKpiSettings',TOKEN,p.nik,period);const masih=()=>$('tmSettingsBox')&&tmState.adminPerson===p.nik&&$('tmAdminPeriod')?.value===period;if(!masih())return;
- const nm=m=>(TK_M.find(x=>x[0]===m)||[m,m])[1],otomatis=r=>nm(r.metric)+(r.brand&&r.brand!=='ALL'?' '+r.brand:'')+(r.extra&&r.scopeMode==='GROUPS'&&r.scopeGroups?.length?' '+[...new Set(r.scopeGroups.map(g=>g.split('|')[0]))].join(' + '):'');
+ const nm=m=>(TK_M.find(x=>x[0]===m)||[m,m])[1],otomatis=r=>nm(r.metric)+(r.brand&&r.brand!=='ALL'?' '+r.brand:'')+(r.extra&&r.scopeMode==='GROUPS'&&r.scopeGroups?.length?' '+tmKelompokNama(r.brand,r.scopeGroups):'');
  const baru=(m,g)=>({...tmDefaultIndicator(),metric:m,label:nm(m),group:g,weight:0,cap:120,min:0,source:m==='MANUAL'?'MANUAL':'AUTO',minQty:m==='DA'?2:1});
  const rapi=r=>{r.types||=[];r.requirements||=[];r.minQty??=r.metric==='DA'?2:1;r.source||='AUTO';r.cap??=100;r.min??=0;r.perProm??=3;r.group||='KPI TELEMARKETING';r.variant||='BASIC';r.scopeMode||='PAIR';r.scopeDealers||=[];r.scopeGroups||=[];r.kode=r.scopeDealers.join(', ');return r;};
  const XT='INDIKATOR TAMBAHAN';let ke=0;/* 0 = tambah ke utama, 1 = ke tambahan */
