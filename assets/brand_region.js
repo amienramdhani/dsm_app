@@ -104,5 +104,6 @@
    else if(d.ga==='simpan')kirim(b,{g:G,m:M,u:U},'Tersimpan. Akun lain melihat perubahannya setelah DSM dimuat ulang.');
    else if(d.ga==='awal'&&(typeof dsmConfirm==='function'?await dsmConfirm('Kembalikan warna dan urutan region ke awal?'):confirm('Kembalikan warna dan urutan region ke awal?')))kirim(b,null,'Kembali ke awal.');});
   rpc('apiRegionWarnaAdmin',TOKEN).then(r=>{ambil(r);draw();}).catch(e=>{box.innerHTML='<div class="banner bad">'+E(e.message)+'</div>';});}
- window.dsmBrandRegion={warna:a=>{const c=cfg(),gn=/GROSS\s*NAS/i.test(a||''),i=gn?-1:grup(c,a);return {i,gn,css:css(c,i),pulau:c.u==='PULAU'};},html,luar,admin,tutup};
+ /* data(): hasil hitung tabel terakhir, dipakai assets/peta_region.js supaya angka peta sama dengan tabel */
+ window.dsmBrandRegion={data:()=>X&&{...X,brand:(k,b)=>hit(v6XM(X.d.nodes[k],b,X.I),X.I,X.D,X.T)},warna:a=>{const c=cfg(),gn=/GROSS\s*NAS/i.test(a||''),i=gn?-1:grup(c,a);return {i,gn,css:css(c,i),pulau:c.u==='PULAU'};},html,luar,admin,tutup};
 })();

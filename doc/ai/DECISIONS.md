@@ -246,3 +246,6 @@ Rincian lengkap: `doc/ai/BRIEF_2026-11-16_PAKET_REVISI.md`. Mockup: `doc/mockup/
 - Error Reporting memotong 10 poin KPI dari porsinya, lebih dari 3 error = 0. ADJUST atasan menang atas potongan skor; potongan total KPI tetap jalan.
 - Project per bulan: bulan selalu bisa ditutup, skor sesuai progres, bulan baru mulai dari nol.
 - Tidak ada batas waktu login; keluar hanya lewat LOGOUT atau dicabut Admin.
+
+## BERANDA-LATAR-001 · 30 Des 2026
+Latar biru tua (Biru DSM, Petrol, Navy, Biru Royal) dihapus dari pilihan; akun yang memakainya pindah ke Abu Polos. Grafik TREN BULANAN SELL THRU tetap gaya lama untuk semua jabatan.

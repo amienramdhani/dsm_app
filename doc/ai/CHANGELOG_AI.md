@@ -6,6 +6,25 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 30 Des 2026 · PETA PENJUALAN 3D di Beranda › WILAYAH (desktop)
+- Mockup dsm-beranda-peta-3d-v3.html (gas Bro Ary). Di bawah BRAND PER REGION, tombol LIHAT PETA, LAYAR PENUH, TUR REGION.
+- Baru: `assets/peta_region.js/.css` (panel, kartu), `assets/peta/peta3d.js` (mesin, three.js dibundel) dan `assets/peta/tanah.jpg`. Sumber di tools/peta3d.
+- Angka dari `dsmBrandRegion.data()` (hasil hitung tabel), tidak ada RPC baru. Akses BUKA RINCIAN sama dengan baris tabel (`kunci`).
+- Diunduh saat panel mendekati layar. HP, ASM, dan Sales tidak mengunduh. Panel dan kanvas dipakai ulang saat Beranda digambar ulang; gerakan berhenti saat peta tidak terlihat.
+- Uji lab: SA, RGM, HOS, ASM, SALES, HP 450; ganti brand/indikator, layar penuh, buka rincian lalu kembali, pindah menu. Belum: laptop asli dan data asli.
+
+## 30 Des 2026 · Beranda ASM & Sales, KPI SALES di tim ASM, latar biru tua dihapus
+- Mockup dsm-beranda-asm-sales-v1.html (gas Bro Ary), kecuali grafik TREN BULANAN tetap gambar lama (`v6XHist`) selebar halaman.
+- File baru `assets/beranda_low.js/.css` (`window.dsmBerandaLow.wilayah/.tren`), dipanggil `v6ExecLow`. Tampilan lama tetap ada sebagai cadangan bila file tidak termuat.
+- `assets/aksi_tim.js`: panel KPI SALES (apiRank SALES tim sendiri, rincian apiRankDetail) dan KPI SALES SAYA (`kpiSales` dari server, hanya ASM merangkap Sales yang punya target).
+- BUG STATUS KPI ASM di Beranda memakai set KPI Sales, jadi beda dengan PERINGKAT. `api_exec.php` sekarang mengirim orang dan levelnya ke `PortalCore::kpi`. Skor ASM di Beranda bisa berubah, ikut PERINGKAT.
+- BUG garis target di grafik tren nasional belum ikut target region manual. Sekarang sama dengan tabel BRAND PER REGION.
+- Latar biru, petrol, navy, royal dihapus (`ui_prefs.js`, `UI_BG_OPTIONS`); akun yang memakainya otomatis Abu Polos.
+- Uji lab: ASM, ASM merangkap Sales, Sales, RGM, HOS, SA; 1366 dan 450 px; tidak loncat, tidak melebar, tanpa galat. Belum: data asli dan HP asli.
+
+## 30 Des 2026 · Latar bawaan server ikut Abu Polos
+- `uiPrefDefault_` di lib/api_ui.php masih 'langit', jadi akun yang belum memilih latar tetap Biru Langit walau `ui_prefs.js` sudah 'abu' (21 Des). Sekarang 'abu' di keduanya, cadangan di `apply()` juga. Pilihan yang sudah tersimpan tidak berubah.
+
 ## 29 Des 2026 · Enam antrean: tambahan & penugasan TM, akses, Excel KPI, insentif orang, filter History
 - INDIKATOR TAMBAHAN (`extra`, `TM_EXTRA`): di luar bobot 100%, poin = skor x bobot ditambah ke skor akhir (`scoreMain`, `scoreExtra`), tidak menahan FINAL. Ikut peringkat, KPI TM, dan Excel.
 - PENUGASAN TM: `tmAssignmentEditor` baru (`tp*` di tm.css). Klien memecah per brand, server tetap. Uji acak 25 susunan: hasil kirim = penugasan asal.

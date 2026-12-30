@@ -509,7 +509,10 @@ function apiExec($token, $period, $selection = null) {
         foreach ($teams as $k => $tm) {
             $k = (string) $k; if (!$fullOK($k)) continue;
             $b = []; $all = 0;
-            foreach ($brands as $bb) { $v = 0; try { $v = js_or(PortalCore::target($meta, $mo, $tm, $bb, 'QTY')['value'], 0); } catch (Throwable $e) {} if (strpos($k, 'B|') === 0) { $ovh = rbBigTarget_($meta, $mo, substr($k, 2), $bb, 'QTY'); if ($ovh !== null) $v = $ovh; } if (truthy($v)) $b[$bb] = $v; $all += $v; }
+            foreach ($brands as $bb) { $v = 0; try { $v = js_or(PortalCore::target($meta, $mo, $tm, $bb, 'QTY')['value'], 0); } catch (Throwable $e) {} if (strpos($k, 'B|') === 0) { $ovh = rbBigTarget_($meta, $mo, substr($k, 2), $bb, 'QTY'); if ($ovh !== null) $v = $ovh; }
+                // 30 Des 2026: garis target nasional ikut target region manual, sama dengan tabel BRAND PER REGION (dulu hanya jumlah target sales)
+                if ($k === 'N') foreach ($teams as $bk => $bt) { $bk = (string) $bk; if (strpos($bk, 'B|') !== 0) continue; $ovh = rbBigTarget_($meta, $mo, substr($bk, 2), $bb, 'QTY'); if ($ovh !== null) { try { $v += $ovh - js_or(PortalCore::target($meta, $mo, $bt, $bb, 'QTY')['value'], 0); } catch (Throwable $e) {} } }
+                if (truthy($v)) $b[$bb] = $v; $all += $v; }
             $b['ALL'] = $all; $hist['t'][$k][$mo] = $b;
         }
     }
@@ -541,12 +544,15 @@ function apiExec($token, $period, $selection = null) {
     } catch (Throwable $e) {}
     $daLalu = 0; foreach (js_keys($lastM) as $id) if (!isset($curM[$id]) && !(truthy($tut[$id] ?? null) && strcmp($tut[$id], $cut) <= 0)) $daLalu++;
     // ===== ASM & SALES: KPI, dealer prioritas =====
-    $kpiMe = null; $dealers = [];
+    $kpiMe = null; $kpiSales = null; $dealers = [];
     if ($low) {
         $ownIds = js_filter(js_keys($own), fn($n) => isset($P[$n]) && truthy($P[$n]['sales'] ?? null)); $bigName = js_keys($ownBig)[0] ?? '';
         try {
-            $kk = PortalCore::kpi($db, $period, $ownIds, $bigName);
-            $kpiMe = ['score' => $kk['score'], 'status' => $kk['status'], 'groups' => array_map(fn($g) => ['name' => $g['name'], 'score' => $g['score'], 'ind' => array_map(fn($x) => ['label' => js_or($x['label'] ?? null, $x['metric'] . (truthy($x['brand']) && $x['brand'] !== 'ALL' ? ' ' . $x['brand'] : '')), 'metric' => $x['metric'], 'brand' => $x['brand'], 'weight' => $x['weight'], 'target' => $x['target'], 'actual' => $x['actual'], 'ach' => $x['ach'], 'score' => $x['score'] ?? null, 'belowMin' => !empty($x['belowMin']), 'min' => $x['min'] ?? 0, 'state' => $x['state']], $g['indicators'])], $kk['groups'] ?? [])];
+            // 30 Des 2026: orangnya ikut dikirim supaya ASM memakai set KPI ASM, sama dengan menu PERINGKAT (dulu selalu set Sales)
+            $kpiOut = fn($kk) => ['score' => $kk['score'], 'status' => $kk['status'], 'groups' => array_map(fn($g) => ['name' => $g['name'], 'score' => $g['score'], 'ind' => array_map(fn($x) => ['label' => js_or($x['label'] ?? null, $x['metric'] . (truthy($x['brand']) && $x['brand'] !== 'ALL' ? ' ' . $x['brand'] : '')), 'metric' => $x['metric'], 'brand' => $x['brand'], 'weight' => $x['weight'], 'target' => $x['target'], 'actual' => $x['actual'], 'ach' => $x['ach'], 'score' => $x['score'] ?? null, 'belowMin' => !empty($x['belowMin']), 'min' => $x['min'] ?? 0, 'state' => $x['state']], $g['indicators'])], $kk['groups'] ?? [])];
+            $kpiMe = $kpiOut(PortalCore::kpi($db, $period, $isAsm ? PortalCore::scope($meta['people'], $uNik) : $ownIds, js_or($me['wilayah'] ?? null, $bigName), $me, $level));
+            // ASM yang juga jualan: penilaiannya sebagai Sales, terpisah, hanya bila ada targetnya
+            if ($isAsm && truthy($me['sales'] ?? null) && count($ownIds) > 1) { $ks = PortalCore::kpi($db, $period, [$me['nik']], js_or($me['wilayah'] ?? null, $bigName), $me, 'SALES'); if (js_some($ks['groups'] ?? [], fn($g) => empty($g['na']))) $kpiSales = $kpiOut($ks); }
         } catch (Throwable $e) {}
         $stock = [];
         try { $sc = StockCore::calculate($c['source'], $period, $ownIds, []); if ($sc && truthy($sc['ready'])) foreach ($sc['rows'] ?? [] as $t) { $id = (string) js_or($t['customer'] ?? null, $t['id'] ?? null); $stock[$id] = ($stock[$id] ?? 0) + js_or($t['stock'] ?? null, 0); } } catch (Throwable $e) {}
@@ -588,6 +594,6 @@ function apiExec($token, $period, $selection = null) {
             $shownBrands = array_values(array_filter($shownBrands, fn($b) => !isset($off[js_upper($b)])));
         }
     }
-    return ['onlineBigs' => $level === 'TOP' || $level === 'RGM' ? js_keys($ON['bigs']) : [], 'level' => $level, 'me' => $uNik, 'kpiMe' => $kpiMe, 'dealers' => $dealers, 'ownSub' => js_keys($ownSub), 'period' => $period, 'prev' => $prev, 'cutoff' => $cut, 'prevCutoff' => $prevCut, 'closed' => $c['closed'], 'days' => $wk['days'], 'run' => $wk['run'], 'soCut' => $soCut, 'soPrevCut' => $soPrevCut, 'soRun' => $soRun, 'brands' => $shownBrands, 'soReady' => $soReady,
+    return ['onlineBigs' => $level === 'TOP' || $level === 'RGM' ? js_keys($ON['bigs']) : [], 'level' => $level, 'me' => $uNik, 'kpiMe' => $kpiMe, 'kpiSales' => $kpiSales, 'dealers' => $dealers, 'ownSub' => js_keys($ownSub), 'period' => $period, 'prev' => $prev, 'cutoff' => $cut, 'prevCutoff' => $prevCut, 'closed' => $c['closed'], 'days' => $wk['days'], 'run' => $wk['run'], 'soCut' => $soCut, 'soPrevCut' => $soPrevCut, 'soRun' => $soRun, 'brands' => $shownBrands, 'soReady' => $soReady,
         'vis' => js_obj($visOut), 'pd' => $pd, 'nodes' => js_obj($nodes), 'co' => js_obj($coAcc), 'rep' => js_obj($repOut), 'admin' => $adminOut, 'daily' => js_obj($daily), 'hist' => ['months' => $hist['months'], 'v' => js_obj($hist['v']), 't' => js_obj($hist['t'])], 'ownBig' => ($isRgm || $low) ? js_keys($ownBig) : null, 'asm' => $asm, 'orgHeat' => js_obj($orgHeat), 'kpi' => js_obj($kpi), 'dealer' => ['daLaluBelum' => $daLalu, 'tutupBulanIni' => $tutNow, 'pengajuan' => $pend, 'aktifUniq' => $dealerAktifUniq, 'aktifUniqLmtd' => $dealerAktifUniqLmtd]];
 }

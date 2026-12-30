@@ -1801,7 +1801,7 @@ function v6ExecDraw(){const v=$('view'),d=V6X.data;if(!v||!d)return;const nat=d.
   <div class="v6xsec">Kalender SELL THRU harian <span>${esc((V6X.calB||'ALL')==='ALL'?'semua brand':V6X.calB)}</span></div><div class="v6xbox">${v6XCalChips(d)}${v6XCal(d,'N',V6X.calB||'ALL',nat,'N')}</div>
   ${isMobile()?'<div class="v12tk"><div class="v6xsec" style="display:none">ASM · TIM</div>'+v12TimMob(d,asm,bigs)+'</div>':asmHtml?`<div class="v6xsec">ASM · estimasi tertinggi & terendah</div><div class="v6xbox">${asmHtml}</div>`:''}
   ${isMobile()?'':`<div class="v6xsec">KPI · Omzet per Big Region</div><div class="v6xbox">${tabs}</div>`}</div>`;
- v6XInfoAll();if(typeof bind==='function')bind();}
+ try{if(window.dsmPetaRegion)window.dsmPetaRegion.pasang();}catch(e){console.error('[DSM] peta',e);}/* 30 Des 2026: peta di bawah BRAND PER REGION, desktop */v6XInfoAll();if(typeof bind==='function')bind();}
 function v6XDealerTags(x,b){const mtd=b?(x.br[b]||0):x.mtd,lm=b?(x.lmBr[b]||0):x.lm,lmtd=b?null:x.lmtd,out=[];
  if(lm>0&&!mtd)out.push({p:1,c:'r',t:'Belum order',s:'Bulan lalu '+num(lm)+' unit'+(b?'':' · '+Object.keys(x.lmBr).join(', '))});
  else if(lmtd&&mtd<lmtd*0.6)out.push({p:2,c:'y',t:'Turun '+Math.round((1-mtd/lmtd)*100)+'%',s:'LMTD '+num(lmtd)+' → '+num(mtd)+' unit'});
@@ -1826,6 +1826,7 @@ function v6XAnalisa(d,sales){const o=d.nodes.O,out=[],B=d.brands;if(!o)return ''
 function v6ExecLow(d){const v=$('view'),sales=d.level==='SALES',B=V6X.brand,I=V6X.ind,o=d.nodes.O;if(!o){v.innerHTML='<div class="banner">Belum ada data untuk cakupan ini.</div>';return;}
  if(V6X.drill&&V6X.drill.startsWith('P|')&&d.nodes[V6X.drill]&&!sales)return v6ExecPerson(V6X.drill);
  if(V6X.drill&&V6X.drill.startsWith('BD|')&&sales)return v6ExecBrandDealers(V6X.drill.slice(3));
+ const LOW=window.dsmBerandaLow;/* 30 Des 2026: WILAYAH ASM dan TREN ASM/SALES di assets/beranda_low.js; tampilan lama jadi cadangan */
  const chips=(arr,cur,attr)=>`<div class="v6xchips">${arr.map(([k,l])=>`<button type="button" class="${k===cur?'on':''}" ${attr}="${esc(k)}">${esc(l)}</button>`).join('')}</div>`;
  const pp=k=>{const n=d.nodes[k];if(!n)return null;const c=v6XCalc(v6XM(n,'ALL','st'),'st',d);return c.pp;};
  const bigK=Object.keys(d.nodes).find(k=>k.startsWith('B|')),ctx=`<div class="v6xctx"><span>${sales&&d.nodes.T?esc(d.nodes.T.name)+' <b>'+pct(pp('T'))+'</b> · ':''}Nasional <b>${pp('N')==null?'—':pct(pp('N'))}</b></span><span>est. capai</span></div>`;
@@ -1846,15 +1847,15 @@ function v6ExecLow(d){const v=$('view'),sales=d.level==='SALES',B=V6X.brand,I=V6
  const sub=Object.keys(d.nodes).find(k=>k.startsWith('S|')&&(d.ownSub||[]).includes(d.nodes[k].name));
  v.innerHTML=`<div class="v6xwrap">${ctx}${alert}
   ${v6XHero(o,'ALL','st',sales?'SELL THRU Saya':esc(o.name)+' · SELL THRU',d,sales?0:1)}
-  ${sales?'':v6XAsmHeat(d)}
+  ${sales?'':LOW?LOW.wilayah(d):v6XAsmHeat(d)}
   ${v6XProjPanel(`Proyeksi SELL THRU <span>${sales?'saya':esc(o.name)}</span>`,v6XCum(d,'O','ALL',o),'v6xproj-organisasi')}
-  <div class="v6xsec">Tren bulanan SELL THRU <span>${esc(B==='ALL'?'semua brand':B)}</span></div><div class="v6xbox">${v6XHist(d,'O',B)}</div>
-  ${sales?`<div class="v6xsec">Brand saya <span>tap = daftar dealer</span></div><div class="v6xbox">${chips(V6XI.map(x=>[x[0],x[1]]),I,'data-v6xind')}</div>${cards}
+  ${LOW?LOW.tren(d):`<div class="v6xsec">Tren bulanan SELL THRU <span>${esc(B==='ALL'?'semua brand':B)}</span></div><div class="v6xbox">${v6XHist(d,'O',B)}</div>`}
+  ${sales?`${LOW?'':`<div class="v6xsec">Brand saya <span>tap = daftar dealer</span></div><div class="v6xbox">${chips(V6XI.map(x=>[x[0],x[1]]),I,'data-v6xind')}</div>${cards}`}
   <div class="v6xsec">Posisi di ${esc(d.nodes.T?.name||'tim')}</div><div class="v6xbox">${peers}</div>`
-  :`<div class="v6xfsPanel" id="v6xasmorgpanel"><div class="v6xsec">Region & Sales · ${esc(bigK?d.nodes[bigK].name:'')} <button type="button" title="Layar penuh" aria-label="Layar penuh" class="v6xfsBtn" data-v6xfs="v6xasmorgpanel">⛶</button></div><div class="v6xbox">${chips([['ALL','Semua']].concat(d.brands.map(b=>[b,b])),B,'data-v6xbrand')}${chips(V6XI.map(x=>[x[0],x[1]]),I,'data-v6xind')}<div class="v6xsec" style="margin-top:8px">Sub Region</div><div class="v6xhierGrid">${V6X._regionDesktop||''}</div><div class="v6xsec" style="margin-top:12px">Sales ${esc(o.name)} <span>tap = rincian</span></div><div class="v6xhierGrid">${cards}</div></div></div>`}
+  :LOW?'':`<div class="v6xfsPanel" id="v6xasmorgpanel"><div class="v6xsec">Region & Sales · ${esc(bigK?d.nodes[bigK].name:'')} <button type="button" title="Layar penuh" aria-label="Layar penuh" class="v6xfsBtn" data-v6xfs="v6xasmorgpanel">⛶</button></div><div class="v6xbox">${chips([['ALL','Semua']].concat(d.brands.map(b=>[b,b])),B,'data-v6xbrand')}${chips(V6XI.map(x=>[x[0],x[1]]),I,'data-v6xind')}<div class="v6xsec" style="margin-top:8px">Sub Region</div><div class="v6xhierGrid">${V6X._regionDesktop||''}</div><div class="v6xsec" style="margin-top:12px">Sales ${esc(o.name)} <span>tap = rincian</span></div><div class="v6xhierGrid">${cards}</div></div></div>`}
   <div class="v6xsec">Status KPI <span>bulan ini</span></div><div class="v6xbox">${v6XKpi(d.kpiMe)}</div>
-  <div class="v6xsec">Rata-rata harian Sen–Sab <span>${esc(B==='ALL'?'semua brand':B)}</span></div><div class="v6xbox">${v6XTren(d,'O',B,o)}</div>
-  <div class="v6xsec">Kalender SELL THRU harian <span>${esc((V6X.calB||'ALL')==='ALL'?'semua brand':V6X.calB)}</span></div><div class="v6xbox">${v6XCalChips(d)}${v6XCal(d,'O',V6X.calB||'ALL',o,'O')}</div>
+  ${LOW?'':`<div class="v6xsec">Rata-rata harian Sen–Sab <span>${esc(B==='ALL'?'semua brand':B)}</span></div><div class="v6xbox">${v6XTren(d,'O',B,o)}</div>
+  <div class="v6xsec">Kalender SELL THRU harian <span>${esc((V6X.calB||'ALL')==='ALL'?'semua brand':V6X.calB)}</span></div><div class="v6xbox">${v6XCalChips(d)}${v6XCal(d,'O',V6X.calB||'ALL',o,'O')}</div>`}
   ${sales?`<div class="v6xsec">Dealer saya</div><div class="v6xbox">${health}</div>`:''}
   <div class="v6xsec">${sales?'Dealer perlu dikunjungi':'Dealer prioritas'} <span>stok = perkiraan</span></div><div class="v6xbox">${v6XDealerList(dl,null,sales?15:10)}</div>
   <div class="v6xsec">Ringkasan analisa</div><div class="v6xbox">${v6XAnalisa(d,sales)}</div></div>`;

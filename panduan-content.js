@@ -557,3 +557,21 @@ G.topics.push({id:'a-approval-satu',group:'admin',title:'Approval: setujui atau 
  langkah:{'Memeriksa satu pengajuan':['Klik barisnya. Alasan, tanggal, dan data sebelum dan sesudah tampil di bawah baris itu.','Tekan SETUJUI atau TOLAK. Penolakan wajib diberi alasan minimal 5 karakter.'],'Memproses banyak sekaligus':['Centang barisnya, atau centang kotak di judul tabel untuk memilih semua.','Tekan SETUJUI TERPILIH atau TOLAK TERPILIH di bar bawah. Satu alasan berlaku untuk semua yang ditolak.']},
  baca:[['PERLU DICEK ULANG','Data atau pemegang dealer sudah berubah sejak diajukan. Hanya bisa ditolak, lalu Sales mengajukan ulang.'],['TRANSFER','Begitu disetujui, transfernya langsung dijalankan.'],['Melihat riwayat','Ganti STATUS ke Semua / Riwayat.']]});
 })();
+/* 30 Des 2026: Beranda ASM dan Sales */
+(function(){const G=window.DSM_GUIDE;if(!G)return;
+if(!G.topics.some(t=>t.id==='beranda-asm'))G.topics.push({id:'beranda-asm',group:'beranda',title:'Wilayah dan KPI tim untuk ASM',roles:['ASM','ADMIN','SUPER ADMIN'],ik:'🧭',sub:'Pencapaian per sales, per sub region, dan skor KPI sales',tag:'BARU',
+ intro:'Di Beranda ASM, tab WILAYAH berisi pencapaian sub region Anda, tiap sales, dan perbandingan dengan sub region lain. Tab TIM & KPI menambahkan skor KPI sales di tim Anda.',
+ langkah:{'Melihat satu sales':['Buka Beranda, tab WILAYAH.','Pilih BRAND dan INDIKATOR di atas.','Klik nama sales untuk rincian per brand, lalu BUKA RINCIAN untuk halaman lengkapnya.'],'Membandingkan brand':['Di PENCAPAIAN PER SALES pilih HEATMAP BRAND, lalu PROYEKSI atau AKTUAL.'],'KPI sales':['Buka tab TIM & KPI, lihat panel KPI SALES di bawah.','Klik nama sales untuk melihat indikatornya.']},
+ baca:[['Baris biru','Sub region Anda sendiri. Rincian sub region lain tidak bisa dibuka.'],['LAINNYA','Selisih antara total region dan jumlah barisnya, supaya totalnya cocok.'],['Orang yang disembunyikan','Tidak punya target dan penjualan. Klik TAMPILKAN untuk melihatnya.'],['KPI SALES SAYA','Hanya muncul bila Anda juga punya target sebagai Sales.']]});
+if(!G.topics.some(t=>t.id==='beranda-brand-saya'))G.topics.push({id:'beranda-brand-saya',group:'beranda',title:'Brand saya untuk Sales',roles:['SALES','ADMIN','SUPER ADMIN'],ik:'📊',sub:'Target, aktual, dan kekurangan tiap brand',tag:'BARU',
+ intro:'Di Beranda Sales, tab TREN, panel BRAND SAYA menampilkan semua brand Anda dalam satu tabel.',
+ langkah:{'Memakai':['Buka Beranda, tab TREN.','Pilih indikator, misalnya SELL THRU atau MOD.','Klik nama brand untuk daftar dealernya. Klik judul kolom untuk mengurutkan.']},
+ baca:[['BUTUH / HARI','Jumlah yang harus terjual tiap hari kerja sampai akhir bulan supaya target tercapai.'],['Tanda —','Brand itu belum punya target, jadi persennya tidak dinilai.']]});
+})();
+/* 30 Des 2026: Peta Penjualan */
+(function(){const G=window.DSM_GUIDE;if(!G||G.topics.some(t=>t.id==='beranda-peta'))return;
+G.topics.push({id:'beranda-peta',group:'beranda',title:'Peta Penjualan',roles:['RGM','HEAD OF SALES','CHIEF OPERATING OFFICER','CHIEF COMMERCIAL OFFICER','BOARD OF DIRECTOR','ADMIN','SUPER ADMIN'],ik:'🗺',sub:'Peta 3D pencapaian per region, khusus desktop',tag:'BARU',
+ intro:'Beranda, tab WILAYAH, di bawah tabel BRAND PER REGION. Angkanya sama dengan tabel dan mengikuti BRAND serta INDIKATOR yang dipilih. Peta tidak tampil di HP.',
+ langkah:{'Melihat region':['Klik LIHAT PETA di kepala tabel BRAND PER REGION.','Klik pulau, label angka, atau pilih region di kanan atas. Region itu terangkat dan rinciannya terbuka.','Klik BUKA RINCIAN REGION untuk halaman lengkapnya.'],'Menggerakkan peta':['Tarik untuk menggeser. Tombol panah di keyboard juga bisa.','Gulir mouse di atas peta untuk memperbesar atau memperkecil.','Klik PUTAR PETA lalu tarik untuk memutar, atau tarik dengan klik kanan.','Ikon rumah mengembalikan posisi awal.'],'Untuk rapat':['Klik LAYAR PENUH, lalu TUR REGION. Peta berjalan sendiri dari pencapaian terendah. Tekan Esc untuk keluar.']},
+ baca:[['Label','AKTUAL | % CAPAI. Untuk indikator tanpa target, angka kedua adalah perbandingan dengan bulan lalu.'],['Lingkaran merah','Tiga region dengan proyeksi terendah.'],['Abu-abu','Belum ada data.'],['GROSS NAS','Tidak punya letak di peta, tetapi tetap masuk angka nasional.'],['Sumber batas wilayah','Natural Earth dan geoBoundaries (CC BY 4.0).']]});
+})();

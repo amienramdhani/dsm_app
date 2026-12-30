@@ -3,13 +3,12 @@
 (function () {
   'use strict';
   const BG = [
-    ['abu', 'Abu Polos', '#F4F6F9', 0], ['langit', 'Biru Langit', '#CFE3F7', 0], ['sky', 'Sky', '#BAD7FA', 0], ['tosca', 'Tosca Muda', '#C7ECE6', 0],
-    ['biru', 'Biru DSM', '#0B5CAD', 1], ['petrol', 'Petrol', '#10394E', 1], ['navy', 'Navy', '#0F2B4F', 1], ['royal', 'Biru Royal', '#1D4ED8', 1]
-  ];
+    ['abu', 'Abu Polos', '#F4F6F9', 0], ['langit', 'Biru Langit', '#CFE3F7', 0], ['sky', 'Sky', '#BAD7FA', 0], ['tosca', 'Tosca Muda', '#C7ECE6', 0]
+  ];/* 30 Des 2026: empat latar biru tua dihapus, akun yang memakainya kembali ke Abu Polos */
   const LS = 'dsm-ui-bg';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function apply(k) {
-    const b = BG.find(x => x[0] === k) || BG[1], h = document.documentElement;
+    const b = BG.find(x => x[0] === k) || BG[0], h = document.documentElement;
     h.dataset.bg = b[0]; h.style.setProperty('--uibg', b[2]);
     if (b[3]) h.dataset.bgdark = '1'; else delete h.dataset.bgdark;
     try { localStorage.setItem(LS, b[0]); } catch (e) { }
@@ -41,8 +40,7 @@
     const sw = b => `<button type="button" class="uiSw${b[0] === cur ? ' on' : ''}" data-bg="${b[0]}"><i style="background:${b[2]}"></i><span>${esc(b[1])}</span></button>`;
     const o = document.createElement('div'); o.id = 'uiBgSheet'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
     o.innerHTML = `<div class="uiBox"><div class="uiGrab"></div><div class="uiHd"><b>TAMPILAN · LATAR BELAKANG</b><button type="button" data-x aria-label="Tutup">✕</button></div>
-      <small class="uiGl">TERANG</small><div class="uiGrid">${BG.filter(b => !b[3]).map(sw).join('')}</div>
-      <small class="uiGl">BIRU SOLID · judul di latar jadi putih</small><div class="uiGrid">${BG.filter(b => b[3]).map(sw).join('')}</div>
+      <div class="uiGrid">${BG.map(sw).join('')}</div>
       <p class="uiNote">Kartu tetap putih, tombol FILTER tetap oren, warna indikator & status tidak berubah. Pilihan disimpan di akun Anda (ikut ke HP lain).</p></div>`;
     o.onclick = e => {
       if (e.target === o || e.target.closest('[data-x]')) { o.remove(); return; }

@@ -5,9 +5,10 @@
  */
 require_once __DIR__ . '/common.php';
 
-const UI_BG_OPTIONS = ['abu', 'langit', 'sky', 'tosca', 'biru', 'petrol', 'navy', 'royal'];
+/* 30 Des 2026: latar biru tua (biru, petrol, navy, royal) dihapus; pilihan lama yang tidak ada di daftar ini otomatis kembali ke bawaan (abu) */
+const UI_BG_OPTIONS = ['abu', 'langit', 'sky', 'tosca'];
 
-function uiPrefDefault_(): array { return ['bg' => 'langit', 'pins' => [], 'recent' => []]; }
+function uiPrefDefault_(): array { return ['bg' => 'abu', 'pins' => [], 'recent' => []]; }
 
 function uiPrefsGet_(string $nik): array {
     $raw = json_decode(prop_get_('UI_PREF_' . $nik) ?? '', true);

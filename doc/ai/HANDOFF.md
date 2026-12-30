@@ -1,13 +1,20 @@
 # DSM CURRENT HANDOFF
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
-**PATOKAN AMIEN TERBARU: Update 28 Des 08.20 = 8bbe54a. Kiriman berikutnya dihitung dari sini.**
+**PATOKAN AMIEN TERBARU: Update 29 Des 16.37 = 9d6aa35 (19 file). Kiriman berikutnya dihitung dari sini. Menunggu cek user: jumlah penugasan TM sebelum SIMPAN, insentif khusus di Export KPI.**
+
+## BERANDA ASM & SALES (30 Des 2026) · SELESAI dikoding, belum dikirim ke Amien
+Rincian di CHANGELOG. Cek setelah deploy: skor STATUS KPI ASM = POSISI SAYA (contoh NIKO), garis target tren nasional = TARGET di BRAND PER REGION, akun berlatar biru tua jadi Abu Polos, waktu muat KPI SALES.
+
+## PETA 3D di Beranda › WILAYAH (30 Des 2026) · SELESAI dikoding, belum dikirim ke Amien
+Rincian di CHANGELOG, cara membangun di tools/peta3d/README.md. Cek setelah deploy: 11 region muncul (nama REGION harus sama persis), kelancaran di laptop kantor, pembagian provinsi Sumatera dan Sulawesi (belum dikonfirmasi tegas).
+Kiriman Amien berikutnya: gabungan sejak 9d6aa35 (latar, Beranda ASM & Sales, peta).
 
 ## INSENTIF nominal khusus per orang (29 Des 2026) · SELESAI dikoding
 File: doc/mockup/2026-12-29/dsm-insentif-khusus-orang-v1.html. Daftar TAMBAH ORANG (bisa diketik) tidak boleh terpotong tepi panel. Kosong = ikut nominal region, angka = khusus orang itu, 0 = tidak dapat. Skema tetap per jabatan. Terapkan di hitungan Export KPI (api_export2.php, $nom per orang), SALIN DARI PERIODE LALU, dan template Excel.
 
-## ANTREAN 29 Des 2026: KEENAMNYA SELESAI dikoding (gas 29 Des 16.04), belum dikirim ke Amien. Rincian di CHANGELOG.
+## ANTREAN 29 Des 2026: KEENAMNYA SELESAI dikoding (gas 29 Des 16.04), sudah dikirim (Update 29 Des 16.37). Rincian di CHANGELOG.
 PENUGASAN TM v2 · INDIKATOR TAMBAHAN KPI TM · sembunyikan orang di RIWAYAT AKSES · bug Excel KPI LENGKAP (`assets/kpi_export.js`, `$kpiLite` di api_telemarketing.php): BATAS MINIMAL tidak ikut di rumus, bobot/cap memakai orang pertama per blok.
 
 ## FILTER HISTORY DEALER (29 Des 2026) · SELESAI dikoding

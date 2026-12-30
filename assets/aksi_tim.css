@@ -130,3 +130,10 @@ html body:not(#_#_#_#_) .brg.rk.at small.at-in{padding-left:0!important;text-ind
 html body:not(#_#_#_#_) .brg.rk.at .at-ls p:has(>.at-n1){padding-left:20px!important;text-indent:-20px!important}
 html body:not(#_#_#_#_) .brg.rk.at.hp .b-t.b-t.b-t.b-t.b-t.at-t>tbody>tr>td:first-child:has(>.at-n1){padding-left:27px!important}
 html body:not(#_#_#_#_) .brg.rk.at .at-n1{text-indent:0!important}
+/* KPI SALES di tim ASM (30 Des 2026) */
+html body:not(#_#_#_#_) .brg.rk.at tr.at-ks>td{cursor:pointer!important}
+html body:not(#_#_#_#_) .brg.rk.at tr.at-ks .ar{display:inline-block!important;margin-right:7px!important;color:#5A6B80!important;font-weight:700!important}
+html body:not(#_#_#_#_) .brg.rk.at tr.at-ks.op .ar{transform:rotate(90deg)!important;color:#0B5CAD!important}
+html body:not(#_#_#_#_) .brg.rk.at .b-t.b-t.b-t tbody tr.at-ks.op>td{background:#E3EFFC!important}
+html body:not(#_#_#_#_) .brg.rk.at .b-t.b-t.b-t tbody tr.at-kd>td{padding:8px 10px!important;background:#F6FAFF!important;cursor:default!important;filter:none!important;white-space:normal!important;box-shadow:inset 3px 0 #0B5CAD!important}
+html body:not(#_#_#_#_) .brg.rk.at .b-t.b-t.b-t.b-t.b-t.at-t.at-t>tbody>tr.at-ks>td:first-child:has(>.at-n1),html body:not(#_#_#_#_) .brg.rk.at.hp .b-t.b-t.b-t.b-t.b-t.at-t.at-t>tbody>tr.at-ks>td:first-child:has(>.at-n1){padding-left:9px!important;text-indent:0!important}

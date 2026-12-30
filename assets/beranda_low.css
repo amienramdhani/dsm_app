@@ -1,0 +1,32 @@
+/* Beranda ASM dan SALES (30 Des 2026). Dasar: brand_region.css (.brg), beranda_ringkas.css (.rk), region_rinci.css (.rr). */
+html body:not(#_#_#_#_) .v6xwrap>.bl-w{display:grid!important;gap:12px!important;grid-template-columns:minmax(0,1fr)!important;margin:0!important;padding:0!important;min-width:0!important}
+html body:not(#_#_#_#_) .v6xwrap[data-v7tab]:not([data-v7tab="w"])>.bl-w[data-v7tab="w"],html body:not(#_#_#_#_) .v6xwrap[data-v7tab]:not([data-v7tab="t"])>.bl-w[data-v7tab="t"]{display:none!important}
+html body:not(#_#_#_#_) .bl-w>*{margin:0!important;min-width:0!important}
+html body:not(#_#_#_#_) .bl-w .bl-fs:not(.v6xFocus){padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body:not(#_#_#_#_) .brg.rk.bl{display:grid!important;gap:12px!important;margin:0!important}
+html body:not(#_#_#_#_) .brg.rk.bl .rk-p{margin:0!important}
+html body:not(#_#_#_#_) .brg.rk.bl .bl-ct{display:flex!important;flex-wrap:wrap!important;gap:8px 18px!important;margin:0 0 12px!important}
+html body:not(#_#_#_#_) .brg.rk.bl .bl-g{display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important;max-width:100%!important}
+html body:not(#_#_#_#_) .brg.rk.bl .bl-g .b-sg{min-width:0!important;margin:0!important}
+html body:not(#_#_#_#_) .brg.rk.bl.hp .bl-ct{gap:7px!important}
+html body:not(#_#_#_#_) .brg.rk.bl.hp .bl-g{width:100%!important}
+html body:not(#_#_#_#_) .brg.rk.bl.hp .bl-g .b-sg{flex:1!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl .b-rs{margin:0!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl .b-rs .b-nm{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl .b-rs .b-nm:has(>div:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl .b-rs .b-nm:has(>div:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl.hp .b-rs .b-nm.b-nm{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl.hp .b-rs .b-nm.b-nm small{white-space:nowrap!important;font-size:9.5px!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl .b-t.b-t.b-t.b-t.b-t.bl-t>thead>tr>th.v{background:#DCE8F5!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl .b-t.b-t.b-t.b-t.b-t.bl-t>tbody>tr>td.v{background:#F5F9FD!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl .b-t.b-t.b-t.b-t.b-t.bl-t>tbody>tr.rr-ln>td.l{background:#fff!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl .b-t.b-t.b-t.b-t.b-t.bl-t>tbody>tr.bl-me>td{background:#E3EFFC!important;cursor:default!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl .b-t.b-t.b-t.b-t.b-t.bl-t>tbody>tr.bl-me>td:first-child{box-shadow:inset 4px 0 #0B5CAD!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl .b-t.b-t.b-t.b-t.b-t.bl-t>tbody>tr.bl-d>td{cursor:default!important;filter:none!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl .b-t.b-t.b-t.b-t.b-t.bl-t>tbody>tr.op>td{background:#E3EFFC!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl .bl-bt,html body:not(#_#_#_#_) .brg.rk.rr.bl .bl-lk{border:0!important;background:none!important;padding:4px 0!important;font-size:10.5px!important;font-weight:700!important;color:#0B5CAD!important;cursor:pointer!important;height:auto!important;min-height:0!important;width:auto!important;box-shadow:none!important}
+html body:not(#_#_#_#_) .bl-w .bl-tr:fullscreen{background:#fff!important;padding:18px!important;overflow:auto!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl .v7tdet{display:grid!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl .v7tdet b{font-size:15px!important;font-weight:700!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl .v7tdet .t{font-size:11.5px!important;font-weight:700!important}
+html body:not(#_#_#_#_) .brg.rk.rr.bl .v7tdet small{text-transform:uppercase!important;font-size:10px!important;font-weight:700!important}
