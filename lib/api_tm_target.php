@@ -22,7 +22,7 @@ function apiTMTargetGet($token, $period) {
             $k = tmIndKey_($i); $n = $seen[$k] = ($seen[$k] ?? 0) + 1; $man = ($i['source'] ?? 'AUTO') === 'MANUAL';
             $ty = array_values((array) ($i['types'] ?? [])); foreach ((array) ($i['requirements'] ?? []) as $r) $ty = array_merge($ty, (array) ($r['types'] ?? []));
             $ind[] = ['id' => $i['id'], 'key' => $k . ($n > 1 ? '#' . $n : ''), 'metric' => $i['metric'], 'brand' => $i['brand'], 'label' => $i['label'], 'types' => array_values(array_unique($ty)), 'minQty' => in_array($i['metric'], ['DA', 'NOO'], true) ? $i['minQty'] ?? null : null,
-                'extra' => !empty($i['extra']), 'manual' => $man,
+                'extra' => !empty($i['extra']), 'groups' => ($i['scopeMode'] ?? '') === 'GROUPS' ? array_map(fn($g) => str_replace('|', ' · ', $g), $i['scopeGroups'] ?? []) : [], 'manual' => $man,
                 'target' => $i['target'], 'auto' => tmInheritedTarget_($db, $period, $sc, $i), 'actual' => $man ? $i['actual'] : null];
         }
         $out[] = ['nik' => $p['nik'], 'nama' => $p['nama'], 'revision' => $cfg['revision'], 'ind' => $ind];

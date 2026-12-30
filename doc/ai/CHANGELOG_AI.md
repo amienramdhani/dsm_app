@@ -6,6 +6,18 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-30 · CAKUPAN KPI Telemarketing per kelompok penugasan
+- Mockup dsm-telemarketing-kelompok-v1 (gas 30 Des 15.23). scopeMode baru `GROUPS` + `scopeGroups` ['REGION|BRAND'] per indikator; `tmScopeGroups_`, `tmGroupPairs_` di `lib/api_telemarketing.php`. Bawaan tetap SEMUA PENUGASAN, KPI lama tidak berubah.
+- Kolom CAKUPAN pindah ke samping BRAND; SEMUA DEALER SALES dan DEALER TERTENTU tetap ada di kotak yang sama. Baris kuning bila tambahan dan utama berindikator sama menghitung kelompok yang sama, tombol KELUARKAN DARI KPI UTAMA (berlaku ke semua indikator utama).
+- Server menolak kelompok yang tidak ada di penugasan bulan itu. SALIN KPI: kelompok milik orang tujuan dipertahankan, kelompok sumber hanya ikut bila orang tujuan punya kelompok itu. Rincian validasi tetap disaring sesuai hak lihat.
+- Region kelompok dibaca dari pemegang dealer-brand pada akhir periode (`tmPairGroup_`), bukan sales saat penugasan disimpan; sales resign/VACANT/mutasi tidak menggeser kelompok (uji: 27 pasangan sales lama pindah region, angka tetap).
+- Uji lab: SELL THRU 299 dikurangi kelompok 34 = 265, MOD 54 jadi 47, skor layar = server (95,3).
+
+## 2026-12-30 · ATUR KPI Telemarketing: dropdown tertimpa + ATURAN MOD sama dengan Sales
+- Daftar pilihan INDIKATOR tertimpa kolom menempel di baris bawahnya. Aturan umum di `assets/dropdown_std.css`: sel yang dropdown-nya terbuka selalu di atas (berlaku untuk semua tabel).
+- Kolom baru ATURAN MOD memakai kotak `v6KModPop` yang sama dengan Sales (argumen ke-4 = daftar type). MINIMAL UNIT jadi kolom sendiri. Data tetap: variant BASIC/DAQ/IOT, requirements, minQty, perProm.
+- Uji lab 1366 dan HP 488: semua pilihan terlihat; TYPE WAJIB minimal 7 = 1 dealer, minimal 3 = 10 dealer, tersimpan dan terbuka lagi sama.
+
 ## 2026-12-30 · Target Telemarketing di EDIT TARGET + export DAFTAR DEALER jadi data dealer
 - EDIT TARGET punya tab SALES | TELEMARKETING. Baru: `lib/api_tm_target.php` (apiTMTargetGet/Save/Export/ImportCheck), `assets/telemarketing/tm_target.js`. Permintaan terakhir user (menggantikan tabel di mockup v3): tabel sama persis dengan target Sales, jadi memakai kelas `v6tTable` dan gaya `:is(#v6tBox,#ttBox)`. Satu kolom satu kotak; indikator manual punya kolom AKTUAL; indikator tambahan bertanda TAMBAHAN.
 - Data tetap di `_tm_kpi` (tidak ada migrasi). Simpan memakai nomor revisi per orang, semua diperiksa dulu baru ditulis; aktual manual tercatat di `_tm_kpi_actual_log`.

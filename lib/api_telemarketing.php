@@ -201,7 +201,7 @@ const TM_EXTRA = 'INDIKATOR TAMBAHAN';
 const TM_METRICS = ['QTY','DA','NOO','IDDLE','OMZET','RECOVERY','REACTIVATION','ACTIVATION','RETENTION','MANUAL'];
 function apiTMKpiSettings($token, $nik, $period) {
     $u=guard_($token);tmTarget_(snapshot_(),$nik);if(!tmCanManage_($u,$nik))fail_('Akses Admin PIC diperlukan.');PortalCore::month($period);
-    return array_merge(tmConfig_($nik,$period),['scope'=>tmScope_($nik,$period)]);
+    $sc=tmScope_($nik,$period);return array_merge(tmConfig_($nik,$period),['scope'=>$sc,'scopeGroups'=>tmScopeGroups_(snapshot_(),$sc['pairs'],$period)]);
 }
 function apiTMKpiSave($token, $nik, $period, $input) {
     $u=tmGuardManage_($token,$nik);PortalCore::month($period);assertPeriodOpen_($period);$input=(array)$input;
@@ -219,8 +219,8 @@ function apiTMKpiSave($token, $nik, $period, $input) {
             if(count($requirements)>50||count($types)>100)fail_('Terlalu banyak aturan atau TYPE.');
             $logic=$i['logic']??'AND';if(!in_array($logic,['AND','OR'],true))fail_('Logika aturan tidak valid.');$minQty=tmNumber_($i['minQty']??($metric==='DA'?2:1),'Minimum dealer');
             $variant=$i['variant']??'BASIC';$perProm=tmNumber_($i['perProm']??3,'Minimal ACC per promotor');if(!in_array($variant,['BASIC','DAQ','IOT','KEY'],true)||($variant==='IOT'&&($metric!=='DA'||$brand==='ALL'||!$perProm)))fail_('Varian MOD membutuhkan metrik DA dan brand tertentu.');
-            $sm=$i['scopeMode']??'PAIR';if(!in_array($sm,['PAIR','SALES','DEALERS'],true))fail_('Cakupan aktual tidak valid.');$sd=array_values(array_unique(array_filter(array_map('text_',(array)($i['scopeDealers']??[])))));if($sm==='DEALERS'&&(!$sd||count($sd)>500))fail_('Isi 1–500 kode dealer untuk cakupan Dealer tertentu.');
-            $out[]=($extra?['extra'=>true]:[])+['scopeMode'=>$sm,'scopeDealers'=>$sm==='DEALERS'?$sd:[],'id'=>$id,'metric'=>$metric,'label'=>$label,'group'=>$group,'brand'=>$brand,'source'=>$source,'weight'=>$weight,'cap'=>$cap,'min'=>$floor,'target'=>$target,'actual'=>$actual,'types'=>$types,'minQty'=>$metric==='IDDLE'||$move?1:($minQty??1),'requirements'=>$requirements,'logic'=>$logic,'variant'=>$variant,'perProm'=>$perProm,'inherit'=>!empty($i['inherit'])];
+            $sm=$i['scopeMode']??'PAIR';if(!in_array($sm,['PAIR','GROUPS','SALES','DEALERS'],true)||($sm==='GROUPS'&&$source==='MANUAL'))$sm==='GROUPS'?$sm='PAIR':fail_('Cakupan aktual tidak valid.');$sg=[];if($sm==='GROUPS'){$ada=array_column(tmScopeGroups_(snapshot_(),tmScope_($nik,$period)['pairs'],$period),null,'key');foreach(array_unique(array_filter(array_map('text_',(array)($i['scopeGroups']??[])))) as $k){if(!isset($ada[$k]))fail_('Cakupan '.$label.': '.str_replace('|',' · ',$k).' tidak ada di penugasan bulan ini.');if($brand!=='ALL'&&js_upper($ada[$k]['brand'])!==$brand)fail_('Cakupan '.$label.' tidak cocok dengan brand indikator.');$sg[]=$k;}if(!$sg)fail_('Pilih minimal satu kelompok penugasan untuk '.$label.'.');}$sd=array_values(array_unique(array_filter(array_map('text_',(array)($i['scopeDealers']??[])))));if($sm==='DEALERS'&&(!$sd||count($sd)>500))fail_('Isi 1–500 kode dealer untuk cakupan Dealer tertentu.');
+            $out[]=($extra?['extra'=>true]:[])+['scopeMode'=>$sm,'scopeGroups'=>$sg,'scopeDealers'=>$sm==='DEALERS'?$sd:[],'id'=>$id,'metric'=>$metric,'label'=>$label,'group'=>$group,'brand'=>$brand,'source'=>$source,'weight'=>$weight,'cap'=>$cap,'min'=>$floor,'target'=>$target,'actual'=>$actual,'types'=>$types,'minQty'=>$metric==='IDDLE'||$move?1:($minQty??1),'requirements'=>$requirements,'logic'=>$logic,'variant'=>$variant,'perProm'=>$perProm,'inherit'=>!empty($i['inherit'])];
         }
         if(!$weights)fail_('Isi minimal satu indikator utama.');foreach($weights as $g=>$w)if(abs($w-100)>0.001)fail_('Total bobot grup '.$g.' harus 100%.');
         $reason=text_($input['reason']??'');if(strlen($reason)<5)fail_('Isi alasan minimal 5 karakter.');
@@ -231,6 +231,19 @@ function apiTMKpiSave($token, $nik, $period, $input) {
     });
 }
 /** Official cubes, same net/device quantities and dealer parent identity as existing Sales. */
+/** Kelompok penugasan (30 Des 2026): REGION x BRAND dari dealer penugasan, dipakai CAKUPAN indikator (scopeMode GROUPS). */
+/* Region dibaca dari pemegang dealer-brand pada akhir periode (paling jauh hari ini), bukan dari sales saat penugasan disimpan: sales resign, VACANT, atau mutasi region tidak menggeser kelompok. */
+function tmPairGroup_(array $db, array $pair, string $period): string {
+    static $idx=null,$memo=[];$idx??=dbaIndex_();$day=min(PortalCore::end($period),tmToday_());$b=js_upper((string)$pair['brand']);
+    $nik=(string)(dealerBrandOwner_($db,(string)$pair['dealer'],$b,$day,$idx)['nik']??'');$mk=($db['id']??'').'|'.$nik;$memo[$mk]??=$nik===''?'':(string)(person_($db,$nik)['wilayah']??'');
+    return ($memo[$mk]!==''?$memo[$mk]:tmPairOwner_($db,$pair)['region']).'|'.$b;
+}
+function tmScopeGroups_(array $db, array $pairs, string $period): array {
+    $o=[];foreach($pairs as $p){$k=tmPairGroup_($db,$p,$period);[$r,$b]=explode('|',$k,2);$o[$k]??=['key'=>$k,'region'=>$r,'brand'=>$b,'n'=>0];$o[$k]['n']++;}ksort($o,SORT_STRING);return array_values($o);
+}
+function tmGroupPairs_(array $db, array $pairs, array $i, string $period): array {
+    if(($i['scopeMode']??'PAIR')!=='GROUPS')return $pairs;$g=array_fill_keys((array)($i['scopeGroups']??[]),true);return array_values(array_filter($pairs,fn($p)=>isset($g[tmPairGroup_($db,$p,$period)])));
+}
 function tmScopeRows_(array $db, array $pairs): array {
     $set=tmPairSet_($pairs);$out=[];
     // Assignments follow the same parent dealer identity used by the Sales application.
@@ -302,15 +315,16 @@ function tmValidation_(array $db,string $period,array $scope,array $indicator,ar
     return $out;
 }
 function tmInheritedTarget_(array $db,string $period,array $scope,array $i): ?float {
-    if(($scope['mode']??'')!=='ALL'||empty($scope['sales'])||$i['source']==='MANUAL'||empty($i['inherit']))return null;
+    if(($scope['mode']??'')!=='ALL'||empty($scope['sales'])||($i['scopeMode']??'PAIR')==='GROUPS'||$i['source']==='MANUAL'||empty($i['inherit']))return null;
     if (!empty($i['types']) || !empty($i['requirements']) || ($i['variant']??'BASIC')!=='BASIC' || ($i['metric']==='DA' && ($i['minQty']??2)!=2)) return null;
     $t=PortalCore::target($db['meta'],$period,$scope['sales'],$i['brand'],$i['metric'],'');
     return !empty($t['exists'])&&empty($t['missing'])?(float)$t['value']:null;
 }
 /** Cakupan aktual per indikator: PAIR (penugasan dealer-brand, default), SALES (seluruh Sales cakupan), DEALERS (dealer tertentu). */
-function tmIndHistory_(array $db,array $i,array $scope,array $history,string $nik): array {
+function tmIndHistory_(array $db,array $i,array $scope,array $history,string $nik,string $period): array {
     $mode=$i['scopeMode']??'PAIR';if($mode==='PAIR')return $history;
     $out=[];
+    if($mode==='GROUPS'){$set=tmPairSet_(tmGroupPairs_($db,$scope['pairs'],$i,$period));foreach($history as $p=>$rows)foreach($rows as $r)if(isset($set[tmPairKey_((string)$r['customer'],$r['brand'])]))$out[$p][]=$r;return $out;}
     if($mode==='DEALERS'){$set=array_fill_keys(array_map(fn($d)=>custInduk_($db['meta'],$d),(array)($i['scopeDealers']??[])),true);foreach($db['cubes']??[] as $p=>$rows)foreach($rows as $r)if(isset($set[(string)$r['customer']]))$out[$p][]=$r;return $out;}
     $ids=$scope['sales']??[];if(!$ids){$me=person_($db,$nik);$ids=PortalCore::scope($db['meta']['people'],$me['atasan']??'');}
     $set=array_fill_keys(array_map('strval',$ids),true);foreach($db['cubes']??[] as $p=>$rows)foreach($rows as $r)if(isset($set[(string)$r['nik']]))$out[$p][]=$r;return $out;
@@ -319,8 +333,8 @@ function tmKpiCompute_(array $db,string $nik,string $period,?array $try=null): a
     PortalCore::month($period);PortalCore::resetMemo(($db['id']??'').'-TM-KPI-'.$nik.'-'.$period);$scope=tmScope_($nik,$period);$regions=[];foreach($scope['pairs'] as $pair){$owner=tmPairOwner_($db,$pair);if($owner['region'])$regions[$owner['region']]=true;}if(isset($db['parts'])&&$regions){$cov=RegionCore::common($db['parts'],'ST',$period,array_keys($regions));$cut=$cov['cutoff']?:$cov['latest'];if($cut)$db['coverage'][$period]=['cutoff'=>$cut,'closed'=>$cut===PortalCore::end($period)];}
     $cfg=$try!==null?['indicators'=>$try]:tmConfig_($nik,$period);$history=tmScopeRows_($db,$scope['pairs']);$groups=[];$pending=false;$details=[];
     foreach($cfg['indicators'] as $i){$group=$i['group'];if(!isset($groups[$group]))$groups[$group]=['name'=>$group,'extra'=>!empty($i['extra']),'indicators'=>[],'sum'=>0,'weights'=>0,'pending'=>false];
-        $auto=tmInheritedTarget_($db,$period,$scope,$i);$target=$auto!==null?$auto:$i['target'];$a=$i['source']==='MANUAL'?['actual'=>$i['actual'],'dealers'=>[]]:tmActual_($db,$period,tmIndHistory_($db,$i,$scope,$history,$nik),$i);$actual=$a['actual'];
-        $complete=true;if($i['source']==='AUTO'){$need=$i['metric']==='IDDLE'?4:1;$p=$period;for($j=0;$j<$need;$j++){$regions=[];foreach($scope['pairs'] as $pair){$o=tmPairOwner_($db,$pair);if($o['region'])$regions[$o['region']]=true;}foreach(array_keys($regions) as $region){$end=$j===0?($db['coverage'][$period]['cutoff']??PortalCore::end($period)):PortalCore::end($p);if(isset($db['parts'])&&(($db['parts']['ST'][$p][$region]['cutoff']??'')<$end))$complete=false;}if(!isset($db['coverage'][$p]))$complete=false;$p=PortalCore::prev($p);}}
+        $auto=tmInheritedTarget_($db,$period,$scope,$i);$target=$auto!==null?$auto:$i['target'];$a=$i['source']==='MANUAL'?['actual'=>$i['actual'],'dealers'=>[]]:tmActual_($db,$period,tmIndHistory_($db,$i,$scope,$history,$nik,$period),$i);$actual=$a['actual'];
+        $complete=true;$gp=null;if($i['source']==='AUTO'){$need=$i['metric']==='IDDLE'?4:1;$p=$period;for($j=0;$j<$need;$j++){$regions=[];foreach($gp??=tmGroupPairs_($db,$scope['pairs'],$i,$period) as $pair){$o=tmPairOwner_($db,$pair);if($o['region'])$regions[$o['region']]=true;}foreach(array_keys($regions) as $region){$end=$j===0?($db['coverage'][$period]['cutoff']??PortalCore::end($period)):PortalCore::end($p);if(isset($db['parts'])&&(($db['parts']['ST'][$p][$region]['cutoff']??'')<$end))$complete=false;}if(!isset($db['coverage'][$p]))$complete=false;$p=PortalCore::prev($p);}}
         if($i['metric']==='IDDLE'&&!$complete)$actual=null;
         $state=$target===null?'TARGET BELUM DIISI':($target==0?'TIDAK DIWAJIBKAN':($actual===null?'AKTUAL BELUM DIISI':(!$complete?'DATA BELUM LENGKAP':'BERLAKU')));
         $ach=$target!==null&&$target>0&&$actual!==null?$actual/$target*100:null;$score=$ach===null?null:PortalCore::kpiScore((float)$ach,$i);
@@ -335,7 +349,7 @@ function apiTMKpiPreview($token,$nik,$period,$indicators=null) {
     $db=snapshot_();$u=guard_($token);tmTarget_($db,$nik);if(!tmCanManage_($u,$nik))fail_('Akses Admin PIC diperlukan.');PortalCore::month($period);
     $try=[];foreach(array_slice((array)$indicators,0,100) as $i){$i=(array)$i;$metric=js_upper(text_($i['metric']??''));if(!in_array($metric,TM_METRICS,true)||$metric==='MANUAL'||($i['source']??'AUTO')==='MANUAL')continue;
         $list=fn($x)=>array_values(array_filter(array_map('text_',array_filter((array)$x,'is_scalar'))));$req=[];foreach((array)($i['requirements']??[]) as $r){$r=(array)$r;$req[]=['brand'=>js_upper(text_($r['brand']??'ALL')),'types'=>$list($r['types']??[]),'minQty'=>(float)($r['minQty']??1)];}
-        $try[]=['id'=>text_($i['id']??''),'metric'=>$metric,'label'=>'','group'=>'A','brand'=>js_upper(text_($i['brand']??'ALL')),'source'=>'AUTO','weight'=>0,'cap'=>100,'min'=>0,'target'=>null,'actual'=>null,'types'=>$list($i['types']??[]),'minQty'=>(float)($i['minQty']??1)?:1,'requirements'=>$req,'logic'=>'AND','variant'=>text_($i['variant']??'BASIC'),'perProm'=>(float)($i['perProm']??3),'inherit'=>!empty($i['inherit']),'scopeMode'=>in_array($i['scopeMode']??'',['SALES','DEALERS'],true)?$i['scopeMode']:'PAIR','scopeDealers'=>array_slice($list($i['scopeDealers']??[]),0,500)];}
+        $try[]=['id'=>text_($i['id']??''),'metric'=>$metric,'label'=>'','group'=>'A','brand'=>js_upper(text_($i['brand']??'ALL')),'source'=>'AUTO','weight'=>0,'cap'=>100,'min'=>0,'target'=>null,'actual'=>null,'types'=>$list($i['types']??[]),'minQty'=>(float)($i['minQty']??1)?:1,'requirements'=>$req,'logic'=>'AND','variant'=>text_($i['variant']??'BASIC'),'perProm'=>(float)($i['perProm']??3),'inherit'=>!empty($i['inherit']),'scopeMode'=>in_array($i['scopeMode']??'',['GROUPS','SALES','DEALERS'],true)?$i['scopeMode']:'PAIR','scopeGroups'=>array_slice($list($i['scopeGroups']??[]),0,200),'scopeDealers'=>array_slice($list($i['scopeDealers']??[]),0,500)];}
     $out=[];if($try)foreach(tmKpiCompute_($db,$nik,$period,$try)['groups'] as $g)foreach($g['indicators'] as $x)$out[$x['id']]=['actual'=>$x['actual'],'target'=>$x['targetAuto']?$x['target']:null,'complete'=>$x['dataComplete']];
     return js_obj($out);
 }
@@ -349,7 +363,7 @@ function apiTMKpi($token,$period,$nik=null,$brand=null) {
     $db=snapshot_();$u=guard_($token);$nik=$nik?:$u['nik'];$p=tmTarget_($db,$nik);if(!tmCanViewPerson_($db,$u,$p,$period))fail_('Telemarketing di luar kewenangan.');$k=tmKpiCompute_($db,$nik,$period);
     $limited=$u['role']==='TELEMARKETING'&&$u['nik']!==$nik;
     if($limited){unset($k['scope'],$k['details']);foreach($k['groups'] as &$g)foreach($g['indicators'] as &$i){unset($i['requirements'],$i['types'],$i['details'],$i['inherit']);}unset($g,$i);}
-    else{$allowed=tmVisiblePairs_($db,$u,$nik,$k['scope']['pairs']);$k['validation']=[];foreach($k['groups'] as $g)foreach($g['indicators'] as $i){$custom=($i['scopeMode']??'PAIR')!=='PAIR';$v=tmValidation_($db,$period,$k['scope']['pairs'],$i,$k['details'][$i['id']]??[],$custom?tmIndHistory_($db,$i,$k['scope'],tmScopeRows_($db,$k['scope']['pairs']),$nik):null);if(!$custom)foreach(['counted','failed'] as $part)$v[$part]=array_values(array_filter($v[$part]??[],fn($r)=>tmHasDealer_($allowed,$r['dealer'])));$k['validation'][$i['id']]=$v;}foreach($k['details'] as $iid=>&$rows){$ind=null;foreach($k['groups'] as $gg)foreach($gg['indicators'] as $ii)if($ii['id']===$iid)$ind=$ii;if(($ind['scopeMode']??'PAIR')!=='PAIR')continue;$rows=array_values(array_filter($rows,fn($r)=>tmHasDealer_($allowed,$r['dealer'],$r['brand']??null)));}unset($rows);unset($k['scope']);}
+    else{$allowed=tmVisiblePairs_($db,$u,$nik,$k['scope']['pairs']);$k['validation']=[];foreach($k['groups'] as $g)foreach($g['indicators'] as $i){$custom=($i['scopeMode']??'PAIR')!=='PAIR';$v=tmValidation_($db,$period,$k['scope']['pairs'],$i,$k['details'][$i['id']]??[],$custom?tmIndHistory_($db,$i,$k['scope'],tmScopeRows_($db,$k['scope']['pairs']),$nik,$period):null);if(!$custom||$i['scopeMode']==='GROUPS')foreach(['counted','failed'] as $part)$v[$part]=array_values(array_filter($v[$part]??[],fn($r)=>tmHasDealer_($allowed,$r['dealer'])));$k['validation'][$i['id']]=$v;}foreach($k['details'] as $iid=>&$rows){$ind=null;foreach($k['groups'] as $gg)foreach($gg['indicators'] as $ii)if($ii['id']===$iid)$ind=$ii;if(!in_array($ind['scopeMode']??'PAIR',['PAIR','GROUPS'],true))continue;$rows=array_values(array_filter($rows,fn($r)=>tmHasDealer_($allowed,$r['dealer'],$r['brand']??null)));}unset($rows);unset($k['scope']);}
     if($brand && $brand!=='ALL')foreach($k['groups'] as &$g)$g['indicators']=array_values(array_filter($g['indicators'],fn($i)=>$i['brand']===$brand));unset($g);
     return ['person'=>['nik'=>$p['nik'],'nama'=>$p['nama'],'atasan'=>$p['atasan']],'limited'=>$limited,'kpi'=>$k];
 }
@@ -557,9 +571,9 @@ function tmIndKey_(array $i): string {
     return implode('|',[empty($i['extra'])?'U':'T',$i['metric'],js_upper((string)$i['brand']),js_upper((string)$i['label']),$unit?(string)(float)($i['minQty']??1):'',$i['metric']==='DA'?($i['variant']??'BASIC'):'',$t||$rq?substr(md5(tmJson_([$t,$rq])),0,8):'']);
 }
 /** Baris KPI tujuan setelah disalin: utama dari sumber + tambahan milik tujuan (+ tambahan sumber bila diminta). */
-function tmCopyRows_(array $src, array $cur, bool $withTarget, bool $withExtra): array {
+function tmCopyRows_(array $src, array $cur, bool $withTarget, bool $withExtra, array $groups=[]): array {
     $have=[];foreach($cur as $c)$have[tmIndKey_($c)]??=$c;$out=[];$baru=[];
-    foreach($src as $r){if(!empty($r['extra'])&&!$withExtra)continue;$k=tmIndKey_($r);$baru[$k]=1;$old=$have[$k]??null;if(!$withTarget)$r['target']=$old['target']??null;if(($r['source']??'AUTO')==='MANUAL')$r['actual']=$old&&($old['source']??'')==='MANUAL'?$old['actual']:null;$out[]=$r;}
+    foreach($src as $r){if(!empty($r['extra'])&&!$withExtra)continue;$k=tmIndKey_($r);$baru[$k]=1;$old=$have[$k]??null;if(($r['scopeMode']??'')==='GROUPS'||($old['scopeMode']??'')==='GROUPS'){/* kelompok penugasan milik masing-masing orang */$g=$old&&($old['scopeMode']??'')==='GROUPS'?$old['scopeGroups']:array_values(array_intersect($r['scopeGroups']??[],$groups));if($old&&($old['scopeMode']??'')!=='GROUPS')$g=[];$r['scopeMode']=$g?'GROUPS':'PAIR';$r['scopeGroups']=$g;}if(!$withTarget)$r['target']=$old['target']??null;if(($r['source']??'AUTO')==='MANUAL')$r['actual']=$old&&($old['source']??'')==='MANUAL'?$old['actual']:null;$out[]=$r;}
     foreach($cur as $c)if(!empty($c['extra'])&&!isset($baru[tmIndKey_($c)]))$out[]=$c;
     $ids=[];foreach($out as &$r){if(isset($ids[$r['id']]))$r['id']=uuid_();$ids[$r['id']]=1;}unset($r);
     return $out;
@@ -577,7 +591,7 @@ function apiTMKpiCopy($token,$fromNik,$period,$targets=null,$mode=null,$withTarg
         foreach($targets as $nik){
             if($nik===$fromNik)continue;tmTarget_(snapshot_(),$nik);if(!tmCanManage_($u,$nik)){$skipped[]=['nik'=>$nik,'why'=>'Di luar kewenangan'];continue;}
             $cur=tmConfig_($nik,$period);if($cur['indicators']&&$mode==='SKIP'){$skipped[]=['nik'=>$nik,'why'=>'Sudah punya KPI'];continue;}
-            $rows=tmCopyRows_($src['indicators'],$cur['indicators'],!empty($withTarget),!empty($withExtra));
+            $rows=tmCopyRows_($src['indicators'],$cur['indicators'],!empty($withTarget),!empty($withExtra),array_column(tmScopeGroups_(snapshot_(),tmScope_($nik,$period)['pairs'],$period),'key'));
             tmExec_('INSERT INTO _tm_kpi (nik,period,data,revision,actor,updated_at) VALUES (?,?,?,1,?,?) ON DUPLICATE KEY UPDATE data=VALUES(data),revision=revision+1,actor=VALUES(actor),updated_at=VALUES(updated_at)',[$nik,$period,tmJson_($rows),$u['nik'],iso_now()]);
             audit_($u['nik'],'TM_KPI_COPY',$fromNik.' -> '.$nik.' '.$period.' '.$reason);$done[]=$nik;
         }

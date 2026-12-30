@@ -2,9 +2,14 @@
 
 Last updated: 2026-12-30
 
-**PATOKAN AMIEN TERBARU: Update 30 Des 13.40 = 0ebf14b (3 file). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 30 Des 13.10 = b4e9389. Menunggu cek user: arsir dan BARU di MOTOPAD per varian, growth saat satu type diklik, ITEL per varian di HP, daftar KONTRIBUSI per varian, panel SELL THRU dan PROYEKSI sejajar, pie di HP, nama varian asli di Brand LIHAT PER VARIAN, kecepatan tren per type saat pertama dibuka, HP diputar di menu Brand, peta goyang dan garis label 11 region, TOTAL tabel lengkap per brand = Beranda, label MTD Apr 26 hilang, rincian brand di HP, 11 region di peta, STATUS KPI ASM = POSISI SAYA, target tren nasional = tabel, latar akun, jumlah penugasan TM sebelum SIMPAN, insentif khusus di Export KPI.**
+**PATOKAN AMIEN TERBARU: Update 30 Des 14.57 = 16d0b23 (16 file). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 30 Des 13.40 = 0ebf14b; Update 30 Des 13.10 = b4e9389. Menunggu cek user: arsir dan BARU di MOTOPAD per varian, growth saat satu type diklik, ITEL per varian di HP, daftar KONTRIBUSI per varian, panel SELL THRU dan PROYEKSI sejajar, pie di HP, nama varian asli di Brand LIHAT PER VARIAN, kecepatan tren per type saat pertama dibuka, HP diputar di menu Brand, peta goyang dan garis label 11 region, TOTAL tabel lengkap per brand = Beranda, label MTD Apr 26 hilang, rincian brand di HP, 11 region di peta, STATUS KPI ASM = POSISI SAYA, target tren nasional = tabel, latar akun, jumlah penugasan TM sebelum SIMPAN, insentif khusus di Export KPI.**
 
-## ANTREAN 30 Des 2026 siang · SELESAI dikoding, BELUM dikirim ke Amien
+## CAKUPAN PER KELOMPOK PENUGASAN di ATUR KPI Telemarketing (30 Des 2026) · SELESAI dikoding, BELUM dikirim ke Amien
+`doc/mockup/2026-12-30/dsm-telemarketing-kelompok-v1.html`: scopeMode baru GROUPS (REGION x BRAND dari penugasan) per indikator, bawaan SEMUA PENUGASAN, baris kuning bila kelompok terhitung di utama dan tambahan. Contoh SK: LILY ST REALME GROSS NAS 15%, SALSABILA ST MOTOPAD KALIMANTAN 10% dan ST MOTOROLA KALIMANTAN 5% (cap 100). Satu dealer-brand hanya bisa dipegang satu Telemarketing.
+DITUNDA user 30 Des 15.50, jangan ditawarkan berulang: DEALER BELUM ADA TELEMARKETING (mockup sudah ada): `doc/mockup/2026-12-30/dsm-telemarketing-dealer-baru-v1.html`, tab di Penugasan Telemarketing; saran dari sales x brand, pilih sendiri bila sales dipegang lebih dari satu Telemarketing, ABAIKAN untuk yang memang tidak ditugaskan. Sekarang daftar dealer dikunci saat penugasan disimpan.
+Ikut belum dikirim: `c6e949a` (dropdown tertimpa, ATURAN MOD).
+
+## ANTREAN 30 Des 2026 siang · SELESAI, sudah dikirim (Update 30 Des 14.57)
 Export DAFTAR DEALER (data dealer + SERTAKAN KONTAK), target Telemarketing di EDIT TARGET (tabel sama persis dengan Sales), SALIN KPI tanpa menghapus tambahan, STATUS DEALER di export DEALER PERFORM. Rincian di CHANGELOG.
 Cek setelah deploy: EDIT TARGET › TELEMARKETING dengan data asli, sel kuning di target Sales, SIMPAN target di HP, file DAFTAR DEALER dengan dan tanpa kontak.
 
