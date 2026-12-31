@@ -220,7 +220,7 @@ function apiTMKpiSave($token, $nik, $period, $input) {
             $logic=$i['logic']??'AND';if(!in_array($logic,['AND','OR'],true))fail_('Logika aturan tidak valid.');$minQty=tmNumber_($i['minQty']??($metric==='DA'?2:1),'Minimum dealer');
             $variant=$i['variant']??'BASIC';$perProm=tmNumber_($i['perProm']??3,'Minimal ACC per promotor');if(!in_array($variant,['BASIC','DAQ','IOT','KEY'],true)||($variant==='IOT'&&($metric!=='DA'||$brand==='ALL'||!$perProm)))fail_('Varian MOD membutuhkan metrik DA dan brand tertentu.');
             $sm=$i['scopeMode']??'PAIR';if(!in_array($sm,['PAIR','GROUPS','SALES','DEALERS'],true)||($sm==='GROUPS'&&$source==='MANUAL'))$sm==='GROUPS'?$sm='PAIR':fail_('Cakupan aktual tidak valid.');$sg=[];if($sm==='GROUPS'){$ada=array_column(tmScopeGroups_(snapshot_(),tmScope_($nik,$period)['pairs'],$period),null,'key');foreach(array_unique(array_filter(array_map('text_',(array)($i['scopeGroups']??[])))) as $k){if(!isset($ada[$k]))fail_('Cakupan '.$label.': '.str_replace('|',' · ',$k).' tidak ada di penugasan bulan ini.');if($brand!=='ALL'&&js_upper($ada[$k]['brand'])!==$brand)fail_('Cakupan '.$label.' tidak cocok dengan brand indikator.');$sg[]=$k;}if(!$sg)fail_('Pilih minimal satu kelompok penugasan untuk '.$label.'.');}$sd=array_values(array_unique(array_filter(array_map('text_',(array)($i['scopeDealers']??[])))));if($sm==='DEALERS'&&(!$sd||count($sd)>500))fail_('Isi 1–500 kode dealer untuk cakupan Dealer tertentu.');
-            $out[]=($extra?['extra'=>true]:[])+['scopeMode'=>$sm,'scopeGroups'=>$sg,'scopeDealers'=>$sm==='DEALERS'?$sd:[],'id'=>$id,'metric'=>$metric,'label'=>$label,'group'=>$group,'brand'=>$brand,'source'=>$source,'weight'=>$weight,'cap'=>$cap,'min'=>$floor,'target'=>$target,'actual'=>$actual,'types'=>$types,'minQty'=>$metric==='IDDLE'||$move?1:($minQty??1),'requirements'=>$requirements,'logic'=>$logic,'variant'=>$variant,'perProm'=>$perProm,'inherit'=>!empty($i['inherit'])];
+            $out[]=($extra?['extra'=>true]:[])+['scopeMode'=>$sm,'scopeGroups'=>$sg,'scopeDealers'=>$sm==='DEALERS'?$sd:[],'id'=>$id,'metric'=>$metric,'label'=>$label,'group'=>$group,'brand'=>$brand,'source'=>$source,'weight'=>$weight,'cap'=>$cap,'min'=>$floor,'target'=>$target,'actual'=>$actual,'types'=>$types,'minQty'=>$metric==='IDDLE'||$move?1:($minQty??1),'requirements'=>$requirements,'logic'=>$logic,'variant'=>$variant,'perProm'=>$perProm,'inherit'=>!empty($i['inherit']),'ikutCakupan'=>!empty($i['ikutCakupan'])];
         }
         if(!$weights)fail_('Isi minimal satu indikator utama.');foreach($weights as $g=>$w)if(abs($w-100)>0.001)fail_('Total bobot grup '.$g.' harus 100%.');
         $reason=text_($input['reason']??'');if(strlen($reason)<5)fail_('Isi alasan minimal 5 karakter.');
@@ -315,11 +315,32 @@ function tmValidation_(array $db,string $period,array $scope,array $indicator,ar
     if($indicator['source']==='BOTH'&&!empty($indicator['actualManual']))$out['note']=trim(($out['note']??'').' Daftar ini hanya hitungan otomatis; ditambah '.rtrim(rtrim(number_format($indicator['actualManual'],2,',','.'),'0'),',').' yang diisi manual Admin PIC.');
     return $out;
 }
+/** Penugasan lama satu kelompok penuh: penanda ikut Sales = `inherit`. Selain itu = `ikutCakupan` (31 Des 2026), karena `inherit` bawaannya menyala diam-diam di indikator yang ditargetkan manual. */
+function tmIkutLama_(array $scope,array $i): bool { return ($scope['mode']??'')==='ALL'&&!empty($scope['sales'])&&($i['scopeMode']??'PAIR')!=='GROUPS'; }
+/** Target dari Sales sesuai CAKUPAN: why = alasan tidak bisa ikut ('' = bisa), kurang = Sales yang belum punya target, rows = rincian per Sales. */
+function tmSalesTarget_(array $db,string $period,array $scope,array $i): array {
+    $no=fn($w)=>['why'=>$w,'kurang'=>[],'value'=>null,'rows'=>[]];$m=$i['metric'];
+    if($m==='MANUAL'||$i['source']==='MANUAL')return $no('aktual diisi Admin');
+    if(($i['variant']??'BASIC')==='IOT')return $no('MOD per promotor');if(!empty($i['requirements'])||($i['variant']??'BASIC')!=='BASIC')return $no('MOD wajib type');
+    if(!empty($i['types']))return $no('hanya type tertentu');if($m==='DA'&&($i['minQty']??2)!=2)return $no('minimal unit MOD beda');
+    $src=[];
+    if(tmIkutLama_($scope,$i))$src[]=[$i['brand'],$scope['sales']];
+    else{
+        $sm=$i['scopeMode']??'PAIR';if($sm==='SALES'||$sm==='DEALERS')return $no('cakupan di luar penugasan');
+        $G=[];foreach((array)($scope['groups']??[]) as $g){$k=text_($g['region']??'').'|'.js_upper(text_($g['brand']??''));$G[$k]??=['sales'=>[],'penuh'=>true];$G[$k]['sales']=array_merge($G[$k]['sales'],(array)($g['sales']??[]));if(($g['mode']??'ALL')!=='ALL')$G[$k]['penuh']=false;}
+        if(!$G)return $no(empty($scope['pairs'])?'belum ada penugasan':'dealer dipilih satu per satu');
+        $keys=$sm==='GROUPS'?(array)($i['scopeGroups']??[]):array_values(array_filter(array_keys($G),fn($k)=>$i['brand']==='ALL'||explode('|',$k)[1]===js_upper((string)$i['brand'])));
+        if(!$keys)return $no('belum ada penugasan brand ini');$br=[];
+        foreach($keys as $k){if(!isset($G[$k]))return $no('penugasan berubah, simpan ulang');if(!$G[$k]['penuh'])return $no('hanya sebagian dealer'.(count($keys)>1?' di '.str_replace('|',' · ',$k):''));$b=explode('|',$k)[1];$br[$b]=1;$src[]=[$b,array_values(array_unique($G[$k]['sales']))];}
+        if(count($br)>1&&!in_array($m,['QTY','OMZET'],true))return $no('gabungan beberapa brand');
+    }
+    $sum=0.0;$ada=false;$kurang=[];$rows=[];
+    foreach($src as [$b,$sales])foreach(array_unique($sales) as $nik){$t=PortalCore::target($db['meta'],$period,[$nik],$b,$m,'');$p=person_($db,$nik);$nm=$p['nama']??$nik;if($t['missing']){$kurang[$nm]=1;$rows[]=[$nm,$b,null];continue;}if(!$t['exists'])continue;$ada=true;$sum+=$t['value'];$rows[]=[$nm,$b,(float)$t['value']];}
+    return ['why'=>'','kurang'=>array_map('strval',array_keys($kurang)),'value'=>$ada&&!$kurang?$sum:null,'rows'=>$rows];
+}
 function tmInheritedTarget_(array $db,string $period,array $scope,array $i): ?float {
-    if(($scope['mode']??'')!=='ALL'||empty($scope['sales'])||($i['scopeMode']??'PAIR')==='GROUPS'||$i['source']==='MANUAL'||empty($i['inherit']))return null;
-    if (!empty($i['types']) || !empty($i['requirements']) || ($i['variant']??'BASIC')!=='BASIC' || ($i['metric']==='DA' && ($i['minQty']??2)!=2)) return null;
-    $t=PortalCore::target($db['meta'],$period,$scope['sales'],$i['brand'],$i['metric'],'');
-    return !empty($t['exists'])&&empty($t['missing'])?(float)$t['value']:null;
+    if(empty($i[tmIkutLama_($scope,$i)?'inherit':'ikutCakupan']))return null;
+    return tmSalesTarget_($db,$period,$scope,$i)['value'];
 }
 /** Cakupan aktual per indikator: PAIR (penugasan dealer-brand, default), SALES (seluruh Sales cakupan), DEALERS (dealer tertentu). */
 function tmIndHistory_(array $db,array $i,array $scope,array $history,string $nik,string $period): array {
@@ -351,14 +372,14 @@ function apiTMKpiPreview($token,$nik,$period,$indicators=null) {
     $db=snapshot_();$u=guard_($token);tmTarget_($db,$nik);if(!tmCanManage_($u,$nik))fail_('Akses Admin PIC diperlukan.');PortalCore::month($period);
     $try=[];foreach(array_slice((array)$indicators,0,100) as $i){$i=(array)$i;$metric=js_upper(text_($i['metric']??''));if(!in_array($metric,TM_METRICS,true)||$metric==='MANUAL'||($i['source']??'AUTO')==='MANUAL')continue;
         $list=fn($x)=>array_values(array_filter(array_map('text_',array_filter((array)$x,'is_scalar'))));$req=[];foreach((array)($i['requirements']??[]) as $r){$r=(array)$r;$req[]=['brand'=>js_upper(text_($r['brand']??'ALL')),'types'=>$list($r['types']??[]),'minQty'=>(float)($r['minQty']??1)];}
-        $try[]=['id'=>text_($i['id']??''),'metric'=>$metric,'label'=>'','group'=>'A','brand'=>js_upper(text_($i['brand']??'ALL')),'source'=>'AUTO','weight'=>0,'cap'=>100,'min'=>0,'target'=>null,'actual'=>null,'types'=>$list($i['types']??[]),'minQty'=>(float)($i['minQty']??1)?:1,'requirements'=>$req,'logic'=>'AND','variant'=>text_($i['variant']??'BASIC'),'perProm'=>(float)($i['perProm']??3),'inherit'=>!empty($i['inherit']),'scopeMode'=>in_array($i['scopeMode']??'',['GROUPS','SALES','DEALERS'],true)?$i['scopeMode']:'PAIR','scopeGroups'=>array_slice($list($i['scopeGroups']??[]),0,200),'scopeDealers'=>array_slice($list($i['scopeDealers']??[]),0,500)];}
-    $out=[];if($try)foreach(tmKpiCompute_($db,$nik,$period,$try)['groups'] as $g)foreach($g['indicators'] as $x)$out[$x['id']]=['actual'=>$x['actual'],'target'=>$x['targetAuto']?$x['target']:null,'complete'=>$x['dataComplete']];
+        $try[]=['id'=>text_($i['id']??''),'metric'=>$metric,'label'=>'','group'=>'A','brand'=>js_upper(text_($i['brand']??'ALL')),'source'=>'AUTO','weight'=>0,'cap'=>100,'min'=>0,'target'=>null,'actual'=>null,'types'=>$list($i['types']??[]),'minQty'=>(float)($i['minQty']??1)?:1,'requirements'=>$req,'logic'=>'AND','variant'=>text_($i['variant']??'BASIC'),'perProm'=>(float)($i['perProm']??3),'inherit'=>!empty($i['inherit']),'ikutCakupan'=>!empty($i['ikutCakupan']),'scopeMode'=>in_array($i['scopeMode']??'',['GROUPS','SALES','DEALERS'],true)?$i['scopeMode']:'PAIR','scopeGroups'=>array_slice($list($i['scopeGroups']??[]),0,200),'scopeDealers'=>array_slice($list($i['scopeDealers']??[]),0,500)];}
+    $sc=tmScope_($nik,$period);$out=[];if($try)foreach(tmKpiCompute_($db,$nik,$period,$try)['groups'] as $g)foreach($g['indicators'] as $x){$t=tmSalesTarget_($db,$period,$sc,$x);$out[$x['id']]=['actual'=>$x['actual'],'target'=>$x['targetAuto']?$x['target']:null,'complete'=>$x['dataComplete'],'why'=>$t['why'],'kurang'=>$t['kurang'],'asal'=>$t['rows']];}
     return js_obj($out);
 }
 /** Tanda di daftar ATUR KPI: SIAP / BELUM ADA TARGET / BELUM DIATUR per Telemarketing. */
 function apiTMKpiStatus($token,$period) {
     $db=snapshot_();$u=guard_($token);PortalCore::month($period);if(!in_array($u['role'],['ADMIN','SUPER ADMIN'],true))fail_('Akses Admin PIC diperlukan.');$out=[];
-    foreach($db['meta']['people'] as $p)if($p['role']==='TELEMARKETING'&&tmCanManage_($u,$p['nik'])){$ind=tmConfig_($p['nik'],$period)['indicators'];$no=0;$auto=($sc=tmScope_($p['nik'],$period))['mode']==='ALL';foreach($ind as $i)if(empty($i['extra'])&&$i['target']===null&&!($auto&&!empty($i['inherit'])&&$i['source']!=='MANUAL'&&tmInheritedTarget_($db,$period,$sc,$i)!==null))$no++;$out[$p['nik']]=!$ind?'BELUM DIATUR':($no?'BELUM ADA TARGET':'SIAP');}
+    foreach($db['meta']['people'] as $p)if($p['role']==='TELEMARKETING'&&tmCanManage_($u,$p['nik'])){$ind=tmConfig_($p['nik'],$period)['indicators'];$no=0;$sc=tmScope_($p['nik'],$period);foreach($ind as $i)if(empty($i['extra'])&&$i['target']===null&&tmInheritedTarget_($db,$period,$sc,$i)===null)$no++;$out[$p['nik']]=!$ind?'BELUM DIATUR':($no?'BELUM ADA TARGET':'SIAP');}
     return js_obj($out);
 }
 function apiTMKpi($token,$period,$nik=null,$brand=null) {
@@ -583,7 +604,7 @@ function tmIndKey_(array $i): string {
 /** Baris KPI tujuan setelah disalin: utama dari sumber + tambahan milik tujuan (+ tambahan sumber bila diminta). */
 function tmCopyRows_(array $src, array $cur, bool $withTarget, bool $withExtra, array $groups=[]): array {
     $have=[];foreach($cur as $c)$have[tmIndKey_($c)]??=$c;$out=[];$baru=[];
-    foreach($src as $r){if(!empty($r['extra'])&&!$withExtra)continue;$k=tmIndKey_($r);$baru[$k]=1;$old=$have[$k]??null;if(($r['scopeMode']??'')==='GROUPS'||($old['scopeMode']??'')==='GROUPS'){/* kelompok penugasan milik masing-masing orang */$g=$old&&($old['scopeMode']??'')==='GROUPS'?$old['scopeGroups']:array_values(array_intersect($r['scopeGroups']??[],$groups));if($old&&($old['scopeMode']??'')!=='GROUPS')$g=[];$r['scopeMode']=$g?'GROUPS':'PAIR';$r['scopeGroups']=$g;}if(!$withTarget)$r['target']=$old['target']??null;if(($r['source']??'AUTO')!=='AUTO')$r['actual']=$old&&($old['source']??'AUTO')===$r['source']?$old['actual']:null;$out[]=$r;}
+    foreach($src as $r){if(!empty($r['extra'])&&!$withExtra)continue;$k=tmIndKey_($r);$baru[$k]=1;$old=$have[$k]??null;if(($r['scopeMode']??'')==='GROUPS'||($old['scopeMode']??'')==='GROUPS'){/* kelompok penugasan milik masing-masing orang */$g=$old&&($old['scopeMode']??'')==='GROUPS'?$old['scopeGroups']:array_values(array_intersect($r['scopeGroups']??[],$groups));if($old&&($old['scopeMode']??'')!=='GROUPS')$g=[];$r['scopeMode']=$g?'GROUPS':'PAIR';$r['scopeGroups']=$g;}if(!$withTarget){$r['target']=$old['target']??null;if($old)foreach(['inherit','ikutCakupan'] as $f)$r[$f]=!empty($old[$f]);}if(($r['source']??'AUTO')!=='AUTO')$r['actual']=$old&&($old['source']??'AUTO')===$r['source']?$old['actual']:null;$out[]=$r;}
     foreach($cur as $c)if(!empty($c['extra'])&&!isset($baru[tmIndKey_($c)]))$out[]=$c;
     $ids=[];foreach($out as &$r){if(isset($ids[$r['id']]))$r['id']=uuid_();$ids[$r['id']]=1;}unset($r);
     return $out;

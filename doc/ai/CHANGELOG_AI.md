@@ -6,6 +6,11 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-31 · KPI Telemarketing: IKUT SALES sesuai CAKUPAN
+- `tmSalesTarget_` (`lib/api_telemarketing.php`): target = jumlah target Sales per kelompok REGION x BRAND di `scope.groups`; mengembalikan alasan bila tidak bisa, Sales yang belum punya target, dan rincian. Dulu hanya untuk penugasan satu kelompok penuh.
+- Penanda baru `ikutCakupan`. `inherit` tetap dipakai hanya untuk penugasan satu kelompok penuh, karena bawaannya menyala diam-diam di indikator yang ditargetkan manual.
+- SALIN KE TELEMARKETING LAIN tanpa target: penanda ikut milik tujuan dipertahankan, supaya target manual tujuan tidak tertimpa.
+
 ## 2026-12-31 · Export status per dealer, KPI Telemarketing gaya Sales, sumber Otomatis + Manual
 - `apiDealerStatusExport(..., $per='DEALER')` + `dsPerDealer_` (`lib/api_analisa.php`): status dari kunci `total`, brand per bulan jendela, bulan berjalan. Brand milik sales di luar cakupan pembuka hanya disebut namanya. PER BRAND tidak berubah. Popup `v6StatusDlOpen`, file `v6StatusXlsx(d,'D')`.
 - `tmRankBoard` (`tm_update.js`): satu tabel `kcA` per kumpulan brand indikator utama, RINGKASAN di atas, INDIKATOR TAMBAHAN terpisah. `apiTMRank` mengirim scoreMain, scoreExtra, point.
