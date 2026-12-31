@@ -63,6 +63,33 @@ function importBrand_(array $t, array $meta, $kind = null): string {
     return $b !== '' ? $b : text_($meta['products'][$t['sku'] ?? ''] ['brand'] ?? null);
 }
 
+/** Rincian pratinjau upload (31 Des 2026, mockup dsm-upload-pratinjau-v1): brand x region, tanggal, dan perubahan pada tanggal yang SUDAH pernah di-upload.
+ *  $old/$new: baris data lama & baru dalam cakupan upload; tiap baris membawa 'region'. $cut: [periode][region] => cutoff data lama. */
+function importDiff_(array $old, array $new, array $meta, string $kind, array $cut): array {
+    $mx = []; $dt = []; $key = []; $brandMax = []; $z = [0, 0, 0, 0, 0, 0]; $bc = []; $ic = [];
+    foreach ($old as $t) { $b = importBrand_($t, $meta, $kind); $k = substr($t['date'], 0, 7) . '|' . $b; if (strcmp($t['date'], $brandMax[$k] ?? '') > 0) $brandMax[$k] = $t['date']; }
+    foreach ([0 => $old, 3 => $new] as $o => $rows) foreach ($rows as $t) {
+        $b = importBrand_($t, $meta, $kind); $reg = (string) $t['region']; $q = $t['qty']; $a = js_or($t['amount'] ?? null, 0); $d = $t['date']; $m = substr($d, 0, 7);
+        $k = $b . '|' . $reg; $mx[$k] ??= $z; $mx[$k][$o]++; $mx[$k][$o + 1] += $q; $mx[$k][$o + 2] += $a;
+        $dt[$d] ??= $z; $dt[$d][$o]++; $dt[$d][$o + 1] += $q; $dt[$d][$o + 2] += $a;
+        // tanggal lama = sudah tercakup upload sebelumnya untuk region itu dan brand-nya sudah punya data sampai tanggal itu
+        $c = $cut[$m][$reg] ?? ''; $last = $brandMax[$m . '|' . $b] ?? ''; if ($c === '' || $last === '' || strcmp($d, min($c, $last)) > 0) continue;
+        $code = (string) $t['customer']; $cust = $ic[$code] ??= (string) custInduk_($meta, $code); $type = text_($meta['products'][$t['sku'] ?? '']['type'] ?? null);
+        $k = $d . '|' . $cust . '|' . $b . '|' . $type; $key[$k] ??= [$d, $cust, $reg, $b, $type, 0, 0, 0, 0]; $key[$k][$o ? 7 : 5] += $q; $key[$k][$o ? 8 : 6] += $a; if ($o) $key[$k][2] = $reg; $bc[$k][$o] = 1;
+    }
+    $chg = []; $deal = []; $tgl = [];
+    foreach ($key as $k => $x) {
+        if ($x[5] == $x[7] && abs($x[6] - $x[8]) < 1) continue;
+        $deal[$x[1]] = 1; $tgl[$x[0]] = ($tgl[$x[0]] ?? 0) + 1;
+        $chg[] = ['date' => $x[0], 'id' => $x[1], 'nama' => js_str(js_or($meta['customers'][$x[1]]['nama'] ?? null, '-')), 'region' => $x[2], 'brand' => $x[3], 'type' => $x[4], 'q0' => $x[5], 'q1' => $x[7], 'a' => PortalCore::round($x[8] - $x[6]), 's' => empty($bc[$k][0]) ? 'SUSULAN' : (empty($bc[$k][3]) ? 'HILANG' : ($x[5] == $x[7] ? 'AMOUNT' : 'JUMLAH'))];
+    }
+    usort($chg, fn($a, $b) => (abs($b['q1'] - $b['q0']) <=> abs($a['q1'] - $a['q0'])) ?: (abs($b['a']) <=> abs($a['a'])) ?: strcmp($b['date'], $a['date']));
+    ksort($mx, SORT_STRING); ksort($dt, SORT_STRING); ksort($tgl, SORT_STRING); $f = fn($v) => [$v[0], $v[1], PortalCore::round($v[2]), $v[3], $v[4], PortalCore::round($v[5])];
+    $M = []; foreach ($mx as $k => $v) { [$b, $reg] = explode('|', $k, 2); $M[] = [$b, $reg, ...$f($v)]; }
+    $T = []; foreach ($dt as $d => $v) $T[] = [(string) $d, $tgl[$d] ?? 0, ...$f($v)];
+    return ['matrix' => $M, 'dates' => $T, 'changes' => array_slice($chg, 0, 500), 'changeCount' => count($chg), 'changeDealers' => count($deal), 'changeDates' => array_map('strval', array_keys($tgl))];
+}
+
 function stageRegionImport_(array $form, string $kind): array {
     @ini_set('memory_limit', '2560M'); // file ST/SO sampai 20 MB
     $u = adminGuard_($form['token'] ?? null); $old = snapshot_(); $meta = meta_();
@@ -140,12 +167,13 @@ function stageRegionImport_(array $form, string $kind): array {
     if ($multi) $months = $periods; elseif ($history) { $months = uniq(array_merge(array_map(fn($t) => substr($t['date'], 0, 7), $rows), monthSequence_(substr(StockCore::BASE, 0, 7), $period))); } else $months = [$period];
     foreach ($months as $p) assertPeriodOpen_($p);
     if ($history) foreach ($regions as $r) foreach (js_values($old['parts']['SO'] ?? []) as $m) if (isset($m[$r])) fail_('Histori SO region ini sudah ada. Gunakan penggantian bulanan.');
-    $controls = [];
+    $controls = []; $dOld = []; $dCut = [];
     foreach ($multi ? $periods : [$period] as $pp) {
         foreach ($regions as $r) {
             $mine = $multi ? array_values(js_filter($by[$r] ?? [], fn($t) => substr($t['date'], 0, 7) === $pp)) : ($by[$r] ?? []); $tag = $multi ? $pp . ' · ' . $r : $r;
             $entry = $old['parts'][$kind][$pp][$r] ?? null; $oldRows = $entry ? dataRows_((string) $entry['file']) : [];
             $beforeRows = $brands ? js_filter($oldRows, fn($t) => in_array(importBrand_($t, $meta, $kind), $brands, true)) : $oldRows;
+            foreach ($beforeRows as $t) { $t['region'] = $r; $dOld[] = $t; } $dCut[$pp][$r] = $entry['cutoff'] ?? '';
             $incoming = summarySO_($mine); $before = summarySO_($beforeRows);
             if ($entry && $pp === $period && strcmp($cutoff, $entry['cutoff']) < 0) $warnings[] = $tag . ': cutoff mundur dari ' . $entry['cutoff'];
             if ($before['qty'] > 0 && $incoming['qty'] < $before['qty'] * .7) $warnings[] = $tag . ': QTY scope upload turun lebih dari 30%; periksa sumber.';
@@ -161,11 +189,12 @@ function stageRegionImport_(array $form, string $kind): array {
     if ($multi) $warnings[] = 'Multi-bulan ' . $periods[0] . ' s/d ' . $period . ': semua bulan diganti sekaligus (atau tidak sama sekali). Bulan sebelum ' . $period . ' dianggap lengkap sampai akhir bulan.';
     if ($history) $warnings[] = 'Histori awal menyatakan seluruh bulan sejak Desember 2025 lengkap untuk region pilihan.';
     if ($brands) $warnings[] = 'Upload parsial brand: hanya ' . implode(', ', $brands) . ' yang diganti; brand lain pada region pilihan dipertahankan.';
+    $diff = importDiff_($dOld, $rows, $meta, $kind, $dCut); unset($dOld);
     $id = uuid_();
     $stage = ['kind' => $kind, 'actor' => $u['nik'], 'base' => $old['id'], 'config' => configHash_($meta), 'created' => now_ms(), 'regions' => $regions, 'brands' => $brands, 'period' => $period, 'cutoff' => $cutoff, 'history' => $history, 'months' => $months, 'multi' => $multi, 'rows' => $rows];
     adminGuard_($form['token'] ?? null);
     prop_set_('REGION_STAGE_' . $id, writeJson_('stage-region-' . $id, $stage));
-    return ['id' => $id, 'kind' => $kind, 'period' => $period, 'cutoff' => $cutoff, 'history' => $history, 'multi' => $multi, 'months' => $months, 'brands' => $brands, 'controls' => $controls, 'warnings' => $warnings];
+    return ['id' => $id, 'kind' => $kind, 'period' => $period, 'cutoff' => $cutoff, 'history' => $history, 'multi' => $multi, 'months' => $months, 'brands' => $brands, 'controls' => $controls, 'diff' => $diff, 'warnings' => $warnings];
 }
 
 function publishRegionImport_($token, $id): array {

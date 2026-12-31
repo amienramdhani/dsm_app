@@ -69,12 +69,14 @@ document.addEventListener('submit',function(event){event.preventDefault();},true
 <img id="mobileAiLogoSource" src="assets/dsm-mark.jpg" alt="" hidden>
 <div class="mask" id="mask"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><h3 id="mtitle"></h3><button class="x" aria-label="Tutup detail" onclick="closeModal()">×</button></div><div class="mbody" id="mbody"></div></section></div>
 <link rel="stylesheet" href="assets/telemarketing/tm.css?v=<?=@filemtime(__DIR__.'/assets/telemarketing/tm.css')?>">
+<link rel="stylesheet" href="assets/upload_pratinjau.css?v=<?=@filemtime(__DIR__.'/assets/upload_pratinjau.css')?>">
 <link rel="stylesheet" href="assets/telemarketing/tm_steps.css?v=<?=@filemtime(__DIR__.'/assets/telemarketing/tm_steps.css')?>">
 <link rel="stylesheet" href="assets/telemarketing/tm_order_mockup.css?v=<?=@filemtime(__DIR__.'/assets/telemarketing/tm_order_mockup.css')?>">
 <script src="assets/telemarketing/tm.js?v=<?=@filemtime(__DIR__.'/assets/telemarketing/tm.js')?>"></script>
 <script src="assets/telemarketing/pdf.js?v=<?=@filemtime(__DIR__.'/assets/telemarketing/pdf.js')?>"></script>
 <script src="assets/telemarketing/tm_update.js?v=<?=@filemtime(__DIR__.'/assets/telemarketing/tm_update.js')?>"></script>
 <script src="assets/telemarketing/tm_target.js?v=<?=@filemtime(__DIR__.'/assets/telemarketing/tm_target.js')?>"></script>
+<script src="assets/upload_pratinjau.js?v=<?=@filemtime(__DIR__.'/assets/upload_pratinjau.js')?>"></script>
 <script src="assets/kpikhusus.js?v=<?=@filemtime(__DIR__.'/assets/kpikhusus.js')?>"></script>
 <script src="assets/notif.js?v=<?=@filemtime(__DIR__.'/assets/notif.js')?>"></script>
 <link rel="stylesheet" href="assets/presentasi.css?v=<?=@filemtime(__DIR__.'/assets/presentasi.css')?>">

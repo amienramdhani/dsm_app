@@ -478,8 +478,27 @@ function anaMove_(array $db, string $period, array $ids, callable $qtyIn, callab
     return $out;
 }
 
+/** Status PER DEALER (31 Des 2026): satu dealer satu status dari dsLocked_ total (order brand apa pun, kecuali brand yang dimatikan di Aturan Status Dealer).
+ *  m = teks order per bulan jendela. Brand yang dijual orang di luar cakupan pembuka hanya disebut namanya, tanpa angka. */
+function dsPerDealer_(array $db, string $period, array $scope, array $ids, array $q, callable $cust, callable $ownerNik, callable $ownerName, callable $isClosed): array {
+    $L = dsLocked_($db, $period); $base = dsBase_($db); $off = array_flip(dsConfig_()['off']); $hide = function_exists('brandHidden_') ? array_flip(brandHidden_()) : [];
+    $skip = fn($b) => isset($off[js_upper((string) $b)]); $all = []; $mine = [];
+    foreach ($L['months'] as $m) {
+        foreach ($base['cubes'][$m] ?? [] as $r) if (!$skip($r['brand'])) { $cu = (string) $r['customer']; $all[$cu][$m][$r['brand']] = ($all[$cu][$m][$r['brand']] ?? 0) + $r['q']; }
+        foreach (PortalCore::slice($db, $m, $ids, PortalCore::end($m)) as $r) if (!$skip($r['brand'])) { $cu = (string) $r['customer']; $mine[$cu][$m][$r['brand']] = ($mine[$cu][$m][$r['brand']] ?? 0) + $r['q']; }
+    }
+    $teks = function (array $a, ?array $lihat) use ($hide) { $o = []; arsort($a); foreach ($a as $b => $n) { if (!$n) continue; $nm = isset($hide[js_upper((string) $b)]) ? 'LAINNYA' : (string) $b; $o[] = $lihat === null || ($lihat[$b] ?? null) == $n ? $nm . ' ' . $n : $nm; } return implode(', ', $o); };
+    $rows = [];
+    foreach ($scope as $id) {
+        $id = (string) $id; $t = $L['total'][$id] ?? null; $st = $t[0] ?? DS_NEVER; $now = array_filter($q[$id] ?? [], fn($b) => !$skip($b), ARRAY_FILTER_USE_KEY); $n = max(0, (int) array_sum($now));
+        if (!$n && $isClosed($id)) continue; $cu = $cust($id);
+        $rows[] = ['c' => $id, 'n' => $cu['nama'] ?? $id, 'nik' => (string) $ownerNik($id), 's' => $ownerName($id), 'b' => 'SEMUA BRAND', 'a' => $st, 'q' => $n, 'cat' => $n > 0 ? (ANA_MOVE_MAP[$st] ?? 'RECOVERY') : 'BELUM',
+            'bo' => substr_count((string) ($t[1] ?? ''), 'y'), 'm' => array_map(fn($m) => $teks($all[$id][$m] ?? [], $mine[$id][$m] ?? []), $L['months']), 'cur' => $teks($now, null)];
+    }
+    return ['period' => $period, 'months' => $L['months'], 'brands' => ['SEMUA BRAND'], 'rows' => $rows, 'per' => 'DEALER'];
+}
 /** Download status dealer (cut off tanggal 1 periode yang dipilih) — hak export STATUS. Isi = anaMove_ periode itu. */
-function apiDealerStatusExport($token, $period = null, $selection = null, $brands = null, $statuses = null) {
+function apiDealerStatusExport($token, $period = null, $selection = null, $brands = null, $statuses = null, $per = null) {
     $source = snapshot_(); exportGuard_($token, 'STATUS', $source);
     $period = preg_match('/^\d{4}-\d{2}$/', (string) $period) ? (string) $period : dsLatest_($source);
     $c = anaCtx_($token, $period, $selection); $db = $c['db']; $meta = $db['meta']; $ids = $c['ids']; $idSet = js_set($ids);
@@ -490,7 +509,8 @@ function apiDealerStatusExport($token, $period = null, $selection = null, $brand
     $ownerName = function ($id) use ($c, $ownerNik) { $p = anaPerson_($c['people'], $ownerNik($id)); return $p ? $p['nama'] : '—'; };
     $tutup = dtClosed_(); $isClosed = fn($id) => truthy($tutup[(string) $id] ?? null) && strcmp($tutup[(string) $id], $c['cutoff']) <= 0;
     $scope = []; foreach (js_keys($meta['customers']) as $id) if (in_set($idSet, $meta['customers'][$id]['nik'] ?? null)) $scope[$id] = 1; foreach (js_keys($q) as $id) $scope[$id] = 1;
-    $mv = anaMove_($db, $period, array_keys($scope), $qtyIn, $cust, $ownerNik, $ownerName, $isClosed, anaDeviceBrands_($meta));
+    $dealer = $per === 'DEALER'; if ($dealer) $brands = null;
+    $mv = $dealer ? dsPerDealer_($db, $period, array_keys($scope), $ids, $q, $cust, $ownerNik, $ownerName, $isClosed) : anaMove_($db, $period, array_keys($scope), $qtyIn, $cust, $ownerNik, $ownerName, $isClosed, anaDeviceBrands_($meta));
     $bf = is_array($brands) && $brands ? array_flip(array_map('js_upper', $brands)) : null; $sf = is_array($statuses) && $statuses ? array_flip(array_map('js_upper', $statuses)) : null;
     // baris PROSPECT tanpa order tidak ada di anaMove_; untuk download status, dealer dalam cakupan tanpa status brand = PROSPECT tidak ditampilkan (terlalu banyak), kecuali sudah order.
     $mv['rows'] = array_values(array_filter($mv['rows'], fn($r) => (!$bf || isset($bf[js_upper($r['b'])])) && (!$sf || isset($sf[$r['a']]))));
@@ -502,6 +522,6 @@ function apiDealerStatusExport($token, $period = null, $selection = null, $brand
     $iaX = []; $seenN = []; foreach ($mv['rows'] as $r) { $nk = (string) ($r['nik'] ?? ''); if ($nk === '' || isset($seenN[$nk])) continue; $seenN[$nk] = 1; $pp = PortalCore::person($db['meta']['people'] ?? [], $nk); if ($pp && isInactiveSales_($pp)) $iaX[] = $nk; } $mv['ia'] = $iaX;
     $mon = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     $mv['label'] = 'Cut off 1 ' . $mon[(int) substr($period, 5, 2) - 1] . ' ' . substr($period, 0, 4); $mv['cutoff'] = $c['cutoff'];
-    audit_($c['u']['nik'] ?? '', 'EXPORT_STATUS', $mv['label'] . ' · ' . count($mv['rows']) . ' baris');
+    audit_($c['u']['nik'] ?? '', 'EXPORT_STATUS', $mv['label'] . ($dealer ? ' · PER DEALER' : '') . ' · ' . count($mv['rows']) . ' baris');
     return $mv;
 }

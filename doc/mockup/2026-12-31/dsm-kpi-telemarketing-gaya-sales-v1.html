@@ -1,0 +1,324 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup KPI Telemarketing gaya Sales v1</title><style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}body{margin:0;background:#F4F6F9;color:#14263B;font-size:11.5px}#app{max-width:1450px;margin:0 auto;padding:12px}
+.mpHd{background:#0B5CAD;color:#fff;border-radius:14px;overflow:hidden;margin-bottom:12px}.mpHd h1{font-size:19px;margin:0;padding:12px 18px 2px}.mpHd p{margin:0;padding:0 18px 10px;font-size:11px;opacity:.9}.mpTb{display:flex;border-top:1px solid #ffffff33}.mpTb span{padding:11px 18px;font-weight:700}.mpTb .on{background:#ffffff26;box-shadow:inset 0 -3px #FFC83D}
+.mpPn{background:#fff;border:1px solid #D9E2EC;border-radius:12px;overflow:hidden}.mpPh{background:#E6EBF1;padding:11px 16px}.mpPh b{font-size:13px}.mpPh small{display:block;color:#5A6B7C;font-size:11px;margin-top:1px}.mpBd{padding:14px}
+.mpKt{border:1px solid #DCE5EE;border-radius:10px;margin-bottom:16px;overflow:hidden}.mpKt h3{margin:0;padding:10px 14px;font-size:11.5px;color:#2B3D50}.mpSc{overflow:auto;border-top:1px solid #DCE5EE}
+.mpC{display:inline-block;border-radius:9px;padding:2px 8px;font-weight:700;font-size:10.5px}.mpC.g{background:#DDF3EA;color:#0E6B58}.mpC.y{background:#FFF0CC;color:#8A5B00}.mpC.r{background:#FBE0DD;color:#A8201A}.mpX{color:#A0ACB8}.mpN{color:#0B5CAD;cursor:pointer;font-weight:700}.mpNt{color:#5A6B7C;font-size:11px;margin:0}
+@media(max-width:700px){#app{padding:8px}.mpBd{padding:8px}}
+/* ---- assets/kpi_tabel.css asli DSM ---- */
+/* KPI · tabel KPI ALL BRAND + Ringkasan Skor KPI, level ASM (2026-11-20). Mockup disetujui: doc/mockup/2026-11-20/dsm-kpi-tabel-rapi.html USULAN A.
+   Kelas table.kcA (dibuat kpiCompareTableA / kpiFinalSummaryTableA di dsm.js). Warna: indikator via --d/--l/--t di tiap sel. */
+html body #app#app#app#app#app#app .kcaWrap{overflow:auto}
+html body #app#app#app#app#app#app table.kcA{border-collapse:separate!important;border-spacing:0!important;width:auto;min-width:max-content;border:1px solid #D5DCE4!important;font-family:Inter,"Segoe UI",system-ui,sans-serif}
+html body #app#app#app#app#app#app table.kcA th{font-size:10.5px!important;font-weight:800!important;padding:4px 9px!important;white-space:nowrap;letter-spacing:.3px;text-transform:uppercase;line-height:1.3!important;border:0!important;border-right:1px solid #D5DCE4!important;box-shadow:none!important}
+html body #app#app#app#app#app#app table.kcA td{padding:3px 9px!important;height:24px!important;font-size:11px!important;font-weight:500;line-height:1.3!important;border:0!important;border-bottom:1px solid #E7EBF0!important;border-right:1px solid #EEF1F4!important;white-space:nowrap;text-align:right!important;font-variant-numeric:tabular-nums;background:#fff!important}
+html body #app#app#app#app#app#app table.kcA td.l{text-align:left!important}
+html body #app#app#app#app#app#app table.kcA td.k{color:#6B7785!important;font-size:10px!important;text-align:left!important}
+html body #app#app#app#app#app#app table.kcA td.v7kWho b{display:inline;font-size:11px!important;text-transform:none}
+html body #app#app#app#app#app#app table.kcA td.ctr,html body #app#app#app#app#app#app table.kcA td.res{text-align:center!important}
+html body #app#app#app#app#app#app table.kcA td.res{border-left:3px solid #10394E!important;background:#fff!important}
+html body #app#app#app#app#app#app table.kcA td.gc{background:var(--t)!important}
+html body #app#app#app#app#app#app table.kcA td.gc.pt{color:var(--d)!important;font-weight:800}
+html body #app#app#app#app#app#app table.kcA td.edge,html body #app#app#app#app#app#app table.kcA th.edge{border-left:3px solid var(--d)!important}
+html body #app#app#app#app#app#app table.kcA td .dim{color:#7A8794}
+/* header */
+html body #app#app#app#app#app#app table.kcA thead th.id{background:#E6EBF1!important;color:#15232E!important;border-bottom:2px solid #15303F!important;border-top:3px solid #15303F!important;text-align:left!important;vertical-align:bottom}
+html body #app#app#app#app#app#app table.kcA thead th.gh{background:var(--l)!important;color:var(--d)!important;border-top:3px solid var(--d)!important;border-bottom:0!important;text-align:center!important}
+html body #app#app#app#app#app#app table.kcA thead th.gh1{border-bottom:2px solid var(--d)!important}
+html body #app#app#app#app#app#app table.kcA thead th.sh{background:var(--l)!important;color:var(--d)!important;border-bottom:2px solid var(--d)!important;text-align:right!important;font-size:9.5px!important}
+html body #app#app#app#app#app#app table.kcA thead th.sk{background:#10394E!important;color:#fff!important;border-top:3px solid #10394E!important;border-bottom:2px solid #0A2230!important;border-left:3px solid #10394E!important;text-align:center!important;vertical-align:bottom}
+html body #app#app#app#app#app#app table.kcA.kcaSum thead th.gh{text-align:center!important}
+.kcaSq{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:var(--b)}
+.kcaW{display:inline-block;background:#fff;color:var(--d);border:1px solid var(--d);border-radius:8px;padding:0 6px;font-size:9px;margin-left:6px;font-weight:800}
+/* baris TOTAL */
+html body #app#app#app#app#app#app table.kcA tr.tot td{background:#E6EBF1!important;font-weight:800!important;border-top:2px solid #15303F!important}
+html body #app#app#app#app#app#app table.kcA tr.tot td.gc{background:var(--l)!important;color:var(--d)!important;border-top:3px solid var(--d)!important}
+html body #app#app#app#app#app#app table.kcA tr.tot td.res{background:#E6EBF1!important}
+/* freeze nama + area */
+html body #app#app#app#app#app#app table.kcA thead tr:first-child th:nth-child(1),html body #app#app#app#app#app#app table.kcA thead tr:nth-child(2) th.id1:nth-child(1),html body #app#app#app#app#app#app table.kcA tbody td:nth-child(1){position:sticky;left:0;z-index:4;min-width:190px;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+html body #app#app#app#app#app#app table.kcA thead tr:first-child th:nth-child(2),html body #app#app#app#app#app#app table.kcA thead tr:nth-child(2) th.id1:nth-child(2),html body #app#app#app#app#app#app table.kcA tbody td:nth-child(2){position:sticky;left:190px;z-index:4;min-width:130px;max-width:130px;overflow:hidden;text-overflow:ellipsis;box-shadow:3px 0 4px -1px rgba(0,0,0,.2)!important}
+html body #app#app#app#app#app#app table.kcA thead th.id{z-index:30!important}
+html body #app#app#app#app#app#app table.kcA thead th.id0{border-bottom:0!important}
+html body #app#app#app#app#app#app table.kcA thead th.id1{border-top:0!important}
+html body #app#app#app#app#app#app table.kcA tbody tr:not(.tot) td:nth-child(-n+2){background:#fff!important}
+html body #app#app#app#app#app#app table.kcA tbody tr.tot td:nth-child(-n+2){background:#E6EBF1!important}
+html body #app#app#app#app#app#app table.kcA thead th.sk0{border-bottom:0!important}
+html body #app#app#app#app#app#app table.kcA thead th.sk1{border-top:0!important}
+html body #app#app#app#app#app#app table.kcA thead th *{color:inherit!important}
+html body #app#app#app#app#app#app table.kcA thead th .kcaW{color:var(--d)!important;background:#fff!important}
+html body #app#app#app#app#app#app table.kcA thead th::after{display:none!important;content:none!important}
+
+/* ===== KPI RGM (mockup dsm-kpi-rgm-tabel.html USULAN) ===== */
+html body #app#app#app#app#app#app table.kcR{border-collapse:separate!important;border-spacing:0!important;width:max-content!important;min-width:0!important;max-width:none!important;font-variant-numeric:tabular-nums;border:1px solid #D5DCE4!important;font-family:Inter,"Segoe UI",system-ui,sans-serif}
+html body #app#app#app#app#app#app table.kcR th{background:#E6EBF1!important;color:#15232E!important;font-size:11px!important;font-weight:800!important;padding:6px 10px!important;text-align:left!important;border:0!important;border-top:3px solid #15303F!important;border-bottom:2px solid #15303F!important;border-right:1px solid #D5DCE4!important;white-space:nowrap;text-transform:uppercase;line-height:1.3!important}
+html body #app#app#app#app#app#app table.kcR th.c{text-align:center!important}
+html body #app#app#app#app#app#app table.kcR th.b{text-align:center!important;background:var(--l)!important;color:var(--d)!important;border-top-color:var(--d)!important}
+html body #app#app#app#app#app#app table.kcR th.tt{text-align:center!important;background:#E3EEFB!important;color:#1E5FB8!important;border-top-color:#1E5FB8!important}
+html body #app#app#app#app#app#app table.kcR th::after{display:none!important;content:none!important}
+html body #app#app#app#app#app#app table.kcR td{height:26px!important;padding:0 10px!important;border:0!important;border-bottom:1px solid #E6EBF1!important;border-right:1px solid #EEF1F5!important;font-size:11px!important;white-space:nowrap;background:#fff!important;line-height:1.3!important}
+html body #app#app#app#app#app#app table.kcR td.n{text-align:right!important}html body #app#app#app#app#app#app table.kcR td.c{text-align:center!important}
+html body #app#app#app#app#app#app table.kcR td.nm{font-weight:700!important;color:#10394E!important;min-width:150px;text-align:left!important;text-transform:uppercase}
+html body #app#app#app#app#app#app table.kcR tr.me td{background:#F0F6FF!important}
+html body #app#app#app#app#app#app table.kcR tr.t1 td:first-child{box-shadow:inset 4px 0 #E0A800}html body #app#app#app#app#app#app table.kcR tr.t2 td:first-child{box-shadow:inset 4px 0 #9AA5B1}
+html body #app#app#app#app#app#app table.kcR .pt{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end;width:100%}
+html body #app#app#app#app#app#app table.kcR .pt .bar{display:block;width:44px;height:6px;border-radius:2px;background:#E9EDF2;position:relative}
+html body #app#app#app#app#app#app table.kcR .pt .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+html body #app#app#app#app#app#app table.kcR .pt b{min-width:30px;text-align:right}
+html body #app#app#app#app#app#app table.kcR .tot{display:flex;align-items:center;gap:8px;justify-content:space-between}
+html body #app#app#app#app#app#app table.kcR .stk{display:flex;height:6px;width:96px;border-radius:2px;overflow:hidden;background:#E9EDF2}html body #app#app#app#app#app#app table.kcR .stk i{display:block}
+html body #app#app#app#app#app#app table.kcR .na{color:#9AA6B6}
+html body #app#app#app#app#app#app table.kcR tfoot td{height:27px!important;border-top:2px solid #15303F!important;border-bottom:0!important;font-weight:800!important;background:#E6EBF1!important}
+html body #app#app#app#app#app#app table.kcR tfoot td.tt2{color:#1E5FB8!important;background:#E3EEFB!important;text-align:right!important}
+
+/* ===== Peringkat desktop (mockup dsm-peringkat-desktop.html USULAN) ===== */
+html body #app#app#app#app#app#app .rkBarRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}
+html body #app#app#app#app#app#app .rkBarRow .toolbar{margin:0!important;display:flex;gap:8px}html body #app#app#app#app#app#app .rkBarRow .tabs{margin:0!important}
+.rkI{width:20px;height:20px;min-height:0!important;padding:0!important;border-radius:50%;border:1.5px solid #6B7785;background:#fff;color:#6B7785;font:700 11px/17px Inter,system-ui,sans-serif;text-align:center;cursor:help}
+.rkCard{background:#fff;border-radius:14px;box-shadow:0 1px 4px #0001;overflow:hidden}
+.rkPh{padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rkPh b{font-size:13px;color:#10394E}.rkPh small{color:#6B7785}
+.rkSt{background:#FFF0C2;color:#8A6200;font-size:10px;font-weight:800;border-radius:99px;padding:2px 9px}
+.rkLg{display:flex;gap:6px;margin-left:auto;align-items:center}
+.rkBar{display:inline-block;height:8px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.rkFs{background:#EEF1F5;color:#455A64;font-size:9.5px;font-weight:700;border-radius:99px;padding:2px 8px;text-transform:uppercase}
+.rkRk{display:inline-block;min-width:20px;text-align:center;font-weight:800}
+html body #app#app#app#app#app#app table.rkT{border-collapse:separate!important;border-spacing:0!important;width:100%!important;font-variant-numeric:tabular-nums}
+html body #app#app#app#app#app#app table.rkT th{background:#E6EBF1!important;color:#15232E!important;font-size:11px!important;font-weight:800!important;padding:6px 9px!important;text-align:left!important;border:0!important;border-top:3px solid #15303F!important;border-bottom:2px solid #15303F!important;border-right:1px solid #D5DCE4!important;white-space:nowrap;text-transform:uppercase;line-height:1.3!important}
+html body #app#app#app#app#app#app table.rkT th::after{display:none!important;content:none!important}
+html body #app#app#app#app#app#app table.rkT th.c{text-align:center!important}html body #app#app#app#app#app#app table.rkT th.r2{text-align:right!important}
+html body #app#app#app#app#app#app table.rkT th.kg{background:var(--l)!important;color:var(--d)!important;border-top-color:var(--d)!important}
+html body #app#app#app#app#app#app table.rkT th.ak{background:#E3F6EC!important;color:#0F6B4A!important;border-top-color:#12866A!important}
+html body #app#app#app#app#app#app table.rkT td{height:25px!important;padding:0 9px!important;border:0!important;border-bottom:1px solid #E6EBF1!important;border-right:1px solid #EEF1F5!important;font-size:11px!important;white-space:nowrap;background:#fff!important;line-height:1.3!important;text-align:left}
+html body #app#app#app#app#app#app table.rkT td.r2{text-align:right!important}html body #app#app#app#app#app#app table.rkT td.c{text-align:center!important}
+html body #app#app#app#app#app#app table.rkT td.nm,html body #app#app#app#app#app#app table.rkT td.nm .textlink{font-weight:700!important;color:#10394E!important;text-transform:uppercase}
+html body #app#app#app#app#app#app table.rkT td .textlink{min-height:0!important;padding:0!important;font-size:11px!important}
+html body #app#app#app#app#app#app table.rkT td.asm{color:#455A64!important}
+html body #app#app#app#app#app#app table.rkT tr.t1 td,html body #app#app#app#app#app#app table.rkT tr.t2 td,html body #app#app#app#app#app#app table.rkT tr.t3 td{background:#FFFCF0!important}
+html body #app#app#app#app#app#app table.rkT tr.t1 td:first-child{box-shadow:inset 4px 0 #E0A800}html body #app#app#app#app#app#app table.rkT tr.t2 td:first-child{box-shadow:inset 4px 0 #9AA5B1}html body #app#app#app#app#app#app table.rkT tr.t3 td:first-child{box-shadow:inset 4px 0 #B87333}
+html body #app#app#app#app#app#app table.rkT tr.bt td{background:#FFF6F5!important}html body #app#app#app#app#app#app table.rkT tr.bt td:first-child{box-shadow:inset 4px 0 #D2453F}
+html body #app#app#app#app#app#app .rkBarRow .toolbar{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html body #app#app#app#app#app#app .rkBarRow .toolbar label{display:flex!important;align-items:center;gap:6px;font-size:10px}html body #app#app#app#app#app#app .rkBarRow .toolbar select{height:32px;min-height:0!important}
+
+/* ===== Transaksi desktop (mockup dsm-transaksi-tabel-rapi.html: Harian H4 + Rincian) ===== */
+html body #app#app#app#app#app#app .trxSc{overflow:auto;max-height:560px;border:1px solid #D5DCE4;border-radius:8px}
+html body #app#app#app#app#app#app .trxLg{font-size:10.5px;color:#4A5663;margin-bottom:6px}
+html body #app#app#app#app#app#app table.trxD{border-collapse:separate!important;border-spacing:0!important;width:100%!important;font-variant-numeric:tabular-nums}
+html body #app#app#app#app#app#app table.trxD.hd,html body #app#app#app#app#app#app table.trxD.rd{table-layout:fixed}
+html body #app#app#app#app#app#app table.trxD.hd thead tr:first-child th:nth-child(1){width:104px}html body #app#app#app#app#app#app table.trxD.hd thead tr:first-child th:nth-child(2){width:74px}html body #app#app#app#app#app#app table.trxD.hd thead tr:first-child th:nth-child(3){width:118px}
+html body #app#app#app#app#app#app table.trxD.rd th:nth-child(1){width:96px}html body #app#app#app#app#app#app table.trxD.rd th:nth-child(2){width:150px}html body #app#app#app#app#app#app table.trxD.rd th:nth-child(3){width:70px}html body #app#app#app#app#app#app table.trxD.rd th:nth-child(4){width:210px}html body #app#app#app#app#app#app table.trxD.rd th:nth-child(5){width:120px}html body #app#app#app#app#app#app table.trxD.rd th:nth-child(6){width:150px}html body #app#app#app#app#app#app table.trxD.rd th:nth-child(7){width:96px}html body #app#app#app#app#app#app table.trxD.rd th:nth-child(8){width:120px}html body #app#app#app#app#app#app table.trxD.rd th:nth-child(9){width:64px}html body #app#app#app#app#app#app table.trxD.rd th:nth-child(10){width:110px}
+html body #app#app#app#app#app#app table.trxD th{background:#E6EBF1!important;color:#15232E!important;font-size:10.5px!important;font-weight:800!important;letter-spacing:.3px;padding:5px 9px!important;text-align:left!important;white-space:nowrap;border:0!important;border-bottom:2px solid #15303F!important;border-top:3px solid #15303F!important;border-right:1px solid #D5DCE4!important;position:sticky!important;top:0;z-index:3;text-transform:uppercase;line-height:1.3!important}
+html body #app#app#app#app#app#app table.trxD th::after{display:none!important;content:none!important}
+html body #app#app#app#app#app#app table.trxD th.r2{text-align:right!important}
+html body #app#app#app#app#app#app table.trxD th.bh{background:var(--l)!important;color:var(--d)!important;border-top-color:var(--d)!important;border-bottom-color:var(--d)!important;text-align:center!important}
+html body #app#app#app#app#app#app table.trxD th.tdp{background:#E2F4F1!important;color:#0E7C6B!important;border-top-color:#0E7C6B!important}
+html body #app#app#app#app#app#app table.trxD th.tst,html body #app#app#app#app#app#app table.trxD th.qh{background:#E3EEFB!important;color:#1E5FB8!important;border-top-color:#1E5FB8!important}
+html body #app#app#app#app#app#app table.trxD th.oh{background:#FFF4D6!important;color:#7A5200!important;border-top-color:#9A6400!important}
+html body #app#app#app#app#app#app table.trxD td{padding:3px 9px!important;height:24px!important;font-size:11px!important;border:0!important;border-bottom:1px solid #E7EBF0!important;border-right:1px solid #EEF1F4!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff;line-height:1.3!important;text-align:left}
+html body #app#app#app#app#app#app table.trxD td.n{text-align:right!important}
+html body #app#app#app#app#app#app table.trxD td.k{color:#6B7785!important;font-size:10px!important}
+html body #app#app#app#app#app#app table.trxD .sub{color:#8A94A0;font-size:9.5px}
+html body #app#app#app#app#app#app table.trxD .lnk{color:#1E5FB8;font-weight:700}
+html body #app#app#app#app#app#app table.trxD .bc{font-weight:800;color:var(--d)}html body #app#app#app#app#app#app table.trxD .bs{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--d);margin-right:5px}
+html body #app#app#app#app#app#app table.trxD td.ql{background:#F3F8FE!important;color:#1E5FB8!important;font-weight:800}html body #app#app#app#app#app#app table.trxD td.om{background:#FFFAEC!important;color:#7A5200!important;font-weight:700}
+html body #app#app#app#app#app#app table.trxD tbody tr:hover td{filter:brightness(.97)}
+html body #app#app#app#app#app#app table.trxD tr.off td{color:#B0413E!important;position:relative}
+html body #app#app#app#app#app#app table.trxD tr.off td::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(135deg,#0000 0 5px,#D2453F40 5px 6px)}
+html body #app#app#app#app#app#app table.trxD tr.tot td{position:sticky;bottom:0;z-index:2;background:#E6EBF1!important;font-weight:800!important;border-top:2px solid #15303F!important;color:#15232E}
+html body #app#app#app#app#app#app table.trxD tr.tot td.bt{background:var(--l)!important;color:var(--d)!important;border-top:3px solid var(--d)!important}
+html body #app#app#app#app#app#app .trxFF{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+html body #app#app#app#app#app#app .trxFF .f{display:flex;align-items:center;gap:6px;height:32px;border:1px solid #CBD5E0;border-radius:8px;padding:0 10px;background:#fff;font-size:11.5px}
+html body #app#app#app#app#app#app .trxFF .f span{font-size:9.5px;font-weight:800;color:#6B7785;letter-spacing:.3px}
+html body #app#app#app#app#app#app .trxFF .f input{border:0!important;height:28px;min-height:0!important;padding:0!important;box-shadow:none!important;background:transparent!important;font-size:11.5px}
+html body #app#app#app#app#app#app .trxFF .btn{height:32px;min-height:0!important;border:1px solid #CBD5E0;border-radius:8px;background:#fff;font-weight:800;font-size:10.5px;padding:0 12px;color:#4A5663;cursor:pointer}
+html body #app#app#app#app#app#app .trxFF .btn.dl{margin-left:auto;border-color:#0B5CAD;color:#0B5CAD}
+html body #app#app#app#app#app#app .trxFF .sg{display:inline-flex;background:#CBD5E0;border-radius:999px;padding:2px}
+html body #app#app#app#app#app#app .trxFF .sg button{border:0;background:transparent;padding:6px 12px;min-height:0!important;border-radius:999px;font-size:10.5px;font-weight:800;color:#33414D;cursor:pointer}
+html body #app#app#app#app#app#app .trxFF .sg button.on{background:#0B5CAD;color:#fff}
+html body #app#app#app#app#app#app table.trxD{display:table!important}
+html body #app#app#app#app#app#app table.trxD thead{display:table-header-group!important}html body #app#app#app#app#app#app table.trxD tbody{display:table-row-group!important}html body #app#app#app#app#app#app table.trxD tr{display:table-row!important}
+/* TOTAL TIM menempel (mockup dsm-kpi-total-freeze.html) — hanya tabel per grup, bukan Ringkasan */
+html body #app#app#app#app#app#app .kcaWrap:has(table.kcA:not(.kcaSum)){max-height:340px;overflow:auto}
+html body #app#app#app#app#app#app table.kcA:not(.kcaSum) thead th{position:sticky!important;top:0}
+html body #app#app#app#app#app#app table.kcA:not(.kcaSum) thead tr:nth-child(2) th{top:24.5px}
+html body #app#app#app#app#app#app table.kcA:not(.kcaSum) thead tr:first-child th:not(.id){z-index:6!important}
+html body #app#app#app#app#app#app table.kcA:not(.kcaSum) thead tr:nth-child(2) th:not(.id){z-index:6!important}
+html body #app#app#app#app#app#app table.kcA:not(.kcaSum) tbody tr.tot td{position:sticky!important;bottom:0;z-index:5;box-shadow:0 -6px 8px -6px #0003}
+html body #app#app#app#app#app#app table.kcA:not(.kcaSum) tbody tr.tot td:nth-child(-n+2){z-index:7}
+
+/* Transaksi Harian + OMZET (O1): pemisah tipis antar brand, header 2 baris */
+html body #app#app#app#app#app#app table.trxD.hd{table-layout:auto!important}
+html body #app#app#app#app#app#app table.trxD .bsep{border-left:1px solid color-mix(in srgb,var(--d) 55%,#fff)!important}
+html body #app#app#app#app#app#app table.trxD thead tr:first-child th{height:27px!important}
+html body #app#app#app#app#app#app table.trxD thead tr.h2 th{top:27px!important;border-top:0!important;font-size:9.5px!important;text-align:right!important}
+html body #app#app#app#app#app#app table.trxD thead tr.h2 th.s2{top:27px!important}
+html body #app#app#app#app#app#app table.trxD th.oh{background:#FFF4D6!important;color:#7A5200!important;border-top-color:#9A6400!important}
+html body #app#app#app#app#app#app table.trxD td.om{background:#FFFAEC!important;color:#7A5200!important;font-weight:700}
+html body #app#app#app#app#app#app table.trxD tr.tot td.omt{background:#FFF4D6!important;color:#7A5200!important;border-top:3px solid #9A6400!important}
+
+/* Kalender + Pola Hari 2 kolom (mockup dsm-transaksi-kalender-pola.html), desktop */
+html body #app#app#app#app#app#app .trxTop{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:10px;align-items:stretch;margin-bottom:10px}
+html body #app#app#app#app#app#app .trxTop>.panel{display:grid!important;grid-template-rows:auto minmax(0,1fr);margin:0}html body #app#app#app#app#app#app .trxTop>.panel>.pb{display:flex;flex-direction:column;min-height:0;height:auto}
+html body #app#app#app#app#app#app .trxTop .v6cal{flex:1;gap:4px}
+html body #app#app#app#app#app#app .trxTop .v6cal .v6day{min-height:0;height:auto}
+html body #app#app#app#app#app#app .trxDowCol{display:flex;flex-direction:column;gap:10px}html body #app#app#app#app#app#app .trxDowCol>.panel{margin:0}
+html body #app#app#app#app#app#app .trxTop .ph .v6legend{margin:0 0 0 auto;display:flex;gap:10px;flex-wrap:wrap;font-size:10px}
+html body #app#app#app#app#app#app .dwSc{max-height:none}html body #app#app#app#app#app#app table.trxD.dw td.c,html body #app#app#app#app#app#app table.trxD.dw th.c{text-align:center!important}
+html body #app#app#app#app#app#app table.trxD.dw td.nm{font-weight:700!important;color:#10394E!important}
+html body #app#app#app#app#app#app table.trxD.dw .v6heat{min-width:28px;padding:1px 5px;font-size:10.5px;border-radius:6px;display:inline-block}
+html body #app#app#app#app#app#app .dwSc{overflow:visible}
+html body #app#app#app#app#app#app table.trxD.dw{width:100%!important;table-layout:fixed}
+html body #app#app#app#app#app#app table.trxD.dw th,html body #app#app#app#app#app#app table.trxD.dw td{padding:3px 3px!important}
+html body #app#app#app#app#app#app table.trxD.dw th:first-child,html body #app#app#app#app#app#app table.trxD.dw td.nm{width:76px}
+/* Peringkat: baris filter rapi (tab | PERINGKAT DASAR REGION RESET ... ⓘ) */
+html body #app#app#app#app#app#app .rkBarRow .tabs{padding-right:12px;border-right:1px solid #D5DDE6}
+html body #app#app#app#app#app#app .rkBarRow .toolbar{flex-wrap:nowrap;align-items:center}
+html body #app#app#app#app#app#app .rkBarRow .toolbar label{font-size:9.5px!important;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#6B7785;white-space:nowrap}
+html body #app#app#app#app#app#app .rkBarRow .toolbar select{font-size:12px;font-weight:600;text-transform:none;min-width:0;max-width:190px;border:1px solid #CBD5E0;border-radius:8px;background:#fff}
+html body #app#app#app#app#app#app .rkBarRow .toolbar .btn{height:32px;border:1px solid #CBD5E0;border-radius:8px;background:#fff;font:800 10.5px Inter,system-ui,sans-serif;padding:0 12px;color:#4A5663;cursor:pointer}
+html body #app#app#app#app#app#app .rkBarRow .rkI{margin-left:auto}
+
+/* 2026-11-21 mockup dsm-transaksi-kalender-tinggi.html "A · KECIL + POLA PENDEK" (desktop): kotak tanggal ringkas, grafik Pola Hari pendek; trxSyncCal menyejajarkan ujung kalender dengan kolom kanan */
+html body #app#app#app#app#app#app .trxTop .v6cal .v6day{display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-content:start;min-height:46px;padding:4px 7px;border-radius:7px}
+html body #app#app#app#app#app#app .trxTop .v6cal .v6day b{font-size:11.5px}
+html body #app#app#app#app#app#app .trxTop .v6cal .v6day span{font-size:11px;text-align:right}
+html body #app#app#app#app#app#app .trxTop .v6cal .v6day small{grid-column:1/3;text-align:right;font-size:9px}
+html body #app#app#app#app#app#app .trxTop .v6dow{height:112px;padding-top:4px;gap:6px}
+html body #app#app#app#app#app#app .trxTop .v6dowb{gap:3px}html body #app#app#app#app#app#app .trxTop .v6dowb b{font-size:11px}
+html body #app#app#app#app#app#app .trxTop>.trxDowCol{align-self:start}/* kolom kanan setinggi isinya: trxSyncCal mengukur tinggi asli, bukan tinggi yang ikut melar */
+
+/* ===== ASM dengan KPI SALES (mockup dsm-asm-kpi-sales-v3, 23 Des 2026) ===== */
+.kcaTag{display:inline-block;background:#E2EEFB;color:#0B5CAD;border-radius:4px;padding:1px 5px;margin-left:6px;font-size:9px;font-weight:700;line-height:1.4;white-space:nowrap;vertical-align:middle}
+html body #app#app#app#app#app#app table.kcA tbody tr.kcaHl:not(.tot) td,html body #app#app#app#app#app#app table.kcA tbody tr.kcaHl:not(.tot) td:nth-child(-n+2){background:#FFF6DC!important}
+html body #app#app#app#app#app#app table.kcA tbody tr.kcaHl td:nth-child(1){box-shadow:inset 4px 0 0 #E0A100!important}
+html body #app#app#app#app#app#app table.kcA:has(.kcaTag) thead tr:first-child th:nth-child(1),html body #app#app#app#app#app#app table.kcA:has(.kcaTag) thead tr:nth-child(2) th.id1:nth-child(1),html body #app#app#app#app#app#app table.kcA:has(.kcaTag) tbody td:nth-child(1){min-width:240px;max-width:240px}
+html body #app#app#app#app#app#app table.kcA:has(.kcaTag) thead tr:first-child th:nth-child(2),html body #app#app#app#app#app#app table.kcA:has(.kcaTag) thead tr:nth-child(2) th.id1:nth-child(2),html body #app#app#app#app#app#app table.kcA:has(.kcaTag) tbody td:nth-child(2){left:240px;min-width:112px;max-width:112px}
+html body #app#app#app#app#app#app table.kcA tbody tr.kcaMh:not(.tot) td,html body #app#app#app#app#app#app table.kcA tbody tr.kcaMh:not(.tot) td:nth-child(-n+2){height:22px!important;background:#FBE9B7!important;color:#6B4A00!important;font-size:9.5px!important;font-weight:800!important;text-transform:uppercase;border-top:2px solid #E0A100!important;border-bottom:1px solid #EBCF85!important}html body #app#app#app#app#app#app table.kcA tbody tr.kcaMh td:nth-child(1){box-shadow:inset 4px 0 0 #E0A100!important}html body #app#app#app#app#app#app table.kcA tr.kcaMh td.kcaMt{text-align:center!important;border-left:3px solid #1E5FB8!important}
+.kcaMw{display:inline-block;border:1px solid;border-radius:8px;padding:0 6px;margin-left:6px;font-size:9px;background:#fff}
+html body #app#app#app#app#app#app .kcaN{display:block!important;margin:0!important;font-size:9px!important;font-weight:400!important;color:#41525F;line-height:1.1}
+html body #app .mobileKpiPerson.kpiSpHp{border-color:#F0DFAE!important}html body #app .mobileKpiPerson.kpiSpHp>summary{background:#FFF6DC!important;border-left-color:#E0A100!important}.mobileKpiPersonMeta .kcaTag{margin:0 6px 0 0}
+/* Atur KPI › Cara penilaian ASM */
+html body #app#app#app .kasP{padding:14px 16px}html body #app#app#app .kasH{margin:0;font-size:14px;font-weight:700;color:#10394E}html body #app#app#app .kasS{margin:3px 0 12px;font-size:11px;line-height:1.45;color:#5B6B7A}
+html body #app#app#app .kasB,html body #app#app#app .kasV{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}html body #app#app#app .kasV{margin:11px 0 0}
+html body #app#app#app :is(.kasB,.kasV) .fi{height:32px!important;min-height:32px!important;font-size:12px!important;margin:0!important}html body #app#app#app .kasB #kasQ{width:210px}html body #app#app#app .kasV #kasA{flex:1;min-width:190px;width:auto}
+html body #app#app#app .kasW{border:1px solid #D5DCE4;border-radius:8px;overflow:auto;max-height:60vh;background:#fff}
+html body #app#app#app#app#app#app table.kasT{border-collapse:separate!important;border-spacing:0!important;width:100%!important;min-width:0!important;margin:0!important;border:0!important;font-variant-numeric:tabular-nums}
+html body #app#app#app#app#app#app table.kasT th{position:sticky;top:0;z-index:2;background:#E6EBF1!important;color:#15232E!important;font-size:10px!important;font-weight:700!important;text-align:left!important;padding:6px 9px!important;border:0!important;white-space:nowrap;text-transform:uppercase;letter-spacing:0}
+html body #app#app#app#app#app#app table.kasT td{padding:4px 9px!important;height:32px!important;border:0!important;border-top:1px solid #E6EBF1!important;font-size:11px!important;font-weight:400!important;text-align:left!important;vertical-align:middle!important;background:#fff!important;color:#152238!important;white-space:nowrap}
+html body #app#app#app#app#app#app table.kasT :is(th,td).n{text-align:right!important}html body #app#app#app#app#app#app table.kasT tr.ch td{background:#FFF9EA!important}html body #app#app#app#app#app#app table.kasT .kasHp{display:none}
+.kasTg{display:inline-block;border-radius:4px;padding:2px 6px;font-size:9.5px;font-weight:700;white-space:nowrap}.kasTg.w{background:#FFF1D6;color:#8A5A00}.kasTg.s{background:#E2EEFB;color:#0B5CAD}.kasTg.k{background:#E5F6EE;color:#0E6B4F}
+.kasPl{display:inline-flex;border:1px solid #C9D4E0;border-radius:6px;overflow:hidden}html body #app#app#app .kasPl button{border:0!important;border-radius:0!important;background:#fff!important;height:26px!important;min-height:26px!important;padding:0 10px!important;margin:0!important;font-size:10px!important;font-weight:700!important;color:#5B6B7A!important;box-shadow:none!important;white-space:nowrap;cursor:pointer}html body #app#app#app .kasPl button.on{background:#10394E!important;color:#fff!important}html body #app#app#app .kasPl button.on.s{background:#0B5CAD!important}
+html body #app#app#app .kasBt{height:32px!important;min-height:32px!important;border:1px solid #C9D4E0!important;border-radius:6px!important;background:#fff!important;color:#41525F!important;font-size:11px!important;font-weight:700!important;padding:0 13px!important;box-shadow:none!important;cursor:pointer}html body #app#app#app .kasBt.p{background:#0B5CAD!important;border-color:#0B5CAD!important;color:#fff!important}html body #app#app#app .kasBt:disabled{opacity:.45;cursor:default}
+.kasM{font-size:11px;color:#0E6B4F;margin-top:8px;min-height:15px}.kasM.e{color:#B42318}
+html body #app#app#app#app#app#app table.kasT :is(th,td){padding-left:8px!important;padding-right:8px!important}html body #app#app#app#app#app#app table.kasT th::after{margin-left:2px!important}html body #app#app#app#app#app#app table.kasT th:is(.n,:last-child){white-space:normal!important}html body #app#app#app#app#app#app table.kasT td:last-child .kasTg{white-space:normal}html body #app#app#app#app#app#app table.kasT td:last-child{white-space:normal!important}
+@media(max-width:760px){html body #app#app#app#app#app#app table.kasT .kasD{display:none!important}html body #app#app#app#app#app#app table.kasT .kasHp{display:block;width:max-content;max-width:100%;margin-top:2px;white-space:normal}html body #app#app#app#app#app#app table.kasT small.kasHp{font-size:9px!important;color:#5B6B7A!important}html body #app#app#app#app#app#app table.kasT td{white-space:normal}html body #app#app#app .kasPl button{padding:0 7px!important}html body #app#app#app .kasB #kasQ,html body #app#app#app .kasV #kasA{width:100%;flex:1 1 100%}html body #app#app#app .kasP{padding:12px 11px}}
+
+/* ===== SUMMARY KPI PER BRAND PER REGION (mockup dsm-summary-kpi-brand-region-v2, 23 Des 2026) ===== */
+html body #app#app#app .ksBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}html body #app#app#app .ksBar [hidden]{display:none!important}html body #app#app#app .ksBar .fi{height:32px!important;min-height:32px!important;font-size:12px!important;margin:0!important;min-width:170px}
+html body #app#app#app .ksSeg{display:inline-flex;background:#D3DEEA;border-radius:7px;padding:3px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+html body #app#app#app .ksSeg button{border:0!important;background:none!important;height:26px!important;min-height:26px!important;padding:0 12px!important;margin:0!important;border-radius:5px!important;font-size:10.5px!important;font-weight:700!important;color:#4A5B6C!important;box-shadow:none!important;white-space:nowrap;cursor:pointer;flex:none}html body #app#app#app .ksSeg button.on{background:#0B5CAD!important;color:#fff!important}
+html body #app#app#app .ksBt{height:32px!important;min-height:32px!important;border:1px solid #C9D4E0!important;border-radius:6px!important;background:#fff!important;color:#41525F!important;font-size:10.5px!important;font-weight:700!important;padding:0 12px!important;box-shadow:none!important;white-space:nowrap;cursor:pointer}
+html body #app#app#app .ksW{border:1px solid #D5DCE4;border-radius:8px;overflow:auto;max-height:560px;background:#fff}
+html body #app#app#app#app#app#app table.ksT{border-collapse:separate!important;border-spacing:0!important;width:auto!important;min-width:0!important;margin:0!important;border:0!important;font-variant-numeric:tabular-nums}
+html body #app#app#app#app#app#app table.ksT th{position:sticky;top:0;z-index:3;height:29px;padding:4px 9px!important;background:#E6EBF1!important;color:#15232E!important;font-size:10px!important;font-weight:700!important;line-height:1.3!important;letter-spacing:0!important;text-transform:uppercase;text-align:left!important;white-space:nowrap;border:0!important;box-shadow:none!important}
+html body #app#app#app#app#app#app table.ksT thead tr:nth-child(2) th{top:29px}html body #app#app#app#app#app#app table.ksT.sl thead tr:first-child th{height:42px}html body #app#app#app#app#app#app table.ksT.sl thead tr:nth-child(2) th{top:42px}
+html body #app#app#app#app#app#app table.ksT td{height:27px!important;padding:3px 9px!important;border:0!important;border-top:1px solid #E6EBF1!important;background:#fff!important;color:#152238!important;font-size:11px!important;font-weight:400!important;line-height:1.3!important;text-align:left!important;vertical-align:middle!important;white-space:nowrap}
+html body #app#app#app#app#app#app table.ksT .id{position:sticky;left:0;z-index:2;min-width:180px;border-right:1px solid #D5DCE4!important}html body #app#app#app#app#app#app table.ksT thead .id{z-index:5}
+html body #app#app#app#app#app#app table.ksT th.h{background:var(--l)!important;color:var(--d)!important;border-top:3px solid var(--d)!important;text-align:center!important}html body #app#app#app#app#app#app table.ksT th[data-ksb]{cursor:pointer}html body #app#app#app#app#app#app table.ksT th.s{background:var(--l)!important;color:var(--d)!important;border-bottom:2px solid var(--d)!important;text-align:right!important}
+html body #app#app#app#app#app#app table.ksT .f{border-left:3px solid var(--d)!important}html body #app#app#app#app#app#app table.ksT td.n{text-align:right!important}html body #app#app#app#app#app#app table.ksT td:is(.c,.k){text-align:center!important}html body #app#app#app#app#app#app table.ksT td.g{background:var(--t)!important}html body #app#app#app#app#app#app table.ksT td.t{color:#6B7885!important}
+html body #app#app#app#app#app#app table.ksT th.k{background:#10394E!important;color:#fff!important;text-align:center!important}html body #app#app#app#app#app#app table.ksT td.k{border-left:3px solid #10394E!important}
+html body #app#app#app#app#app#app table.ksT .w{display:table;margin:2px auto 0;border:1px solid;border-radius:5px;padding:0 5px;background:#fff;font-size:9px!important}.ksNo{color:#9AA6B2}
+html body #app#app#app#app#app#app table.ksT tr.r{cursor:pointer}html body #app#app#app#app#app#app table.ksT tr:is(.r,.tot) td.id{font-weight:700!important}.ksT .cv{display:inline-block;width:14px;color:#64748B}
+html body #app#app#app#app#app#app table.ksT tr.b td:not(.g){background:#F7F9FC!important}html body #app#app#app#app#app#app table.ksT tr.b td.id{padding-left:30px!important;color:#41525F!important}
+html body #app#app#app#app#app#app table.ksT tr.tot td{position:sticky;bottom:0;z-index:2;height:30px!important;background:#E6EBF1!important;border-top:2px solid #15303F!important;font-weight:700!important}html body #app#app#app#app#app#app table.ksT tr.tot td.g{background:var(--l)!important}html body #app#app#app#app#app#app table.ksT tr.tot td.id{z-index:4}
+@media(max-width:760px){html body #app#app#app#app#app#app table.ksT .id{min-width:112px;max-width:112px;white-space:normal}html body #app#app#app#app#app#app table.ksT tr.b td.id{padding-left:16px!important}html body #app#app#app#app#app#app table.ksT :is(th,td){padding-left:7px!important;padding-right:7px!important}html body #app#app#app .ksBar .ss{flex:1 1 100%!important;width:100%!important;max-width:none!important}html body #app#app#app .ksBar .ss input{width:100%!important;max-width:none!important}}
+/* 23 Des 2026 (mockup dsm-atur-kpi-rgm-v1): Atur KPI, satu indikator satu baris; KELOMPOK, BRAND, REGION di judul brand */
+html body #app#app #v6kBox.v6kWrap{grid-template-columns:232px minmax(0,1fr)}
+html body #app#app #v6kBox .kpxSide{padding:8px;max-height:none;overflow:visible;border:1px solid #D3E0EC;border-radius:10px;background:#F8FAFC}
+html body #app#app .kpxSg{display:inline-flex;gap:3px;padding:3px;border:1px solid #C5D7E8;border-radius:8px;background:#fff}
+html body #app#app .kpxSide .kpxSg{display:flex;margin-bottom:8px}html body #app#app .kpxSide .kpxSg button{flex:1;padding:0!important}
+html body #app#app .kpxSg button{height:28px!important;min-height:0!important;border:0!important;border-radius:6px!important;padding:0 12px!important;background:none!important;color:#48606F!important;font-size:11px!important;font-weight:700!important;box-shadow:none!important;cursor:pointer;white-space:nowrap}
+html body #app#app .kpxSg button.on{background:#0B5CAD!important;color:#fff!important}
+html body #app#app #v6kBox #v6kFind{width:100%!important;height:32px!important;min-height:0!important;font-size:11.5px!important;padding:0 8px!important}
+html body #app#app .kpxLs{max-height:520px;overflow:auto;margin-top:8px}
+html body #app#app #v6kBox .kpxIt{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;width:100%;min-height:0!important;height:auto!important;border:1px solid transparent!important;border-radius:6px!important;background:none!important;padding:6px 8px!important;text-align:left;color:#15303F!important;box-shadow:none!important;cursor:pointer;text-transform:none!important;letter-spacing:0;white-space:normal}
+html body #app#app #v6kBox .kpxIt:hover{background:#EAF2FB!important}html body #app#app #v6kBox .kpxIt.on{background:#fff!important;border-color:#0B5CAD!important}
+html body #app#app .kpxIt span{flex:1;min-width:0}html body #app#app .kpxIt b{display:block;font-size:11.5px;font-weight:700;line-height:1.25}html body #app#app .kpxIt small{display:block;margin-top:1px;font-size:10px;font-weight:400;color:#667D90;line-height:1.25}
+html body #app#app .kpxIt i{font-style:normal;font-size:10px;font-weight:700;border-radius:5px;padding:2px 6px;background:#E3EEF9;color:#0B5CAD;white-space:nowrap}html body #app#app .kpxIt i.n{background:none;color:#7C8C9A;font-weight:500}html body #app#app .kpxIt i.e{background:#FDE8E6;color:#B42318}
+html body #app#app #v6kBox .kpxIt.s{padding:4px 8px 4px 20px!important}html body #app#app .kpxIt.s b{font-weight:500}
+.kpxNo{padding:12px;margin:0;font-size:11.5px;color:#667D90}
+html body #app#app .kpxHd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #D3E0EC}html body #app#app .kpxHd>div:first-child{flex:1;min-width:200px}
+html body #app#app .kpxHd h4{margin:0;font-size:14px;font-weight:700;color:#10394E}html body #app#app .kpxHd p{margin:3px 0 0;font-size:11px;color:#667D90}
+html body #app#app #v6kBox .kpxBt{height:32px!important;min-height:0!important;width:auto!important;flex:none!important;border:1px solid #C5D3E0!important;border-radius:6px!important;background:#fff!important;color:#15303F!important;padding:0 12px!important;font-size:11px!important;font-weight:700!important;box-shadow:none!important;white-space:nowrap;cursor:pointer;margin:0!important}
+html body #app#app #v6kBox .kpxBt.p{background:#0B5CAD!important;border-color:#0B5CAD!important;color:#fff!important}html body #app#app #v6kBox .kpxBt.r{color:#B42318!important;border-color:#EBC0BB!important}html body #app#app #v6kBox .kpxBt:disabled{opacity:.45;cursor:not-allowed}
+html body #app#app .kpxSel{display:block!important;margin:0!important;padding:0!important}html body #app#app .kpxCp{width:180px}html body #app#app #v6kBox .kpxCp :is(select.fi,.ss-in){height:32px!important}
+html body #app#app .kpxSc{overflow:auto;max-height:560px}
+html body #app#app#app#app#app#app table.kpxT{width:100%!important;min-width:740px!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important;margin:0!important;border:0!important;font-variant-numeric:tabular-nums}
+html body #app#app#app#app#app#app table.kpxT thead th{position:sticky;top:0;z-index:3;background:#E6EBF1!important;color:#15232E!important;font-size:10px!important;font-weight:700!important;line-height:1.25!important;text-align:left!important;vertical-align:bottom!important;padding:6px 4px!important;border:0!important;border-bottom:2px solid #15303F!important;white-space:normal!important;overflow-wrap:normal!important;text-transform:uppercase;letter-spacing:0;min-width:0!important;box-shadow:none!important}
+html body #app#app#app#app#app#app table.kpxT td{height:35px!important;padding:3px 4px!important;border:0!important;border-bottom:1px solid #E6EDF4!important;background:#fff!important;color:#15303F!important;font-size:11.5px!important;font-weight:400!important;text-align:left!important;vertical-align:middle!important;min-width:0!important;max-width:none!important;box-shadow:none!important;white-space:normal}
+html body #app#app#app#app#app#app table.kpxT :is(th,td).n{text-align:right!important}
+html body #app#app#app#app#app#app table.kpxT tr.kpxB td{background:#EEF4FA!important;border-top:1px solid #C5D7E8!important;border-bottom:1px solid #C5D7E8!important;border-left:4px solid var(--c)!important;padding:5px 8px!important}
+html body #app#app#app#app#app#app table.kpxT tr.kpxW td{height:auto!important;background:#FFF8E6!important;padding:2px 8px 6px!important}
+html body #app#app#app#app#app#app table.kpxT tfoot td{position:sticky;bottom:0;z-index:3;height:30px!important;background:#E6EBF1!important;border-top:2px solid #15303F!important;border-bottom:0!important;font-weight:700!important;white-space:nowrap}
+html body #app#app#app#app#app#app table.kpxT tfoot #v6kTotN{white-space:normal;font-size:10.5px!important}
+html body #app#app#app#app#app#app table.kpxT tfoot :is(.k,.k *){color:#12866A!important}html body #app#app#app#app#app#app table.kpxT tfoot :is(.e,.e *){color:#B42318!important}
+html body #app#app .kpxBr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}html body #app#app .kpxBr label:not(.kpxSel){display:flex!important;flex-direction:row!important;align-items:center;gap:5px!important;margin:0!important;font-size:10px!important;font-weight:700!important;color:#48606F!important;letter-spacing:0}
+html body #app#app .kpxBr .kpxSel{width:114px}html body #app#app .kpxBr .kpxSel .ss-in{font-weight:700!important}html body #app#app#app #v6kBox .kpxSc .kpxBr input.fi[data-akg]{width:110px!important}html body #app#app .kpxSp{flex:1}html body #app#app .kpxBw{font-size:11px;font-weight:700;white-space:nowrap}
+html body #app#app #v6kBox .kpxAd{height:28px!important;min-height:0!important;border:1px solid #C5D3E0!important;border-radius:6px!important;background:#fff!important;box-shadow:none!important;padding:0 8px!important;cursor:pointer;white-space:nowrap;font-size:10.5px!important;font-weight:700!important;color:#15303F!important}
+html body #app#app #v6kBox .kpxAd{color:#0B5CAD!important}
+
+html body #app#app#app #v6kBox .kpxSc :is(input.fi,select.fi:not(.ss-native),.ss-in){height:28px!important;min-height:0!important;width:100%!important;min-width:0!important;margin:0!important;padding:0 7px!important;border:1px solid #C5D3E0!important;border-radius:6px!important;font-size:11.5px!important;box-shadow:none!important;color:#15303F}
+html body #app#app#app #v6kBox .kpxSc .ss{width:100%!important;min-width:0!important}/* dropdown gaya standar DSM: kotak panah abu di kanan */
+html body #app#app#app #v6kBox .kpxSc :is(.ss-in,select.fi:not(.ss-native),.kpxDd){-webkit-appearance:none!important;appearance:none!important;border:1px solid #D9E0E8!important;border-radius:8px!important;box-shadow:0 1px 3px rgba(15,23,42,.1)!important;color:#334155!important;font-weight:500!important;padding:0 27px 0 8px!important;text-overflow:ellipsis;background-color:#fff!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='40' viewBox='0 0 32 40' preserveAspectRatio='none'%3E%3Crect width='32' height='40' fill='%23F1F5F9'/%3E%3Crect width='1' height='40' fill='%23E2E8F0'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 7px center,right 0 center!important;background-size:9px 6px,23px 100%!important}
+html body #app#app#app #v6kBox .kpxSc .kpxDd{display:block;width:100%!important;min-width:0!important;height:28px!important;min-height:0!important;margin:0!important;font-size:11.5px!important;line-height:26px!important;text-align:left!important;text-transform:none!important;letter-spacing:0;white-space:nowrap;overflow:hidden;cursor:pointer}
+html body #app#app#app #v6kBox .kpxSc .kpxDd.kpxMd{font-size:11px!important}html body #app#app#app #v6kBox .kpxSc .kpxDd.kpxMd.on{color:#0B5CAD!important;border-color:#9DBFE2!important;font-weight:700!important}
+html body #app#app#app #v6kBox .kpxSc .kpxDd.kpxRg{width:auto!important;max-width:240px;font-size:11px!important;font-weight:700!important}
+html body #app#app#app #v6kBox .kpxSc td.n input.fi{text-align:right!important}
+html body #app#app .kpxN{color:#8595A3}html body #app#app td.n .kpxN{padding-right:7px}html body #app#app td:not(.n)>.kpxN{padding-left:7px}
+html body #app#app .kpxTg{position:relative}html body #app#app#app #v6kBox .kpxSc .kpxTg:not(.au) input.fi{padding-left:26px!important}html body #app#app #v6kBox .kpxTg button{position:absolute;left:3px;top:3px;width:22px!important;height:22px!important;min-height:0!important;border:0!important;border-radius:5px!important;background:#E3EEF9!important;color:#0B5CAD!important;font-size:13px!important;line-height:1!important;padding:0!important;cursor:pointer}
+html body #app#app #v6kBox .kpxX{width:26px!important;height:26px!important;min-height:0!important;border:1px solid #E1E8EF!important;border-radius:6px!important;background:#fff!important;color:#8595A3!important;padding:0!important;cursor:pointer}html body #app#app #v6kBox .kpxX:hover{color:#B42318!important;border-color:#EBC0BB!important}
+
+html body #app#app .kpxLg{padding:7px 12px;font-size:10px;color:#667D90;border-top:1px solid #E6EDF4}
+html body #app#app .kpxSv{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-top:1px solid #D3E0EC;background:#F8FAFC}html body #app#app #v6kBox .kpxSv .fi{flex:1;min-width:200px;max-width:380px;height:32px!important;min-height:0!important;font-size:11.5px!important}html body #app#app .kpxSv #v6kSMsg{font-size:11px}
+html body #app#app #v6kBox details.v6kRuleHelp{margin:0!important;border-radius:0!important;border-top:1px solid #E6EDF4}
+@media(max-width:900px){html body #app#app #v6kBox.v6kWrap{grid-template-columns:minmax(0,1fr)}html body #app#app .kpxLs{max-height:190px}}
+html body #app#app#app #v6kBox .kpxSc .kpxTg.au input::placeholder{font-size:10.5px;letter-spacing:-.1px}
+@media(max-width:760px){html body #app#app#app#app#app#app table.kpxT{min-width:1040px!important}html body #app#app#app#app#app#app table.kpxT .kpxF{position:sticky!important;left:0!important;z-index:2}html body #app#app#app#app#app#app table.kpxT tr.kpxB td{overflow:visible!important}html body #app#app#app#app#app#app table.kpxT :is(thead,tfoot) .kpxF{z-index:4}
+ html body #app#app .kpxBr{position:sticky;left:8px;width:calc(100vw - 114px)}html body #app#app #v6kBox .kpxSv .fi{max-width:none;flex-basis:100%}
+ html body #app#app#app #v6kBox :is(.kpxSc :is(input.fi,.ss-in),#v6kFind,#v6kReason){font-size:16px!important}html body #app#app#app #v6kBox .kpxSc :is(input,.ss-in)::placeholder{font-size:11.5px}}
+@media(max-width:760px){html body #app#app .kpxBr .kpxSel{width:120px}html body #app#app#app #v6kBox .kpxSc .kpxBr input.fi[data-akg]{width:84px!important}html body #app#app .kpxBr label:not(.kpxSel):has(.kpxRg){font-size:0!important;gap:0!important}html body #app#app#app#app#app#app table.kpxT thead th.kpxF{background:#E6EBF1!important;z-index:5!important}}
+html body #v6kBox .kpxBr input[data-akg]::-webkit-calendar-picker-indicator{display:none!important}
+html body .v6kTpPop.kpxMp{width:312px;max-width:calc(100vw - 16px);font-family:Inter,system-ui,sans-serif;color:#15303F}html body .kpxMp h4{margin:0 0 8px;font-size:11px;font-weight:700}
+html body .kpxMp .kpxRo{display:flex!important;gap:8px;align-items:flex-start;margin:0 0 6px;padding:7px 8px;border:1px solid #E1E8EF;border-radius:7px;cursor:pointer;text-transform:none;letter-spacing:0}html body .kpxMp .kpxRo.on{border-color:#0B5CAD;background:#F2F8FE}html body .kpxMp .kpxRo.off{opacity:.55;cursor:not-allowed}
+html body .kpxMp input:is([type=radio],[type=checkbox]){display:inline-block!important;flex:none;width:14px!important;height:14px!important;min-height:0!important;margin:1px 0 0!important}
+html body .kpxMp .kpxRo b{display:block;font-size:11px;font-weight:700}html body .kpxMp .kpxRo small{display:block;margin-top:2px;font-size:10px;font-weight:400;line-height:1.35;color:#667D90}
+html body .kpxMp .kpxSb{padding:2px 2px 8px}html body .kpxMp .kpxSb .fi{width:100%!important;height:32px!important;min-height:0!important;margin:0!important;font-size:12px!important}html body .kpxMp .kpxSb.pp{display:flex;align-items:center;gap:8px;font-size:11px}html body .kpxMp .kpxSb.pp .fi{width:64px!important;text-align:right}
+html body .kpxMp .kpxTl{max-height:150px;overflow:auto;margin-top:6px}html body .kpxMp .kpxTl label{display:flex!important;gap:7px;align-items:flex-start;margin:0;padding:4px 2px;font-size:11.5px;font-weight:400;line-height:1.3;text-transform:none;letter-spacing:0;cursor:pointer}
+html body .kpxMp .kpxOk{display:block;width:100%;height:32px;border:0;border-radius:6px;background:#0B5CAD;color:#fff;font-size:11px;font-weight:700;cursor:pointer}html body .kpxMp .kpxOk:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){html body .kpxMp .kpxSb .fi{font-size:16px!important}}
+html body #app#app#app#app #v6kBox .kpxSc .kpxBr .kpxSel :is(.ss-in,select.fi:not(.ss-native)){font-weight:700!important}
+@media(min-width:761px){html body #app#app#app#app #v6kBox .kpxSc td.kpxF :is(.ss-in,select.fi:not(.ss-native)){font-size:11px!important;padding-right:25px!important}}
+@media(max-width:760px){html body #app#app .kpxBr{gap:6px}html body #app#app#app#app #v6kBox .kpxSc .kpxAd{padding:0 6px!important}html body #app#app .kpxBw{font-size:10.5px}}
+/* 23 Des 2026: RINGKASAN SKOR KPI: judul dan RATA-RATA TIM menempel, nama tidak dipotong */
+html body #app#app#app#app#app#app table.kcA.kcaSum thead th{position:sticky!important;top:0;z-index:6!important}
+html body #app#app#app#app#app#app table.kcA.kcaSum tbody tr.tot td{position:sticky!important;bottom:0!important;z-index:5;box-shadow:0 -6px 8px -6px #0003}
+html body #app#app#app#app#app#app table.kcA.kcaSum :is(th,td):nth-child(-n+2){max-width:none!important}
+html body #app#app#app#app#app#app table.kcA.kcaSum thead th:nth-child(-n+2){z-index:8!important}html body #app#app#app#app#app#app table.kcA.kcaSum tbody tr.tot td:nth-child(-n+2){z-index:7}
+
+html body #app#app#app#app#app#app#app table.kcA.mpT tbody td:nth-child(2),html body #app#app#app#app#app#app#app table.kcA.mpT thead th:nth-child(2){max-width:none!important;width:auto!important;min-width:0!important;overflow:visible!important;text-overflow:clip!important}
+.mpSt{display:none}
+@media(max-width:700px){html body #app#app#app#app#app#app#app table.kcA .mpH2{display:none!important}html body #app#app#app#app#app#app#app table.kcA .mpSt{display:block;font-size:10px;font-weight:500;color:#6B7785}html body #app#app#app#app#app#app#app table.kcA :is(td,th):first-child{min-width:146px!important;max-width:146px!important;width:146px!important;white-space:normal!important}html body #app#app#app#app#app#app#app table.kcA.mpT :is(td,th):nth-child(2){position:static!important}html body #app#app#app#app#app#app#app table.kcA thead tr:nth-child(2) th.gh,html body #app#app#app#app#app#app#app table.kcA thead tr th.sh{position:static!important}}
+</style></head><body><div id="app"><div class="mpHd"><h1>KPI</h1><p>KPI dan pencapaian sesuai hak akses Anda</p><div class="mpTb"><span>SALES</span><span class="on">TELEMARKETING</span></div></div>
+<div class="mpPn"><div class="mpPh"><b>KPI TELEMARKETING</b><small>Desember 2026 · Data sementara s.d. 29 Des 2026 · klik nama untuk rincian</small></div><div class="mpBd" id="v"></div></div></div><script>
+var W={ST:['#1E5FB8','#E3EEFB','#F3F8FE'],MOD:['#0E7C6B','#E2F4F1','#F4FAF8'],ACT:['#6D3FD8','#EEE8FD','#F8F5FE']},CAP=120,
+G=[{n:'REALME',c:'#C99700',i:[['SELL THRU REALME',50,'ST',0],['MOD REALME',25,'MOD',0],['DEALER ACTIVATION REALME',25,'ACT',50]],p:[['DWI AYU NINA CETIRINA',[1269,1031],[39,32],[4,6]],['EVAN NURHIMAWAN',[1977,1200],[68,61],[8,8]],['INNA NURLAELA',[1296,778],[52,46],[9,9]],['EKA ALI WAHAB',[1694,953],[60,42],[10,10]],['SARTIAH',[2944,1243],[62,45],[10,1]],['AKHMAD ZULFIKAR',[1832,834],[72,35],[14,6]],['LILY MARATUSSHOLIHAH',[null,670],[null,48],[null,6]]]},
+{n:'TECNO',c:'#B4204F',i:[['SELL THRU TECNO',50,'ST',0],['MOD TECNO',15,'MOD',0],['DEALER ACTIVATION TECNO',15,'ACT',50]],p:[['DEA LESTARI',[null,1759],[null,31],[null,22]],['DIKY NURFAUZI',[null,869],[null,15],[null,14]],['LINSI TRI OSI BILKIS',[null,146],[null,1],[null,null]]]}],
+X=[['DEA LESTARI','SELL THRU TECNO JAWA TENGAH',10,null,241]],
+f=function(n){return n==null?'<span class="mpX">—</span>':n.toLocaleString('id-ID')},d=function(n){return n.toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})},ch=function(a){return a==null?'<span class="mpX">—</span>':'<span class="mpC '+(a>=100?'g':a>=80?'y':'r')+'">'+d(a)+'%</span>'},
+ac=function(x){return x[0]&&x[1]!=null?x[1]/x[0]*100:null},pt=function(x,i){var a=ac(x);return a==null?null:a<i[3]?0:Math.min(a,CAP)*i[1]/100},sty=function(k){return 'style="--d:'+W[k][0]+';--l:'+W[k][1]+';--t:'+W[k][2]+'"'},R=[],h='';
+G.forEach(function(g){g.p.forEach(function(p){var s=0,ok=true;g.i.forEach(function(i,j){var q=pt(p[j+1],i);if(q==null)ok=false;else s+=q});p.s=ok?s:null;R.push([p[0],g.n,p.s,g.c])})});
+R.sort(function(a,b){return (b[2]==null?-1:b[2])-(a[2]==null?-1:a[2])});var no=0;
+h+='<div class="mpKt"><h3>RINGKASAN SKOR KPI</h3><div class="mpSc"><table class="kcA kcaSum"><thead><tr><th class="id">TELEMARKETING</th><th class="id mpH2">STATUS</th><th class="gh gh1 edge" '+sty('ST')+'>PERINGKAT</th><th class="gh gh1 edge" '+sty('ST')+'>KPI</th><th class="gh gh1 edge" '+sty('MOD')+'>SKOR UTAMA</th><th class="gh gh1 edge" '+sty('ACT')+'>TAMBAHAN</th><th class="sk">SKOR AKHIR</th></tr></thead><tbody>'+R.map(function(r){var o=r[2]==null;return '<tr><td class="l"><span class="mpN">'+r[0]+'</span><span class="mpSt">'+(o?'BELUM FINAL':'FINAL')+'</span></td><td class="k mpH2">'+(o?'BELUM FINAL':'FINAL')+'</td><td class="gc edge ctr" '+sty('ST')+'>'+(o?'<span class="mpX">—</span>':++no)+'</td><td class="gc edge ctr" '+sty('ST')+'>'+r[1]+'</td><td class="gc edge ctr" '+sty('MOD')+'>'+(o?'<span class="mpX">—</span>':d(r[2])+'%')+'</td><td class="gc edge ctr" '+sty('ACT')+'><span class="mpX">—</span></td><td class="res">'+ch(r[2])+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+G.forEach(function(g){g.p.sort(function(a,b){return (b.s==null?-1:b.s)-(a.s==null?-1:a.s)});var t=g.i.map(function(){return [0,0]}),sc=g.p.filter(function(p){return p.s!=null});
+h+='<div class="mpKt"><h3>'+g.n+'</h3><div class="mpSc"><table class="kcA"><thead><tr><th class="id id0"></th><th class="id id0 mpH2"></th>'+g.i.map(function(i){return '<th class="gh edge" colspan="4" '+sty(i[2])+'><span class="kcaSq" style="--b:'+g.c+'"></span>'+i[0]+'<span class="kcaW" '+sty(i[2])+'>'+i[1]+'%</span></th>'}).join('')+'<th class="sk sk0"></th></tr><tr><th class="id id1">TELEMARKETING</th><th class="id id1 mpH2">STATUS</th>'+g.i.map(function(i){return ['TARGET','AKTUAL','% CAPAI','POIN'].map(function(x,k){return '<th class="sh'+(k?'':' edge')+'" '+sty(i[2])+'>'+x+'</th>'}).join('')}).join('')+'<th class="sk sk1">SKOR KPI</th></tr></thead><tbody>'+g.p.map(function(p){return '<tr><td class="l"><span class="mpN">'+p[0]+'</span><span class="mpSt">'+(p.s==null?'BELUM FINAL':'FINAL')+'</span></td><td class="k mpH2">'+(p.s==null?'BELUM FINAL':'FINAL')+'</td>'+g.i.map(function(i,j){var x=p[j+1],q=pt(x,i);if(x[0]!=null){t[j][0]+=x[0];t[j][1]+=x[1]||0}return '<td class="gc edge" '+sty(i[2])+'><span class="dim">'+f(x[0])+'</span></td><td class="gc" '+sty(i[2])+'><b>'+f(x[1])+'</b></td><td class="gc" '+sty(i[2])+'>'+ch(ac(x))+'</td><td class="gc pt" '+sty(i[2])+'>'+(q==null?'<span class="mpX">—</span>':d(q))+'</td>'}).join('')+'<td class="res">'+ch(p.s)+'</td></tr>'}).join('')+'<tr class="tot"><td class="l">TOTAL TIM</td><td class="k mpH2">'+g.p.length+' orang</td>'+g.i.map(function(i,j){var y=t[j][0]?t[j]:[null,null],av=sc.length?sc.reduce(function(n,p){return n+pt(p[j+1],i)},0)/sc.length:null;return '<td class="gc edge" '+sty(i[2])+'>'+f(y[0])+'</td><td class="gc" '+sty(i[2])+'>'+f(y[1])+'</td><td class="gc" '+sty(i[2])+'>'+ch(ac(y))+'</td><td class="gc pt" '+sty(i[2])+'>'+(av==null?'<span class="mpX">—</span>':d(av))+'</td>'}).join('')+'<td class="res">'+ch(sc.length?sc.reduce(function(n,p){return n+p.s},0)/sc.length:null)+'</td></tr></tbody></table></div></div>'});
+h+='<div class="mpKt"><h3>INDIKATOR TAMBAHAN</h3><div class="mpSc"><table class="kcA mpT"><thead><tr><th class="id">TELEMARKETING</th><th class="id">INDIKATOR</th>'+['BOBOT','TARGET','AKTUAL','% CAPAI','POIN'].map(function(x,k){return '<th class="sh'+(k?'':' edge')+'" style="--d:#6D3FD8;--l:#EEE8FD;--t:#F8F5FE;border-top:3px solid #6D3FD8!important">'+x+'</th>'}).join('')+'</tr></thead><tbody>'+X.map(function(x){return '<tr><td class="l"><span class="mpN">'+x[0]+'</span></td><td class="k">'+x[1]+'</td><td class="gc edge" '+sty('ACT')+'>+'+x[2]+'%</td><td class="gc" '+sty('ACT')+'>'+f(x[3])+'</td><td class="gc" '+sty('ACT')+'><b>'+f(x[4])+'</b></td><td class="gc" '+sty('ACT')+'>'+ch(null)+'</td><td class="gc pt" '+sty('ACT')+'><span class="mpX">—</span></td></tr>'}).join('')+'</tbody></table></div></div><p class="mpNt">TOTAL TIM hanya menjumlah yang targetnya sudah diisi · BELUM FINAL = target belum lengkap</p>';
+document.getElementById('v').innerHTML=h;
+</script></body></html>

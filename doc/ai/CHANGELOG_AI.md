@@ -6,6 +6,18 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2026-12-31 · Export status per dealer, KPI Telemarketing gaya Sales, sumber Otomatis + Manual
+- `apiDealerStatusExport(..., $per='DEALER')` + `dsPerDealer_` (`lib/api_analisa.php`): status dari kunci `total`, brand per bulan jendela, bulan berjalan. Brand milik sales di luar cakupan pembuka hanya disebut namanya. PER BRAND tidak berubah. Popup `v6StatusDlOpen`, file `v6StatusXlsx(d,'D')`.
+- `tmRankBoard` (`tm_update.js`): satu tabel `kcA` per kumpulan brand indikator utama, RINGKASAN di atas, INDIKATOR TAMBAHAN terpisah. `apiTMRank` mengirim scoreMain, scoreExtra, point.
+- Bug: kolom peringkat dikunci oleh nama indikator, jadi dua indikator bernama sama pada satu orang saling menimpa di tabel (skor tidak terpengaruh). Sekarang `tmRankKey_` (aturan hitung, kembar diberi akhiran).
+- Indikator `source` = BOTH: aktual = otomatis + `actual` manual (kosong = 0); tampil sebagai actualAuto/actualManual.
+
+## 2026-12-31 · Upload Regional: pratinjau perubahan lengkap
+- Mockup dsm-upload-pratinjau-v1 (gas 31 Des 12.09, brand dulu baru region). Server: `importDiff_` di `lib/api_import.php` menambah `diff` (matrix brand x region, dates, changes maks. 500 terbesar) ke hasil PERIKSA FILE ST dan SO. Aturan pemeriksaan, `controls`, dan publikasi tidak berubah.
+- Tampilan baru `assets/upload_pratinjau.js/.css`; tabel lama tetap dipakai bila `diff` tidak ada. Mode beberapa bulan mendapat tab PER BULAN. SELL OUT tanpa kolom AMOUNT.
+- Tanggal lama = tidak melewati cutoff region sebelumnya DAN tanggal data terakhir brand itu. Perbandingan per tanggal + dealer induk + brand + type; pindah region tidak dianggap berubah. Perubahan nama sales saja tidak ditampilkan.
+- Uji lab: 1 susulan, 1 hilang, 1 qty berubah, 1 amount berubah, 30 baris baru, semuanya terbaca tepat; file sama persis; SELL OUT; HP 488. Belum: file asli 20 ribu baris, mode beberapa bulan.
+
 ## 2026-12-30 · KPI Telemarketing: BRAND bisa diceklis beberapa
 - Kolom BRAND jadi kotak ceklis (`pilihBrand` di `tm_update.js`). Beberapa brand tersimpan sebagai brand ALL + kelompok penugasan brand itu (server tidak berubah); `banyak(r)` membaca balik daftar brand. Brand yang belum ada di Penugasan bulan itu tidak bisa digabung. CAKUPAN mengikuti brand yang dicentang (SEMUA REGION = semua region brand itu).
 - Uji lab: ITEL 43 + TECNO 27 = 70; ITEL 43 + VILLAON 90 = 133; tersimpan dan terbuka lagi sama.

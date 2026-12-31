@@ -1,8 +1,15 @@
 # DSM CURRENT HANDOFF
 
-Last updated: 2026-12-30
+Last updated: 2026-12-31
 
-**PATOKAN AMIEN TERBARU: Update 30 Des 16.35 = 3cf7b3a (8 file, dianggap sudah termasuk 2 file nama indikator: tm_target.js, tm_update.js). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 30 Des 14.57 = 16d0b23; Update 30 Des 13.40 = 0ebf14b; Update 30 Des 13.10 = b4e9389. Menunggu cek user: arsir dan BARU di MOTOPAD per varian, growth saat satu type diklik, ITEL per varian di HP, daftar KONTRIBUSI per varian, panel SELL THRU dan PROYEKSI sejajar, pie di HP, nama varian asli di Brand LIHAT PER VARIAN, kecepatan tren per type saat pertama dibuka, HP diputar di menu Brand, peta goyang dan garis label 11 region, TOTAL tabel lengkap per brand = Beranda, label MTD Apr 26 hilang, rincian brand di HP, 11 region di peta, STATUS KPI ASM = POSISI SAYA, target tren nasional = tabel, latar akun, jumlah penugasan TM sebelum SIMPAN, insentif khusus di Export KPI.**
+**PATOKAN AMIEN TERBARU: Update 30 Des 16.45 = 526e504 (4 file, BRAND ceklis di KPI Telemarketing). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 30 Des 16.35 = 3cf7b3a; Update 30 Des 14.57 = 16d0b23; Update 30 Des 13.40 = 0ebf14b; Update 30 Des 13.10 = b4e9389. Menunggu cek user: arsir dan BARU di MOTOPAD per varian, growth saat satu type diklik, ITEL per varian di HP, daftar KONTRIBUSI per varian, panel SELL THRU dan PROYEKSI sejajar, pie di HP, nama varian asli di Brand LIHAT PER VARIAN, kecepatan tren per type saat pertama dibuka, HP diputar di menu Brand, peta goyang dan garis label 11 region, TOTAL tabel lengkap per brand = Beranda, label MTD Apr 26 hilang, rincian brand di HP, 11 region di peta, STATUS KPI ASM = POSISI SAYA, target tren nasional = tabel, latar akun, jumlah penugasan TM sebelum SIMPAN, insentif khusus di Export KPI.**
+
+
+## STATUS PER DEALER, KPI TM GAYA SALES, OTOMATIS + MANUAL (31 Des 2026) · SELESAI dikoding, BELUM dikirim ke Amien
+Mockup di `doc/mockup/2026-12-31/` (dsm-export-status-per-dealer-v1, dsm-kpi-telemarketing-gaya-sales-v1, dsm-telemarketing-otomatis-manual-v1). Rincian di CHANGELOG_AI. Belum dicek: data asli server.
+
+## PRATINJAU UPLOAD REGIONAL lebih lengkap (31 Des 2026) · SELESAI dikoding, BELUM dikirim ke Amien
+`doc/mockup/2026-12-31/dsm-upload-pratinjau-v1.html`: ringkasan, PER BRAND dulu (bawaan, klik = per region), lalu PER REGION (klik = per brand), PER TANGGAL, DATA LAMA BERUBAH (dealer + type pada tanggal yang sudah pernah di-upload), peringatan region tidak berubah. Data lama dan baru sudah tersedia di `apiStageImport`/`apiStageSO` (`lib/api_import.php`), sekarang hanya `controls` per region yang dikirim ke layar.
 
 ## CAKUPAN PER KELOMPOK PENUGASAN di ATUR KPI Telemarketing (30 Des 2026) · SELESAI, sudah dikirim (Update 30 Des 16.35)
 `doc/mockup/2026-12-30/dsm-telemarketing-kelompok-v1.html`: scopeMode baru GROUPS (REGION x BRAND dari penugasan) per indikator, bawaan SEMUA PENUGASAN, baris kuning bila kelompok terhitung di utama dan tambahan. Contoh SK: LILY ST REALME GROSS NAS 15%, SALSABILA ST MOTOPAD KALIMANTAN 10% dan ST MOTOROLA KALIMANTAN 5% (cap 100). Satu dealer-brand hanya bisa dipegang satu Telemarketing.

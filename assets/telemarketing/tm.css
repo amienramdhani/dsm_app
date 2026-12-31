@@ -387,3 +387,18 @@ html body:not(#_#_#_#_#_#_#_) :is(#view,#main) .tkT .tkMd{display:block!importan
 html body:not(#_#_#_#_#_#_#_) :is(#view,#main) .tkT td.ck{min-width:176px!important;max-width:220px!important}html body:not(#_#_#_#_#_#_#_) :is(#view,#main) .tkT .tkMd.er{color:#B3261E!important;border-color:#E3A29C!important}html body:not(#_#_#_#_#_#_#_) :is(#view,#main) table.tkT tbody tr.tkDb td{background:#FFF6DB!important;border-left:4px solid #E0A100!important;padding:6px 9px!important}html body:not(#_#_#_#_#_#_#_) :is(#view,#main) .tkDb span{margin-right:10px!important}html body:not(#_#_#_#_#_#_#_) :is(#view,#main) .tkDb .tkB{border-color:#E0A100!important;color:#8A5B00!important}
 html body .tkCk .tkCl{max-height:210px;overflow:auto}html body .tkCk .kpxRo{align-items:center!important}html body .tkCk .kpxRo span{flex:1;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}html body .tkCk .kpxRo small{margin:0!important}html body .tkCk h4+.kpxRo~h4{margin-top:10px}
 html body:not(#_#_#_#_#_#_#_) :is(#view,#main) .tkT td.br{min-width:120px!important;max-width:170px!important}
+
+/* 31 Des 2026: KPI Telemarketing memakai tabel KPI Sales (table.kcA, assets/kpi_tabel.css); di sini hanya bedanya */
+html body:not(#_#_#_#_#_#_#_#_#_) small.tkBt{display:block!important;font-size:10px!important;font-weight:400!important;line-height:1.3!important;color:#5A6B7C!important;white-space:nowrap}
+.tmKt{border:1px solid #DCE5EE;border-radius:10px;margin:0 0 16px;overflow:hidden;background:#fff}.tmKt>h4{margin:0;padding:10px 14px;font-size:11.5px;font-weight:700;color:#2B3D50;border-bottom:1px solid #DCE5EE}
+.tmKx{color:#A0ACB8;font-weight:400}.tmKs{display:none}
+html body #app#app#app#app#app#app#app table.tmK .tmKn{all:unset;cursor:pointer;color:#0B5CAD;font-weight:700;font-size:11px;font-family:inherit}html body #app#app#app#app#app#app#app table.tmK .tmKn:focus-visible{outline:2px solid #0B5CAD}html body #app#app#app#app#app#app#app table.tmK .tmKn.me{text-decoration:underline}
+html body #app#app#app#app#app#app#app table.tmKe thead th.sh{border-top:3px solid var(--d)!important}
+html body #app#app#app#app#app#app#app table.tmKe :is(thead tr:first-child th,tbody td):nth-child(2){max-width:none!important;overflow:visible!important}
+@media(max-width:700px){
+html body #app#app#app#app#app#app#app table.tmK .tmK2{display:none!important}
+html body #app#app#app#app#app#app#app table.tmK .tmKs{display:block;font-size:10px;font-weight:500;color:#6B7785}
+html body #app#app#app#app#app#app#app table.tmK :is(thead tr th.id,tbody td):first-child{min-width:146px!important;max-width:146px!important;white-space:normal!important}
+html body #app#app#app#app#app#app#app table.tmK:not(.tmKe) thead tr th:nth-child(3),html body #app#app#app#app#app#app#app table.tmKe :is(thead tr:first-child th,tbody td):nth-child(2){position:static!important}
+}
+html body #app#app#app p.tmKnt{margin:0!important;font-size:11px!important;line-height:1.5!important;color:#5A6B7C!important}

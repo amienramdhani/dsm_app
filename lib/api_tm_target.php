@@ -19,10 +19,10 @@ function apiTMTargetGet($token, $period) {
         $cfg = tmConfig_($p['nik'], $period); $sc = tmScope_($p['nik'], $period);
         $seen = []; $ind = [];
         foreach ($cfg['indicators'] as $i) {
-            $k = tmIndKey_($i); $n = $seen[$k] = ($seen[$k] ?? 0) + 1; $man = ($i['source'] ?? 'AUTO') === 'MANUAL';
+            $k = tmIndKey_($i); $n = $seen[$k] = ($seen[$k] ?? 0) + 1; $man = ($i['source'] ?? 'AUTO') !== 'AUTO';
             $ty = array_values((array) ($i['types'] ?? [])); foreach ((array) ($i['requirements'] ?? []) as $r) $ty = array_merge($ty, (array) ($r['types'] ?? []));
             $ind[] = ['id' => $i['id'], 'key' => $k . ($n > 1 ? '#' . $n : ''), 'metric' => $i['metric'], 'brand' => $i['brand'], 'label' => $i['label'], 'types' => array_values(array_unique($ty)), 'minQty' => in_array($i['metric'], ['DA', 'NOO'], true) ? $i['minQty'] ?? null : null,
-                'extra' => !empty($i['extra']), 'groups' => ($i['scopeMode'] ?? '') === 'GROUPS' ? array_map(fn($g) => str_replace('|', ' · ', $g), $i['scopeGroups'] ?? []) : [], 'manual' => $man,
+                'extra' => !empty($i['extra']), 'groups' => ($i['scopeMode'] ?? '') === 'GROUPS' ? array_map(fn($g) => str_replace('|', ' · ', $g), $i['scopeGroups'] ?? []) : [], 'manual' => $man, 'both' => ($i['source'] ?? '') === 'BOTH',
                 'target' => $i['target'], 'auto' => tmInheritedTarget_($db, $period, $sc, $i), 'actual' => $man ? $i['actual'] : null];
         }
         $out[] = ['nik' => $p['nik'], 'nama' => $p['nama'], 'revision' => $cfg['revision'], 'ind' => $ind];
@@ -44,7 +44,7 @@ function apiTMTargetSave($token, $period, $changes, $reason = null) {
                 $j = $pos[text_($c['id'] ?? '')] ?? null; if ($j === null) fail_('Indikator tidak ditemukan. Muat ulang dahulu.'); $nm = $ind[$j]['label'];
                 if (array_key_exists('target', $c)) { $ind[$j]['target'] = tmNumber_($c['target'] === '' ? null : $c['target'], 'Target ' . $nm); $n++; }
                 if (array_key_exists('actual', $c)) {
-                    if (($ind[$j]['source'] ?? 'AUTO') !== 'MANUAL') fail_('Aktual ' . $nm . ' dihitung otomatis, tidak bisa diisi.');
+                    if (($ind[$j]['source'] ?? 'AUTO') === 'AUTO') fail_('Aktual ' . $nm . ' dihitung otomatis, tidak bisa diisi.');
                     $v = tmNumber_($c['actual'] === '' ? null : $c['actual'], 'Aktual ' . $nm); if ($v !== $ind[$j]['actual']) $log[] = [$nik, $ind[$j]['id'], $v]; $ind[$j]['actual'] = $v; $n++;
                 }
             }
@@ -68,6 +68,7 @@ function apiTMTargetExport($token, $period) {
         'Periode: ' . $T['period'] . '. Satu baris = satu indikator per orang.',
         'Isi hanya kolom TARGET dan AKTUAL MANUAL. Kolom lain adalah acuan (jangan diubah).',
         'AKTUAL MANUAL bertulisan OTOMATIS dihitung aplikasi, tidak perlu diisi.',
+        'Indikator bersumber OTOMATIS + MANUAL: isi hanya angka di luar hitungan aplikasi, nanti dijumlahkan.',
         'Sel KOSONG = tidak diubah. Untuk nol tulis 0. Angka: 6500, 6.500 (ribuan), atau 6,5 (desimal).'], array_slice(TM_TARGET_HEADS, 0, 5), [], ['TARGET', 'AKTUAL MANUAL'], true);
 }
 /** Baca file dan bandingkan. TIDAK menyimpan: hasilnya mengisi kotak di layar. */
