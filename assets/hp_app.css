@@ -13,7 +13,11 @@ html body #mBottom.mBottom.hpNav button.on::before{content:none!important}
 /* usap tab */
 html body #app #main #view{touch-action:pan-y pinch-zoom}
 html body #app #main #view .hpMuat{touch-action:pan-y pinch-zoom}
-html.hpGeser #app{overflow-x:clip}
+html.hpGeser #app{overflow-x:clip;position:relative}
+/* 2 Jan 2027: halaman tab berikutnya yang menunggu di samping tidak boleh melebarkan halaman (dulu bisa tergeser sampai kosong) */
+html{overflow-x:clip;overscroll-behavior-x:none}
+html body #app #main :is(.table-scroll,.tblwrap,.v7tw,.kcaWrap){overscroll-behavior-x:contain}
+html body #app #main #view .v7btabs{visibility:visible}
 html body #app #main#main.trOld.hpTb{min-height:0!important;margin:0!important;overflow:hidden!important;background:transparent!important}
 html body #app #main#main.hpTb>#view{margin:0!important;min-height:0!important}
 .hpRel{position:relative!important}

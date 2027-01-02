@@ -83,3 +83,27 @@ function warmRun_(int $budgetMs): array {
     try { db_()->prepare('DELETE FROM dsm_warm WHERE last_ms < ?')->execute([now_ms() - 14 * 86400000]); } catch (Throwable $e) {}
     return $out;
 }
+
+/* ===== 2 Jan 2027: panaskan ulang setelah file PHP diganti =====
+   Kunci cache memuat versi kode, jadi setiap pemasangan membuang semua hasil hitungan dan pembuka pertama menunggu dari nol.
+   Permintaan pertama sesudah versi berganti memicu pemanas di belakang, satu kali per versi (penanda berupa file di folder cache). */
+function warmDeployMark_(): string { return dsm_cache_dir_() . '/warmver-' . dsm_code_ver_() . '.txt'; }
+function warmDeployRun_(int $budgetMs): ?array {
+    $f = warmDeployMark_(); if (is_file($f)) return null;
+    if (time() - (int) dsm_code_ver_() < 90) return null; // file masih disalin satu per satu: tunggu tenang dulu
+    $h = @fopen($f, 'x'); if (!$h) return null; fwrite($h, date('c')); fclose($h);
+    foreach (glob(dsm_cache_dir_() . '/warmver-*.txt') ?: [] as $x) if ($x !== $f) @unlink($x);
+    $pdo = db_(); if (!(int) $pdo->query("SELECT GET_LOCK('dsm_worker', 0)")->fetchColumn()) { @unlink($f); return null; } // sedang publikasi: dicoba lagi nanti
+    $GLOBALS['DSM_IN_WORKER'] = 1;
+    try { @ini_set('memory_limit', '2560M'); if (function_exists('pqWarm_')) pqWarm_(); return warmRun_($budgetMs); }
+    finally { unset($GLOBALS['DSM_IN_WORKER']); $pdo->query("SELECT RELEASE_LOCK('dsm_worker')"); }
+}
+/** Dipanggil api.php tiap permintaan; biasanya hanya satu is_file(). */
+function warmDeployKick_(): void {
+    static $s = false; if ($s || PHP_SAPI === 'cli' || !function_exists('fastcgi_finish_request')) return; $s = true;
+    try { if (is_file(warmDeployMark_()) || time() - (int) dsm_code_ver_() < 90) return; } catch (Throwable $e) { return; }
+    register_shutdown_function(function () {
+        @fastcgi_finish_request(); @ignore_user_abort(true); @set_time_limit(0);
+        try { warmDeployRun_(240000); } catch (Throwable $e) { error_log('[dsm] panaskan setelah pemasangan: ' . $e->getMessage()); }
+    });
+}

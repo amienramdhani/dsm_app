@@ -159,7 +159,7 @@ function jadi(g){jalan=true;var no=++nomor;animasi(g,-g.s*g.W).then(function(A1)
   asli=true;try{g.b[g.j].click();}finally{asli=false;}bersih(g);A1.forEach(function(a){a.cancel();});jalan=false;tungguIsi(no,performance.now());});}
 function lepasOv(){if(OV){OV.o.remove();OV=null;}var v=$('view');if(v){v.style.removeProperty('min-height');v.style.removeProperty('visibility');}}
 /* tampilan pengganti dilepas begitu isi tab yang asli siap */
-function tungguIsi(no,t0){if(!OV||OV.no!==no)return;var w=performance.now()-t0,t=PAGE===OV.p&&!window.dsmTrHold?strip():null,b=t?tombol(t):[],pas=t&&idx(b)===OV.j,v=$('view');if(pas&&!OV.pas)OV.pas=performance.now();
+function tungguIsi(no,t0){if(!OV||OV.no!==no)return;var w=performance.now()-t0,t=PAGE===OV.p&&!window.dsmTrHold?strip():null,b=t?tombol(t):[],pas=t&&idx(b)===OV.j,v=$('view');if(v&&PAGE===OV.p&&!window.dsmTrHold&&v.style.visibility!=='hidden')v.style.visibility='hidden';/* halaman menggambar ulang dirinya: isi barunya tetap ditutup kerangka */if(pas&&!OV.pas)OV.pas=performance.now();
  if(window.dsmTrHold||PAGE!==OV.p||(w>90&&pas&&v&&!v.querySelector('.v6load'))||(OV.pas&&performance.now()-OV.pas>1500)||w>8000){if(jalan)return setTimeout(function(){tungguIsi(no,t0);},60);lepasOv();return;}
  setTimeout(function(){tungguIsi(no,t0);},50);}
 function sekarang(b){return OV&&OV.p===PAGE?OV.j:idx(b);}

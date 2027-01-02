@@ -6,6 +6,19 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2027-01-02 · Animasi memuat saat masuk dan ikon aplikasi biru
+- `assets/splash.js`: bila data belum siap setelah 1,6 dtk, splash lanjut menjadi layar memuat (tahap mengikuti proses asli) sampai isi halaman dan ilustrasi Beranda lengkap. Kalimat penjelas setelah 7 dtk, COBA LAGI setelah 30 dtk (MASUK SAJA ikut tampil bila halaman sudah terbuka). Selain Beranda, paling lama 8 dtk setelah halaman terbuka. Sesi yang sama dimuat ulang: hanya bila lebih dari 1 dtk.
+- `window.dsmSplashMuat()` dipakai setelah login, kode authenticator, dan ganti PIN (`dsm.js`).
+- Yang dihitung "sedang memuat" hanya `.v6load` yang terlihat di layar; panel Admin yang tertutup selalu punya `.v6load` dan pernah membuat layar memuat tidak selesai.
+- Ikon: 5 file PNG kini berlatar penuh #0B5CAD (dulu transparan, Android mengisinya hitam/putih); alamat ikon di manifest diberi `?v=20270102` karena Chrome hanya memeriksa ulang ikon bila alamatnya berubah. Lencana notifikasi memakai `assets/badge-96.png` (putih transparan).
+
+## 2027-01-02 · Perbaikan dari video user 10.42 (HP, sesaat setelah pemasangan)
+- Cache server memuat versi kode, jadi tiap pemasangan membuang semua hasil hitungan. `warmDeployKick_/Run_` (`lib/warm.php`, dipanggil `api.php` dan `tools/publish_worker.php`): sekali per versi, mulai 90 dtk setelah file PHP terakhir berubah, di belakang, maks 240 dtk lewat web / 480 dtk lewat cron.
+- Kilasan susunan lama Beranda: `v6ExecDraw` kini menggambar + merapikan (`dsmBerandaRapi`, `dsmHeroBuild`) dalam satu langkah, dan menunggu aksi.js dkk.
+- Pindah tab Beranda melempar halaman 291px (scrollTo di index.php) -> hanya bila sudah digulir melewati baris tab. Baris tab tidak lagi hilang sesaat.
+- Halaman bisa tergeser ke samping sampai kosong saat pindah tab: `hp_app.css` (clip, overscroll-x).
+- KPI/PERINGKAT Telemarketing: tab SALES | TELEMARKETING tetap ada selama memuat, tulisan memuat tidak menumpuk kerangka. Kerangka TRANSAKSI menandai tab yang benar. Urutan panel KPI tidak berubah setelah memuat. Angka kartu bergerak sekali saja per nilai.
+
 ## 2027-01-02 · Halaman akun Telemarketing baru (mockup dsm-telemarketing-beranda-kpi-v1)
 - Baru `assets/telemarketing/tm_saya.js/.css`: BERANDA, KPI, PERINGKAT untuk akun TELEMARKETING (jabatan lain memakai fungsi lama), form CATAT FU baru, daftar order HP ringkas + TOTAL (dipakai semua jabatan yang membuka FORM ORDER di HP).
 - Setelah CATAT FU, status dealer dihitung di layar dengan aturan yang sama dengan apiTMActivity (`catat`), halaman tidak dimuat ulang. Bila aturan status di server berubah, ubah juga di sini.

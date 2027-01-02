@@ -36,7 +36,7 @@ async function tmRenderPage(v,seq){
   if(PAGE==='kpi')await tmKpiPage(v,seq);else if(PAGE==='peringkat')await tmRankPage(v,seq);else if(PAGE==='tmorder')await tmOrderPage(v,seq);else await tmActivityPage(v,seq,PAGE==='beranda');return true;
  }
  if(PAGE==='tmactivity'){await tmActivityPage(v,seq,false);return true;}
- if(tmHasTabs()&&tmState.tab==='tele'){if(PAGE==='kpi')await tmKpiPage(v,seq);else await tmRankPage(v,seq);tmAttachTabs(v);return true;}
+ if(tmHasTabs()&&tmState.tab==='tele'){const kerja=PAGE==='kpi'?tmKpiPage(v,seq):tmRankPage(v,seq);tmAttachTabs(v);/* tab tetap ada selama memuat */await kerja;if(seq===SEQUENCE)tmAttachTabs(v);return true;}
  return false;
 }
 async function tmEnsureBoot(){if(!tmState.boot)tmState.boot=await rpc(tmIsMe()?'apiTMBoot':'apiOrderBoot',TOKEN);return tmState.boot;}

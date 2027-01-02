@@ -14,7 +14,9 @@ function catat(p){try{var o=document.querySelector('.trOld .phBan,.trOld .dla-h'
  P[p]={s:T(o.querySelector('.phS,.dla-hs')),c:o.querySelector('.v6cmp')?1:0,t:t};localStorage.setItem(KEY,JSON.stringify({n:nik(),h:P}));}catch(e){}}
 var k=function(w,h,m){return '<span class="krk" style="width:'+w+';height:'+(h||11)+'px;margin-top:'+(m||0)+'px"></span>';};
 function isi(p){if(p==='ai')return '<div class="krL" role="status" aria-label="Memuat DSM AI"></div>';var d=baca()[p]||{},j='';try{j=titles[p]||'';}catch(e){}if(!j)return '';
- var tab=d.t&&d.t.length?d.t:(TETAP[p]||[]).map(function(x,i){return [x,i?0:1];}),cmp=document.querySelector('.trOld .v6cmp'),s=d.s||(window.dsmPhSub||{})[p]||'';
+ var tab=d.t&&d.t.length?d.t:(TETAP[p]||[]).map(function(x,i){return [x,i?0:1];}),ak=-1;/* tab yang benar-benar akan dibuka, bukan yang terakhir diingat */
+ try{if(p==='transaksi')ak=V8TAB;else if((p==='kpi'||p==='peringkat')&&tab.length===2&&!tmIsMe())ak=tmState.tab==='tele'?1:0;}catch(e){}if(ak>=0&&ak<tab.length)tab=tab.map(function(x,i){return [x[0],i===ak?1:0];});
+ var cmp=document.querySelector('.trOld .v6cmp'),s=d.s||(window.dsmPhSub||{})[p]||'';
  var ada=d.c||(!('c' in d)&&/^(brand|transaksi|analisa|kpi|peringkat|tim|customer|tmorder|tmactivity)$/.test(p));
  var h='<div class="phBan'+(tab.length?' phTab':'')+'" aria-hidden="true"><div class="phL"><h2 class="ptitle">'+E(j)+'</h2>'+(s?'<div class="phS">'+E(s)+'</div>':'')+'</div>'+(ada&&cmp?'<div class="phR"><div class="psub">'+cmp.outerHTML+'</div></div>':'')+(tab.length?'<div class="tpIn">'+tab.map(function(x){return '<button type="button" class="'+(x[1]?'on':'')+'">'+E(x[0])+'</button>';}).join('')+'</div>':'')+'</div>';
  var kotak=KOTAK,tabel=TABEL;

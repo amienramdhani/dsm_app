@@ -116,7 +116,7 @@ function storeToken(t){DINI.hapus();window.dsmRasa?.bersih(true);TOKEN=t;portalS
 function hideLoginScreen(){const el=$('login');if(!el)return;document.body.classList.add('loginDismissed');el.hidden=true;el.style.setProperty('display','none','important');try{window.scrollTo({top:0,left:0,behavior:'instant'});}catch(error){window.scrollTo(0,0);}document.documentElement.scrollTop=0;document.body.scrollTop=0;}
 function showLoginScreen(){const el=$('login');if(!el)return;document.body.classList.remove('loginDismissed');el.hidden=false;el.style.removeProperty('display');try{window.scrollTo({top:0,left:0,behavior:'instant'});}catch(error){window.scrollTo(0,0);}document.documentElement.scrollTop=0;document.body.scrollTop=0;}
 (function(){const eye=$('inPinEye'),pin=$('inPin');const t=()=>{const show=pin.type==='password';pin.type=show?'text':'password';eye.textContent=show?'Sembunyikan':'Lihat';};eye.onclick=t;eye.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}};})();
-$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Memuat dashboard…';$('lerr').style.display='none';try{const r=await rpc('apiLogin',$('inNik').value.trim(),$('inPin').value,DEVICE_ID);$('inPin').value='';if(r.need2fa){await tfaStart(r);return;}storeToken(r.token);if(r.mustChange)showPin();else await start();}catch(e){$('lerr').style.display='block';$('lerr').textContent=e.message;}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Masuk →';}};
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Memuat dashboard…';$('lerr').style.display='none';try{const r=await rpc('apiLogin',$('inNik').value.trim(),$('inPin').value,DEVICE_ID);$('inPin').value='';if(r.need2fa){await tfaStart(r);return;}storeToken(r.token);if(r.mustChange)showPin();else{window.dsmSplashMuat?.();await start();}}catch(e){$('lerr').style.display='block';$('lerr').textContent=e.message;}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Masuk →';}};
 
 // Sinkronisasi antar tab: tab lain yang logout/login akan kedeteksi lewat event 'storage'
 // (hanya terpicu di tab LAIN, bukan tab yang melakukan perubahan).
@@ -148,7 +148,7 @@ async function tfaStart(r){TFA={ticket:r.ticket,mode:r.mode,backup:false};
 function tfaMode(backup){TFA.backup=backup;const c=$('tfaCode');c.value='';c.placeholder=backup?'XXXX-XXXX':'000000';c.inputMode=backup?'text':'numeric';c.maxLength=backup?12:6;$('tfaCodeL').textContent=backup?'Kode cadangan':'Kode 6 digit';$('tfaToggle').textContent=backup?'Pakai kode dari aplikasi':'Pakai kode cadangan';$('tfaVerifyP').innerHTML=backup?'Ketik salah satu <b>kode cadangan</b> yang kamu simpan. Tiap kode hanya sekali pakai.':'Buka aplikasi Authenticator di HP dan ketik kode 6 digit untuk <b>DSM</b>.';}
 function tfaDone(r){storeToken(r.token);$('tfa').hidden=true;TFA=null;
  if(r.mustChange){showPin();return;}
- start().then(()=>{if(r.usedBackup)alert('Kode cadangan terpakai. Sisa '+r.backupLeft+' kode.'+(r.backupLeft<=2?'\nKode cadangan hampir habis. Minta admin reset Authenticator lalu daftar ulang untuk mendapat kode baru.':''));});}
+ window.dsmSplashMuat?.();start().then(()=>{if(r.usedBackup)alert('Kode cadangan terpakai. Sisa '+r.backupLeft+' kode.'+(r.backupLeft<=2?'\nKode cadangan hampir habis. Minta admin reset Authenticator lalu daftar ulang untuk mendapat kode baru.':''));});}
 $('tfaToggle').onclick=()=>tfaMode(!TFA.backup);
 document.querySelectorAll('[data-tfa-back]').forEach(b=>b.onclick=()=>tfaBack());
 $('tfaVerify').onsubmit=async e=>{e.preventDefault();const btn=$('tfaVerifyBtn');btn.disabled=true;btn.textContent='Memeriksa…';try{tfaDone(await rpc('apiLogin2fa',TFA.ticket,$('tfaCode').value.trim()));}catch(err){tfaCatch(err);}finally{btn.disabled=false;btn.textContent='Masuk';}};
@@ -161,7 +161,7 @@ $('tfaDl').onclick=()=>{const nik=($('inNik').value||'akun').trim();const b=new 
 $('tfaAck').onchange=()=>{$('tfaGo').disabled=!$('tfaAck').checked;};
 $('tfaGo').onclick=()=>{if(TFA?.done)tfaDone(TFA.done);};
 function showPin(){if(BOOT?.demo?.active){fail(Error('Mode Demo hanya-baca. Kembali ke akun Super Admin untuk mengganti PIN.'));return;}hideLoginScreen();$('app').hidden=true;$('changePin').hidden=false;$('pinErr').textContent='';$('newPin').focus();}
-$('pinForm').onsubmit=async e=>{e.preventDefault();if($('newPin').value!==$('confirmPin').value){$('pinErr').textContent='Kedua PIN harus sama.';return;}const btn=e.target.querySelector('button');btn.disabled=true;try{const r=await rpc('apiChangePin',TOKEN,$('newPin').value);storeToken(r.token);$('pinForm').reset();await start();}catch(err){$('pinErr').textContent=err.message;}finally{btn.disabled=false;}};
+$('pinForm').onsubmit=async e=>{e.preventDefault();if($('newPin').value!==$('confirmPin').value){$('pinErr').textContent='Kedua PIN harus sama.';return;}const btn=e.target.querySelector('button');btn.disabled=true;try{const r=await rpc('apiChangePin',TOKEN,$('newPin').value);storeToken(r.token);$('pinForm').reset();window.dsmSplashMuat?.();await start();}catch(err){$('pinErr').textContent=err.message;}finally{btn.disabled=false;}};
 function resetViewForIdentity(){tmResetIdentity();PAGE='beranda';REPORT=null;SEQUENCE++;AI_HISTORY=[];AI_OPTIONS=null;AI_CID=null;customerPage=0;transactionPage=0;brandTeamCache.clear();
  /* v7: buang semua data yang tersimpan di memori milik akun sebelumnya (mis. Analisa Super Admin terbawa ke akun ASM setelah logout) */
  for(const f of [()=>{v6ANA=null;},()=>v6DayCache.clear(),()=>v6OrgCache.clear(),()=>{brandDealerContext='';},()=>{V6X.key=null;V6X.data=null;V6X.drill=null;},()=>{V6K=null;V6KSEL=null;V6KROWS=[];},()=>{V6T=null;},()=>{V6DE=null;},()=>{V6PM=null;},()=>{V6DR=null;},()=>{V6RM=null;},()=>{V6H=null;}])try{f();}catch(e){}}
@@ -441,7 +441,7 @@ function kpis(v){
  /* Satu kartu loading untuk pemuatan awal; panel muncul begitu datanya sendiri selesai. */
  const jobs=[];if(rgm)jobs.push({name:'KPI RGM',panel:$('rgmKpiPanel'),promise:rgm});if(fold.open)jobs.push({name:'Rincian KPI tim',panel:fold});
  let card=null,left=jobs.length,failed=false;
- if(jobs.length){const host=document.createElement('div');fold.before(host);card=kpiLoad(host,'Memuat data KPI…',jobs.map(j=>j.name));jobs.forEach(j=>j.panel.style.display='none');}
+ if(jobs.length){const host=document.createElement('div');(rgm&&jobs.length===1?$('rgmKpiPanel'):fold).before(host);card=kpiLoad(host,'Memuat data KPI…',jobs.map(j=>j.name));jobs.forEach(j=>j.panel.style.display='none');}
  const settle=(panel,error)=>{const n=jobs.findIndex(j=>j.panel===panel&&!j.settled);if(n<0||!card)return false;jobs[n].settled=true;left--;
   if(error){failed=true;card.fail(n,error);}else{card.done(n);panel.style.display='';}
   if(!left){if(failed)card.stop(()=>render());else card.remove();}return true;};
@@ -859,9 +859,10 @@ async function v6DayPopup(date,opt){const pre=opt?.pre||null,d=opt?{qty:opt.qty,
  $('v6DayDetail').onclick=()=>{/* menutup popup = mundur satu riwayat; pindah halaman menunggu itu selesai supaya tidak balik ke Beranda */const mundur=modalHistory;let sudah=false;const go=()=>{if(sudah)return;sudah=true;v6DayGo(date);};if(mundur){addEventListener('popstate',()=>setTimeout(go,30),{once:true});setTimeout(go,500);}closeModal();if(!mundur)go();};
  try{let rows=await v6DayRows(date);if(!$('v6DayBody'))return;if(opt)rows=v6DayMerge(rows,date,opt.ctx,opt).filter(t=>v6DayMatch(t,v6DayOrg(t),pre));if(opt?.alt&&opt.qty>0&&!rows.some(t=>(t.deviceQty||0)>0)){opt.alt();return;}if(opt&&$('v6DayDl'))$('v6DayDl').textContent=rows.some(t=>t._o)?'—':num(new Set(rows.map(t=>t.customer)).size);draw(rows);document.querySelectorAll('[data-v6lv]').forEach(b=>b.onclick=()=>{v6DayLevel=b.dataset.v6lv;document.querySelectorAll('[data-v6lv]').forEach(x=>x.classList.toggle('on',x===b));draw(rows);});}
  catch(e){if($('v6DayBody'))$('v6DayBody').innerHTML='<div class="banner bad">'+esc(e.message)+'</div>';}}
+v6CountUp.sudah=new Set();
 function v6CountUp(root){
  const els=[...root.querySelectorAll('.kval,.v6stat .v,.v6ring b')].flatMap(el=>el.childElementCount?[...el.querySelectorAll('.moneyShort')]:[el]);
- els.forEach(el=>{if(el.dataset.v6done)return;el.dataset.v6done='1';const txt=el.textContent,m=txt.match(/^(\D*?)(-?[\d.]+(?:,\d+)?)(.*)$/);if(!m)return;const dec=(m[2].split(',')[1]||'').length,val=parseFloat(m[2].replace(/\./g,'').replace(',','.'));if(!isFinite(val)||val===0)return;
+ els.forEach(el=>{if(el.dataset.v6done)return;el.dataset.v6done='1';const txt=el.textContent,m=txt.match(/^(\D*?)(-?[\d.]+(?:,\d+)?)(.*)$/);if(!m)return;const dec=(m[2].split(',')[1]||'').length,val=parseFloat(m[2].replace(/\./g,'').replace(',','.'));if(!isFinite(val)||val===0)return;{const k=PAGE+'|'+txt;if(v6CountUp.sudah.has(k))return;v6CountUp.sudah.add(k);}/* angka yang sama cukup bergerak sekali; halaman yang dibuka lagi langsung menampilkan angka benar */
   const fmt=v=>m[1]+v.toLocaleString('id-ID',{minimumFractionDigits:dec,maximumFractionDigits:dec})+m[3],t0=performance.now(),dur=650;
   const step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/dur)),e=1-Math.pow(1-k,3);el.textContent=fmt(val*e);if(k<1)requestAnimationFrame(step);else el.textContent=txt;};requestAnimationFrame(step);});
 }
@@ -1624,8 +1625,12 @@ function v6ExecFab(){let b=document.getElementById('v6xfab');const show=false;if
 let V6X={key:'',data:null,brand:'ALL',ind:'st',drill:null,tab:'kpi',heatMetric:'st',heatMode:'proj',asmHeatMode:'proj',rgmHeatMode:'proj',rgmHeatLevel:'asm',bigHeatMode:'proj',bigHeatLevel:'sub',fsFocus:null,fsLandscape:false};
 const V6XI=[['st','SELL THRU','unit'],['da','MOD','dealer'],['noo','NOO','NOO'],['so','SELL OUT','unit'],['om','OMZET','']];
 async function v6ExecView(v,seq){const key=REPORT.period+'|'+$('scopeSelect').value+'|'+(BOOT?.user?.nik||'')+'|'+(BOOT?.demo?.active?BOOT.demo.nik||BOOT.user.nik:'')+'|'+(TOKEN||'').slice(-12);if(V6X.key!==key){V6X.drill=null;V6X.brand='ALL';V6X.calB='ALL';}
- if(V6X.key!==key||!V6X.data){v.innerHTML='<p class="v6load">Memuat Mode Eksekutif…</p>';try{const d=await rpc('apiExec',TOKEN,REPORT.period,$('scopeSelect').value);if(seq!==SEQUENCE)return;V6X.key=key;V6X.data=d;if(V6X.brand&&V6X.brand!=='ALL'&&!(d.brands||[]).includes(V6X.brand))V6X.brand='ALL';}catch(e){v.innerHTML='<div class="banner bad">'+esc(e.message)+'</div>';return;}}
+ if(V6X.key!==key||!V6X.data){v.innerHTML='<p class="v6load">Memuat Beranda…</p>';try{const d=await rpc('apiExec',TOKEN,REPORT.period,$('scopeSelect').value);if(seq!==SEQUENCE)return;V6X.key=key;V6X.data=d;if(V6X.brand&&V6X.brand!=='ALL'&&!(d.brands||[]).includes(V6X.brand))V6X.brand='ALL';}catch(e){v.innerHTML='<div class="banner bad">'+esc(e.message)+'</div>';return;}}
+ /* 2 Jan 2027: penyusun tampilan Beranda (aksi.js dkk) dimuat menyusul; tanpa ini susunan lama sempat kelihatan saat pertama buka */
+ for(let n=0;n<100&&!(window.dsmAksiMount&&window.dsmRingkas&&window.dsmAksiTim&&window.dsmTamp);n++){await new Promise(r=>setTimeout(r,40));if(seq!==SEQUENCE)return;}
  v6ExecDraw();}
+/* gambar + rapikan dalam satu langkah, sebelum layar sempat menampilkan susunan mentah */
+function v6ExecDraw(){v6ExecDraw0();try{window.dsmBerandaRapi?.();}catch(e){console.warn('beranda',e);}try{window.dsmHeroBuild?.();}catch(e){}}
 
 window.v12TK=window.v12TK||{mode:'o',sort:'v',all:false};
 function v12TimMob(d,asm,bigs){const A=asm.slice().sort((a,b)=>b.proj-a.proj),top=A.slice(0,3),bot=A.length>3?A.slice(-3).reverse():[];const cl=p=>p>=100?'c-g':p>=80?'c-y':'c-r',f1=v=>String(Math.round(v*10)/10).replace('.',',')+'%';
@@ -1794,7 +1799,7 @@ function v6XHierCard(n,k,B,I,d,opt={}){const m=v6XM(n,B,I),c=v6XCalc(m,I,d),kind
  return `<div class="v6xhierCard ${kind}${own}${opt.click?' clickable':''}"${click}>${opt.noBadge?'':`<span class="v6xhierBadge ${kind}"><i></i>${esc(label)}</span>`}${opt.own?'<span class="v6xownBadge">CAKUPAN ANDA</span>':''}<div class="v6xhierHead"><div><div class="nm">${esc(n.name)}</div>${lead?`<div class="lead">${esc(lead)}</div>`:''}</div><div class="scores"><b class="proj">${proj}</b><b class="actual">${actual}</b></div></div><div class="v6xhierProg"><div class="v6xhierTrack"><i class="actual ${st}" style="width:${aw}%"></i>${has&&fw>0?`<i class="forecast" style="left:${aw}%;width:${fw}%"></i>`:''}</div>${has?`<em class="v6xhierMark" style="left:${tg}%"></em><div class="v6xhierTG">time gone ${pct(c.tg)}</div>`:''}</div><div class="v6xhierMetrics"><div><small>Target</small><b>${has?v6XF(m.t,I):'–'}</b></div><div><small>Aktual</small><b>${v6XF(m.a,I)}</b></div><div><small>Hari ini</small><b>${v6XF(m.td,I)}</b></div><div><small>LMTD</small><b>${v6XF(m.lm,I)}</b></div><div><small>Growth</small><b class="growth ${gcl}">${delta}</b></div></div>${note}</div>`;}
 function v6XRegionSummary(n,k,B,I,d,own){return v6XHierCard(n,k,B,I,d,{kind:'region',label:k&&k.startsWith('B|')?'BIG REGION':'SUB REGION',lead:n.lead||'',own:own});}
 function v6XSalesSummary(n,k,B,I,d){return v6XHierCard(n,k,B,I,d,{kind:'sales',label:'SALES',lead:'',click:'p'});}
-function v6ExecDraw(){const v=$('view'),d=V6X.data;if(!v||!d)return;const nat=d.nodes.N,bigsAll=Object.keys(d.nodes).filter(k=>k.startsWith('B|')),B=V6X.brand,I=V6X.ind,VIS=d.vis||{},vv=(k,b)=>{const x=(VIS[d.nodes[k]?.name]||{})[b];return x||null;},vshow=(k,b)=>{const x=vv(k,b);return !x||x[0]===1;},bigs=bigsAll.filter(k=>d.brands.some(b=>vshow(k,b)));
+function v6ExecDraw0(){const v=$('view'),d=V6X.data;if(!v||!d)return;const nat=d.nodes.N,bigsAll=Object.keys(d.nodes).filter(k=>k.startsWith('B|')),B=V6X.brand,I=V6X.ind,VIS=d.vis||{},vv=(k,b)=>{const x=(VIS[d.nodes[k]?.name]||{})[b];return x||null;},vshow=(k,b)=>{const x=vv(k,b);return !x||x[0]===1;},bigs=bigsAll.filter(k=>d.brands.some(b=>vshow(k,b)));
  if(d.level==='ASM'||d.level==='SALES'){v6ExecLow(d);return;}
  if(V6X.drill&&d.nodes[V6X.drill]){v6ExecDrill(V6X.drill);return;}
  const stProj=k=>{const m=v6XM(d.nodes[k],'ALL','st'),c=v6XCalc(m,'st',d);return c.pp??999;};

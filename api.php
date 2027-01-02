@@ -168,6 +168,7 @@ try {
     while (count($args) < $rf->getNumberOfParameters()) $args[] = null;
     tmBeginRequest_($fn, $args);
     $ckey = dsm_cache_key_($fn, $args);
+    if ($ckey !== null) warmDeployKick_();
     if ($ckey !== null) warmNote_($fn, $args);
     $cpatch = $ckey !== null && dsm_contact_patch_on_($fn);
     if ($ckey !== null && ($hit = $cpatch ? dsm_cache_contact_($ckey) : dsm_cache_get_($ckey)) !== null) { echo $hit; exit; }
