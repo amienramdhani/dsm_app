@@ -57,6 +57,7 @@
  function brandSaya(d,o){const I=V6X.ind,D=v6XSoD(d,I),rows=d.brands.map(b=>({k:b,a:b,b:'',at:`data-v6xbd="BD|${E(b)}" tabindex="0" role="button"`,...hit(v6XM(o,b,I),I,D)})).filter(r=>r.t||r.m||r.l);
   return kotak(pn('BRAND SAYA','Klik brand untuk daftar dealer. Brand tanpa target tidak dinilai persennya',`<div class="rr-ct">${seg('data-v6xind',indi(),I)}</div>`+(rows.length?tabel({id:'brand',nama:'BRAND',rows,tot:{...hit(v6XM(o,'ALL',I),I,D),a:'TOTAL'},I,D}):'<p class="b-nt">Belum ada data untuk pilihan ini.</p>')));}
  function tren(d){hp=isMobile();const o=d.nodes.O,B=d.brands.includes(V6X.brand)?V6X.brand:'ALL',cb=V6X.calB||'ALL',sl=d.level==='SALES';
+  if(window.dsmBerandaTren)return window.dsmBerandaTren.html(d,'O')+(sl?tab('t',brandSaya(d,o)):'');/* 2 Jan 2027: satu susunan untuk semua jabatan */
   return tab('t',`<div class="bl-tr" id="bl-tren">${kotak(pn('TREN BULANAN SELL THRU',nmB(B),v6XHist(d,'O',B),fs('data-v6projfs','bl-tren')))}</div>${sl?brandSaya(d,o):''}
    ${kotak(pn('KALENDER SELL THRU HARIAN','Unit per hari · klik tanggal untuk rincian per brand',`<div class="rr-ct">${seg('data-v6xcalb',brand(d),cb)}</div>${v6XCal(d,'O',cb,o,'O')}`))}
    ${kotak(pn('RATA-RATA HARIAN SENIN SAMPAI SABTU',nmB(B),v6XTren(d,'O',B,o)))}`);}

@@ -67,14 +67,15 @@
     ['LAIN', ['ai', 'informasi', 'klaim']]
   ];
   var MAIN = {
-    SALES: ['beranda', 'customer', 'brand', 'kpi', 'analisa', 'transaksi', 'dos', 'tmorder', 'peringkat'],
-    TELEMARKETING: ['beranda', 'customer', 'tmactivity', 'tmorder', 'brand', 'kpi', 'analisa', 'transaksi', 'dos', 'peringkat'],
+    SALES: ['beranda', 'customer', 'brand', 'kpi', 'analisa', 'transaksi', 'dos', 'tmorder', 'peringkat', 'program'],
+    TELEMARKETING: ['beranda', 'customer', 'tmactivity', 'tmorder', 'brand', 'kpi', 'analisa', 'transaksi', 'dos', 'peringkat', 'program'],
     '': ['beranda', 'customer', 'brand', 'tim', 'kpi', 'analisa', 'transaksi', 'dos', 'peringkat', 'program', 'admin']
   };
   var DROP = {
-    TELEMARKETING: ['peringkat', 'dos', 'transaksi', 'brand', 'kpi', 'analisa', 'tmorder', 'tmactivity'],
+    TELEMARKETING: ['program', 'peringkat', 'dos', 'transaksi', 'brand', 'kpi', 'analisa', 'tmorder', 'tmactivity'],
     '': ['program', 'peringkat', 'dos', 'transaksi', 'tmorder', 'tim', 'brand', 'kpi', 'analisa']
   };
+  window.dsmIkonMenu = function (p) { return SV(IC[p] || IC.user); };
   function role() { try { return BOOT.user.role || ''; } catch (e) { return ''; } }
   var ACCT = ['perangkat', 'telegram', 'panduan'];
 

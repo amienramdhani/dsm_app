@@ -6,6 +6,19 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2027-01-02 · TREN Beranda, Menu per Jabatan, Program untuk Sales dan Telemarketing, urutan 3 kolom
+- TREN: `assets/beranda_tren.js/.css` (mockup dsm-beranda-tren-v1 susunan A) untuk semua jabatan; dipanggil `v6ExecDraw0` dan `beranda_low.js`. Angka dari `v6XHist` (data-rows), `v6XPola` (baru, dipecah dari `v6XTren`). Satu pilihan brand `V6X.calB`; tidak lagi ikut pilihan brand tab WILAYAH.
+- Menu per Jabatan: `lib/api_menu_jabatan.php` (prop MENU_JABATAN, hanya Super Admin), `assets/menu_jabatan.js/.css`, `user.menuHide` di apiBootstrap. `tmMenuDasar` = batas jabatan, `tmMenuAllowed` = dikurangi yang dimatikan. Menu bawah HP: `dsmNavIsi`/`navBawah`. Bawaan: Program mati untuk SALES, nyala untuk TELEMARKETING.
+- Program: cakupan SALES/TELEMARKETING per dealer-brand (`prgPair_`, `prgOpen_`). Target yang memuat brand orang lain tidak dikirim angkanya, hanya persen; dasar hadiahnya juga. `tmBeginRequest_` melewatkan apiProgramList/Detail tanpa snapshot terbatas karena persen dihitung dari semua brand.
+- Riwayat Akses: sampai 3 urutan (`so` = [[kolom, arah]]), baris URUTAN, Shift + klik.
+
+## 2027-01-02 · Mengurutkan kolom ikut memindahkan baris judul kelompok
+- Riwayat Akses (Admin dan TIM › AKSES TIM): urutan kolom kini di dalam tiap RGM (`so`, `NS`, `srt` di `aksesMount`), bertahan saat RGM dibuka/ditutup atau filter diganti, dan dipakai juga oleh gambar dan Excel. Tanggal dan durasi diurutkan dari nilainya, bukan tulisannya. Ringkasan di baris RGM tidak lagi terpotong di kanan.
+- `sortDomTable` (pengurut umum): bila baris pertama selebar tabel, isi diurutkan di dalam tiap kelompok (mis. Akun Pengguna); baris selebar tabel lainnya dianggap rincian dan ikut baris di atasnya.
+
+## 2027-01-02 · Animasi memuat menimpa logo di desktop
+- `assets/splash.js`: jarak tulisan dari logo dulu dibatasi 118px (ukuran HP), padahal logo desktop jauh lebih besar. Kini mengikuti ukuran logo; kotak dan tulisan ikut membesar di layar lebar, menghilang lebih cepat saat logo membesar keluar. Diukur di 10 ukuran layar (360 sampai 2560).
+
 ## 2027-01-02 · Animasi memuat saat masuk dan ikon aplikasi biru
 - `assets/splash.js`: bila data belum siap setelah 1,6 dtk, splash lanjut menjadi layar memuat (tahap mengikuti proses asli) sampai isi halaman dan ilustrasi Beranda lengkap. Kalimat penjelas setelah 7 dtk, COBA LAGI setelah 30 dtk (MASUK SAJA ikut tampil bila halaman sudah terbuka). Selain Beranda, paling lama 8 dtk setelah halaman terbuka. Sesi yang sama dimuat ulang: hanya bila lebih dari 1 dtk.
 - `window.dsmSplashMuat()` dipakai setelah login, kode authenticator, dan ganti PIN (`dsm.js`).

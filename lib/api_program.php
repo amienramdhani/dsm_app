@@ -4,11 +4,15 @@ declare(strict_types=1);
  * PROGRAM DEALER (11 Des 2026, mockup doc/mockup/2026-12-10/dsm-program-dealer-v3.html + -hp-v2).
  * - Program = dealer peserta (per induk) + beberapa target (ST unit / SO unit / OMZET Rp, per brand, opsional type) + periode bebas.
  * - Wilayah program: NASIONAL atau beberapa REGION. Peserta: PILIH dealer atau SEMUA dealer di wilayah (nilai target sama rata).
- * - Hanya Admin & Super Admin yang membuat/mengubah. Sales & Telemarketing tidak melihat menu ini.
+ * - Hanya Admin & Super Admin yang membuat/mengubah.
+ * - 2 Jan 2027: SALES (dealer-brand miliknya) dan TELEMARKETING (dealer-brand penugasannya) boleh melihat, diatur di Menu per Jabatan.
+ *   Hanya dealer yang minimal satu brand programnya ia pegang. Target yang memuat brand orang lain dikirim persennya saja.
  * - Akses lihat: program muncul bila ada peserta di wilayah user. Daftar peserta = semua peserta se-atasan
  *   (ASM: se-RGM, RGM ke atas: semua). Dealer wilayah sendiri lengkap; dealer lain hanya % (angka disembunyikan DI SERVER).
  * - Aktual per dealer induk. ST & OMZET dari cube; SO dari data SO (ikut tanggal upload terakhir).
  */
+
+require_once __DIR__ . '/api_menu_jabatan.php';
 
 const PRG_BASIS = ['ST', 'SO', 'OMZET'];
 
@@ -26,7 +30,7 @@ function prgIsTop_(array $u): bool { return in_array($u['role'] ?? '', ['ADMIN',
 function prgIsAdmin_(array $u): bool { return in_array($u['role'] ?? '', ['ADMIN', 'SUPER ADMIN'], true); }
 function prgGuard_($token, ?array $db = null): array {
     $u = guard_($token, false, false, $db);
-    if (in_array($u['role'] ?? '', ['SALES', 'TELEMARKETING'], true)) fail_('Menu Program hanya untuk ASM ke atas.');
+    if (in_array('program', menuHide_((string) ($u['role'] ?? '')), true)) fail_('Menu Program tidak ditampilkan untuk jabatan Anda.');
     return $u;
 }
 function prgNum_($v): ?float {
@@ -149,29 +153,56 @@ function prgScope_(array $db, array $u): array {
     $grp = $boss ? array_flip(array_map('strval', PortalCore::scope($people, $boss['nik']))) : $my;
     return ['my' => $my, 'grp' => $grp];
 }
+/** SALES dan TELEMARKETING: cakupan per pasangan dealer-brand, bukan per dealer. null = jabatan lain. Return fn(dealer, brand): bool */
+function prgPair_(array $db, array $u): ?callable {
+    $role = $u['role'] ?? ''; $nik = (string) ($u['nik'] ?? '');
+    if ($role === 'TELEMARKETING') { $set = tmPairSet_(tmLivePairs_($nik)); return fn(string $d, string $b): bool => isset($set[tmPairKey_($d, $b)]); }
+    if ($role !== 'SALES') return null;
+    $idx = dbaIndex_(); $today = jkt_date('Y-m-d'); $memo = [];
+    return function (string $d, string $b) use ($db, $idx, $today, $nik, &$memo): bool { $k = $d . "\x1f" . js_upper($b); return $memo[$k] ??= ((string) dealerBrandOwner_($db, $d, $b, $today, $idx)['nik'] === $nik); };
+}
+/** Brand yang pernah ditransaksikan dealer; dipakai untuk target SEMUA BRAND. */
+function prgDealerBrands_(array $db, array $dealers): array {
+    $set = array_flip($dealers); $o = [];
+    foreach ($db['cubes'] ?? [] as $rows) foreach ($rows as $r) { $d = (string) custInduk_($db['meta'], $r['customer']); if (isset($set[$d])) $o[$d][js_upper((string) $r['brand'])] = true; }
+    return $o;
+}
+/** [dealer][target] = true bila semua brand target itu dipegang user (angka boleh dikirim). Dealer tanpa brand yang dipegang tidak masuk. */
+function prgOpen_(array $db, array $prog, array $dealers, callable $pf): array {
+    $any = false; foreach ($prog['targets'] as $t) if (!prgBrands_($t)) $any = true;
+    $db2 = $any ? prgDealerBrands_($db, $dealers) : []; $brandAll = [];
+    if ($any) foreach ($db['meta']['products'] ?? [] as $p) $brandAll[js_upper(text_($p['brand'] ?? null))] = true;
+    $o = [];
+    foreach ($dealers as $d) { $d = (string) $d; $x = []; $mine = false;
+        foreach ($prog['targets'] as $i => $t) { $bs = prgBrands_($t); $cek = $bs ?: array_map('strval', array_keys($db2[$d] ?? $brandAll)); $n = count(array_filter($cek, fn($b) => $pf($d, (string) $b))); if ($n) $mine = true; $x[$i] = $cek && $n === count($cek); }
+        if ($mine) $o[$d] = $x; }
+    return $o;
+}
 function prgCalc1_(array $db, array $prog, array $u): ?array {
-    $info = prgDealerInfo_($db); $sc = prgScope_($db, $u);
+    $info = prgDealerInfo_($db); $pf = prgPair_($db, $u); $open = null;
     $all = prgDealersOf_($prog, $info);
+    if ($pf) { $open = prgOpen_($db, $prog, $all, $pf); $all = array_map('strval', array_keys($open)); $k = array_flip($all); $sc = ['my' => $k, 'grp' => null]; }
+    else $sc = prgScope_($db, $u);
     $vis = $sc['grp'] === null ? $all : array_values(array_filter($all, fn($d) => isset($sc['grp'][$info[$d]['nik']])));
-    $mine = $sc['my'] === null ? $vis : array_values(array_filter($vis, fn($d) => isset($sc['my'][$info[$d]['nik']])));
+    $mine = $open !== null ? $vis : ($sc['my'] === null ? $vis : array_values(array_filter($vis, fn($d) => isset($sc['my'][$info[$d]['nik']]))));
     if ($sc['my'] !== null && !$mine) return null; // tidak ada peserta di wilayah user: program tidak muncul
     $clk = prgClock_($db, $prog); $act = prgActual_($db, $prog, $vis, $abr, $amo); $ML = prgMoList_($db, $prog); $mySet = array_flip($mine); $full = $sc['my'] === null;
     $rows = []; $sum = []; $tercapai = 0; $mineSum = [];
     foreach ($vis as $d) {
         $vals = prgVals_($prog, $d); $ts = []; $acc = 0; $n = 0; $allOk = true; $anyOk = false; $me = $full || isset($mySet[$d]);
         foreach ($prog['targets'] as $i => $t) {
-            $tg = prgNum_($vals[$i] ?? null); if ($tg === null || $tg <= 0) continue;
+            $tg = prgNum_($vals[$i] ?? null); if ($tg === null || $tg <= 0) continue; $mx = $open !== null ? !empty($open[$d][$i]) : $me;
             $a = (float) ($act[$d][$i] ?? 0); $cap = $a / $tg * 100; $proj = $clk['run'] ? $a / $clk['run'] * $clk['total'] : $a; $pp = $proj / $tg * 100;
             $ok = $a >= $tg; if (!$ok) $allOk = false; else $anyOk = true; $acc += min($cap, 150); $n++;
             $sum[$i] = $sum[$i] ?? ['t' => 0, 'a' => 0, 'br' => [], 'mo' => []]; if ($ML) prgMoSum_($sum[$i]['mo'], $amo[$d][$i] ?? []); $sum[$i]['t'] += $tg; $sum[$i]['a'] += $a; foreach ($abr[$d][$i] ?? [] as $bk => $bv) $sum[$i]['br'][$bk] = ($sum[$i]['br'][$bk] ?? 0) + $bv;
-            if ($me) { $mineSum[$i] = $mineSum[$i] ?? ['t' => 0, 'a' => 0, 'br' => [], 'mo' => []]; if ($ML) prgMoSum_($mineSum[$i]['mo'], $amo[$d][$i] ?? []); $mineSum[$i]['t'] += $tg; $mineSum[$i]['a'] += $a; foreach ($abr[$d][$i] ?? [] as $bk => $bv) $mineSum[$i]['br'][$bk] = ($mineSum[$i]['br'][$bk] ?? 0) + $bv; }
-            $ts[] = ['i' => $i, 'cap' => round($cap, 1), 'pp' => round($pp, 1), 'ok' => $ok] + ($me ? ['t' => $tg, 'a' => round($a, 2), 'need' => $ok ? 0 : ($clk['left'] ? ($tg - $a) / $clk['left'] : null)] + (count(prgBrands_($t)) >= 2 ? ['br' => array_map(fn($v) => round($v, 2), $abr[$d][$i] ?? [])] : []) + ($ML ? ['mo' => prgMoOut_($amo[$d][$i] ?? [])] : []) : []);
+            if ($mx) { $mineSum[$i] = $mineSum[$i] ?? ['t' => 0, 'a' => 0, 'br' => [], 'mo' => []]; if ($ML) prgMoSum_($mineSum[$i]['mo'], $amo[$d][$i] ?? []); $mineSum[$i]['t'] += $tg; $mineSum[$i]['a'] += $a; foreach ($abr[$d][$i] ?? [] as $bk => $bv) $mineSum[$i]['br'][$bk] = ($mineSum[$i]['br'][$bk] ?? 0) + $bv; }
+            $ts[] = ['i' => $i, 'cap' => round($cap, 1), 'pp' => round($pp, 1), 'ok' => $ok] + ($mx ? ['t' => $tg, 'a' => round($a, 2), 'need' => $ok ? 0 : ($clk['left'] ? ($tg - $a) / $clk['left'] : null)] + (count(prgBrands_($t)) >= 2 ? ['br' => array_map(fn($v) => round($v, 2), $abr[$d][$i] ?? [])] : []) + ($ML ? ['mo' => prgMoOut_($amo[$d][$i] ?? [])] : []) : []);
         }
         if (!$n) continue;
         if (($prog['rule']['per'] ?? 'ALL') === 'MIN') $allOk = $anyOk;
         if ($allOk) $tercapai++;
         $x = $info[$d];
-        $rows[] = ['id' => $d, 'nama' => $x['nama'], 'region' => $x['region'], 'sub' => $x['sub'], 'asm' => $x['asm'], 'sales2' => $x['sales'], 'me' => $me, 'avg' => round($acc / $n, 1), 'ok' => $allOk, 'ts' => $ts] + ($me ? ['sales' => $x['sales']] : []);
+        $rows[] = ['id' => $d, 'nama' => $x['nama'], 'region' => $x['region'], 'sub' => $x['sub'], 'asm' => $x['asm'], 'sales2' => $x['sales'], 'me' => $me, 'avg' => round($acc / $n, 1), 'ok' => $allOk, 'ts' => $ts] + ($open !== null && in_array(false, $open[$d], true) ? ['sebagian' => 1] : []) + ($me ? ['sales' => $x['sales']] : []);
     }
     usort($rows, fn($a, $b) => $b['avg'] <=> $a['avg'] ?: strcmp($a['nama'], $b['nama']));
     foreach ($rows as $k => &$r) $r['rank'] = $k + 1; unset($r);
@@ -179,7 +210,7 @@ function prgCalc1_(array $db, array $prog, array $u): ?array {
     $grpKey = ($u['role'] ?? '') === 'ASM' ? 'sub' : 'region'; $pos = [];
     foreach ($rows as $r) { $g = $r[$grpKey] ?: '-'; $pos[$g] = $pos[$g] ?? ['n' => 0, 's' => 0]; $pos[$g]['n']++; $pos[$g]['s'] += $r['avg']; }
     $posList = []; foreach ($pos as $g => $v) $posList[] = ['nama' => $g, 'avg' => round($v['s'] / $v['n'], 1), 'n' => $v['n']];
-    usort($posList, fn($a, $b) => $b['avg'] <=> $a['avg']);
+    usort($posList, fn($a, $b) => $b['avg'] <=> $a['avg']); if ($open !== null) $posList = [];
     $myGroups = []; if (!$full) foreach ($rows as $r) if ($r['me']) $myGroups[$r[$grpKey] ?: '-'] = 1;
     $tot = []; foreach ($prog['targets'] as $i => $t) { $s = $full ? ($sum[$i] ?? null) : ($mineSum[$i] ?? null); if ($s) $tot[] = ['i' => $i, 't' => $s['t'], 'a' => round($s['a'], 2), 'br' => array_map(fn($v) => round($v, 2), $s['br']), 'mo' => prgMoOut_($s['mo']), 'cap' => $s['t'] ? round($s['a'] / $s['t'] * 100, 1) : null, 'pp' => ($s['t'] && $clk['run']) ? round($s['a'] / $clk['run'] * $clk['total'] / $s['t'] * 100, 1) : null]; }
     $meRows = array_values(array_filter($rows, fn($r) => $r['me']));
@@ -237,6 +268,7 @@ function prgRewardApply_(array $db, array $prog, array &$c): void {
         $bv = $rw['type'] === 'U' ? $b['q'] : $b['a']; $won = $multi ? ($r['hasil'] === 'LULUS') : $r['ok'];
         $est = !$won || $rw['type'] === 'T' ? 0 : ($rw['type'] === 'P' ? $v / 100 * $b['a'] : ($rw['type'] === 'U' ? $v * $b['q'] : $v));
         $r['rw'] = ['g' => $g['n'], 'v' => $g['v'], 'base' => round($bv, 2), 'est' => round($est), 'won' => $won];
+        if (!empty($r['sebagian'])) { $r['rw']['base'] = null; if (in_array($rw['type'], ['P', 'U'], true)) $r['rw']['est'] = null; else $tot += $est; continue; } // dasarnya memuat brand orang lain
         $tot += $est; $totBase += $bv;
     } unset($r);
     $c['rewardTot'] = round($tot); $c['rewardBase'] = round($totBase, 2);
@@ -255,7 +287,7 @@ function prgCalc_(array $db, array $prog, array $u): ?array {
     $rule = $prog['rule']; $n = count($P);
     foreach ($per as $k => $x) { if (!$x['calc']) continue; $st = $x['calc']['clock']['state'];
         foreach ($x['calc']['rows'] as $r) {
-            $sum[$r['id']] = $sum[$r['id']] ?? ['id' => $r['id'], 'nama' => $r['nama'], 'region' => $r['region'], 'sub' => $r['sub'], 'asm' => $r['asm'], 'sales2' => $r['sales2'], 'me' => $r['me'], 'ps' => array_fill(0, $n, null)];
+            $sum[$r['id']] = $sum[$r['id']] ?? ['id' => $r['id'], 'nama' => $r['nama'], 'region' => $r['region'], 'sub' => $r['sub'], 'asm' => $r['asm'], 'sales2' => $r['sales2'], 'me' => $r['me'], 'sebagian' => !empty($r['sebagian']), 'ps' => array_fill(0, $n, null)];
             $sum[$r['id']]['ps'][$k] = ['avg' => $r['avg'], 'ok' => $r['ok'], 'st' => $st];
         } }
     $cnt = ['LULUS' => 0, 'MENUNGGU' => 0, 'TIDAK LULUS' => 0]; $cntMe = $cnt; $full = $base ? $base['full'] : true;

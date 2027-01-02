@@ -5,7 +5,7 @@ const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>
 const st={topic:'login',tab:'baca',q:'',list:true};
 const TABS=[['baca','Cara Baca'],['warna','Warna & Tanda'],['aksi','Interaksi'],['kasus','Contoh Pakai'],['faq','FAQ']];
 function okRole(r){if(!r||r==='all')return true;const u=(typeof BOOT!=='undefined'&&BOOT&&BOOT.user&&BOOT.user.role)||'';return r.includes(u);}
-function groups(){const g=G();return g.groups.filter(x=>okRole(x.roles)).map(x=>({...x,items:g.topics.filter(t=>t.group===x.id&&okRole(t.roles))})).filter(x=>x.items.length);}
+function groups(){const g=G();const sb=(typeof BOOT!=='undefined'&&BOOT?.user?.menuHide)||[];/* menu yang dimatikan di Menu per Jabatan */return g.groups.filter(x=>okRole(x.roles)&&!sb.includes(x.page)&&!sb.includes(x.id)).map(x=>({...x,items:g.topics.filter(t=>t.group===x.id&&okRole(t.roles))})).filter(x=>x.items.length);}
 function hay(t){return JSON.stringify([t.title,t.sub,t.intro,t.baca,t.warna,t.aksi,t.kasus,t.faq,t.rumus,t.contoh,t.tip,t.langkah,t.status]).toLowerCase();}
 function visible(){const q=st.q.trim().toLowerCase();return groups().map(g=>({...g,items:q?g.items.filter(t=>hay(t).includes(q)||(t.glossary&&G().glossary.some(x=>x[0].toLowerCase().includes(q)))):g.items})).filter(g=>g.items.length);}
 function dl(rows){return '<dl class="pgDl">'+rows.map(r=>'<dt>'+E(r[0])+'</dt><dd>'+E(r[1])+'</dd>').join('')+'</dl>';}

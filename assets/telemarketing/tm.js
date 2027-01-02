@@ -1,17 +1,22 @@
 /* DSM Telemarketing. Uses the existing DSM components, typography and navigation. */
 let tmState={boot:null,tab:'sales',person:'',filters:{q:'',brand:'ALL',big:'ALL',region:'ALL',state:'ALL',sales:'ALL'},activity:null,order:null,admin:null,adminPerson:'',config:null};
-function tmMenuAllowed(page,role){
+/* Batas menu tiap jabatan (server menolak di luar ini). umum = tanpa keadaan akun yang sedang masuk, dipakai Admin › Menu per Jabatan. */
+function tmMenuDasar(page,role,umum){
  if(page==='tmfu')return false;
+ if(page==='admin')return ['ADMIN','SUPER ADMIN'].includes(role);
+ if(page==='export'&&umum)return false;
  if(page==='export')return ['ADMIN','SUPER ADMIN'].includes(role)||Object.values((BOOT&&BOOT.exportAccess)||{}).some(Boolean);
  if(page==='presentasi')return window.DSM_PRESENTASI_AKTIF===true&&['ASM','RGM','HEAD OF SALES','CHIEF OPERATING OFFICER','CHIEF COMMERCIAL OFFICER','BOARD OF DIRECTOR','ADMIN','SUPER ADMIN'].includes(role);
  if(page==='transfer')return ['ASM','RGM','ADMIN','SUPER ADMIN'].includes(role);
  if(page==='koreksi')return ['ADMIN','SUPER ADMIN'].includes(role);
  if(page==='tmorder')return ['TELEMARKETING','SALES','ASM','RGM','ADMIN','SUPER ADMIN'].includes(role);
- if(page==='tmactivity'&&['ASM','RGM'].includes(role)&&BOOT?.user?.tmVisible===false)return false;
+ if(page==='tmactivity'&&!umum&&['ASM','RGM'].includes(role)&&BOOT?.user?.tmVisible===false)return false;
  if(page==='tmactivity')return ['TELEMARKETING','ASM','RGM','ADMIN','SUPER ADMIN','HEAD OF SALES','CHIEF OPERATING OFFICER','CHIEF COMMERCIAL OFFICER','BOARD OF DIRECTOR'].includes(role);
  if(role==='TELEMARKETING')return !['tim','admin','ai','tmactivity','targetso','telegram'].includes(page);/* telegram: server menolak Telemarketing */
  return true;
 }
+/* yang benar-benar tampil = batas jabatan dikurangi yang dimatikan Super Admin (2 Jan 2027) */
+function tmMenuAllowed(page,role){return tmMenuDasar(page,role)&&!(role===BOOT?.user?.role&&(BOOT.user.menuHide||[]).includes(page));}
 function tmResetIdentity(){tmState={boot:null,tab:'sales',person:'',filters:{q:'',brand:'ALL',big:'ALL',region:'ALL',state:'ALL'},activity:null,order:null,admin:null,adminPerson:'',config:null};}
 function targetInputNumber(value){
  if(value===null||value==='')return '';
@@ -26,7 +31,7 @@ function tmOptions(values,current,all){return (all?`<option value="ALL">${esc(al
 function tmToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
 function uRoleIsTelemarketing(){return BOOT?.user.role==='TELEMARKETING';}
 function tmIsMe(){return BOOT?.user.role==='TELEMARKETING';}
-function tmHasTabs(){return !tmIsMe()&&tmMenuAllowed('tmactivity',BOOT?.user.role)&&['kpi','peringkat'].includes(PAGE);}
+function tmHasTabs(){return !tmIsMe()&&tmMenuDasar('tmactivity',BOOT?.user.role)&&['kpi','peringkat'].includes(PAGE);}
 function tmAttachTabs(v){if(!tmHasTabs())return;
  if(!isMobile()){const t=document.querySelector('#main .ptitle');if(!t||t.querySelector('.tm-role-tg'))return;t.classList.add('ptFlex');t.insertAdjacentHTML('beforeend',`<span class="tm-role-tg" role="tablist"><button type="button" role="tab" aria-selected="${tmState.tab==='sales'}" class="${tmState.tab==='sales'?'on':''}" data-tm-tab="sales">SALES</button><button type="button" role="tab" aria-selected="${tmState.tab==='tele'}" class="${tmState.tab==='tele'?'on':''}" data-tm-tab="tele">TELEMARKETING</button></span>`);t.querySelectorAll('[data-tm-tab]').forEach(b=>b.onclick=()=>{tmState.tab=b.dataset.tmTab;render();});return;}
  if(v.querySelector('.tm-role-tabs'))return;v.insertAdjacentHTML('afterbegin',`<div class="toolbar tm-role-tabs" role="tablist"><button class="chip ${tmState.tab==='sales'?'primary':''}" role="tab" aria-selected="${tmState.tab==='sales'}" data-tm-tab="sales">Sales</button><button class="chip ${tmState.tab==='tele'?'primary':''}" role="tab" aria-selected="${tmState.tab==='tele'}" data-tm-tab="tele">Telemarketing</button></div>`);v.querySelectorAll('[data-tm-tab]').forEach(b=>b.onclick=()=>{tmState.tab=b.dataset.tmTab;render();});}
