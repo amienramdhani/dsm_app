@@ -6,6 +6,22 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2 Jan 2027 (sore) · EXPORT KPI: KPI RGM, KPI TELEMARKETING, diminta per bagian
+- Popup EXPORT KPI: centang KPI RGM dan KPI TELEMARKETING; KPI DETAIL & RANKING bisa dilepas (INSENTIF ikut lepas). Mockup dsm-export-kpi-rgm-telemarketing-v1, rincian per orang tertutup saat dibuka (outline Excel).
+- `apiKPIExportData` dengan `selection.bagian` (KEPALA, REGION, RANK, ORANG, MINE, TEAM) lewat `kpiExportBagian_`; VALIDASI bisa dilanjutkan dengan `from`/`next`. Tanpa `bagian` = cara lama. Browser: `kxAmbil` di dsm.js, sheet `kxOrangSheet`.
+- Hak: RGM = Admin (region tugas), Super Admin, HOS ke atas; Telemarketing = `tmCanViewPerson_`.
+- Bug: skor RGM di KPI LENGKAP dari akun Admin terlalu kecil bila RGM memegang region di luar tugas Admin (target penuh, aktual sebagian). Kini penuh, sama dengan panel KPI RGM. VALIDASI KPI RGM dari akun Admin masih hanya memuat dealer region tugasnya.
+
+## 2 Jan 2027 (sore) · KPI LENGKAP tidak timeout lagi
+- `apiKpiExport($token,$period,$part)`: diminta per potongan orang (`from`/`to`), berhenti sendiri setelah 12 detik dan mengembalikan `next`. Tanpa `$part` = cara lama. Batas memori tidak diturunkan lagi ke 1024M.
+- Telemarketing dihitung paling akhir (hitungannya mengosongkan memo). Validasi memakai baris milik orang itu saja (`$ctx['rows']`), tidak memindai semua transaksi sebulan per indikator.
+- `assets/kpi_export.js`: 2 permintaan bersamaan, kabar "Menghitung KPI x dari y orang", potongan gagal dibagi dua dan dicoba lagi (maks 6), berhenti bila data berganti di tengah proses.
+- Uji lab: isi sama persis dengan cara lama (data asli lab dan data yang diperbesar).
+
+## 2027-01-02 · TREN: grafik kembali ke yang lama, tombol brand HP
+- Permintaan user 13.29: grafik TREN BULANAN kembali memakai `v6XHist` + kotak rincian `v7Trend` (dibuka lewat `window.dsmTren`). Pola hari dan kalender tetap versi baru. Huruf grafik dibesarkan di laptop karena panelnya lebih sempit.
+- Tombol brand di HP: 4 kolom (sama seperti WILAYAH). Dulu satu baris yang tombolnya ikut menyusut, sehingga 7 brand terpotong; lab hanya punya 6 brand.
+
 ## 2027-01-02 · TREN Beranda, Menu per Jabatan, Program untuk Sales dan Telemarketing, urutan 3 kolom
 - TREN: `assets/beranda_tren.js/.css` (mockup dsm-beranda-tren-v1 susunan A) untuk semua jabatan; dipanggil `v6ExecDraw0` dan `beranda_low.js`. Angka dari `v6XHist` (data-rows), `v6XPola` (baru, dipecah dari `v6XTren`). Satu pilihan brand `V6X.calB`; tidak lagi ikut pilihan brand tab WILAYAH.
 - Menu per Jabatan: `lib/api_menu_jabatan.php` (prop MENU_JABATAN, hanya Super Admin), `assets/menu_jabatan.js/.css`, `user.menuHide` di apiBootstrap. `tmMenuDasar` = batas jabatan, `tmMenuAllowed` = dikurangi yang dimatikan. Menu bawah HP: `dsmNavIsi`/`navBawah`. Bawaan: Program mati untuk SALES, nyala untuk TELEMARKETING.

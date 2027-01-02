@@ -567,7 +567,7 @@ function kpiValidationCompute_($source,$u,$actor,$period,$groupIndex,$indicatorI
     $configured=array_values(array_filter($policy,fn($r)=>$r['group']===$group['name']))[(int)$indicatorIndex]??[];
     $must=$configured['must']??[];$perProm=(float)($configured['perProm']??0);$minNOO=(float)($configured['minNOO']??1);$bigs=!empty($i['regionBased'])?array_map('js_upper',$i['bigs']??[]):[];
     $cut=$db['coverage'][$period]['cutoff']??PortalCore::end($period);$by=[];$scope=array_fill_keys(array_map('strval',$ids),true);
-    $allRows=$bigs?array_merge(...array_map(fn($big)=>rgmRegionRows_($period)[$big]??[],$bigs)):($db['cubes'][$period]??[]);
+    $allRows=$bigs?array_merge(...array_map(fn($big)=>rgmRegionRows_($period)[$big]??[],$bigs)):($ctx['rows']??$db['cubes'][$period]??[]);
     foreach($allRows as $r)if(($r['date']??'')<=$cut&&($bigs||isset($scope[(string)$r['nik']])))$by[(string)$r['customer']][]=$r;
     if($bigs)foreach($allRows as $r)$scope[(string)$r['nik']]=true;
     $filterSales=text_($salesFilter??'');$filterAsm=text_($asmFilter??'');$selSales=$filterSales?person_($source,$filterSales):null;if($filterSales&&!isset($scope[$filterSales])&&!($bigs&&$selSales&&in_array(js_upper($selSales['wilayah']??''),$bigs,true)))fail_('Sales di luar tim.');
@@ -656,11 +656,15 @@ function apiKpiSearch($token,$period,$q=null,$role=null) {
     return $out;
 }
 
-/** Data export KPI lengkap (Admin/Super Admin). Excel disusun di browser dari data ini. */
-function apiKpiExport($token,$period) {
+/** Data export KPI lengkap (Admin/Super Admin). Excel disusun di browser dari data ini.
+ *  2 Jan 2027: diminta per potongan supaya tidak timeout. $part=['from'=>n,'to'=>n]: hanya orang ke-n dst; berhenti sendiri setelah KPI_EXPORT_DETIK
+ *  dan mengembalikan next (lanjutan). $part=['info'=>true]: jumlah orang saja. Tanpa $part = semua sekaligus (cara lama). */
+const KPI_EXPORT_DETIK=12;
+function apiKpiExport($token,$period,$part=null) {
+    $mulai=microtime(true);
     PortalCore::month($period);$source=snapshot_();$u=guard_($token,false,false,$source);
     if(!in_array($u['role'],['ADMIN','SUPER ADMIN'],true))fail_('Export KPI hanya untuk Admin dan Super Admin.');
-    @set_time_limit(280);@ini_set('memory_limit','1024M');
+    @set_time_limit(280);
     $people=$source['meta']['people'];$admin=$u['role']==='ADMIN';$regs=$u['adminRegions']??[];
     $inScope=fn($p)=>!$admin||in_array($p['wilayah']??'',$regs,true);
     $all=array_map(fn($p)=>$p['nik'],$people);$db=coverageView_($source,$period,$all,'ST',$u);
@@ -680,14 +684,22 @@ function apiKpiExport($token,$period) {
                 'cq'=>$c['qty'],'cd'=>$c['da'],'cn'=>$c['noo'],'lq'=>$l['qty'],'ld'=>$l['da'],'ln'=>$l['noo']];}
         return $o;};
     $sales=[];$asms=[];$rgms=[];$tele=[];$val=[];
-    foreach($people as $p){
-        if(!$inScope($p))continue;$role=$p['role'];
+    // Telemarketing paling akhir: hitungannya mengosongkan memo Sales/ASM/RGM, jadi kalau berselang-seling semuanya dihitung ulang.
+    $antre=array_values(array_filter($people,fn($p)=>$inScope($p)&&($p['role']==='TELEMARKETING'||truthy($p['sales']??false)||in_array($p['role'],['ASM','RGM'],true))));
+    usort($antre,fn($a,$b)=>($a['role']==='TELEMARKETING')<=>($b['role']==='TELEMARKETING'));
+    $n=count($antre);$pot=is_array($part);$dari=$pot?max(0,(int)($part['from']??0)):0;$sampai=$pot?min($n,(int)($part['to']??$n)):$n;$next=null;
+    if(!$pot||!empty($part['info']))audit_($u['nik'],'EXPORT_KPI',$period);
+    $kepala=['period'=>$period,'cutoff'=>$coverage['cutoff'],'prevCut'=>$cut,'brands'=>$brands,'total'=>$n,'ver'=>(string)($source['id']??'')];
+    if($pot&&!empty($part['info']))return $kepala;
+    $dbR=null;for($ke=$dari;$ke<$sampai;$ke++){
+        if($pot&&$ke>$dari&&microtime(true)-$mulai>KPI_EXPORT_DETIK){$next=$ke;break;}
+        $p=$antre[$ke];$role=$p['role'];
         $base=['nik'=>$p['nik'],'nama'=>$p['nama'],'region'=>js_or($p['wilayah']??null,'Belum dipetakan'),'area'=>js_or($p['portfolio']??null,js_or($p['region']??null,'')),'asm'=>$role==='ASM'?$p['nama']:$climb($p,'ASM'),'rgm'=>$climb($p,'RGM'),'role'=>$role];
         if(truthy($p['sales']??false)){
             $k=PortalCore::kpi($db,$period,[$p['nik']],$p['wilayah']??null,$p);
             $sales[]=$base+['merangkap'=>$role!=='SALES','kpi'=>$kpiLite($k),'brands'=>$brandData([$p['nik']])];
             if($role==='SALES'){
-                $ctx=['ids'=>[$p['nik']],'db'=>$db,'k'=>$k];
+                $ctx=['ids'=>[$p['nik']],'db'=>$db,'k'=>$k,'rows'=>PortalCore::slice($db,$period,[$p['nik']])];
                 foreach($k['groups'] as $gi=>$g)foreach($g['indicators'] as $ii=>$ind){
                     try{$v=kpiValidationCompute_($source,$p,$u,$period,$gi,$ii,null,null,$ctx);}catch(\Throwable $e){continue;}
                     foreach(['counted'=>'TERHITUNG','failed'=>'BELUM MEMENUHI'] as $key=>$st)foreach($v[$key] as $r)$val[]=[$p['nama'],$ind['label']??($ind['metric'].' '.$ind['brand']),$st,$r['dealer'],$r['name'],$r['qty'],$r['value'],$key==='failed'?$r['reason']:''];
@@ -695,12 +707,11 @@ function apiKpiExport($token,$period) {
             }
         }
         if($role==='ASM'){$team=PortalCore::scope($people,$p['nik']);$k=PortalCore::kpi($db,$period,$team,$p['wilayah']??null,$p,$p['role']);$asms[]=$base+['kpi'=>$kpiLite($k),'brands'=>$brandData($team)];}
-        if($role==='RGM'){$team=PortalCore::scope($people,$p['nik']);$k=PortalCore::kpi($db,$period,$team,$p['wilayah']??null,$p,$p['role']);$own=array_filter($db['meta']['rgmPolicies']??[],fn($c)=>$c['period']===$period&&$c['nik']===$p['nik']);$rgms[]=$base+['kpi'=>$kpiLite($k),'ownPolicy'=>count($own)>0];}
+        if($role==='RGM'){$team=PortalCore::scope($people,$p['nik']);$dbR??=$admin?coverageView_($source,$period,$all,'ST'):$db;/* Admin: aktual RGM penuh seperti panel KPI RGM */$k=PortalCore::kpi($dbR,$period,$team,$p['wilayah']??null,$p,$p['role']);$own=array_filter($db['meta']['rgmPolicies']??[],fn($c)=>$c['period']===$period&&$c['nik']===$p['nik']);$rgms[]=$base+['kpi'=>$kpiLite($k),'ownPolicy'=>count($own)>0];}
         if($role==='TELEMARKETING'){$a=account_($p['nik']);if($a&&!PortalCore::active($a['AKTIF']))continue;$k=tmKpiCompute_($source,$p['nik'],$period);$boss=$byNik[(string)($p['atasan']??'')]??null;
             $tele[]=['nik'=>$p['nik'],'nama'=>$p['nama'],'atasan'=>$boss['nama']??'Belum ada atasan','region'=>$boss?js_or($boss['wilayah']??null,''):'','area'=>$boss?js_or($boss['portfolio']??null,js_or($boss['region']??null,'')):'','rgm'=>$boss?$climb($boss,'RGM'):'','kpi'=>$kpiLite($k)];}
     }
     $cmp=fn($a,$b)=>strcmp($a['region'],$b['region'])?:(strcmp($a['area']??'',$b['area']??'')?:strcmp($a['nama'],$b['nama']));
     usort($sales,$cmp);usort($asms,$cmp);usort($rgms,$cmp);usort($tele,fn($a,$b)=>strcmp($a['atasan'],$b['atasan'])?:strcmp($a['nama'],$b['nama']));
-    audit_($u['nik'],'EXPORT_KPI',$period);
-    return ['period'=>$period,'cutoff'=>$coverage['cutoff'],'prevCut'=>$cut,'brands'=>$brands,'sales'=>$sales,'asm'=>$asms,'rgm'=>$rgms,'tele'=>$tele,'validation'=>$val];
+    return $kepala+['next'=>$next,'sales'=>$sales,'asm'=>$asms,'rgm'=>$rgms,'tele'=>$tele,'validation'=>$val];
 }

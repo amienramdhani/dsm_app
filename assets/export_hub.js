@@ -13,7 +13,7 @@
  var BIZ=[
   {id:'summary',t:'RINGKASAN',d:'Ringkasan penjualan, target, dan pencapaian sesuai cakupan di atas.',hak:'SUMMARY',btn:'DOWNLOAD EXCEL'},
   {id:'brand',t:'BRAND',d:'Summary brand dan per type (ST/SO per minggu), pilih brand dan wilayah.',hak:'BRAND',btn:'PILIH & DOWNLOAD'},
-  {id:'kpi',t:'KPI',d:'Hasil KPI per periode, plus ranking sesuai jabatan.',hak:'KPI',btn:'PILIH & DOWNLOAD'},
+  {id:'kpi',t:'KPI',d:'Hasil KPI per periode, ranking, serta KPI RGM dan Telemarketing sesuai jabatan.',hak:'KPI',btn:'PILIH & DOWNLOAD'},
   {id:'dos',t:'DOS',d:'Stok dan hari cukup per dealer, type, atau brand.',hak:'DOS',btn:'PILIH & DOWNLOAD'},
   {id:'dealer',t:'DAFTAR DEALER',d:'Data dealer: wilayah, sales pemilik, status, terakhir order, grade, promotor, dan total penjualan.',hak:'DEALER',btn:'PILIH & DOWNLOAD'},
   {id:'perform',t:'DEALER PERFORM',d:'Penjualan dealer per brand per bulan, lengkap dengan MOD (sebelumnya HISTORY DEALER).',hak:'DEALER',btn:'PILIH & DOWNLOAD'},

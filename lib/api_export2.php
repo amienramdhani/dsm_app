@@ -379,7 +379,7 @@ function kpiExportOkNote_(string $metric, array $it): string {
     return 'Ada transaksi bulan ini';
 }
 function kpiExportValidationRows_(array $source, array $p, array $actor, array $ctx, string $period): array {
-    $rows = []; $who = js_str($p['nama'] ?? ''); $jab = js_str($p['role'] ?? '');
+    $rows = []; $who = js_str($p['nama'] ?? ''); $jab = js_str($p['role'] ?? ''); $ctx['rows'] = PortalCore::slice($ctx['db'], $period, $ctx['ids']);
     foreach ($ctx['k']['groups'] ?? [] as $gi => $g) foreach ($g['indicators'] ?? [] as $ii => $ind) {
         $res = kpiValidationCompute_($source, $p, $actor, $period, $gi, $ii, null, null, $ctx); $metric = (string) ($ind['metric'] ?? '');
         $label = js_upper(js_or($ind['label'] ?? null, trim(js_str($ind['metric'] ?? '') . ' ' . js_str($ind['brand'] ?? ''))));
@@ -407,9 +407,9 @@ function kpiExportMinePack_(array $source, array $u, string $period, array $sele
     if ($wantTeam) {
         $team = kpiExportTeam_($source, $u); $pick = text_($selection['teamNik'] ?? '');
         if ($pick !== '') { $team = array_values(array_filter($team, fn($t) => $t['nik'] === $pick)); if (!$team) fail_('Sales di luar tim.'); }
-        $rows = [];
-        foreach ($team as $t) { $p = person_($source, $t['nik']); if (!$p) continue; $ctx = kpiExportPersonCtx_($source, $p, $u, $period); foreach (kpiExportValidationRows_($source, $p, $u, $ctx, $period) as $r) $rows[] = $r; }
-        $out['team'] = ['nama' => js_str($me['nama'] ?? ''), 'count' => count($team), 'rows' => $rows];
+        $rows = []; $mulai = microtime(true); $next = null; $dari = max(0, (int) ($selection['from'] ?? 0));
+        foreach ($team as $ke => $t) { if ($ke < $dari) continue; if (array_key_exists('from', $selection) && $ke > $dari && microtime(true) - $mulai > KPI_EXPORT_DETIK) { $next = $ke; break; } $p = person_($source, $t['nik']); if (!$p) continue; $ctx = kpiExportPersonCtx_($source, $p, $u, $period); foreach (kpiExportValidationRows_($source, $p, $u, $ctx, $period) as $r) $rows[] = $r; }
+        $out['team'] = ['nama' => js_str($me['nama'] ?? ''), 'count' => count($team), 'rows' => $rows, 'next' => $next];
     }
     return $out;
 }
@@ -432,16 +432,16 @@ function kpiExportAdminValPack_(array $source, array $u, string $period, array $
     $sub = text_($selection['adminSub'] ?? ''); $nik = text_($selection['adminNik'] ?? ''); if ($sub === '') fail_('Pilih SUB REGION untuk validasi KPI.');
     $list = array_values(array_filter(kpiExportAdminPeople_($source, $u), fn($x) => $x['sub'] === $sub && ($nik === '' || $x['nik'] === $nik)));
     if (!$list) fail_('Tidak ada Sales/ASM/RGM di sub region itu dalam akses Anda.');
-    @set_time_limit(900); $rows = [];
-    foreach ($list as $x) { $p = person_($source, $x['nik']); if (!$p) continue; $ctx = kpiExportPersonCtx_($source, $p, $u, $period); foreach (kpiExportValidationRows_($source, $p, $u, $ctx, $period) as $r) $rows[] = $r; }
-    audit_($u['nik'], 'ADMIN_VALIDASI_KPI_XLSX', $period . ' ' . $sub . ' ' . ($nik ?: 'SEMUA'));
-    return ['sub' => $sub, 'region' => $list[0]['region'], 'label' => $nik !== '' ? $list[0]['nama'] : 'Semua (' . count($list) . ' orang)', 'count' => count($list), 'rows' => $rows];
+    @set_time_limit(900); $rows = []; $mulai = microtime(true); $next = null; $dari = max(0, (int) ($selection['from'] ?? 0));
+    foreach ($list as $ke => $x) { if ($ke < $dari) continue; if (array_key_exists('from', $selection) && $ke > $dari && microtime(true) - $mulai > KPI_EXPORT_DETIK) { $next = $ke; break; } $p = person_($source, $x['nik']); if (!$p) continue; $ctx = kpiExportPersonCtx_($source, $p, $u, $period); foreach (kpiExportValidationRows_($source, $p, $u, $ctx, $period) as $r) $rows[] = $r; }
+    if (!$dari) audit_($u['nik'], 'ADMIN_VALIDASI_KPI_XLSX', $period . ' ' . $sub . ' ' . ($nik ?: 'SEMUA'));
+    return ['sub' => $sub, 'region' => $list[0]['region'], 'label' => $nik !== '' ? $list[0]['nama'] : 'Semua (' . count($list) . ' orang)', 'count' => count($list), 'rows' => $rows, 'next' => $next];
 }
 function apiKPIExportOptions($token, $period = null) {
     $db = snapshot_(); $u = kpiExportGuard_($token, $db); $periods = kpiExportPeriods_($db); $period = text_($period);
     if (!in_array($period, $periods, true)) $period = $periods[0] ?? $period;
     $groups = truthy($period) ? kpiExportGroups_($db, $period) : [];
-    return ['periods' => $periods, 'period' => $period, 'ranking' => kpiExportRankAllowed_($u), 'rankingOnly' => kpiExportIsTopTier_($u), 'groups' => $groups, 'defaultRank' => 'FINAL', 'mine' => kpiExportMineAllowed_($u), 'team' => kpiExportMineAllowed_($u) ? kpiExportTeam_($db, $u) : [], 'adminVal' => kpiExportAdminValAllowed_($u) ? kpiExportAdminPeople_($db, $u) : null, 'insentif' => kpiExportAdminValAllowed_($u)];
+    return ['periods' => $periods, 'period' => $period, 'ranking' => kpiExportRankAllowed_($u), 'rankingOnly' => kpiExportIsTopTier_($u), 'groups' => $groups, 'defaultRank' => 'FINAL', 'mine' => kpiExportMineAllowed_($u), 'team' => kpiExportMineAllowed_($u) ? kpiExportTeam_($db, $u) : [], 'rgm' => kpiExportRgmAllowed_($u), 'tele' => kpiExportTmAllowed_($u), 'adminVal' => kpiExportAdminValAllowed_($u) ? kpiExportAdminPeople_($db, $u) : null, 'insentif' => kpiExportAdminValAllowed_($u)];
 }
 function kpiExportDetailRegions_(array $db, array $u): array {
     $all = RegionCore::regions($db['meta']);
@@ -592,13 +592,72 @@ function kpiExportNationalRows_(array $source, string $period, string $level, st
     }
     return ['rows' => $out, 'cutoff' => $db['coverage'][$period]['cutoff'] ?? null];
 }
+/* 2 Jan 2027 (mockup dsm-export-kpi-rgm-telemarketing-v1): KPI RGM dan KPI TELEMARKETING di popup EXPORT KPI.
+   RGM: Super Admin, Admin (region tugas), HOS ke atas. Telemarketing: hanya yang memang bisa dibuka orang itu di menu KPI. */
+function kpiExportRgmAllowed_(array $u): bool { return in_array($u['role'], ['ADMIN', 'SUPER ADMIN'], true) || kpiExportIsTopTier_($u); }
+function kpiExportTmAllowed_(array $u): bool { return in_array($u['role'], ['ASM', 'RGM', 'ADMIN', 'SUPER ADMIN'], true) || kpiExportIsTopTier_($u); }
+function kpiExportOrangList_(array $source, array $u, string $period, string $jenis): array {
+    if ($jenis === 'TM' ? !kpiExportTmAllowed_($u) : !kpiExportRgmAllowed_($u)) fail_('Isi file ini tidak tersedia untuk jabatan Anda.');
+    $out = []; $acc = $u['role'] === 'ADMIN' ? js_set($u['adminRegions'] ?? []) : null;
+    foreach ($source['meta']['people'] as $p) {
+        if ($p['nik'] === '-' || $p['role'] !== ($jenis === 'TM' ? 'TELEMARKETING' : 'RGM')) continue;
+        $a = account_($p['nik']); if ($a && !PortalCore::active($a['AKTIF'])) continue;
+        if ($jenis === 'TM') { if (!tmCanViewPerson_($source, $u, $p, $period)) continue; }
+        elseif ((function_exists('nsIsVac_') && nsIsVac_($p)) || ($acc !== null && !isset($acc[(string) ($p['wilayah'] ?? '')]))) continue;
+        $out[] = $p;
+    }
+    usort($out, fn($a, $b) => lcn_($a['nama'], $b['nama'])); return $out;
+}
+/** Poin tiap indikator = skor x bobot dibagi bobot yang berlaku, jadi jumlahnya sama dengan skor kelompok di menu KPI. */
+function kpiExportOrangGroups_(array $k, bool $tm): array {
+    return array_map(function ($g) use ($tm) {
+        $w = 0; foreach ($g['indicators'] as $i) if (($i['score'] ?? null) !== null) $w += (float) $i['weight'];
+        return ['name' => js_str($g['name'] ?? ''), 'extra' => !empty($g['extra']), 'score' => $g['score'] ?? null, 'ind' => array_map(fn($i) => [
+            'label' => js_str(js_or($i['label'] ?? null, trim(js_str($i['metric'] ?? '') . ' ' . js_str($i['brand'] ?? '')))), 'weight' => $i['weight'] ?? null, 'target' => $i['target'] ?? null, 'actual' => $i['actual'] ?? null, 'ach' => $i['ach'] ?? null,
+            'point' => $tm ? tmPoint_($i, $g) : (($i['score'] ?? null) !== null && $w > 0 ? $i['score'] * $i['weight'] / $w : null)], $g['indicators'])];
+    }, $k['groups'] ?? []);
+}
+function kpiExportOrang_(array $source, array $u, string $period, string $jenis, int $dari): array {
+    $list = kpiExportOrangList_($source, $u, $period, $jenis); $rows = []; $next = null; $mulai = microtime(true); $db = null;
+    foreach ($list as $ke => $p) {
+        if ($ke < $dari) continue; if ($ke > $dari && microtime(true) - $mulai > KPI_EXPORT_DETIK) { $next = $ke; break; }
+        if ($jenis === 'TM') { $k = tmKpiCompute_($source, $p['nik'], $period); $cut = null; $ket = js_or(kpiExportBossName_($source['meta']['people'], $p), 'Belum ada atasan'); }
+        else { // sama dengan panel KPI RGM di layar: semua region tim RGM itu, bukan hanya region tugas Admin (target penuh, jadi aktual juga harus penuh)
+            $db ??= coverageView_($source, $period, allNiks_($source), 'ST'); $k = PortalCore::kpi($db, $period, PortalCore::scope($source['meta']['people'], $p['nik']), $p['wilayah'] ?? null, $p); $cut = $db['coverage'][$period]['cutoff'] ?? null;
+            $bigs = kpiRgmBigs_($db, $p['nik']); $ket = $bigs ? implode(' · ', $bigs) : js_str($p['wilayah'] ?? ''); }
+        $rows[] = ['nama' => js_str($p['nama'] ?? ''), 'ket' => $ket, 'score' => $k['score'] ?? null, 'main' => $k['scoreMain'] ?? null, 'plus' => $k['scoreExtra'] ?? null, 'status' => js_str($k['status'] ?? ''), 'cutoff' => $cut, 'groups' => kpiExportOrangGroups_($k, $jenis === 'TM')];
+    }
+    return ['rows' => $rows, 'next' => $next, 'total' => count($list)];
+}
+function kpiExportIns_(array $u, string $period, array $selection): ?array {
+    return truthy($selection['insentif'] ?? null) && in_array($u['role'], ['ADMIN', 'SUPER ADMIN'], true) && function_exists('insNominal_') ? ['nominal' => insNominal_($period), 'skema' => insSkema_($period), 'orang' => insOrang_($period)] : null;
+}
+/** Satu bagian file per permintaan, supaya tidak timeout (KEPALA, REGION, RANK, ORANG, MINE, TEAM). */
+function kpiExportBagian_(array $source, array $u, string $period, array $selection, array $groups, string $rankGroup): array {
+    $b = text_($selection['bagian']); $dari = max(0, (int) ($selection['from'] ?? 0));
+    if ($b === 'KEPALA') {
+        $isi = array_values(array_filter(array_map('text_', array_filter((array) ($selection['isi'] ?? []), 'is_scalar'))));
+        audit_($u['nik'], 'KPI_XLSX_EXPORT', $period . ' ' . $rankGroup . ' ' . implode(',', $isi));
+        return ['name' => 'KPI-Report-' . $period . '.xlsx', 'period' => $period, 'rankGroup' => $rankGroup, 'groupNames' => $groups, 'ranking' => kpiExportRankAllowed_($u), 'rankingOnly' => kpiExportIsTopTier_($u), 'regions' => kpiExportDetailRegions_($source, $u), 'ver' => (string) ($source['id'] ?? '')];
+    }
+    if ($b === 'REGION') {
+        $reg = text_($selection['region'] ?? ''); if (!in_array($reg, kpiExportDetailRegions_($source, $u), true)) fail_('Region di luar akses Anda.');
+        return ['sheet' => kpiExportRegionSheet_($source, $u, $period, $reg, kpiExportIns_($u, $period, $selection)), 'ver' => (string) ($source['id'] ?? '')];
+    }
+    if ($b === 'RANK') { if (!kpiExportRankAllowed_($u)) fail_('Ranking tidak tersedia untuk jabatan Anda.'); return ['rank' => kpiExportNationalRows_($source, $period, ($selection['level'] ?? '') === 'ASM' ? 'ASM' : 'SALES', $rankGroup, $groups), 'ver' => (string) ($source['id'] ?? '')]; }
+    if ($b === 'ORANG') return kpiExportOrang_($source, $u, $period, ($selection['jenis'] ?? '') === 'TM' ? 'TM' : 'RGM', $dari) + ['ver' => (string) ($source['id'] ?? '')];
+    if ($b === 'MINE') { unset($selection['team'], $selection['from']); return ['mine' => kpiExportMinePack_($source, $u, $period, $selection), 'ver' => (string) ($source['id'] ?? '')]; }
+    if ($b === 'TEAM') { unset($selection['mine'], $selection['validation']); $selection['team'] = true; $selection['from'] = $dari; return ['mine' => kpiExportMinePack_($source, $u, $period, $selection), 'ver' => (string) ($source['id'] ?? '')]; }
+    fail_('Bagian export tidak dikenal.');
+}
 function apiKPIExportData($token, $period = null, $selection = null) {
     $source = snapshot_(); $u = kpiExportGuard_($token, $source); $period = PortalCore::month($period); $selection = is_array($selection) ? $selection : [];
     /* 29 Des 2026: VALIDASI KPI beberapa sub region: diminta satu per satu supaya tiap permintaan tetap ringan */
     if (truthy($selection['onlyVal'] ?? null)) { $av = kpiExportAdminValPack_($source, $u, $period, $selection); if (!$av) fail_('Validasi KPI tidak tersedia untuk akun ini.'); return ['admin' => $av]; }
     $groups = kpiExportGroups_($source, $period); $rankGroup = js_or(text_($selection['rankGroup'] ?? null), 'FINAL');
     if ($rankGroup !== 'FINAL' && !in_array($rankGroup, $groups, true)) fail_('Kelompok KPI untuk ranking tidak tersedia pada periode ini.');
-    $ins = null; if (truthy($selection['insentif'] ?? null) && in_array($u['role'], ['ADMIN', 'SUPER ADMIN'], true) && function_exists('insNominal_')) $ins = ['nominal' => insNominal_($period), 'skema' => insSkema_($period), 'orang' => insOrang_($period)];
+    if (truthy($selection['bagian'] ?? null)) return kpiExportBagian_($source, $u, $period, $selection, $groups, $rankGroup);
+    $ins = kpiExportIns_($u, $period, $selection);
     $detail = kpiExportDetailRegions_($source, $u); $sheets = array_values(array_filter(array_map(fn($r) => kpiExportRegionSheet_($source, $u, $period, $r, $ins), $detail), fn($x) => $x !== null));
     $ranking = kpiExportRankAllowed_($u); $rankingOnly = kpiExportIsTopTier_($u);
     if (!$rankingOnly && !$sheets) fail_('Tidak ada data KPI dalam hak akses untuk periode ini.');

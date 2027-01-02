@@ -2,18 +2,23 @@
 
 Last updated: 2027-01-02
 
-**REPO AMIEN (2 Jan 2027 12.45): user minta kiriman "(Claude) - Update 2 Januari 12.45" (20 file, dev e6d63fc) di-push langsung ke `amienramdhani/dsm_app` main. Ditolak 403: aplikasi GitHub Claude belum punya akses ke repo itu. Isi main saat itu (5922fdf) sama persis dengan patokan 868184b. Belum masuk; zip 20 file sudah diberikan ke user.**
+**REPO AMIEN: Claude belum punya akses tulis ke `amienramdhani/dsm_app` (push ditolak 403, 2 Jan 2027). Kiriman tetap lewat user seperti biasa.**
 
-**PATOKAN AMIEN TERBARU: Update 02 Januari 11.15 = 868184b (20 file: animasi memuat, ikon biru, perbaikan video 10.42, pemanas setelah pemasangan). Kiriman berikutnya dihitung dari sini. HTTP/2 di server masih BELUM (diminta ke Amien, tidak darurat). Sebelumnya: Update 02 Januari 10.10 = 728a61e (26 file: halaman TM baru, HP rasa aplikasi, splash, data terakhir, kecepatan). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 31 Des 15.10 = 3eb8024 (5 file: IKUT SALES sesuai CAKUPAN di KPI Telemarketing). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 31 Des 14.45 = cc9021a; Update 30 Des 16.45 = 526e504; Update 30 Des 16.35 = 3cf7b3a; Update 30 Des 14.57 = 16d0b23; Update 30 Des 13.40 = 0ebf14b; Update 30 Des 13.10 = b4e9389. Menunggu cek user: arsir dan BARU di MOTOPAD per varian, growth saat satu type diklik, ITEL per varian di HP, daftar KONTRIBUSI per varian, panel SELL THRU dan PROYEKSI sejajar, pie di HP, nama varian asli di Brand LIHAT PER VARIAN, kecepatan tren per type saat pertama dibuka, HP diputar di menu Brand, peta goyang dan garis label 11 region, TOTAL tabel lengkap per brand = Beranda, label MTD Apr 26 hilang, rincian brand di HP, 11 region di peta, STATUS KPI ASM = POSISI SAYA, target tren nasional = tabel, latar akun, jumlah penugasan TM sebelum SIMPAN, insentif khusus di Export KPI.**
+**BELUM DIKIRIM sejak 12.45: `index.php`, `assets/beranda_tren.js`, `assets/beranda_tren.css` (TREN: grafik lama kembali atas permintaan user, tombol brand HP 4 kolom).**
+
+**PATOKAN AMIEN TERBARU: Update 02 Januari 12.45 = e6d63fc (20 file: TREN Beranda, Menu per Jabatan, Program untuk Sales dan Telemarketing, urutan 3 kolom Riwayat Akses, animasi memuat desktop). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 02 Januari 11.15 = 868184b (20 file: animasi memuat, ikon biru, perbaikan video 10.42, pemanas setelah pemasangan). Kiriman berikutnya dihitung dari sini. HTTP/2 di server masih BELUM (diminta ke Amien, tidak darurat). Sebelumnya: Update 02 Januari 10.10 = 728a61e (26 file: halaman TM baru, HP rasa aplikasi, splash, data terakhir, kecepatan). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 31 Des 15.10 = 3eb8024 (5 file: IKUT SALES sesuai CAKUPAN di KPI Telemarketing). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 31 Des 14.45 = cc9021a; Update 30 Des 16.45 = 526e504; Update 30 Des 16.35 = 3cf7b3a; Update 30 Des 14.57 = 16d0b23; Update 30 Des 13.40 = 0ebf14b; Update 30 Des 13.10 = b4e9389. Menunggu cek user: arsir dan BARU di MOTOPAD per varian, growth saat satu type diklik, ITEL per varian di HP, daftar KONTRIBUSI per varian, panel SELL THRU dan PROYEKSI sejajar, pie di HP, nama varian asli di Brand LIHAT PER VARIAN, kecepatan tren per type saat pertama dibuka, HP diputar di menu Brand, peta goyang dan garis label 11 region, TOTAL tabel lengkap per brand = Beranda, label MTD Apr 26 hilang, rincian brand di HP, 11 region di peta, STATUS KPI ASM = POSISI SAYA, target tren nasional = tabel, latar akun, jumlah penugasan TM sebelum SIMPAN, insentif khusus di Export KPI.**
 
 
 
 
 
-## URUTKAN BEBERAPA KOLOM (2 Jan 2027) · SELESAI dikoding (12.26 "gas"), belum dikirim ke Amien · mockup `doc/mockup/2027-01-02/dsm-urutan-beberapa-kolom-v1.html`
+## Belum dikirim ke Amien (patokan Update 02 Januari 12.45 = `e6d63fc`)
+- TREN, KPI LENGKAP per potongan, EXPORT KPI RGM & TELEMARKETING (selesai dikodekan 2 Jan 2027 sore).
+
+## URUTKAN BEBERAPA KOLOM (2 Jan 2027) · SELESAI dikoding (12.26 "gas"), sudah dikirim (Update 02 Januari 12.45) · mockup `doc/mockup/2027-01-02/dsm-urutan-beberapa-kolom-v1.html`
 - Maks 3 urutan. Baris URUTAN berisi chip bernomor (klik = balik arah, × = lepas), + LALU BERDASARKAN, RESET; Shift + klik judul kolom di desktop. Usul: mulai dari Riwayat Akses.
 
-## MENU PER JABATAN + PROGRAM UNTUK TELEMARKETING (2 Jan 2027) · SELESAI dikoding, belum dikirim ke Amien · mockup `doc/mockup/2027-01-02/dsm-menu-per-jabatan-v1.html`
+## MENU PER JABATAN + PROGRAM UNTUK TELEMARKETING (2 Jan 2027) · SELESAI dikoding, sudah dikirim (Update 02 Januari 12.45) · mockup `doc/mockup/2027-01-02/dsm-menu-per-jabatan-v1.html`
 - Admin › Pengguna & Akses › Menu per Jabatan (usul: hanya Super Admin). Setelan hanya menampilkan/menyembunyikan menu di dalam batas `tmMenuAllowed` + penjagaan server; tidak pernah memperluas data. "—" = server memang menolak jabatan itu.
 - Tampilan terbaru `doc/mockup/2027-01-02/dsm-menu-per-jabatan-v2.html` (kartu jabatan, kartu menu berikon, contoh HP yang ikut berubah, tabel BANDINGKAN SEMUA); v2 DISETUJUI user 12.23 (belum "gas"); v1 dipakai untuk halaman Program Telemarketing. Bila DEALER/BRAND/TRANSAKSI disembunyikan, tempatnya di menu bawah HP diisi menu berikutnya.
 - Pengaturnya TOGGLE geser warna HIJAU #16A06F (permintaan user 12.12 dan 12.16).
@@ -21,10 +26,9 @@ Last updated: 2027-01-02
 - Export tetap diatur Hak Export, Klaim tetap diatur akses Klaim.
 - Program untuk TELEMARKETING: `prgGuard_` dan `prgScope_` sekarang berdasarkan NIK pemegang dealer, jadi perlu cakupan dari penugasan dealer-brand. Brand yang tidak ditugaskan hanya persen (usul, belum dikonfirmasi). Dealer di luar penugasan tidak dikirim.
 
-## BERANDA › TREN (2 Jan 2027) · mockup `doc/mockup/2027-01-02/dsm-beranda-tren-v1.html`, SELESAI dikoding susunan A, belum dikirim ke Amien
+## BERANDA › TREN (2 Jan 2027) · mockup `doc/mockup/2027-01-02/dsm-beranda-tren-v1.html`, SELESAI dikoding susunan A, sudah dikirim (Update 02 Januari 12.45)
 - A (saran): TREN dan POLA HARI di kiri, KALENDER di kanan, satu layar. B: TREN dan POLA HARI sebaris, KALENDER di bawah.
 - Satu pilihan BRAND untuk ketiga panel (sekarang TREN dan pola ikut pilihan di tab lain, kalender punya sendiri). Lebar panel ikut judul biru. Berlaku semua jabatan (v6Exec, assets/beranda_low.js); BRAND SAYA untuk SALES tetap ada.
-- Belum dikirim ke Amien sejak 868184b: `assets/splash.js`, `assets/dsm.js` (urutan kolom tabel berkelompok).
 
 ## ANIMASI MEMUAT SAAT PERTAMA MASUK (2 Jan 2027) · SELESAI, sudah dikirim (Update 02 Januari 11.15) · mockup `doc/mockup/2027-01-02/dsm-splash-memuat-v1.html`
 Permintaan user: jangan masuk Beranda yang masih kosong. splash.js sekarang menyerah setelah 5 dtk. Usul: splash lanjut jadi animasi memuat (piksel berjalan + tahap asli) sampai isi Beranda dan ilustrasinya siap; kalimat penjelas setelah 7 dtk; 30 dtk/galat = COBA LAGI; juga setelah login. Menggantikan usul layar tunggu berbentuk Beranda.

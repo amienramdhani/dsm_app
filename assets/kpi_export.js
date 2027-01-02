@@ -196,10 +196,28 @@ window.kpiExportBuild=function(d){
  validasiSheet(V,d.validation);notesSheet(C,d);
  return {names:['Sales','ASM','Telemarketing','RGM','Target Sales','MOD','NOO','Validasi Dealer','Catatan'],sheets:[S,A,T,R,TS,DA,NO,V,C].map(s=>s.xml()),styles:st.xml()};
 };
-/* 22 Des 2026: dipanggil dari menu EXPORT DATA (kartu KPI LENGKAP); tombol di halaman KPI dihapus. say(teks) = kabar proses. */
+/* 22 Des 2026: dipanggil dari menu EXPORT DATA (kartu KPI LENGKAP); tombol di halaman KPI dihapus. say(teks) = kabar proses.
+   2 Jan 2027: diambil per potongan (2 permintaan berjalan bersamaan) supaya server tidak timeout; potongan yang gagal dibagi dua lalu dicoba lagi. */
+async function ambilSemua(say,per){
+ const info=await rpc0('apiKpiExport',TOKEN,per,{info:true}),N=info.total||0,besar=Math.max(6,Math.ceil(N/14)),antre=[],hasil=[];let beres=0,gagal=0,henti=null;
+ for(let i=0;i<N;i+=besar)antre.push([i,Math.min(N,i+besar)]);
+ const kabar=()=>say('Menghitung KPI '+beres+' dari '+N+' orang ('+Math.round(beres/Math.max(1,N)*100)+'%)');kabar();
+ const kerja=async()=>{while(antre.length&&!henti){const [a,b]=antre.shift();
+  try{const r=await rpc0('apiKpiExport',TOKEN,per,{from:a,to:b});if(r.ver!==info.ver){henti=new Error('Data baru saja diperbarui di tengah proses. Silakan unduh ulang.');return;}
+   hasil.push([a,r]);const s=r.next==null?b:r.next;beres+=s-a;if(s<b)antre.unshift([s,b]);kabar();}
+  catch(e){if(++gagal>6||String(e&&e.message).includes('SESI:')){henti=e;return;}if(b-a>1){const t=a+Math.ceil((b-a)/2);antre.unshift([a,t],[t,b]);}else antre.push([a,b]);}}};
+ await Promise.all([kerja(),kerja()]);
+ if(!henti&&antre.length)await kerja();
+ if(henti)throw henti;
+ hasil.sort((x,y)=>x[0]-y[0]);const d=Object.assign({},info),c=(x,y)=>x<y?-1:x>y?1:0;
+ ['sales','asm','rgm','tele','validation'].forEach(k=>{d[k]=[].concat(...hasil.map(h=>h[1][k]||[]));});
+ ['sales','asm','rgm'].forEach(k=>d[k].sort((x,y)=>c(x.region,y.region)||c(x.area||'',y.area||'')||c(x.nama,y.nama)));
+ d.tele.sort((x,y)=>c(x.atasan,y.atasan)||c(x.nama,y.nama));
+ return d;
+}
 window.kpiExportAll=async function(say){
- say('Menyusun data KPI… bisa beberapa menit.');
- const d=await rpc('apiKpiExport',TOKEN,REPORT.period);say('Membuat file Excel…');
+ say('Menyiapkan daftar orang…');
+ const d=await ambilSemua(say,REPORT.period);say('Membuat file Excel…');await new Promise(r=>setTimeout(r,30));
  const x=kpiExportBuild(d);xlsxZipDownload_('Export-KPI-'+d.period+'.xlsx',x.names,x.sheets,x.styles);
 };
 })();
