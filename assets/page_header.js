@@ -15,7 +15,7 @@
     kpi: 'KPI dan pencapaian sesuai hak akses Anda',
     analisa: 'Analisa sell thru, sell out, dan peluang',
     transaksi: 'Rincian transaksi harian dan pola penjualan',
-    peringkat: 'Papan peringkat KPI Sales dan ASM',
+    peringkat: 'Papan peringkat KPI sesuai hak akses Anda',
     presentasi: 'Ringkasan untuk presentasi',
     tmorder: 'Catat dan pantau order dealer',
     tmactivity: 'Follow up dealer oleh tim Telemarketing'

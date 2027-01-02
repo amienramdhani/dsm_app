@@ -1,0 +1,29 @@
+/* SERASA APLIKASI (2 Jan 2027): pasangan assets/rasa_app.js. Semua khusus HP. */
+#rsPita,#rsPasang{display:none}
+#rsAwal{position:fixed;inset:0;z-index:99990;background:#F4F6F9;display:grid;place-items:center;font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+@media(max-width:760px){
+html body #rsPita{display:block;position:fixed;left:0;right:0;bottom:var(--rsNav,64px);z-index:79;background:#FFF6DB;border-top:1px solid #E0A100;color:#6B4E00;font:400 11.5px/1.4 Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;padding:9px 14px;transform:translateY(calc(100% + var(--rsNav,64px)));visibility:hidden;transition:transform .25s,visibility 0s .25s}
+html body #rsPita b{display:block;font-size:11px;font-weight:700}
+html body #rsPita.on{transform:none;visibility:visible;transition:transform .25s}
+html body #rsPita.ok{background:#E2F4EC;border-color:#12866A;color:#0B5A46}
+html body .rsKos{margin:96px 34px 0;text-align:center;font:400 12px/1.55 Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#4A5D72}
+html body #rsAwal .rsKos{margin:0 34px}
+html body .rsKos b{display:block;color:#14263B;font-size:13px;font-weight:700;margin:10px 0 4px}
+html body .rsKos svg{width:42px;height:42px;fill:none;stroke:#7C8DA0;stroke-width:1.6;stroke-linecap:round;display:inline-block}
+html body:not(#_#_#_#_) .rsKos .rsUlang{margin-top:14px;height:36px;min-height:0;padding:0 18px;border:0;border-radius:6px;background:#0B5CAD;color:#fff;font:700 11px/1 Inter,system-ui,sans-serif;width:auto}
+html body #view .rsSt.j::before{content:"";display:inline-block;width:8px;height:8px;border:2px solid #0B5CAD;border-right-color:transparent;border-radius:50%;margin:0 3px 0 5px;vertical-align:-1px;box-sizing:border-box;animation:rsPt .7s linear infinite}
+@keyframes rsPt{to{transform:rotate(360deg)}}
+.rsUp{animation:rsKd .9s}@keyframes rsKd{0%{background-color:#CFE2F7}100%{background-color:transparent}}
+/* ajakan pasang */
+html body #rsPasang{display:block;position:fixed;left:12px;right:12px;bottom:calc(var(--rsNav,64px) + 12px);z-index:78;background:#fff;border-radius:10px;box-shadow:0 6px 24px rgba(16,41,74,.24);padding:14px;transform:translateY(calc(100% + var(--rsNav,64px) + 24px));transition:transform .32s cubic-bezier(.2,.9,.3,1);font-family:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+html body #rsPasang:not(.on){pointer-events:none}html body #rsPasang.on{transform:none}
+#rsPasang .a{display:flex;gap:12px;align-items:center;font-size:11.5px;line-height:1.45;color:#4A5D72}
+#rsPasang img{width:46px;height:46px;border-radius:10px;border:1px solid #DDE4EC;flex:none}
+#rsPasang b{display:block;color:#14263B;font-size:13px}
+#rsPasang .z{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+html body:not(#_#_#_#_) #rsPasang button{height:36px;min-height:0;width:auto;padding:0 18px;border-radius:6px;border:1px solid #CBD5E0;background:#fff;color:#14263B;font:700 11px/1 Inter,system-ui,sans-serif}
+html body:not(#_#_#_#_) #rsPasang button.u{background:#0B5CAD;border-color:#0B5CAD;color:#fff}
+/* respons sentuhan: yang bisa diketuk saja. Properti scale (bukan transform) supaya posisi elemen tidak terganggu. */
+html body button:not(:disabled):active,html body [role="button"]:active,html body #app summary:active,html body #app .kpi:active{scale:.965;filter:brightness(.955);transition:scale .12s,filter .12s}
+}
+@media(prefers-reduced-motion:reduce){html body button:active,html body #app .kpi:active{scale:none}html body #rsPita,html body #rsPasang{transition:none}.rsUp{animation:none}}

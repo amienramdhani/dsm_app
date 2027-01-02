@@ -1,12 +1,27 @@
 # DSM CURRENT HANDOFF
 
-Last updated: 2026-12-31
+Last updated: 2027-01-02
 
-**PATOKAN AMIEN TERBARU: Update 31 Des 14.45 = cc9021a (12 file: pratinjau Upload Regional, export status per dealer, KPI Telemarketing gaya Sales, Otomatis + Manual). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 30 Des 16.45 = 526e504; Update 30 Des 16.35 = 3cf7b3a; Update 30 Des 14.57 = 16d0b23; Update 30 Des 13.40 = 0ebf14b; Update 30 Des 13.10 = b4e9389. Menunggu cek user: arsir dan BARU di MOTOPAD per varian, growth saat satu type diklik, ITEL per varian di HP, daftar KONTRIBUSI per varian, panel SELL THRU dan PROYEKSI sejajar, pie di HP, nama varian asli di Brand LIHAT PER VARIAN, kecepatan tren per type saat pertama dibuka, HP diputar di menu Brand, peta goyang dan garis label 11 region, TOTAL tabel lengkap per brand = Beranda, label MTD Apr 26 hilang, rincian brand di HP, 11 region di peta, STATUS KPI ASM = POSISI SAYA, target tren nasional = tabel, latar akun, jumlah penugasan TM sebelum SIMPAN, insentif khusus di Export KPI.**
+**PATOKAN AMIEN TERBARU: Update 31 Des 15.10 = 3eb8024 (5 file: IKUT SALES sesuai CAKUPAN di KPI Telemarketing). Kiriman berikutnya dihitung dari sini. Sebelumnya: Update 31 Des 14.45 = cc9021a; Update 30 Des 16.45 = 526e504; Update 30 Des 16.35 = 3cf7b3a; Update 30 Des 14.57 = 16d0b23; Update 30 Des 13.40 = 0ebf14b; Update 30 Des 13.10 = b4e9389. Menunggu cek user: arsir dan BARU di MOTOPAD per varian, growth saat satu type diklik, ITEL per varian di HP, daftar KONTRIBUSI per varian, panel SELL THRU dan PROYEKSI sejajar, pie di HP, nama varian asli di Brand LIHAT PER VARIAN, kecepatan tren per type saat pertama dibuka, HP diputar di menu Brand, peta goyang dan garis label 11 region, TOTAL tabel lengkap per brand = Beranda, label MTD Apr 26 hilang, rincian brand di HP, 11 region di peta, STATUS KPI ASM = POSISI SAYA, target tren nasional = tabel, latar akun, jumlah penugasan TM sebelum SIMPAN, insentif khusus di Export KPI.**
 
 
 
-## IKUT SALES per CAKUPAN (31 Des 2026) · mockup `doc/mockup/2026-12-31/dsm-telemarketing-ikut-sales-v1.html` · SELESAI dikoding, BELUM dikirim ke Amien
+
+
+## HALAMAN AKUN TELEMARKETING (gas 2 Jan 10.00) SELESAI dikoding, BELUM dikirim ke Amien
+Rincian di CHANGELOG. Diputuskan: TANGGAL FU tetap ada, isi awal hari ini; pilihan HASIL sesuai mockup (`HASIL` di tm_saya.js).
+
+## SPLASH BARU + SERASA APLIKASI (2 Jan 2027) · SELESAI dikoding, BELUM dikirim ke Amien
+Mockup `doc/mockup/2027-01-02/`. Rincian di CHANGELOG_AI. Belum dicek: server dan HP asli, iPhone, angka di ikon (Chrome Android tidak menyediakan angkanya, HP memakai titik notifikasi bawaan), jendela pasang asli Android, ukuran data akun besar. Warna luncur aplikasi yang sudah terpasang baru berubah setelah Chrome memperbaruinya sendiri.
+
+## MUAT SEPERLUNYA (2 Jan 2027) · SELESAI dikoding, BELUM dikirim ke Amien
+Mockup `dsm-data-terakhir-v1.html` TIDAK perlu dikoding lagi: fungsinya sudah dikerjakan lewat `dsm-rasa-aplikasi-v1.html` yang disetujui user 2 Jan 07.51 (bagian SERASA APLIKASI), batas simpan 3 hari sesuai keputusan user. Layar kunci PIN belum ada di DSM; menu Kunci PIN = ganti PIN.
+- KECEPATAN (2 Jan 2027, gas 08.32) SELESAI dikoding, BELUM dikirim ke Amien: minta bersamaan saat buka (`DINI` di dsm.js), pemanas diperluas, setelan server di Alat Ukur Performa, pengamat diringankan. Rincian di CHANGELOG. Belum dicek di server asli: lama pemanas dengan data penuh, status OPcache/HTTP2. Sengaja tidak dikerjakan: memadatkan dsm.js, memecah apiDashboard.
+
+## HP RASA APLIKASI + TOMBOL KEMBALI (1 Jan 2027) · SELESAI dikoding, BELUM dikirim ke Amien
+Mockup `doc/mockup/2027-01-01/`. Navbar GESER LENTUR, gerak dulu data menyusul, posisi terakhir, tombol kembali (HP dan desktop), panel ikut jari, usap tab. Getar dibatalkan user. Belum dicek: HP asli (terutama 2x kembali lalu tertutup di Chrome Android, dan iPhone). Rincian di CHANGELOG_AI.
+
+## IKUT SALES per CAKUPAN (31 Des 2026) · mockup `doc/mockup/2026-12-31/dsm-telemarketing-ikut-sales-v1.html` · SELESAI, sudah dikirim (Update 31 Des 15.10)
 Belum dicek dengan data asli. Penugasan yang disimpan sebelum ada kelompok REGION × BRAND tampil "dealer dipilih satu per satu"; simpan ulang penugasannya.
 
 ## STATUS PER DEALER, KPI TM GAYA SALES, OTOMATIS + MANUAL (31 Des 2026) · SELESAI, sudah dikirim (Update 31 Des 14.45)

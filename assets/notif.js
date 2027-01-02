@@ -218,7 +218,7 @@
     const btn = o.querySelector('button');
     btn.onclick = async () => {
       btn.disabled = true; btn.textContent = 'MENYIMPAN…';
-      try { await rpc('apiNotifPopupRead', popToken, m.id); popQ.shift(); popShow(); }
+      try { await rpc('apiNotifPopupRead', popToken, m.id); popQ.shift(); window.dsmRasa?.lencana(popQ.length); popShow(); }
       catch (e) { btn.disabled = false; btn.textContent = 'SUDAH BACA'; o.querySelector('.f small').textContent = 'Gagal menyimpan, coba lagi. ' + (e.message || ''); }
     };
   }
@@ -227,7 +227,7 @@
     const token = TOKEN; popAt = Date.now();
     let r; try { r = await rpc('apiNotifPopups', token); } catch (e) { return; }
     if (token !== TOKEN) return;
-    popQ = r.rows || []; popToken = token; popShow();
+    popQ = r.rows || []; popToken = token; window.dsmRasa?.lencana(popQ.length); popShow();
   };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && popToken && popToken === TOKEN && !document.getElementById('ntPop') && Date.now() - popAt > 300000) window.ntPopupCheck(); });
 })();

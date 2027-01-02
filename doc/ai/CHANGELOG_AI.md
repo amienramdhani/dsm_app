@@ -6,6 +6,41 @@ This is not a replacement for Git commit history.
 
 ---
 
+## 2027-01-02 · Halaman akun Telemarketing baru (mockup dsm-telemarketing-beranda-kpi-v1)
+- Baru `assets/telemarketing/tm_saya.js/.css`: BERANDA, KPI, PERINGKAT untuk akun TELEMARKETING (jabatan lain memakai fungsi lama), form CATAT FU baru, daftar order HP ringkas + TOTAL (dipakai semua jabatan yang membuka FORM ORDER di HP).
+- Setelah CATAT FU, status dealer dihitung di layar dengan aturan yang sama dengan apiTMActivity (`catat`), halaman tidak dimuat ulang. Bila aturan status di server berubah, ubah juga di sini.
+- `apiTMActivity` menambah `result` (hasil FU terakhir). `hp_app.js`: `window.dsmTabIsi` memberi isi tab tujuan saat digeser, tanpa kerangka.
+- Selisih dari mockup: filter STATUS FU dipertahankan (untuk LAMA TIDAK FU), metode KUNJUNGAN/LAINNYA dipertahankan, ada TANGGAL LAIN dan BUKA DETAIL DEALER, judul KPI/PERINGKAT memakai panel judul DSM yang biasa.
+
+## 2027-01-02 · Dua tulisan yang salah untuk Telemarketing
+- BRAND: "174 sales" menjadi "174 dealer penugasan" (`brand_ringkasan.js`). PERINGKAT: keterangan judul tidak lagi menyebut Sales dan ASM saja (`page_header.js`).
+
+## 2027-01-02 · Kecepatan: minta bersamaan, pemanas lebih lengkap, setelan server
+- `assets/dsm.js` `DINI`: apiDashboard + apiExec dikirim bersamaan dengan apiBootstrap saat DSM dibuka, memakai periode + cakupan dari buka sebelumnya (localStorage `dsm-dini`, tanpa token dan tanpa data). Tidak cocok = dibuang, jalur biasa. Dilewati saat Demo dan saat simpanan HP dipakai (rasa_app.js sudah paralel). Dihapus di storeToken dan logout. Lab, jeda 0,6 dtk per permintaan: 2,4 -> 1,2 dtk sampai Beranda tampil (HP dan desktop).
+- `lib/warm.php`: dari 4 menjadi 12 fungsi; urutan Beranda + DOS, KPI, lalu menu lain (`DSM_WARM_ORDER`), maks 600 kombinasi, batas waktu lama tetap. `apiWeeklySales` kini masuk `DSM_CACHEABLE`. Uji: 26 kombinasi berhasil, 8 yang punya pembanding sama persis dengan jawaban asli, tidak ada sesi tersisa.
+- `opcacheInfo_()` (rescache.php) lewat apiAdmin khusus Super Admin; `v7Server` di Alat Ukur Performa: OPcache, HTTP/2, kompresi.
+- `tab_panel.js`: ukur baris tab HP sekali per gambar; `enhanceFilterToolbars` melewati yang sudah ditandai.
+
+## 2027-01-02 · Splash baru + serasa aplikasi (enam butir)
+- Mockup `doc/mockup/2027-01-02/` (dsm-splash-v2, dsm-rasa-aplikasi-v1), gas 2 Jan 07.51.
+- `assets/splash.js` (baru, hasil `tools/splash/jadi.py`): dimuat di awal body, menggantikan `v6Splash` di dsm.js dan CSS `#v6splash`. Logo terbang ke logo kepala yang benar-benar tampil; menunggu data paling lama 5 detik; ketuk = lewati.
+- `assets/rasa_app.js/.css` (baru), khusus HP: jawaban RPC baca-saja (daftar `BACA`) disimpan di IndexedDB `dsm-rasa`. Kunci = `dsm-rasa-gen` + token + fungsi + argumen. `bersih()` dipanggil di storeToken, logout, idnReload, ganti token di tab lain, dan mulai Demo. Demo tidak pernah disimpan. Maks 60 jawaban / 40 MB / 3 hari. RPC baca baru yang perlu tampil tanpa sinyal: tambahkan di `BACA`. JANGAN masukkan fungsi simpan, Admin, atau export.
+- Sambungan di dsm.js: `rpc`, `rpc0`, `terapReport` (dipisah dari `refresh`), pembuka sesi. Dibuka tanpa sinyal tidak lagi mengeluarkan akun.
+- `sw.js` v16: aset versi otomatis dari simpanan dulu; `index.php` dari server bila di bawah 0,7 detik, selain itu dari simpanan lalu pita "Ada pembaruan DSM". Didaftarkan dengan alamat tetap `sw.js` (bukan `?v=`). Klaim, generator, DOS tetap ambil server dulu. `api.php` tidak pernah lewat sini.
+- Warna luncur dan bilah atas #0B5CAD. Ajakan pasang (NANTI = 7 hari). Angka di ikon dari popup notifikasi yang belum dibaca. Respons sentuhan memakai properti `scale`.
+- Uji lab (CPU 4x lebih lambat, latensi 0,6 detik per permintaan, tanpa splash): buka ulang sampai Beranda tampil 15,2 menjadi 2,7 detik. Diuji: HOS, ASM, SALES, TM, ADMIN, SA, demo, sesi dicabut, ganti akun, periode baru, tanpa koneksi. API angka di ikon membuat Chromium headless crash walau di halaman kosong; itu bug browser uji.
+
+## 2027-01-02 · Muat seperlunya
+- `assets/tunda.js` (baru) + daftar `$tunda` di `index.php`: kelompok admin, panduan, program, pdf diambil saat menunya dibuka (`render()` menunggu `dsmTunda.halaman(PAGE)`), lalu diunduh diam-diam 6 detik setelah DSM tampil untuk menu yang dimiliki. Di luar halaman itu pakai `await dsmPerlu('pdf')`.
+- CSS Admin ditandai `<link data-tunda data-href>` di tempat aslinya supaya urutan gaya tetap. File khusus Admin dikeluarkan dari daftar di `searchable.js`. `keep_seller.js` tetap dimuat dari awal karena menangani klik di halaman lain.
+- Lab, CPU 4x lebih lambat, file sudah tersimpan: nilai tengah buka aplikasi Sales 2,31 menjadi 1,91 dtk, Super Admin 2,27 menjadi 1,65 dtk; kode yang dibaca 4.150 menjadi 3.365 KB. Panel Admin dibandingkan sampai gaya elemen: sama.
+
+## 2027-01-01 · HP rasa aplikasi + tombol kembali
+- `dsmTr` (`assets/dsm.js`): di HP kerangka/simpanan tampil dulu, `render()` setelahnya. Halaman yang ditinggalkan disimpan (maks 4, hanya selama REPORT sama, ADMIN tidak) lengkap dengan posisi gulir. Menu lain bisa diketuk saat masih memuat (`dsmTr.no`). `kerangka_hp.js` sekarang untuk semua menu.
+- `assets/hp_app.js/.css` (baru): riwayat browser HP = daftar menu `S`, entri `dsmI` 0..n, entri -1 = pintu keluar; lapisan terbuka ditutup lalu `history.forward`. Panel baru yang perlu ikut: tambahkan di daftar `LAP`. Desktop: satu entri `dsmP` per menu.
+- Usap tab: klik tab dicegat di HP, tampilan pengganti (`.hpTb`) digeser dulu baru tab asli diklik. Mati di ADMIN, DSM AI, saat baris tab tidak kelihatan, dan bila mulai dari kotak yang lebih lebar dari layar.
+- Uji lab CPU 4x lebih lambat + latensi 0,6 dtk: halaman mulai bergerak 0,16 sampai 0,28 dtk (sebelumnya 0,55 sampai 1,7 dtk).
+
 ## 2026-12-31 · KPI Telemarketing: IKUT SALES sesuai CAKUPAN
 - `tmSalesTarget_` (`lib/api_telemarketing.php`): target = jumlah target Sales per kelompok REGION x BRAND di `scope.groups`; mengembalikan alasan bila tidak bisa, Sales yang belum punya target, dan rincian. Dulu hanya untuk penugasan satu kelompok penuh.
 - Penanda baru `ikutCakupan`. `inherit` tetap dipakai hanya untuk penugasan satu kelompok penuh, karena bawaannya menyala diam-diam di indikator yang ditargetkan manual.

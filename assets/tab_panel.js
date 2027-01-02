@@ -49,7 +49,9 @@
  addEventListener('scroll',nanti,{passive:true});addEventListener('resize',nanti);
  /* tinggi baris tab yang menempel, dipakai elemen lain yang ikut menempel di bawahnya */
  window.dsmTabH=function(){var m=document.getElementById('main'),t=m&&(m.querySelector('.tpIn')||(mq.matches?null:m.querySelector(HP+',.v7dtb,.dtdTabs,.tm-role-tabs')));return t?t.offsetHeight:0;};
- function run(){var main=document.getElementById('main');if(!main||window.dsmTrHold)return;try{if(mq.matches)desk(main);else{desk(main);hp(main);}nanti();}catch(e){if(window.console)console.warn('tab_panel',e);}}
+ /* mengukur lebar tab memaksa browser menghitung ulang tata letak: cukup sekali per gambar, bukan tiap perubahan isi */
+ var hq=0;function hpNanti(){if(!hq)hq=requestAnimationFrame(function(){hq=0;var m=document.getElementById('main');if(m&&!mq.matches)try{hp(m);}catch(e){}});}
+ function run(){var main=document.getElementById('main');if(!main||window.dsmTrHold)return;try{desk(main);if(!mq.matches)hpNanti();nanti();}catch(e){if(window.console)console.warn('tab_panel',e);}}
  function init(){var main=document.getElementById('main');if(!main){setTimeout(init,300);return;}
   new MutationObserver(run).observe(main,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-selected','hidden']});
   document.addEventListener('dsm-pageheader',run);if(mq.addEventListener)mq.addEventListener('change',run);run();}

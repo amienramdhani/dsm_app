@@ -4,7 +4,7 @@
  * Kunci = fungsi + akun + argumen + versi data (ACTIVE, kontak dealer, DATA_REV). Data berubah → kunci berubah → cache lama otomatis tidak dipakai.
  * Hanya fungsi tanpa efek samping (sudah diperiksa). Mode Demo & akun wajib-ganti-PIN tidak di-cache.
  */
-const DSM_CACHEABLE = ['apiDashboard', 'apiDealerHistory', 'apiDealerHistorySummary', 'apiDOS', 'apiPotensi', 'apiAnalisa', 'apiEarlyWarning', 'apiTeam', 'apiTeamComparison', 'apiCompare', 'apiGrowthType', 'apiBrandTren', 'apiExec', 'apiWeeklyAnalysis', 'apiKpiTree', 'apiKpiBrandRegion', 'apiKpiRgmPanel', 'apiTeamKpi', 'apiRank', 'apiMyRank', 'apiTransactions', 'apiTransactionGroups', 'apiDealerStock', 'apiDealerDetail'];
+const DSM_CACHEABLE = ['apiDashboard', 'apiDealerHistory', 'apiDealerHistorySummary', 'apiDOS', 'apiPotensi', 'apiAnalisa', 'apiEarlyWarning', 'apiTeam', 'apiTeamComparison', 'apiCompare', 'apiGrowthType', 'apiWeeklySales', 'apiBrandTren', 'apiExec', 'apiWeeklyAnalysis', 'apiKpiTree', 'apiKpiBrandRegion', 'apiKpiRgmPanel', 'apiTeamKpi', 'apiRank', 'apiMyRank', 'apiTransactions', 'apiTransactionGroups', 'apiDealerStock', 'apiDealerDetail'];
 
 function dsm_cache_dir_(): string { $d = storage_dir_('cache'); return $d; }
 /** Versi kode: berubah kalau file PHP diganti, supaya cache hasil lama tidak terpakai setelah update aplikasi. */
@@ -97,4 +97,17 @@ function dsm_cache_prune_(string $dir): void {
     usort($files, fn($a, $b) => $a[1] <=> $b[1]); // paling lama tidak dipakai lebih dulu
     $n = count($files); $tN = (int) ($maxN * 0.8); $tB = (int) ($maxB * 0.8);
     foreach ($files as $x) { if ($n <= $tN && $total <= $tB) break; if (@unlink($x[0])) { $n--; $total -= $x[2]; } }
+}
+
+/** Keadaan OPcache untuk panel Admin (Super Admin). on = null bila server tidak mengizinkan pembacaan. */
+function opcacheInfo_(): array {
+    try {
+        $ini = strtolower((string) ini_get('opcache.enable'));
+        if (!function_exists('opcache_get_status')) return ['on' => extension_loaded('Zend OPcache') ? null : false];
+        $s = @opcache_get_status(false);
+        if (!is_array($s)) return ['on' => in_array($ini, ['', '0', 'off'], true) ? false : null];
+        $m = $s['memory_usage'] ?? []; $tot = ($m['used_memory'] ?? 0) + ($m['free_memory'] ?? 0) + ($m['wasted_memory'] ?? 0);
+        return ['on' => !empty($s['opcache_enabled']), 'full' => !empty($s['cache_full']), 'n' => (int) ($s['opcache_statistics']['num_cached_scripts'] ?? 0),
+            'pct' => $tot > 0 ? (int) round((($m['used_memory'] ?? 0) + ($m['wasted_memory'] ?? 0)) / $tot * 100) : 0];
+    } catch (Throwable $e) { return ['on' => null]; }
 }

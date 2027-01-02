@@ -39,12 +39,12 @@ $login = function ($nik, $extra = []) { $tok = hash_(uuid_() . $nik . mt_rand())
 $req = function ($tok, $fn, ...$a) { $args = array_merge([$tok], $a); $k = dsm_cache_key_($fn, $args); if ($k !== null) warmNote_($fn, $args); return $k; };
 $tS1 = $login('S1'); $tR1 = $login('R1'); $tT1 = $login('T1'); $tX1 = $login('X1');
 $req($tS1, 'apiDashboard', '2026-11', 'ALL'); $req($tS1, 'apiDashboard', '2026-11', 'ALL'); $req($tS1, 'apiDOS', '2026-11', 'ALL', ['brand' => 'ITEL'], 0);
-$req($tR1, 'apiDashboard', '2026-11', 'R1'); $req($tR1, 'apiExec', '2026-11', 'ALL'); // apiExec tidak dicatat
+$req($tR1, 'apiDashboard', '2026-11', 'R1'); $req($tR1, 'apiTeam', '2026-11', 'ALL'); // apiTeam bisa di-cache tapi tidak dicatat
 $GLOBALS['T_ACC']['T1']['AKTIF'] = true; warmNote_('apiDashboard', [$tT1, '2026-11', 'ALL']); // tidak lewat key -> tidak ada nik -> tidak dicatat
 $GLOBALS['DSM_CACHE_NIK'] = 'T1'; warmNote_('apiDashboard', [$tT1, '2026-11', 'ALL']); // paksa: Telemarketing tercatat, harus dilewati saat panaskan
 $GLOBALS['DSM_CACHE_NIK'] = 'X1'; warmNote_('apiDashboard', [$tX1, '2026-11', 'ALL']); $GLOBALS['DSM_CACHE_NIK'] = 'W1'; warmNote_('apiDashboard', ['t', '2026-11', 'ALL']);
 $rows = db_()->query('SELECT nik, fn, hits FROM dsm_warm ORDER BY nik, fn')->fetchAll();
-t('pencatatan: hanya apiDashboard/apiDOS, hitungan naik', count($rows) === 6 && (int) array_values(array_filter($rows, fn($r) => $r['nik'] === 'S1' && $r['fn'] === 'apiDashboard'))[0]['hits'] === 2 && !array_filter($rows, fn($r) => $r['fn'] === 'apiExec'));
+t('pencatatan: hanya apiDashboard/apiDOS, hitungan naik', count($rows) === 6 && (int) array_values(array_filter($rows, fn($r) => $r['nik'] === 'S1' && $r['fn'] === 'apiDashboard'))[0]['hits'] === 2 && !array_filter($rows, fn($r) => $r['fn'] === 'apiTeam'));
 warmNote_('apiDashboard', [$tS1, 'X', 'Y']); t('penanda akun sekali pakai: catatan tanpa kunci cache tidak tercatat', (int) db_()->query("SELECT COUNT(*) FROM dsm_warm WHERE args LIKE '%\"X\"%'")->fetchColumn() === 0);
 $sessBefore = (int) db_()->query('SELECT COUNT(*) FROM _sessions')->fetchColumn();
 $r = warmRun_(60000);
@@ -65,6 +65,11 @@ prop_set_('WARM_OFF', '1'); $r = warmRun_(60000); prop_delete_('WARM_OFF'); t('p
 $r = warmRun_(-1); t('waktu habis: berhenti', $r['done'] === 0 && $r['stop'] === 'waktu habis');
 $GLOBALS['SWAP'] = 1; $r = warmRun_(60000); unset($GLOBALS['SWAP']); t('snapshot berganti di tengah: berhenti & hasil lama TIDAK disimpan', $r['stop'] === 'snapshot berganti' && !glob(dsm_cache_dir_() . '/*.json'));
 prop_set_('ACTIVE', 'F1');
+// 2 Jan 2027: urutan kelompok. Beranda & DOS dulu, lalu KPI, lalu menu lain, walau menu lain lebih sering dibuka
+db_()->exec('DELETE FROM dsm_warm');
+foreach ([['apiPotensi', 9], ['apiKpiTree', 5], ['apiExec', 1]] as [$f, $n]) for ($i = 0; $i < $n; $i++) $req($tS1, $f, '2026-11', 'ALL');
+t('urutan panaskan: apiExec, apiKpiTree, apiPotensi', array_column(db_()->query('SELECT fn FROM dsm_warm ORDER BY ' . DSM_WARM_ORDER . ', hits DESC, last_ms DESC')->fetchAll(), 'fn') === ['apiExec', 'apiKpiTree', 'apiPotensi']);
+t('semua fungsi yang dipanaskan memang boleh di-cache', !array_diff(DSM_WARM_FNS, DSM_CACHEABLE));
 // sesi panaskan ditolak di pintu browser (api.php)
 t('api.php menolak sesi bertanda warm', str_contains(file_get_contents($root . '/api.php'), "!empty(\$as['warm'])"));
 exec('rm -rf ' . escapeshellarg($tmp));

@@ -1,16 +1,18 @@
 <?php
 /**
  * Panaskan cache otomatis setelah publikasi (2026-11-19).
- *  1. warmNote_(): setiap apiDashboard / apiDOS / apiKpiTree / apiKpiRgmPanel yang bisa di-cache dicatat (akun + argumen) ke tabel dsm_warm.
+ *  1. warmNote_(): setiap fungsi di DSM_WARM_FNS yang bisa di-cache dicatat (akun + argumen) ke tabel dsm_warm.
  *  2. warmRun_(): dipanggil pekerja antrean SETELAH publikasi. Kombinasi yang dipakai 3 hari terakhir dihitung ulang
  *     satu per satu (paling sering dulu) atas nama akun itu, lalu disimpan ke cache — pembuka pertama tidak menunggu.
  * Sesi atas nama user = sesi sekali pakai bertanda 'warm' (seperti sesi bot Telegram): ditolak di api.php, dihapus selesai.
  * Rem: berhenti bila waktu habis, ada antrean publikasi baru, atau snapshot aktif berganti. Darurat: properti WARM_OFF = 1.
  * Telemarketing & Mode Demo tidak dipanaskan.
  */
-const DSM_WARM_FNS = ['apiDashboard', 'apiDOS', 'apiKpiTree', 'apiKpiRgmPanel'];
+const DSM_WARM_FNS = ['apiDashboard', 'apiExec', 'apiDOS', 'apiKpiTree', 'apiKpiRgmPanel', 'apiBrandTren', 'apiGrowthType', 'apiWeeklySales', 'apiTransactionGroups', 'apiPotensi', 'apiEarlyWarning', 'apiAnalisa'];
+/** Urutan: isi Beranda dan DOS dulu, lalu KPI, lalu menu lain (2 Jan 2027). Di tiap kelompok yang paling sering dibuka dulu. */
+const DSM_WARM_ORDER = "CASE WHEN fn IN ('apiDashboard','apiExec','apiDOS') THEN 0 WHEN fn IN ('apiKpiTree','apiKpiRgmPanel') THEN 1 ELSE 2 END";
 const DSM_WARM_DAYS = 3;
-const DSM_WARM_MAX = 200;
+const DSM_WARM_MAX = 600;
 
 function warm_schema_(): void {
     static $done = false; if ($done) return; $done = true;
@@ -46,7 +48,7 @@ function warmRun_(int $budgetMs): array {
     try { if (prop_get_('WARM_OFF')) { $out['stop'] = 'WARM_OFF'; return $out; } } catch (Throwable $e) { return $out; }
     $deadline = now_ms() + $budgetMs; $active = prop_get_('ACTIVE'); if (!$active) return $out;
     warm_schema_();
-    $st = db_()->prepare('SELECT nik, fn, args FROM dsm_warm WHERE last_ms >= ? ORDER BY (fn IN (\'apiKpiTree\',\'apiKpiRgmPanel\')), hits DESC, last_ms DESC LIMIT ' . (int) DSM_WARM_MAX);
+    $st = db_()->prepare('SELECT nik, fn, args FROM dsm_warm WHERE last_ms >= ? ORDER BY ' . DSM_WARM_ORDER . ', hits DESC, last_ms DESC LIMIT ' . (int) DSM_WARM_MAX);
     $st->execute([now_ms() - DSM_WARM_DAYS * 86400000]); $list = $st->fetchAll();
     $roles = []; try { foreach (snapshot_people_() as $p) $roles[(string) $p['nik']] = (string) $p['role']; } catch (Throwable $e) {}
     foreach ($list as $w) {
